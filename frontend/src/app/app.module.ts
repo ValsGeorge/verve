@@ -10,6 +10,16 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 import { HomeComponent } from './components/home/home.component';
 import { HttpClientModule } from '@angular/common/http';
 import { CoreComponent } from './components/core/core.component';
+import { TaskComponent } from './components/task/task.component';
+import { PanelComponent } from './components/panel/panel.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { FormsModule } from '@angular/forms';
+import { TaskPopUpComponent } from './components/pop-ups/task-pop-up/task-pop-up.component';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { EditTaskDialogComponent } from './components/pop-ups/edit-task-dialog/edit-task-dialog.component';
+import { ClickStopPropagationDirective } from './directives/click-stop-propagation.directive';
 
 @NgModule({
   declarations: [
@@ -19,12 +29,22 @@ import { CoreComponent } from './components/core/core.component';
     NavbarComponent,
     HomeComponent,
     CoreComponent,
+    TaskComponent,
+    PanelComponent,
+    TaskPopUpComponent,
+    EditTaskDialogComponent,
+    ClickStopPropagationDirective,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
     HttpClientModule,
+    BrowserAnimationsModule,
+    DragDropModule,
+    FormsModule,
+    DialogModule,
+    ButtonModule,
   ],
   providers: [],
   bootstrap: [AppComponent],

@@ -1,0 +1,62 @@
+<div class="test h-full">
+    <div (click)="closeContextMenu()">
+        <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
+            [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
+            <!-- Loop through each category -->
+            <div class="tasks-container" *ngFor="let category of categories" cdkDrag>
+                <!-- Display the category name -->
+                <div class="name-wrapper">
+                    <ng-container *ngIf="!category.isEditing">
+                        <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
+                        <button class="delete-btn" (click)="deleteCategory(category)">X</button>
+                    </ng-container>
+                    <ng-container *ngIf="category.isEditing">
+                        <form>
+                            <input type="text" [(ngModel)]="category.name" name="categoryName"
+                                (keydown.enter)="editCategory(category)" (focusout)="editCategory(category)"
+                                class="bg-secondary p-1 m-1 rounded-md" />
+                        </form>
+                    </ng-container>
+
+                </div>
+                <div class="example-container">
+                    <div cdkDropList [cdkDropListData]="category.task" class="example-list"
+                        (cdkDropListDropped)="drop($event)">
+                        <!-- Loop through tasks within the category -->
+                        <div class="example-box" *ngFor="let task of category.task; let i = index" cdkDrag
+                            (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
+                            <div class="title">
+                                {{ task.title }}
+                            </div>
+                            <div class="due-date" *ngIf="task.due_date">
+                                <!-- add a timer icon -->
+                                <i class="far fa-clock"></i>
+                                {{ task.due_date }}
+                            </div>
+                            <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
+                                [task]="task"></app-edit-task-dialog>
+
+                        </div>
+                    </div>
+                    <button class="add-task-btn" (click)="createTask()">
+                        <i class="fas fa-plus"></i> Add task
+                    </button>
+
+                </div>
+            </div>
+            <div class="add-new-category">
+                <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
+                    (keyup.enter)="createCategory()" class="p-2">
+                <button class="add-task-btn" (click)="createCategory()">
+                    <i class="fas fa-plus"></i> Add category
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <app-task-pop-up [visible]="showTaskPopUp" (modalClosed)="closeModal()"></app-task-pop-up>
+
+    <div *ngIf="contextMenuTask" class="context-menu" [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
+        <div class="option" (click)="openEditDialog(contextMenuTask); closeContextMenu()">Edit</div>
+        <div class="option" (click)="deleteTask(contextMenuTask)">Delete</div>
+    </div>
