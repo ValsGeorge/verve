@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Category } from 'src/app/models/category.model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,5 +24,21 @@ export class CategoryService {
     };
 
     return this.http.post(url, body, { withCredentials: true });
+  }
+
+  updateCategory(category: Category) {
+    const url = `${this.backUrl}/${category.id}/`;
+
+    const body = {
+      name: category.name,
+    };
+
+    return this.http.put(url, body, { withCredentials: true });
+  }
+
+  deleteCategory(category: Category) {
+    const url = `${this.backUrl}/${category.id}/`;
+
+    return this.http.delete(url, { withCredentials: true });
   }
 }

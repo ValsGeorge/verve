@@ -80,12 +80,15 @@ class CategoryService {
     }
 
     public async deleteCategory(categoryId: string): Promise<Categories> {
-        const deleteCategoryById: Categories =
-            await this.categories.findByIdAndDelete(categoryId);
-        if (!deleteCategoryById)
-            throw new HttpException(409, "Categories not found");
+        const findCategory: Categories = await this.categories.findOne({
+            _id: categoryId,
+        });
 
-        return deleteCategoryById;
+        if (!findCategory) throw new HttpException(409, "Categories not found");
+
+        await (findCategory as any).remove();
+
+        return findCategory;
     }
 }
 

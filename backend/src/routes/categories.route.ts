@@ -31,6 +31,17 @@ class CategoriesRoute implements Routes {
             authMiddleware,
             this.categoriesController.getCategoryById
         );
+        this.router.put(
+            `${this.path}/:id`,
+            authMiddleware,
+            validationMiddleware(CreateCategoryDto, "body", true),
+            this.categoriesController.updateCategory
+        );
+        this.router.delete(
+            `${this.path}/:id`,
+            authMiddleware,
+            this.categoriesController.deleteCategory
+        );
     }
 }
 

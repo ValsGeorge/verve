@@ -161,8 +161,16 @@ export class TaskComponent {
     category.isEditing = false;
   }
 
-  deleteCategory(_t8: Category) {
+  deleteCategory(category: Category) {
     console.log('delete category');
+    this.categoryService.deleteCategory(category).subscribe(
+      (res: any) => {
+        this.fetchCategories();
+      },
+      (err: any) => {
+        console.error('err: ', err);
+      }
+    );
   }
 
   setContextMenuPosition(event: MouseEvent): void {

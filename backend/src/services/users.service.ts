@@ -81,15 +81,15 @@ class UserService {
     }
 
     public async deleteUser(userId: string): Promise<User> {
-        const deleteUserById: User = await this.users.findOne({
+        const findUser: User = await this.users.findOne({
             _id: userId,
         });
-        if (!deleteUserById) throw new HttpException(409, "User doesn't exist");
 
-        await this.users.deleteOne({
-            _id: userId,
-        });
-        return deleteUserById;
+        if (!findUser) throw new HttpException(409, "User doesn't exist");
+
+        await (findUser as any).remove();
+
+        return findUser;
     }
 }
 

@@ -1,5 +1,6 @@
 import { model, Schema, Document } from "mongoose";
 import { User } from "@interfaces/users.interface";
+import categoryModel from "./categories.model";
 
 const userSchema: Schema = new Schema({
     username: {
@@ -37,6 +38,14 @@ userSchema.set("toJSON", {
 
 userSchema.pre<User & Document>("remove", async function (next) {
     try {
+        // Delete the entries in categoryModel, taskModel
+
+        const categories = await categoryModel.find({ user: this._id });
+
+        categories.forEach(async (category) => {
+            await category.remove();
+        });
+
         next();
     } catch (error) {
         next(error);
