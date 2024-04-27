@@ -1,0 +1,37 @@
+import { Router } from "express";
+import CategoriesController from "@/controllers/categories.controller";
+import { CreateCategoryDto } from "@/dtos/categories.dto";
+import { Routes } from "@interfaces/routes.interface";
+import validationMiddleware from "@middlewares/validation.middleware";
+import authMiddleware from "@/middlewares/auth.middleware";
+
+class CategoriesRoute implements Routes {
+    public path = "/categories";
+    public router = Router();
+    public categoriesController = new CategoriesController();
+
+    constructor() {
+        this.initializeRoutes();
+    }
+
+    private initializeRoutes() {
+        this.router.get(
+            `${this.path}`,
+            authMiddleware,
+            this.categoriesController.getCategories
+        );
+        this.router.post(
+            `${this.path}`,
+            authMiddleware,
+            validationMiddleware(CreateCategoryDto, "body"),
+            this.categoriesController.createCategory
+        );
+        this.router.get(
+            `${this.path}/:id`,
+            authMiddleware,
+            this.categoriesController.getCategoryById
+        );
+    }
+}
+
+export default CategoriesRoute;

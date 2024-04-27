@@ -1,0 +1,92 @@
+import { CreateCategoryDto } from "@/dtos/categories.dto";
+import { Categories } from "@/interfaces/categories.interface";
+import categoryModel from "@/models/categories.model";
+import { isEmpty } from "@utils/util";
+import { Types } from "mongoose";
+import { HttpException } from "@exceptions/HttpException";
+import userService from "@services/users.service";
+
+class CategoryService {
+    public categories = categoryModel;
+
+    public userService = userService;
+
+    public async findAllCategory(): Promise<Categories[]> {
+        const categories: Categories[] = await this.categories.find();
+        return categories;
+    }
+
+    public async findCategoryById(categoryId: string): Promise<Categories> {
+        if (isEmpty(categoryId))
+            throw new HttpException(400, "Categories Id is empty");
+
+        const findCategory: Categories = await this.categories.findOne({
+            _id: categoryId,
+        });
+        if (!findCategory) throw new HttpException(409, "Categories not found");
+
+        return findCategory;
+    }
+
+    public async createCategory(
+        categoryData: CreateCategoryDto,
+        userID: string
+    ): Promise<Categories> {
+        if (isEmpty(categoryData))
+            throw new HttpException(400, "Categories data is empty");
+
+        const user = await new userService().findUserById(userID);
+
+        if (!user) throw new HttpException(409, "User not found");
+
+        const maxOrderCategory: Categories = await this.categories
+            .findOne()
+            .sort({
+                order: -1,
+            });
+
+        const order = maxOrderCategory ? maxOrderCategory.order + 1 : 0;
+
+        const creationValues = {
+            name: categoryData.name,
+            created_at: new Date(),
+            updated_at: new Date(),
+            order: order,
+            user: user,
+        };
+
+        const createCategoryData: Categories = await this.categories.create({
+            ...creationValues,
+        });
+
+        return createCategoryData;
+    }
+
+    public async updateCategory(
+        categoryId: string,
+        categoryData: CreateCategoryDto
+    ): Promise<Categories> {
+        if (isEmpty(categoryData))
+            throw new HttpException(400, "Categories data is empty");
+
+        const updateCategoryById: Categories =
+            await this.categories.findByIdAndUpdate(categoryId, {
+                categoryData,
+            });
+        if (!updateCategoryById)
+            throw new HttpException(409, "Categories not found");
+
+        return updateCategoryById;
+    }
+
+    public async deleteCategory(categoryId: string): Promise<Categories> {
+        const deleteCategoryById: Categories =
+            await this.categories.findByIdAndDelete(categoryId);
+        if (!deleteCategoryById)
+            throw new HttpException(409, "Categories not found");
+
+        return deleteCategoryById;
+    }
+}
+
+export default CategoryService;

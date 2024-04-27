@@ -1,0 +1,99 @@
+import { NextFunction, Response } from "express";
+import { Request } from "@interfaces/req.interface";
+import { Categories } from "@/interfaces/categories.interface";
+import { HttpException } from "@exceptions/HttpException";
+import CategoryService from "@/services/categories.service";
+import { CreateCategoryDto } from "@/dtos/categories.dto";
+
+class CategoriesController {
+    public categoryService = new CategoryService();
+
+    public getCategories = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const findAllCategoriesData: Categories[] =
+                await this.categoryService.findAllCategory();
+
+            res.status(200).json(findAllCategoriesData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public getCategoryById = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const categoryId: string = req.params.id;
+            const findOneCategoryData: Categories =
+                await this.categoryService.findCategoryById(categoryId);
+
+            res.status(200).json(findOneCategoryData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public createCategory = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const categoryData: CreateCategoryDto = req.body;
+
+            const createCategoryData: Categories =
+                await this.categoryService.createCategory(
+                    categoryData,
+                    req.user.id
+                );
+
+            res.status(201).json(createCategoryData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public updateCategory = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const categoryId: string = req.params.id;
+            const categoryData: CreateCategoryDto = req.body;
+            const updateCategoryData: Categories =
+                await this.categoryService.updateCategory(
+                    categoryId,
+                    categoryData
+                );
+
+            res.status(200).json(updateCategoryData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public deleteCategory = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const categoryId: string = req.params.id;
+            const deleteCategoryData: Categories =
+                await this.categoryService.deleteCategory(categoryId);
+
+            res.status(200).json(deleteCategoryData);
+        } catch (error) {
+            next(error);
+        }
+    };
+}
+
+export default CategoriesController;

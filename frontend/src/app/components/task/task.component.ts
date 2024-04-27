@@ -6,6 +6,8 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
+import { TaskService } from 'src/app/services/task/task.service';
+import { CategoryService } from 'src/app/services/category/category.service';
 
 @Component({
   selector: 'app-task',
@@ -13,11 +15,11 @@ import {
   styleUrls: ['./task.component.css'],
 })
 export class TaskComponent {
-  showTaskPopUp: boolean = false;
+  showTaskPopUp: string | null = null;
   isCreatingTask: boolean = false;
   taskBeingEdited: Task | null = null;
 
-  newCategoryName: String = '';
+  newCategoryName: string = '';
 
   tasks: Task[] = [];
   categories: Category[] = [];
@@ -26,78 +28,22 @@ export class TaskComponent {
   contextMenuX = 0;
   contextMenuY = 0;
 
-  constructor() {}
+  constructor(
+    private taskService: TaskService,
+    private categoryService: CategoryService
+  ) {}
 
   ngOnInit() {
+    this.taskService.taskUpdated$.subscribe(() => {
+      this.fetchCategories();
+    });
+
     this.fetchCategories();
-    this.fetchTasks();
   }
 
   fetchCategories() {
     // Get all categories
-
-    this.categories = [
-      {
-        id: '1',
-        name: 'Category 1',
-        task: [],
-        order: 1,
-        isEditing: false,
-      },
-      {
-        id: '2',
-        name: 'Category 2',
-        task: [],
-        order: 2,
-        isEditing: false,
-      },
-      {
-        id: '3',
-        name: 'Category 3',
-        task: [],
-        order: 3,
-        isEditing: false,
-      },
-    ];
-  }
-
-  fetchTasks(): void {
-    // get all tasks then I have to populate the tasks in the categories
-    const tasks = [
-      {
-        id: '1',
-        title: 'Task 1',
-        order: 1,
-        description: 'Description 1',
-        creation_date: '2021-01-01',
-        update_date: '2021-01-01',
-        due_date: '2021-01-01',
-        category: 'Category 1',
-        userID: 1,
-      },
-      {
-        id: '2',
-        title: 'Task 2',
-        order: 1,
-        description: 'Description 2',
-        creation_date: '2021-01-01',
-        update_date: '2021-01-01',
-        due_date: '2021-01-01',
-        category: 'Category 1',
-        userID: 1,
-      },
-    ];
-    this.populateTasksInCategories(tasks);
-  }
-
-  populateTasksInCategories(tasks: Task[]): void {
-    this.categories.forEach((category) => {
-      tasks.forEach((task) => {
-        if (task.category === category.name) {
-          category.task.push(task);
-        }
-      });
-    });
+    this.getCategories();
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
@@ -127,8 +73,30 @@ export class TaskComponent {
     }
   }
 
-  createTask() {
-    this.showTaskPopUp = true;
+  getTasks() {
+    this.taskService.getTasks().subscribe(
+      (res: any) => {
+        res.forEach((task: Task) => {
+          const category = this.categories.find(
+            (category) => category.id === task.category
+          );
+          if (category) {
+            // Ensure category.task is initialized as an array
+            if (!category.task) {
+              category.task = [];
+            }
+            category.task.push(task);
+          }
+        });
+      },
+      (err) => {
+        console.error('err: ', err);
+      }
+    );
+  }
+
+  createTask(category: Category) {
+    this.showTaskPopUp = category.id;
   }
 
   saveTask(task: Task, index: number): void {}
@@ -159,11 +127,35 @@ export class TaskComponent {
     }
   }
 
+  getCategories() {
+    this.categoryService.getCategories().subscribe(
+      (res: any) => {
+        console.log('res: ', res);
+        this.categories = res;
+        this.categories.sort((a, b) => a.order - b.order);
+        this.getTasks();
+      },
+      (err) => {
+        console.error('err: ', err);
+      }
+    );
+  }
+
   private updateCategoryOrders(): void {}
 
   private saveCategoryOrders(categories: Category[]): void {}
 
-  createCategory() {}
+  createCategory() {
+    this.categoryService.createCategory(this.newCategoryName).subscribe(
+      (res: any) => {
+        this.newCategoryName = '';
+        this.fetchCategories();
+      },
+      (err) => {
+        console.error('err: ', err);
+      }
+    );
+  }
 
   editCategory(category: Category) {
     category.isEditing = false;
@@ -188,7 +180,7 @@ export class TaskComponent {
   }
 
   closeModal() {
-    this.showTaskPopUp = false;
+    this.showTaskPopUp = null;
   }
 
   openEditDialog(task: Task) {

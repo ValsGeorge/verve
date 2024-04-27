@@ -1,0 +1,55 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, Subject, map } from 'rxjs';
+import { Category } from 'src/app/models/category.model';
+import { Task } from 'src/app/models/task.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TaskService {
+  constructor(private http: HttpClient) {}
+
+  backUrl = 'http://localhost:8000/tasks';
+
+  private taskUpdatedSubject = new Subject<void>();
+  taskUpdated$ = this.taskUpdatedSubject.asObservable();
+
+  getTasks() {
+    const url = `${this.backUrl}/`;
+
+    return this.http.get(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  createTask(task: Task, category: Category): Observable<any> {
+    const url = `${this.backUrl}/`;
+    console.log('task: ', task);
+    console.log('category: ', category);
+    // Convert due_date to a Date object if it's not null
+    const dueDate = task.due_date ? new Date(task.due_date) : null;
+
+    console.log('dueDate: ', dueDate);
+
+    const body = {
+      title: task.title,
+      description: task.description,
+      due_date: dueDate,
+      categoryID: category.id,
+    };
+
+    console.log('body: ', body);
+
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        this.taskUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
+}

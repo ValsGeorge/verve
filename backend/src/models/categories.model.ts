@@ -1,0 +1,60 @@
+import { model, Schema, Document } from "mongoose";
+import { Categories } from "@/interfaces/categories.interface";
+
+const categorySchema: Schema = new Schema({
+    name: {
+        type: String,
+        required: true,
+    },
+    created_at: {
+        type: Date,
+        required: true,
+    },
+    updated_at: {
+        type: Date,
+        required: true,
+    },
+    order: {
+        type: Number,
+        required: true,
+    },
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+    },
+    tasks: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Task",
+        },
+    ],
+    category: {
+        type: Schema.Types.ObjectId,
+        ref: "Category",
+    },
+});
+
+categorySchema.virtual("id").get(function (this: Document) {
+    return this._id.toHexString();
+});
+
+// Ensure virtual fields are serialised.
+categorySchema.set("toJSON", {
+    virtuals: true,
+    versionKey: false,
+    transform: function (doc: any, ret: any) {
+        delete ret._id;
+    },
+});
+
+categorySchema.pre<Categories & Document>("remove", async function (next) {
+    try {
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+const categoryModel = model<Categories & Document>("Category", categorySchema);
+
+export default categoryModel;

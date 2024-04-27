@@ -21,9 +21,9 @@ export class EditTaskDialogComponent {
     creation_date: '',
     update_date: '',
     due_date: '',
-    category: '',
     order: 0,
-    userID: 0,
+    user: '',
+    category: '',
   };
 
   @Output() modalClosed = new EventEmitter<void>();

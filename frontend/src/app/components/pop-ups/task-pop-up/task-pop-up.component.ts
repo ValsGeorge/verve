@@ -1,5 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Subject } from 'rxjs';
+import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
+import { TaskService } from 'src/app/services/task/task.service';
 
 @Component({
   selector: 'app-task-pop-up',
@@ -7,9 +10,8 @@ import { Task } from 'src/app/models/task.model';
   styleUrls: ['./task-pop-up.component.css'],
 })
 export class TaskPopUpComponent {
-  saveTask() {
-    console.log('save task');
-  }
+  constructor(private taskService: TaskService) {}
+
   @Input() visible: boolean = false;
 
   @Input() task: Task = {
@@ -19,15 +21,32 @@ export class TaskPopUpComponent {
     creation_date: '',
     update_date: '',
     due_date: '',
-    category: '',
     order: 0,
-    userID: 0,
+    user: '',
+    category: '',
+  };
+
+  @Input() category: Category = {
+    id: '',
+    name: '',
+    task: [],
+    order: 0,
+    isEditing: false,
   };
 
   @Output() modalClosed = new EventEmitter<void>();
 
+  // create a variable that updates the task.ts that a new task has been created
+
   showDialog() {
     this.visible = true;
+  }
+
+  saveTask() {
+    this.taskService
+      .createTask(this.task, this.category)
+      .subscribe((res) => {});
+    this.closeDialog();
   }
 
   closeDialog() {

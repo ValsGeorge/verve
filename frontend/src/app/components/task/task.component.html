@@ -38,11 +38,13 @@
 
                         </div>
                     </div>
-                    <button class="add-task-btn" (click)="createTask()">
+                    <button class="add-task-btn" (click)="createTask(category)">
                         <i class="fas fa-plus"></i> Add task
                     </button>
 
                 </div>
+                <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
+                    (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
             <div class="add-new-category">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
@@ -54,7 +56,6 @@
         </div>
     </div>
 
-    <app-task-pop-up [visible]="showTaskPopUp" (modalClosed)="closeModal()"></app-task-pop-up>
 
     <div *ngIf="contextMenuTask" class="context-menu" [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
         <div class="option" (click)="openEditDialog(contextMenuTask); closeContextMenu()">Edit</div>
