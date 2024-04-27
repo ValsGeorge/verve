@@ -52,4 +52,34 @@ export class TaskService {
       })
     );
   }
+
+  updateTask(task: Task): Observable<any> {
+    const url = `${this.backUrl}/${task.id}`;
+
+    const body = {
+      title: task.title,
+      description: task.description,
+      due_date: task.due_date,
+    };
+
+    return this.http.put(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        this.taskUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
+
+  deleteTask(task: Task): Observable<any> {
+    const url = `${this.backUrl}/${task.id}`;
+
+    return this.http.delete(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        this.taskUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
 }

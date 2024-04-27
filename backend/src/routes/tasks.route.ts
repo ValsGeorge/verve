@@ -31,6 +31,17 @@ class TasksRoute implements Routes {
             authMiddleware,
             this.tasksController.getTaskById
         );
+        this.router.put(
+            `${this.path}/:id`,
+            authMiddleware,
+            validationMiddleware(CreateTaskDto, "body", true),
+            this.tasksController.updateTask
+        );
+        this.router.delete(
+            `${this.path}/:id`,
+            authMiddleware,
+            this.tasksController.deleteTask
+        );
     }
 }
 

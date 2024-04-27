@@ -52,12 +52,9 @@ categorySchema.pre<Categories & Document>("remove", async function (next) {
     try {
         // Delete the entries from taskModel
         // Call the remove() method on each task
-        console.log("Removing tasks from category: ", this.id);
         const tasks = await taskModel.find({ category: this.id });
-        console.log("tasks: ", tasks);
 
         tasks.forEach(async (task) => {
-            console.log("task: ", task);
             await task.remove();
         });
 

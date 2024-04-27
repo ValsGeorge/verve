@@ -106,7 +106,16 @@ export class TaskComponent {
   private saveTaskOrders(tasks: Task[]): void {}
 
   deleteTask(task: Task) {
-    console.log('delete task');
+    this.taskService.deleteTask(task).subscribe(
+      (res: any) => {
+        this.fetchCategories();
+      },
+      (err: any) => {
+        console.error('err: ', err);
+      }
+    );
+
+    this.closeContextMenu();
   }
 
   dropCategory(event: CdkDragDrop<Category[]>): void {
