@@ -10,11 +10,11 @@ const taskSchema: Schema = new Schema({
         type: String,
         required: true,
     },
-    creation_date: {
+    created_at: {
         type: Date,
         required: true,
     },
-    update_date: {
+    updated_at: {
         type: Date,
         required: true,
     },

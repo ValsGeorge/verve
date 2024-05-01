@@ -77,6 +77,23 @@ class TasksController {
         }
     };
 
+    public updateTaskOrder = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        console.log("req.body: ", req.body);
+        try {
+            const tasksData: Task = req.body;
+            const updateTaskOrderData: Task[] =
+                await this.taskService.updateTaskOrder(tasksData);
+
+            res.status(200).json(updateTaskOrderData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     public deleteTask = async (
         req: Request,
         res: Response,

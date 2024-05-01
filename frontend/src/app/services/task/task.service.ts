@@ -82,4 +82,18 @@ export class TaskService {
       })
     );
   }
+
+  updateTaskOrder(task: Task): Observable<any> {
+    const url = `${this.backUrl}/update-order`;
+
+    const body = task;
+
+    return this.http.put(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        this.taskUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
 }

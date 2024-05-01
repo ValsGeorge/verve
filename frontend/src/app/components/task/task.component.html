@@ -20,10 +20,10 @@
 
                 </div>
                 <div class="example-container">
-                    <div cdkDropList [cdkDropListData]="category.task" class="example-list"
+                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list"
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
-                        <div class="example-box" *ngFor="let task of category.task; let i = index" cdkDrag
+                        <div class="example-box" *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
                             <div class="title">
                                 {{ task.title }}

@@ -18,8 +18,8 @@ export class TaskPopUpComponent {
     id: '',
     title: '',
     description: '',
-    creation_date: '',
-    update_date: '',
+    created_at: '',
+    updated_at: '',
     due_date: '',
     order: 0,
     user: '',
@@ -29,7 +29,7 @@ export class TaskPopUpComponent {
   @Input() category: Category = {
     id: '',
     name: '',
-    task: [],
+    tasks: [],
     order: 0,
     isEditing: false,
   };

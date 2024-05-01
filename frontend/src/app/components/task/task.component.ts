@@ -48,24 +48,27 @@ export class TaskComponent {
 
   drop(event: CdkDragDrop<Task[]>): void {
     if (event.previousContainer === event.container) {
+      const movedTask = event.container.data[event.previousIndex];
       moveItemInArray(
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrders();
+      this.updateTaskOrder(movedTask);
       this.saveTask(
         event.container.data[event.currentIndex],
         event.currentIndex
       );
     } else {
+      const movedTask = event.previousContainer.data[event.previousIndex];
+
       transferArrayItem(
         event.previousContainer.data,
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrders();
+      this.updateTaskOrder(movedTask);
       this.saveTask(
         event.container.data[event.currentIndex],
         event.currentIndex
@@ -82,10 +85,10 @@ export class TaskComponent {
           );
           if (category) {
             // Ensure category.task is initialized as an array
-            if (!category.task) {
-              category.task = [];
+            if (!category.tasks) {
+              category.tasks = [];
             }
-            category.task.push(task);
+            category.tasks.push(task);
           }
         });
       },
@@ -101,9 +104,18 @@ export class TaskComponent {
 
   saveTask(task: Task, index: number): void {}
 
-  private updateTaskOrders(): void {}
-
-  private saveTaskOrders(tasks: Task[]): void {}
+  private updateTaskOrder(task: Task): void {
+    console.log('task: ', task);
+    this.taskService.updateTaskOrder(task).subscribe(
+      (res: any) => {
+        console.log('ressss: ', res);
+        // this.fetchCategories();
+      },
+      (err: any) => {
+        console.error('err: ', err);
+      }
+    );
+  }
 
   deleteTask(task: Task) {
     this.taskService.deleteTask(task).subscribe(
@@ -116,6 +128,37 @@ export class TaskComponent {
     );
 
     this.closeContextMenu();
+  }
+
+  fetchAllTasks(): void {}
+
+  populateCategoryTasks(tasks: any[]): void {
+    // Remove all tasks from each category
+    this.categories.forEach((category) => (category.tasks = []));
+    // Iterate through tasks and add them to their respective categories and order them by positionID
+    tasks.forEach((task) => {
+      const categoryIndex = this.categories.findIndex(
+        (category) => category.name === task.category
+      );
+
+      if (categoryIndex !== -1) {
+        this.categories[categoryIndex].tasks.push({
+          id: task.id,
+          title: task.title,
+          description: task.description,
+          created_at: task.created_at,
+          updated_at: task.updated_at,
+          due_date: task.due_date,
+          category: task.category,
+          order: task.positionID,
+          user: task.user_id,
+        });
+      }
+    });
+    // Sort tasks by their order
+    this.categories.forEach((category) => {
+      category.tasks.sort((a, b) => a.order - b.order);
+    });
   }
 
   dropCategory(event: CdkDragDrop<Category[]>): void {
@@ -139,7 +182,6 @@ export class TaskComponent {
   getCategories() {
     this.categoryService.getCategories().subscribe(
       (res: any) => {
-        console.log('res: ', res);
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
         this.getTasks();
@@ -149,10 +191,6 @@ export class TaskComponent {
       }
     );
   }
-
-  private updateCategoryOrders(): void {}
-
-  private saveCategoryOrders(categories: Category[]): void {}
 
   createCategory() {
     this.categoryService.createCategory(this.newCategoryName).subscribe(
@@ -166,8 +204,27 @@ export class TaskComponent {
     );
   }
 
+  private updateCategoryOrders(): void {
+    // Update the order of categories
+    this.categories.forEach((category, index) => (category.order = index));
+    // Save the updated orders to the backend
+    this.saveCategoryOrders(this.categories);
+  }
+
+  private saveCategoryOrders(categories: Category[]): void {}
+
   editCategory(category: Category) {
     category.isEditing = false;
+
+    this.categoryService.updateCategory(category).subscribe(
+      (res: any) => {
+        console.log('ressss: ', res);
+        this.fetchCategories();
+      },
+      (err: any) => {
+        console.error('err: ', err);
+      }
+    );
   }
 
   deleteCategory(category: Category) {

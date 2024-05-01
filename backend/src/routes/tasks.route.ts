@@ -1,6 +1,6 @@
 import { Router } from "express";
 import TasksController from "@controllers/tasks.controller";
-import { CreateTaskDto } from "@dtos/tasks.dto";
+import { CreateTaskDto, UpdateTaskDto } from "@dtos/tasks.dto";
 import { Routes } from "@interfaces/routes.interface";
 import validationMiddleware from "@middlewares/validation.middleware";
 import authMiddleware from "@/middlewares/auth.middleware";
@@ -30,6 +30,12 @@ class TasksRoute implements Routes {
             `${this.path}/:id`,
             authMiddleware,
             this.tasksController.getTaskById
+        );
+        this.router.put(
+            `${this.path}/update-order`,
+            authMiddleware,
+            // validationMiddleware(UpdateTaskDto, "body", true),
+            this.tasksController.updateTaskOrder
         );
         this.router.put(
             `${this.path}/:id`,
