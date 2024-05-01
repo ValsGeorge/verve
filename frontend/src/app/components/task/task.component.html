@@ -25,13 +25,13 @@
                         <!-- Loop through tasks within the category -->
                         <div class="example-box" *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
-                            <div class="title">
+                            <div class="title text-xl">
                                 {{ task.title }}
                             </div>
                             <div class="due-date" *ngIf="task.due_date">
                                 <!-- add a timer icon -->
                                 <i class="far fa-clock"></i>
-                                {{ task.due_date }}
+                                {{ task.due_date | customDate }}
                             </div>
                             <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
                                 [task]="task"></app-edit-task-dialog>

@@ -20,7 +20,7 @@ const taskSchema: Schema = new Schema({
     },
     due_date: {
         type: Date,
-        required: true,
+        required: false,
     },
     order: {
         type: Number,

@@ -8,9 +8,9 @@ export class CreateTaskDto {
     @IsOptional()
     public description: string;
 
-    @IsDate()
+    @IsString()
     @IsOptional()
-    public due_date: Date;
+    public due_date: string;
 
     @IsString()
     public categoryID: string;

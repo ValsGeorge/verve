@@ -54,25 +54,18 @@ export class TaskComponent {
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrder(movedTask);
-      this.saveTask(
-        event.container.data[event.currentIndex],
-        event.currentIndex
-      );
+      this.updateTaskOrders();
+      this.saveTaskOrder(movedTask);
     } else {
       const movedTask = event.previousContainer.data[event.previousIndex];
-
       transferArrayItem(
         event.previousContainer.data,
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrder(movedTask);
-      this.saveTask(
-        event.container.data[event.currentIndex],
-        event.currentIndex
-      );
+      this.updateTaskOrders();
+      this.saveTaskOrder(movedTask);
     }
   }
 
@@ -83,6 +76,7 @@ export class TaskComponent {
           const category = this.categories.find(
             (category) => category.id === task.category
           );
+
           if (category) {
             // Ensure category.task is initialized as an array
             if (!category.tasks) {
@@ -90,6 +84,10 @@ export class TaskComponent {
             }
             category.tasks.push(task);
           }
+
+          this.categories.forEach((category) => {
+            category.tasks.sort((a, b) => a.order - b.order);
+          });
         });
       },
       (err) => {
@@ -102,18 +100,29 @@ export class TaskComponent {
     this.showTaskPopUp = category.id;
   }
 
-  saveTask(task: Task, index: number): void {}
+  private updateTaskOrders(): void {
+    // re-order the tasks in each category
+    this.categories.forEach((category) => {
+      console.log('category: ', category);
+      category.tasks.forEach((task, index) => {
+        task.order = index;
+      });
+    });
+  }
 
-  private updateTaskOrder(task: Task): void {
+  private saveTaskOrder(task: Task): void {
     console.log('task: ', task);
+    const categoryContainingTask = this.categories.find((category) =>
+      category.tasks.some((t) => t === task)
+    );
+
+    if (categoryContainingTask) {
+      task.category = categoryContainingTask.id;
+    }
+    console.log('categoryContainingTask: ', categoryContainingTask);
     this.taskService.updateTaskOrder(task).subscribe(
-      (res: any) => {
-        console.log('ressss: ', res);
-        // this.fetchCategories();
-      },
-      (err: any) => {
-        console.error('err: ', err);
-      }
+      (res: any) => {},
+      (err: any) => {}
     );
   }
 

@@ -20,6 +20,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { EditTaskDialogComponent } from './components/pop-ups/edit-task-dialog/edit-task-dialog.component';
 import { ClickStopPropagationDirective } from './directives/click-stop-propagation.directive';
+import { DatePipe } from '@angular/common';
+import { CustomDatePipe } from './models/customDate.datepipe';
 
 @NgModule({
   declarations: [
@@ -34,6 +36,7 @@ import { ClickStopPropagationDirective } from './directives/click-stop-propagati
     TaskPopUpComponent,
     EditTaskDialogComponent,
     ClickStopPropagationDirective,
+    CustomDatePipe,
   ],
   imports: [
     BrowserModule,
@@ -46,7 +49,7 @@ import { ClickStopPropagationDirective } from './directives/click-stop-propagati
     DialogModule,
     ButtonModule,
   ],
-  providers: [],
+  providers: [DatePipe],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

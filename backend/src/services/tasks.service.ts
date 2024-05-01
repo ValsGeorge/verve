@@ -42,20 +42,18 @@ class TaskService {
             await new categoryService().findCategoryById(taskData.categoryID);
         if (!category) throw new HttpException(409, "Category not found");
 
-        const order =
-            (await this.tasks.find({ category: category }).count()) + 1;
+        const order = await this.tasks.find({ category: category }).count();
 
         const creationValues = {
             title: taskData.title,
             description: taskData.description || "a",
             created_at: new Date(),
             updated_at: new Date(),
-            due_date: taskData.due_date || new Date(),
+            due_date: taskData.due_date ? new Date(taskData.due_date) : null,
             category: category,
             order: order,
             user: user,
         };
-
         const createTaskData: Task = await this.tasks.create({
             ...creationValues,
         });
@@ -79,16 +77,98 @@ class TaskService {
         return updateTaskById;
     }
 
+    /**
+     * Here I should verify the new order and category, with the old one.
+     * If the category is the same, I have to update the order of this task, and if the new order is greater than the old one, this means that the task is going down, so I have to update the order of all the tasks that are between the old order and the new one to -1.
+     * If the new order is less than the old one, this means that the task is going up, so I have to update the order of all the tasks that are between the new order and the old one to +1.
+     * If the category is different, I have to update the order of all the tasks from the old category to -1 and update the order of all the tasks from the new category to +1.
+     */
+
     public async updateTaskOrder(task: Task): Promise<Task[]> {
         if (isEmpty(task)) throw new HttpException(400, "Task data is empty");
 
-        // Here I should verify the new order and category, with the old one
-        // if the category is the same, I have to update the order of this task
-        // and if the new order is greater than the old one, this means that the task is going down, so I have to update the order of all the tasks that are between the old order and the new one to -1
-        // if the new order is less than the old one, this means that the task is going up, so I have to update the order of all the tasks that are between the new order and the old one to +1
-        // if the category is different, I have to update the order of all the tasks from the old category to -1 and update the order of all the tasks from the new category to +1
+        const taskInDB: Task = await this.tasks.findById(task.id);
 
-        console.log("task: ", task);
+        if (!taskInDB) throw new HttpException(409, "Task not found");
+
+        const category = await new categoryService().findCategoryById(
+            task.category.toString()
+        );
+
+        if (!category) throw new HttpException(409, "Category not found");
+
+        if (taskInDB.category.toString() === task.category.toString()) {
+            if (taskInDB.order < task.order) {
+                // update the order of all the tasks that are between the old order and the new one to -1
+                const tasksToUpdateOrder = await this.tasks.find({
+                    category: task.category,
+                    order: { $gt: taskInDB.order, $lte: task.order },
+                });
+
+                tasksToUpdateOrder.forEach(async (taskToUpdateOrder) => {
+                    await this.tasks.findByIdAndUpdate(taskToUpdateOrder.id, {
+                        order: taskToUpdateOrder.order - 1,
+                    });
+                });
+            } else if (taskInDB.order > task.order) {
+                // update the order of all the tasks that are between the new order and the old one to +1
+                const tasksToUpdateOrder = await this.tasks.find({
+                    category: task.category,
+                    order: { $gte: task.order, $lt: taskInDB.order },
+                });
+
+                tasksToUpdateOrder.forEach(async (taskToUpdateOrder) => {
+                    await this.tasks.findByIdAndUpdate(taskToUpdateOrder.id, {
+                        order: taskToUpdateOrder.order + 1,
+                    });
+                });
+            }
+
+            // update the order of the task
+            await this.tasks.findByIdAndUpdate(task.id, {
+                order: task.order,
+            });
+        } else {
+            // update the order of all the tasks from the old category to -1
+            const tasksToUpdateOrderOldCategory = await this.tasks.find({
+                category: taskInDB.category,
+                order: { $gt: taskInDB.order },
+            });
+
+            tasksToUpdateOrderOldCategory.forEach(
+                async (taskToUpdateOrderOldCategory) => {
+                    await this.tasks.findByIdAndUpdate(
+                        taskToUpdateOrderOldCategory.id,
+                        {
+                            order: taskToUpdateOrderOldCategory.order - 1,
+                        }
+                    );
+                }
+            );
+
+            // update the order of all the tasks from the new category to +1
+            const tasksToUpdateOrderNewCategory = await this.tasks.find({
+                category: task.category,
+                order: { $gte: task.order },
+            });
+
+            tasksToUpdateOrderNewCategory.forEach(
+                async (taskToUpdateOrderNewCategory) => {
+                    await this.tasks.findByIdAndUpdate(
+                        taskToUpdateOrderNewCategory.id,
+                        {
+                            order: taskToUpdateOrderNewCategory.order + 1,
+                        }
+                    );
+                }
+            );
+
+            // update the order and category of the task
+            await this.tasks.findByIdAndUpdate(task.id, {
+                order: task.order,
+                category: task.category,
+            });
+        }
 
         const tasks: Task[] = [];
         return tasks;

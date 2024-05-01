@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, Subject, map } from 'rxjs';
@@ -28,21 +29,13 @@ export class TaskService {
 
   createTask(task: Task, category: Category): Observable<any> {
     const url = `${this.backUrl}/`;
-    console.log('task: ', task);
-    console.log('category: ', category);
-    // Convert due_date to a Date object if it's not null
-    const dueDate = task.due_date ? new Date(task.due_date) : null;
-
-    console.log('dueDate: ', dueDate);
 
     const body = {
       title: task.title,
       description: task.description,
-      due_date: dueDate,
+      due_date: task.due_date,
       categoryID: category.id,
     };
-
-    console.log('body: ', body);
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
@@ -86,12 +79,22 @@ export class TaskService {
   updateTaskOrder(task: Task): Observable<any> {
     const url = `${this.backUrl}/update-order`;
 
-    const body = task;
+    const body = {
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      created_at: task.created_at,
+      updated_at: task.updated_at,
+      due_date: task.due_date,
+      category: task.category,
+      order: task.order,
+      user: task.user,
+    };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
         console.log('res: ', res);
-        this.taskUpdatedSubject.next();
+        // this.taskUpdatedSubject.next();
         return res;
       })
     );
