@@ -79,6 +79,18 @@ class CategoryService {
         return updateCategoryById;
     }
 
+    public async updateCategoriesOrders(
+        categories: Categories[]
+    ): Promise<Categories[]> {
+        categories.forEach(async (category: Categories) => {
+            await this.categories.findByIdAndUpdate(category.id, {
+                order: category.order,
+            });
+        });
+
+        return categories;
+    }
+
     public async deleteCategory(categoryId: string): Promise<Categories> {
         const findCategory: Categories = await this.categories.findOne({
             _id: categoryId,

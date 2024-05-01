@@ -31,6 +31,11 @@ class CategoriesRoute implements Routes {
             authMiddleware,
             this.categoriesController.getCategoryById
         );
+        this.router.post(
+            `${this.path}/update-order`,
+            authMiddleware,
+            this.categoriesController.updateCategoryOrders
+        );
         this.router.put(
             `${this.path}/:id`,
             authMiddleware,

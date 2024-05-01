@@ -37,6 +37,14 @@ export class CategoryService {
     return this.http.put(url, body, { withCredentials: true });
   }
 
+  updateCategoryOrders(categories: Category[]) {
+    const url = `${this.backUrl}/update-order`;
+
+    const body = categories;
+
+    return this.http.post(url, body, { withCredentials: true });
+  }
+
   deleteCategory(category: Category) {
     const url = `${this.backUrl}/${category.id}/`;
 

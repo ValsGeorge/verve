@@ -79,6 +79,24 @@ class CategoriesController {
         }
     };
 
+    public updateCategoryOrders = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const categoriesData: Categories[] = req.body;
+            const updateCategoriesOrdersData: Categories[] =
+                await this.categoryService.updateCategoriesOrders(
+                    categoriesData
+                );
+
+            res.status(200).json(updateCategoriesOrdersData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     public deleteCategory = async (
         req: Request,
         res: Response,

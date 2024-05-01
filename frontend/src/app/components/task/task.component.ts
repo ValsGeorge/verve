@@ -103,7 +103,6 @@ export class TaskComponent {
   private updateTaskOrders(): void {
     // re-order the tasks in each category
     this.categories.forEach((category) => {
-      console.log('category: ', category);
       category.tasks.forEach((task, index) => {
         task.order = index;
       });
@@ -111,7 +110,6 @@ export class TaskComponent {
   }
 
   private saveTaskOrder(task: Task): void {
-    console.log('task: ', task);
     const categoryContainingTask = this.categories.find((category) =>
       category.tasks.some((t) => t === task)
     );
@@ -119,11 +117,7 @@ export class TaskComponent {
     if (categoryContainingTask) {
       task.category = categoryContainingTask.id;
     }
-    console.log('categoryContainingTask: ', categoryContainingTask);
-    this.taskService.updateTaskOrder(task).subscribe(
-      (res: any) => {},
-      (err: any) => {}
-    );
+    this.taskService.updateTaskOrder(task).subscribe();
   }
 
   deleteTask(task: Task) {
@@ -177,7 +171,6 @@ export class TaskComponent {
       this.updateCategoryOrders();
     } else {
       // If a category was moved from one list to another
-      const movedCategory = event.previousContainer.data[event.previousIndex];
       transferArrayItem(
         event.previousContainer.data,
         event.container.data,
@@ -220,7 +213,9 @@ export class TaskComponent {
     this.saveCategoryOrders(this.categories);
   }
 
-  private saveCategoryOrders(categories: Category[]): void {}
+  private saveCategoryOrders(categories: Category[]): void {
+    this.categoryService.updateCategoryOrders(categories).subscribe();
+  }
 
   editCategory(category: Category) {
     category.isEditing = false;
