@@ -1,0 +1,21 @@
+<div class="flex flex-col items-center justify-center h-[50vh]">
+    <p class="text-3xl text-white">
+        {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
+        seconds.toString().padStart(2, '0') }}
+    </p>
+    <div class="flex flex-row space-x-4">
+        <button class="bg-accent-2 text-white px-3 py-2 rounded-lg border-2 border-secondary"
+            (click)="startTimer()">Play</button>
+        <button class="bg-accent-2 text-white px-3 py-2 rounded-lg border-2 border-secondary"
+            (click)="pauseTimer()">Pause</button>
+        <button class="bg-accent-2 text-white px-3 py-2 rounded-lg border-2 border-secondary"
+            (click)="resetTimer()">Reset</button>
+        <button class="bg-accent-2 text-white px-3 py-2 rounded-lg border-2 border-secondary"
+            (click)="openTimerSettings()">
+            <i class="fas fa-cog"></i>
+        </button>
+    </div>
+</div>
+
+
+<app-timer-settings [visible]="showTimerSettings" (modalClosed)="closeTimerSettings()"></app-timer-settings>

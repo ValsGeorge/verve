@@ -1,0 +1,56 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Subject, map } from 'rxjs';
+import { Session } from 'src/app/models/session.model';
+import { Timer } from 'src/app/models/timer.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TimerService {
+  baseUrl = 'http://localhost:8000/timers';
+
+  constructor(private http: HttpClient) {}
+
+  getTimer() {
+    const url = `${this.baseUrl}/`;
+
+    return this.http.get(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  createTimer(timer: Timer) {
+    const url = `${this.baseUrl}/`;
+
+    const body = {
+      work_hours: timer.work_hours,
+      work_minutes: timer.work_minutes,
+      work_seconds: timer.work_seconds,
+      break_hours: timer.break_hours,
+      break_minutes: timer.break_minutes,
+      break_seconds: timer.break_seconds,
+    };
+
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  updateTimer(data: Timer) {
+    const url = `${this.baseUrl}/`;
+
+    return this.http.put(url, data, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+}

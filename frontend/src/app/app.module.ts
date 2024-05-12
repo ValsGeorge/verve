@@ -22,6 +22,8 @@ import { EditTaskDialogComponent } from './components/pop-ups/edit-task-dialog/e
 import { ClickStopPropagationDirective } from './directives/click-stop-propagation.directive';
 import { DatePipe } from '@angular/common';
 import { CustomDatePipe } from './models/customDate.datepipe';
+import { TimerSettingsComponent } from './components/pop-ups/timer-settings/timer-settings.component';
+import { TimerComponent } from './components/timer/timer.component';
 
 @NgModule({
   declarations: [
@@ -37,6 +39,8 @@ import { CustomDatePipe } from './models/customDate.datepipe';
     EditTaskDialogComponent,
     ClickStopPropagationDirective,
     CustomDatePipe,
+    TimerSettingsComponent,
+    TimerComponent,
   ],
   imports: [
     BrowserModule,

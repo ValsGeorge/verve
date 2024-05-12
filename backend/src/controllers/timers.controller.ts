@@ -1,0 +1,92 @@
+import { NextFunction, Response } from "express";
+import { Request } from "@/interfaces/req.interface";
+import { CreateTimerDto } from "@/dtos/timers.dto";
+import { Timer } from "@/interfaces/timers.interface";
+import timerService from "@/services/timers.service";
+
+class TimersController {
+    public timerService = new timerService();
+
+    public getTimer = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const findTimerData: Timer = await this.timerService.findAllTimer(
+                req.user.id
+            );
+            res.status(200).json(findTimerData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public getTimerById = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const timerId: string = req.params.id;
+            const findOneTimerData: Timer =
+                await this.timerService.findTimerById(timerId);
+            res.status(200).json(findOneTimerData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public createTimer = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const timerData: CreateTimerDto = req.body;
+            const createTimerData: Timer = await this.timerService.createTimer(
+                timerData,
+                req.user.id
+            );
+            res.status(201).json(createTimerData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public updateTimer = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const timerId: string = req.params.id;
+            const timerData: Timer = req.body;
+            const updateTimerData: Timer = await this.timerService.updateTimer(
+                timerId,
+                timerData
+            );
+            res.status(200).json(updateTimerData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public deleteTimer = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const timerId: string = req.params.id;
+            const deleteTimerData: Timer = await this.timerService.deleteTimer(
+                timerId
+            );
+            res.status(200).json(deleteTimerData);
+        } catch (error) {
+            next(error);
+        }
+    };
+}
+
+export default TimersController;

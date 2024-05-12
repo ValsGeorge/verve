@@ -4,6 +4,8 @@ import UsersRoute from "@routes/users.route";
 import validateEnv from "@utils/validateEnv";
 import TaskRoute from "@routes/tasks.route";
 import CategoriesRoute from "@/routes/categories.route";
+import TimersRoute from "./routes/timers.route";
+import SessionsRoute from "./routes/sessions.route";
 
 async function bootstrap() {
     validateEnv();
@@ -12,6 +14,8 @@ async function bootstrap() {
         new AuthRoute(),
         new TaskRoute(),
         new CategoriesRoute(),
+        new TimersRoute(),
+        new SessionsRoute(),
     ];
     const app = new App();
     await app.initialize(routes);

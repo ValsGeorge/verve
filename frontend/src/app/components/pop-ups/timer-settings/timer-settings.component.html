@@ -1,0 +1,68 @@
+<div class="card flex justify-content-center">
+    <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
+        [style]="{ width: '70vw', height: '50vw'}" [resizable]="false">
+        <ng-template pTemplate="headless">
+            <div
+                class="flex justify-center items-center bg-opacity-50 bg-secondary-accent backdrop-filter backdrop-blur-lg shadow-lg h-full w-full rounded-lg text-text">
+
+                <div class="absolute top-0 right-0 mt-2 mr-2 cursor-pointer text-3xl z-10" (click)="closeDialog()">
+                    <span
+                        class="bg-red-500 w-[30px] h-[30px] flex justify-center items-center rounded-md">&times;</span>
+                </div>
+
+                <div class="max-w-md p-8 relative w-full h-full flex flex-col justify-center items-center">
+                    <div class="flex flex-col align-top w-full">
+                        <div class="flex justify-center mb-4">
+                            <h1 class="text-2xl font-bold">Timer Settings</h1>
+                        </div>
+                        <div class="mb-4">
+                            <label for="work-time" class="block py-2">Work Time:</label>
+                            <div class="flex flex-row">
+                                <input type="number" id="hours-work-time" name="hours-work-time"
+                                    [(ngModel)]="timer.work_hours"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0" max="60"
+                                    placeholder="00">
+                                <p class="p-1">:</p>
+                                <input type="number" id="minutes-work-time" name="minutes-work-time"
+                                    [(ngModel)]="timer.work_minutes"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0" max="60"
+                                    placeholder="25">
+                                <p class="p-1">:</p>
+                                <input type="number" id="seconds-work-time" name="seconds-work-time"
+                                    [(ngModel)]="timer.work_seconds"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="1" max="60"
+                                    placeholder="00">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="break-time" class="block py-2">Break Time:</label>
+                            <div class="flex flex-row">
+                                <input type="number" id="hours-break-time" name="hours-break-time"
+                                    [(ngModel)]="timer.break_hours"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0" max="60"
+                                    placeholder="00">
+                                <p class="p-1">:</p>
+                                <input type="number" id="minutes-break-time" name="minutes-break-time"
+                                    [(ngModel)]="timer.break_minutes"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0" max="60"
+                                    placeholder="05">
+                                <p class="p-1">:</p>
+                                <input type="number" id="seconds-break-time" name="seconds-break-time"
+                                    [(ngModel)]="timer.break_seconds"
+                                    class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="1" max="60"
+                                    placeholder="00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end w-full absolute bottom-0 mb-4">
+                        <button class="bg-accent text-text py-2 px-4 rounded-md" (click)="save()">Save</button>
+                        <button class="bg-primary text-text py-2 px-4 rounded-md ml-2"
+                            (click)="closeDialog()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+
+    </p-dialog>
+</div>
