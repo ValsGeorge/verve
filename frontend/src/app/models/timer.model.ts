@@ -7,4 +7,5 @@ export interface Timer {
   break_minutes: number;
   break_seconds: number;
   user: string;
+  auto_restart: boolean;
 }

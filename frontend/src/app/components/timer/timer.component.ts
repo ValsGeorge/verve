@@ -22,6 +22,7 @@ export class TimerComponent implements OnInit {
     break_minutes: 0,
     break_seconds: 0,
     user: '',
+    auto_restart: false,
   };
 
   sessionData: Session = {
@@ -48,6 +49,10 @@ export class TimerComponent implements OnInit {
 
   ngOnInit(): void {
     this.getTimer();
+
+    this.timerService.timerUpdated$.subscribe(() => {
+      this.getTimer();
+    });
   }
 
   getTimer() {
@@ -70,6 +75,14 @@ export class TimerComponent implements OnInit {
   startTimer(): void {
     if (!this.isTimerRunning) {
       this.isTimerRunning = true;
+      this.sessionData = {
+        session_type: '',
+        session_start: new Date(),
+        session_end: new Date(),
+        session_hours: 0,
+        session_minutes: 0,
+        session_seconds: 0,
+      };
 
       this.sessionData.session_type = this.isWorkInterval ? 'Work' : 'Break';
 
@@ -135,7 +148,8 @@ export class TimerComponent implements OnInit {
         this.minutes = this.timer.break_minutes;
         this.seconds = this.timer.break_seconds;
       }
-      this.startTimer(); // Start the timer again for the next interval
+
+      this.startTimer();
     } else {
       if (this.hours > 0 && this.minutes === 0 && this.seconds === 0) {
         this.hours--;

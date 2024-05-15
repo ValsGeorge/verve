@@ -18,4 +18,5 @@
 </div>
 
 
-<app-timer-settings [visible]="showTimerSettings" (modalClosed)="closeTimerSettings()"></app-timer-settings>
+<app-timer-settings [visible]="showTimerSettings" [timer]="timer"
+    (modalClosed)="closeTimerSettings()"></app-timer-settings>

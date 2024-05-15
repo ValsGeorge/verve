@@ -30,6 +30,10 @@ const timerSchema: Schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+    auto_restart: {
+        type: Boolean,
+        required: true,
+    },
 });
 
 timerSchema.virtual("id").get(function (this: Document) {

@@ -12,12 +12,14 @@ export class TimerService {
 
   constructor(private http: HttpClient) {}
 
+  timerUpdatedSubject = new Subject<void>();
+  timerUpdated$ = this.timerUpdatedSubject.asObservable();
+
   getTimer() {
     const url = `${this.baseUrl}/`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );
@@ -33,22 +35,22 @@ export class TimerService {
       break_hours: timer.break_hours,
       break_minutes: timer.break_minutes,
       break_seconds: timer.break_seconds,
+      auto_restart: timer.auto_restart,
     };
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );
   }
 
   updateTimer(data: Timer) {
-    const url = `${this.baseUrl}/`;
+    const url = `${this.baseUrl}/${data.id}`;
 
     return this.http.put(url, data, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
+        this.timerUpdatedSubject.next();
         return res;
       })
     );

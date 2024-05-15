@@ -12,9 +12,7 @@ export class TimerSettingsComponent {
 
   @Input() visible: boolean = false;
 
-  @Output() modalClosed = new EventEmitter<void>();
-
-  timer: Timer = {
+  @Input() timer: Timer = {
     id: '',
     work_hours: 0,
     work_minutes: 0,
@@ -23,16 +21,13 @@ export class TimerSettingsComponent {
     break_minutes: 0,
     break_seconds: 0,
     user: '',
+    auto_restart: false,
   };
 
-  showDialog() {
-    this.visible = true;
-  }
+  @Output() modalClosed = new EventEmitter<void>();
 
   save() {
-    // this.timerService.updateTimer(this.timer).subscribe((res) => {});
     this.timerService.updateTimer(this.timer).subscribe((res) => {});
-
     this.closeDialog();
   }
 

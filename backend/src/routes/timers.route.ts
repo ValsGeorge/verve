@@ -1,6 +1,6 @@
 import { Router } from "express";
 import TimersController from "@controllers/timers.controller";
-import { CreateTimerDto } from "@dtos/timers.dto";
+import { CreateTimerDto, UpdateTimerDto } from "@dtos/timers.dto";
 import { Routes } from "@interfaces/routes.interface";
 import validationMiddleware from "@middlewares/validation.middleware";
 import authMiddleware from "@/middlewares/auth.middleware";
@@ -34,7 +34,7 @@ class TimersRoute implements Routes {
         this.router.put(
             `${this.path}/:id`,
             authMiddleware,
-            validationMiddleware(CreateTimerDto, "body", true),
+            validationMiddleware(UpdateTimerDto, "body", true),
             this.timersController.updateTimer
         );
         this.router.delete(
