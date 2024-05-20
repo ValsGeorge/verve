@@ -1,0 +1,50 @@
+<div class="flex flex-row bg-primary h-screen body">
+
+    <div class="panel flex flex-col items-end bg-secondary h-full w-1/5 p-5 pt-16 text-left border-r-2 border-black">
+        <div class="text-text-faded text-lg">
+            <div class="font-normal pt-1 -ml-1" *ngFor="let option of options">
+                <button
+                    class="w-full text-left hover:bg-hover rounded p-1 {{ option === selectedOption && 'bg-hover text-text font-semibold' }}"
+                    (click)="selectOption(option)">
+                    {{option}}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col items-center justify-center bg-secondary h-full w-full p-4">
+        <ng-container *ngIf="selectedOption === 'Account'">
+            <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
+                <div class="flex flex-col items-center">
+
+                    <div class="flex flex-col w-full px-2 py-4">
+                        <img [src]="user.profilePicture" alt="user" class="w-16 h-16 rounded-full" />
+                    </div>
+
+                    <div class="flex flex-col w-full px-2 py-4">
+                        <label for="username" class="text-text-faded">Username</label>
+                        <input type="text" formControlName="username" class="rounded p-1 w-full"
+                            [placeholder]="user.username" autocomplete="username" />
+                    </div>
+                    <div class="flex flex-col w-full px-2 py-4">
+                        <label for="email" class="text-text-faded">Email</label>
+                        <input type="email" formControlName="email" class="rounded p-1 w-full"
+                            [placeholder]="user.email" autocomplete="email" />
+                    </div>
+                    <div class="flex flex-col w-full px-2 py-4">
+                        <label for="password" class="text-text-faded">New Password</label>
+                        <input type="password" formControlName="password" class="rounded p-1 w-full"
+                            autocomplete="new-password" />
+                    </div>
+                    <div class="flex flex-col w-full px-2 py-4">
+                        <label for="confirmPassword" class="text-text-faded">Confirm New Password</label>
+                        <input type="password" formControlName="confirmPassword" class="rounded p-1 w-full"
+                            autocomplete="new-password" />
+                    </div>
+                    <button type="submit" class="rounded bg-primary text-text p-1 w-3/4 mt-2">Update</button>
+                </div>
+            </form>
+        </ng-container>
+    </div>
+
+</div>

@@ -74,17 +74,17 @@ export class AuthService {
   }
 
   getUser(): Observable<any> {
-    // const url = `${this.userUrl}/details`;
-    // return this.httpClient.get(url, { withCredentials: true }).pipe(
-    //     tap((response: any) => {
-    //         this.user$ = response;
-    //         return response;
-    //     }),
-    //     catchError((error) => {
-    //         return throwError(() => error);
-    //     })
-    // );
-    return this.user$;
+    const url = `${this.userUrl}/details`;
+    return this.httpClient.get(url, { withCredentials: true }).pipe(
+      tap((response: any) => {
+        this.user$ = response;
+        return response;
+      }),
+      catchError((error) => {
+        return throwError(() => error);
+      })
+    );
+    // return this.user$;
   }
 
   getUserName(userId: string): Observable<any> {
@@ -93,6 +93,7 @@ export class AuthService {
     return this.httpClient.get(url, { withCredentials: true });
   }
   getProfilePictureUrl(userId: string): string {
+    console.log('getProfilePictureUrl', userId);
     return `${this.userUrl}/uploads/${userId}`;
   }
   getUserId(): string {

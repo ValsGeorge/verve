@@ -1,32 +1,51 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { User } from 'src/app/models/user.model';
+import { AuthService } from 'src/app/services/auth/auth.service';
 
 @Component({
-    selector: 'app-navbar',
-    templateUrl: './navbar.component.html',
-    styleUrls: ['./navbar.component.css'],
+  selector: 'app-navbar',
+  templateUrl: './navbar.component.html',
+  styleUrls: ['./navbar.component.css'],
 })
 export class NavbarComponent {
-    isSidePanelOpen = false;
+  isSidePanelOpen = false;
 
-    toggleSidePanel() {
-        this.isSidePanelOpen = !this.isSidePanelOpen;
+  toggleSidePanel() {
+    this.isSidePanelOpen = !this.isSidePanelOpen;
+  }
+
+  @ViewChild('sidePanel') sidePanel: ElementRef | undefined;
+
+  @HostListener('document:click', ['$event'])
+  closeSidePanel(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (this.sidePanel) {
+      const isInside = this.sidePanel.nativeElement.contains(target);
+
+      if (this.isSidePanelOpen && !isInside && !target.closest('#menuToggle')) {
+        this.isSidePanelOpen = false;
+      }
     }
+  }
 
-    @ViewChild('sidePanel') sidePanel: ElementRef | undefined;
+  user: User = {
+    id: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profilePicture: '',
+  };
 
-    @HostListener('document:click', ['$event'])
-    closeSidePanel(event: Event): void {
-        const target = event.target as HTMLElement;
-        if (this.sidePanel) {
-            const isInside = this.sidePanel.nativeElement.contains(target);
+  constructor(private authService: AuthService) {}
 
-            if (
-                this.isSidePanelOpen &&
-                !isInside &&
-                !target.closest('#menuToggle')
-            ) {
-                this.isSidePanelOpen = false;
-            }
-        }
-    }
+  ngOnInit(): void {
+    this.getUser();
+  }
+
+  getUser() {
+    this.authService.getUser().subscribe((user) => {
+      this.user = user;
+    });
+  }
 }

@@ -24,6 +24,7 @@ import { DatePipe } from '@angular/common';
 import { CustomDatePipe } from './models/customDate.datepipe';
 import { TimerSettingsComponent } from './components/pop-ups/timer-settings/timer-settings.component';
 import { TimerComponent } from './components/timer/timer.component';
+import { ProfileComponent } from './components/profile/profile.component';
 
 @NgModule({
   declarations: [
@@ -41,6 +42,7 @@ import { TimerComponent } from './components/timer/timer.component';
     CustomDatePipe,
     TimerSettingsComponent,
     TimerComponent,
+    ProfileComponent,
   ],
   imports: [
     BrowserModule,
