@@ -1,5 +1,5 @@
-import { hash } from "bcrypt";
-import { CreateUserDto } from "@dtos/users.dto";
+import { compare, hash } from "bcrypt";
+import { CreateUserDto, UpdateUserDto } from "@dtos/users.dto";
 import { HttpException } from "@exceptions/HttpException";
 import { User } from "@interfaces/users.interface";
 import userModel from "@models/users.model";
@@ -49,8 +49,9 @@ class UserService {
 
     public async updateUser(
         userId: string,
-        userData: CreateUserDto
+        userData: UpdateUserDto
     ): Promise<User> {
+        console.log("userData: ", userData);
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
 
@@ -65,9 +66,33 @@ class UserService {
                 );
         }
 
-        if (userData.password) {
+        if (
+            userData.currentPassword &&
+            userData.password &&
+            userData.confirmPassword
+        ) {
+            const existingUser: User = await this.users.findOne({
+                _id: userId,
+            });
+            const isMatch = await compare(
+                userData.currentPassword,
+                existingUser.password
+            );
+            if (!isMatch) {
+                throw new HttpException(400, "Old password is incorrect");
+            }
+
+            if (userData.password !== userData.confirmPassword) {
+                throw new HttpException(
+                    400,
+                    "New password and confirm new password do not match"
+                );
+            }
+
             const hashedPassword = await hash(userData.password, 10);
-            userData = { ...userData, password: hashedPassword };
+            userData.password = hashedPassword;
+        } else {
+            delete userData.password;
         }
 
         const updateUserById: User = await this.users.findOne({
@@ -75,7 +100,7 @@ class UserService {
         });
         if (!updateUserById) throw new HttpException(409, "User doesn't exist");
 
-        await this.users.update(userData, { id: userId });
+        await this.users.updateOne({ _id: userId }, { $set: userData });
 
         return updateUserById;
     }
@@ -90,6 +115,24 @@ class UserService {
         await (findUser as any).remove();
 
         return findUser;
+    }
+
+    public async updateUserProfilePicture(
+        userId: string,
+        profilePicture: string
+    ): Promise<User> {
+        if (isEmpty(userId)) throw new HttpException(400, "UserId is empty");
+
+        const updateUserById: User = await this.users.findOne({
+            _id: userId,
+        });
+        if (!updateUserById) throw new HttpException(409, "User doesn't exist");
+
+        updateUserById.profilePicture = profilePicture;
+
+        await this.users.updateOne({ _id: userId }, { $set: updateUserById });
+
+        return updateUserById;
     }
 }
 

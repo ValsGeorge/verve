@@ -4,6 +4,8 @@ import { CreateUserDto } from "@dtos/users.dto";
 import { Routes } from "@interfaces/routes.interface";
 import validationMiddleware from "@middlewares/validation.middleware";
 import authMiddleware from "@/middlewares/auth.middleware";
+import multer from "multer";
+import path from "path";
 class UsersRoute implements Routes {
     public path = "/user";
     public router = Router();
@@ -43,8 +45,17 @@ class UsersRoute implements Routes {
 
         this.router.put(
             `${this.path}/:id`,
-            validationMiddleware(CreateUserDto, "body", true),
+            // validationMiddleware(CreateUserDto, "body", true),
             this.usersController.updateUser
+        );
+
+        this.router.post(
+            `${this.path}/uploads/:id`,
+            this.router.post(
+                `${this.path}/uploads/:id`,
+                this.usersController.upload.single("profilePicture"),
+                this.usersController.uploadProfilePicture
+            )
         );
 
         this.router.delete(`${this.path}/:id`, this.usersController.deleteUser);

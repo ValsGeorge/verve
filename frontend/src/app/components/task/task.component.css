@@ -1,31 +1,5 @@
 .body {
-  min-height: 100vh;
-  background: #222;
   overflow: hidden;
-}
-
-.body::before {
-  content: "";
-  position: absolute;
-  width: 120px;
-  height: 120px;
-  background-color: #f0d32f;
-  left: 15%;
-  top: 20%;
-  filter: blur(150px);
-  pointer-events: none;
-}
-
-.body::after {
-  content: "";
-  position: absolute;
-  width: 120px;
-  height: 120px;
-  background-color: #cd2272;
-  left: 80%;
-  top: 80%;
-  filter: blur(150px);
-  pointer-events: none;
 }
 
 :host .mat-form-field {

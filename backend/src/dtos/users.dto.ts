@@ -1,4 +1,4 @@
-import { IsEmail, IsString } from "class-validator";
+import { IsEmail, IsOptional, IsString } from "class-validator";
 
 export class CreateUserDto {
     @IsString()
@@ -26,4 +26,33 @@ export class LoginUserDto {
 
     @IsString()
     public password: string;
+}
+
+export class UpdateUserDto {
+    @IsString()
+    public id: string;
+
+    @IsString()
+    @IsOptional()
+    public username: string;
+
+    @IsEmail()
+    @IsOptional()
+    public email: string;
+
+    @IsString()
+    @IsOptional()
+    public profilePicture: string;
+
+    @IsString()
+    @IsOptional()
+    public currentPassword: string;
+
+    @IsString()
+    @IsOptional()
+    public password: string;
+
+    @IsString()
+    @IsOptional()
+    public confirmPassword: string;
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Form, FormBuilder, FormGroup } from '@angular/forms';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
@@ -14,6 +14,7 @@ export class ProfileComponent implements OnInit {
       id: '',
       username: '',
       email: '',
+      currentPassword: '',
       password: '',
       confirmPassword: '',
       profilePicture: '',
@@ -31,10 +32,6 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    this.selectOption(this.options[0]);
-  }
-
   user: User = {
     id: '',
     username: '',
@@ -45,10 +42,16 @@ export class ProfileComponent implements OnInit {
   };
 
   accountForm: FormGroup;
-
   options: string[] = ['Account', 'Statistics', 'Option 3'];
-
   selectedOption: string = this.options[0];
+  hovered: boolean = false;
+  selectedFile: File | null = null;
+  previewImage: string | ArrayBuffer | null = null;
+  @ViewChild('fileInput') fileInput!: ElementRef;
+
+  ngOnInit(): void {
+    this.selectOption(this.options[0]);
+  }
 
   getUser() {
     this.authService.getUser().subscribe((user) => {
@@ -62,13 +65,63 @@ export class ProfileComponent implements OnInit {
   }
 
   updateAccount() {
-    // Update account
+    const updatedUser: any = {};
+    const formValue = this.accountForm.value;
+
+    for (const key in formValue) {
+      if (formValue[key] && formValue[key] !== this.user[key as keyof User]) {
+        updatedUser[key] = formValue[key];
+      }
+      updatedUser['id'] = this.user.id;
+    }
+
+    // if the user selected a new profile picture, update it
+    if (this.selectedFile) {
+      this.saveProfilePicture();
+    }
+
+    this.authService.updateUser(updatedUser).subscribe((response) => {
+      console.log('User updated');
+    });
   }
 
   getProfilePicture() {
     this.user.profilePicture = this.authService.getProfilePictureUrl(
       this.user.id
     );
-    console.log('this.user.profilePicture: ', this.user.profilePicture);
+  }
+
+  onFileSelected(event: any) {
+    const fileInput = event.target as HTMLInputElement;
+    const file = fileInput.files?.[0];
+    if (file) {
+      this.selectedFile = file;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.previewImage = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  saveProfilePicture() {
+    if (this.selectedFile) {
+      const formData = new FormData();
+      formData.append('profilePicture', this.selectedFile);
+
+      this.authService
+        .uploadProfilePicture(this.user.id, this.selectedFile)
+        .subscribe((response) => {
+          console.log('Profile picture updated', response);
+          this.getProfilePicture();
+          this.selectedFile = null;
+          this.previewImage = null;
+        });
+    }
+  }
+
+  uploadImage() {
+    this.fileInput.nativeElement.click();
   }
 }

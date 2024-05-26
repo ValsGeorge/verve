@@ -1,6 +1,6 @@
 import { NextFunction, Response } from "express";
 import { Request } from "@/interfaces/req.interface";
-import { CreateUserDto } from "@dtos/users.dto";
+import { CreateUserDto, UpdateUserDto } from "@dtos/users.dto";
 import { User } from "@interfaces/users.interface";
 import userService from "@services/users.service";
 import multer from "multer";
@@ -82,6 +82,7 @@ class UsersController {
             const userId: string = req.params.id;
 
             const findUser = await this.userService.findUserById(userId);
+
             let profilePicturePath = "";
             if (!findUser.profilePicture || findUser.profilePicture === "") {
                 profilePicturePath = path.join(
@@ -134,13 +135,33 @@ class UsersController {
     ) => {
         try {
             const userId: string = req.params.id;
-            const userData: CreateUserDto = req.body;
+            const userData: UpdateUserDto = req.body;
+
             const updateUserData: User = await this.userService.updateUser(
                 userId,
                 userData
             );
 
-            res.status(200).json({ data: updateUserData, message: "updated" });
+            res.status(200).json(updateUserData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public uploadProfilePicture = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const userId: string = req.params.id;
+            const profilePicture = req.file.filename;
+            const updateUserData =
+                await this.userService.updateUserProfilePicture(
+                    userId,
+                    profilePicture
+                );
+            res.status(200).json({ fileName: profilePicture });
         } catch (error) {
             next(error);
         }

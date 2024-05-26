@@ -93,11 +93,23 @@ export class AuthService {
     return this.httpClient.get(url, { withCredentials: true });
   }
   getProfilePictureUrl(userId: string): string {
-    console.log('getProfilePictureUrl', userId);
     return `${this.userUrl}/uploads/${userId}`;
   }
   getUserId(): string {
     const user = this.userSubject.value;
     return user.id ? user.id : '';
+  }
+
+  updateUser(updatedUser: User): Observable<any> {
+    const url = `${this.userUrl}/${updatedUser.id}`;
+    return this.httpClient.put(url, updatedUser, { withCredentials: true });
+  }
+
+  uploadProfilePicture(userID: string, file: File): Observable<any> {
+    console.log('userID: ', userID);
+    const url = `${this.userUrl}/uploads/${userID}`;
+    const formData = new FormData();
+    formData.append('profilePicture', file);
+    return this.httpClient.post(url, formData, { withCredentials: true });
   }
 }
