@@ -51,7 +51,6 @@ class UserService {
         userId: string,
         userData: UpdateUserDto
     ): Promise<User> {
-        console.log("userData: ", userData);
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
 
@@ -63,6 +62,17 @@ class UserService {
                 throw new HttpException(
                     409,
                     `This email ${userData.email} already exists`
+                );
+        }
+
+        if (userData.username) {
+            const findUser: User = await this.users.findOne({
+                username: userData.username,
+            });
+            if (findUser && findUser.id != userId)
+                throw new HttpException(
+                    409,
+                    `This username ${userData.username} already exists`
                 );
         }
 

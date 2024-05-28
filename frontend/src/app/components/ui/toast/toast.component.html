@@ -1,0 +1,20 @@
+<div class="toast-container fixed top-0 right-0 m-8 flex flex-col space-y-4">
+    <div *ngFor="let toast of toastService.toasts$ | async" [@toastTrigger]="toast.showsToast ? 'open' : 'close'"
+        [ngClass]="{
+           'border-green-500': toast.state === 'success-toast',
+           'border-orange-500': toast.state === 'warning-toast',
+           'border-red-500': toast.state === 'error-toast',
+           'border-blue-500': toast.state === 'info-toast'
+         }"
+        class="toast-item relative inline-flex min-h-[70px] max-h-[100px] flex-col justify-between border-l-4 p-4 rounded text-sm bg-opacity-50 bg-secondary-accent backdrop-filter backdrop-blur-lg shadow-lg text-text">
+
+        <div class="flex justify-between items-center w-full">
+            <strong class="toast-title text-base">{{ toast.title }}</strong>
+            <button class="close-btn text-lg leading-none" (click)="dismiss(toast)">X</button>
+        </div>
+
+        <div class="toast-message mt-2 max-w-xs">
+            {{ toast.message }}
+        </div>
+    </div>
+</div>

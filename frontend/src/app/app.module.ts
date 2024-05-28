@@ -25,7 +25,8 @@ import { CustomDatePipe } from './models/customDate.datepipe';
 import { TimerSettingsComponent } from './components/pop-ups/timer-settings/timer-settings.component';
 import { TimerComponent } from './components/timer/timer.component';
 import { ProfileComponent } from './components/profile/profile.component';
-
+import { ToastComponent } from './components/ui/toast/toast.component';
+import { ToastService } from './services/toast/toast.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -43,6 +44,7 @@ import { ProfileComponent } from './components/profile/profile.component';
     TimerSettingsComponent,
     TimerComponent,
     ProfileComponent,
+    ToastComponent,
   ],
   imports: [
     BrowserModule,
@@ -55,7 +57,7 @@ import { ProfileComponent } from './components/profile/profile.component';
     DialogModule,
     ButtonModule,
   ],
-  providers: [DatePipe],
+  providers: [DatePipe, ToastService],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

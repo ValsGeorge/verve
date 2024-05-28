@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Form, FormBuilder, FormGroup } from '@angular/forms';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-profile',
@@ -9,7 +10,11 @@ import { AuthService } from 'src/app/services/auth/auth.service';
   styleUrls: ['./profile.component.css'],
 })
 export class ProfileComponent implements OnInit {
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private toastService: ToastService
+  ) {
     this.accountForm = this.fb.group({
       id: '',
       username: '',
@@ -80,9 +85,19 @@ export class ProfileComponent implements OnInit {
       this.saveProfilePicture();
     }
 
-    this.authService.updateUser(updatedUser).subscribe((response) => {
-      console.log('User updated');
-    });
+    this.authService.updateUser(updatedUser).subscribe(
+      (response) => {
+        console.log(response);
+      },
+      (error) => {
+        console.error(error);
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          error.error.message
+        );
+      }
+    );
   }
 
   getProfilePicture() {

@@ -102,7 +102,16 @@ export class AuthService {
 
   updateUser(updatedUser: User): Observable<any> {
     const url = `${this.userUrl}/${updatedUser.id}`;
-    return this.httpClient.put(url, updatedUser, { withCredentials: true });
+    return this.httpClient
+      .put(url, updatedUser, { withCredentials: true })
+      .pipe(
+        tap((response: any) => {
+          return response;
+        }),
+        catchError((error: any) => {
+          return throwError(() => error);
+        })
+      );
   }
 
   uploadProfilePicture(userID: string, file: File): Observable<any> {
