@@ -32,7 +32,7 @@ export class ToastService {
       message: toastMessage,
       showsToast: true,
       timeout: duration,
-      remainingTime: 0,
+      remainingTime: duration,
     };
     this.toastsSubject.next([...this.toasts, newToast]);
 

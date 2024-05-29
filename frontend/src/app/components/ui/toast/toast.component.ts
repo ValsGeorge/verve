@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   animate,
   state,
@@ -9,7 +9,7 @@ import {
 import { Toast } from 'src/app/models/toast.model';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { timer, Subscription } from 'rxjs';
-import { switchMap, takeWhile, tap } from 'rxjs/operators';
+import { takeWhile, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-toast',
@@ -32,7 +32,7 @@ import { switchMap, takeWhile, tap } from 'rxjs/operators';
     ]),
   ],
 })
-export class ToastComponent implements OnInit {
+export class ToastComponent implements OnInit, OnDestroy {
   intervalSubscriptions: { [key: string]: Subscription } = {};
 
   constructor(public toastService: ToastService) {}
@@ -48,14 +48,28 @@ export class ToastComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    Object.keys(this.intervalSubscriptions).forEach((key) => {
+      if (this.intervalSubscriptions[key]) {
+        this.intervalSubscriptions[key].unsubscribe();
+      }
+    });
+  }
+
   startProgress(toast: Toast): void {
+    const startTime = Date.now();
+    const originalTimeout = toast.timeout;
+
     const interval$ = timer(0, 100).pipe(
-      takeWhile(() => toast.remainingTime > 0 && !toast.paused),
+      takeWhile(() => toast.remainingTime > 0),
       tap(() => {
-        toast.remainingTime -= 100;
-        toast.progress = this.calculateProgress(toast, toast.timeout);
-        if (toast.remainingTime <= 0) {
-          this.dismiss(toast);
+        if (!toast.paused) {
+          const elapsed = Date.now() - startTime;
+          toast.remainingTime = originalTimeout - elapsed;
+          toast.progress = this.calculateProgress(toast, originalTimeout);
+          if (toast.remainingTime <= 0) {
+            this.dismiss(toast);
+          }
         }
       })
     );
