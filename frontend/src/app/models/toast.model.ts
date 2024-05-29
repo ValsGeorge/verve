@@ -6,4 +6,6 @@ export interface Toast {
   showsToast: boolean;
   timeout?: any;
   progress?: number;
+  paused?: boolean;
+  remainingTime: number;
 }

@@ -8,6 +8,8 @@ import {
 } from '@angular/animations';
 import { Toast } from 'src/app/models/toast.model';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { timer, Subscription } from 'rxjs';
+import { switchMap, takeWhile, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-toast',
@@ -31,35 +33,55 @@ import { ToastService } from 'src/app/services/toast/toast.service';
   ],
 })
 export class ToastComponent implements OnInit {
-  isHovered = false; // Flag to track if any toast is hovered over
+  intervalSubscriptions: { [key: string]: Subscription } = {};
 
   constructor(public toastService: ToastService) {}
 
   ngOnInit(): void {
-    this.toastService.toasts$.subscribe(() => {
-      for (const toast of this.toastService.toasts) {
-        this.startProgress(toast);
-      }
+    this.toastService.toasts$.subscribe((toasts) => {
+      toasts.forEach((toast) => {
+        if (!toast.paused && !this.intervalSubscriptions[toast.id]) {
+          toast.remainingTime = toast.timeout;
+          this.startProgress(toast);
+        }
+      });
     });
   }
 
   startProgress(toast: Toast): void {
-    const intervalId = setInterval(() => {
-      toast.timeout -= 100;
-      if (toast.timeout <= 100) {
-        clearInterval(intervalId);
-        toast.timeout = 0;
-        this.dismiss(toast);
-      }
-    }, 100);
+    const interval$ = timer(0, 100).pipe(
+      takeWhile(() => toast.remainingTime > 0 && !toast.paused),
+      tap(() => {
+        toast.remainingTime -= 100;
+        toast.progress = this.calculateProgress(toast, toast.timeout);
+        if (toast.remainingTime <= 0) {
+          this.dismiss(toast);
+        }
+      })
+    );
+
+    this.intervalSubscriptions[toast.id] = interval$.subscribe();
   }
 
-  calculateProgress(toast: Toast): number {
-    if (!toast.timeout) return 0;
-    return (toast.timeout / 5000) * 100;
+  calculateProgress(toast: Toast, originalTimeout: number): number {
+    if (!toast.remainingTime) return 0;
+    return (toast.remainingTime / originalTimeout) * 100;
   }
 
-  dismiss(toast: any): void {
+  dismiss(toast: Toast): void {
     this.toastService.dismissToast(toast);
+    if (this.intervalSubscriptions[toast.id]) {
+      this.intervalSubscriptions[toast.id].unsubscribe();
+      delete this.intervalSubscriptions[toast.id];
+    }
+  }
+
+  pauseTimer(toast: Toast): void {
+    toast.paused = true;
+  }
+
+  resumeTimer(toast: Toast): void {
+    toast.paused = false;
+    this.startProgress(toast); // Restart the timer with the remaining time
   }
 }

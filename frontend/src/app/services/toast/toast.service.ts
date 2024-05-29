@@ -32,6 +32,7 @@ export class ToastService {
       message: toastMessage,
       showsToast: true,
       timeout: duration,
+      remainingTime: 0,
     };
     this.toastsSubject.next([...this.toasts, newToast]);
 
@@ -42,6 +43,7 @@ export class ToastService {
   }
 
   dismissToast(toast: Toast): void {
+    console.log('DismissToast Big function\n');
     toast.showsToast = false;
     clearInterval(this.toastTimeoutIntervals.get(toast.id)); // Clear interval associated with this toast
     this.toastTimeoutIntervals.delete(toast.id); // Remove interval id from map
