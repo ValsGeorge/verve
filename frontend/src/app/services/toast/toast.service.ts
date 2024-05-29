@@ -1,20 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-
-export const TOAST_STATE = {
-  success: 'success-toast',
-  warning: 'warning-toast',
-  error: 'danger-toast',
-  info: 'info-toast',
-};
-
-interface Toast {
-  id: number;
-  title: string;
-  message: string;
-  state: string;
-  showsToast: boolean;
-}
+import { BehaviorSubject, Subject } from 'rxjs';
+import { Toast } from 'src/app/models/toast.model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +9,8 @@ export class ToastService {
   private toastsSubject = new BehaviorSubject<Toast[]>([]);
   toasts$ = this.toastsSubject.asObservable();
   private toastCounter = 0;
+
+  private toastTimeoutIntervals: Map<number, any> = new Map<number, any>(); // Map to store toast timeout intervals
 
   constructor() {}
 
@@ -43,15 +31,21 @@ export class ToastService {
       title: toastTitle,
       message: toastMessage,
       showsToast: true,
+      timeout: duration,
     };
     this.toastsSubject.next([...this.toasts, newToast]);
-    setTimeout(() => {
-      this.dismissToast(newToast);
-    }, duration);
+
+    // Dismiss toast after duration
+    // setTimeout(() => {
+    //   this.dismissToast(newToast);
+    // }, duration);
   }
 
   dismissToast(toast: Toast): void {
     toast.showsToast = false;
+    clearInterval(this.toastTimeoutIntervals.get(toast.id)); // Clear interval associated with this toast
+    this.toastTimeoutIntervals.delete(toast.id); // Remove interval id from map
+
     // Update the state to animate out the toast
     this.toastsSubject.next([...this.toasts]);
     // Remove the toast after animation
