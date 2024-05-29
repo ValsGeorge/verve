@@ -15,7 +15,7 @@
         <div class="toast-message mt-2 max-w-xs">
             {{ toast.message }}
         </div>
-        <div class="progress-bar-container h-[4px] w-full rounded-sm" *ngIf="toast.remainingTime>0">
+        <div class="progress-bar-container h-[4px] w-full rounded-sm" *ngIf="toast.remainingTime > 0">
             <div [ngClass]="{
                 'bg-green-500': toast.state === 'success-toast',
                 'bg-orange-500': toast.state === 'warning-toast',

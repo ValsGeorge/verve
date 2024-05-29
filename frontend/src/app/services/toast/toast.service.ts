@@ -35,15 +35,9 @@ export class ToastService {
       remainingTime: duration,
     };
     this.toastsSubject.next([...this.toasts, newToast]);
-
-    // Dismiss toast after duration
-    // setTimeout(() => {
-    //   this.dismissToast(newToast);
-    // }, duration);
   }
 
   dismissToast(toast: Toast): void {
-    console.log('DismissToast Big function\n');
     toast.showsToast = false;
     clearInterval(this.toastTimeoutIntervals.get(toast.id)); // Clear interval associated with this toast
     this.toastTimeoutIntervals.delete(toast.id); // Remove interval id from map

@@ -57,7 +57,7 @@ export class ToastComponent implements OnInit, OnDestroy {
   }
 
   startProgress(toast: Toast): void {
-    const startTime = Date.now();
+    let startTime = Date.now();
     const originalTimeout = toast.timeout;
 
     const interval$ = timer(0, 100).pipe(
@@ -70,6 +70,9 @@ export class ToastComponent implements OnInit, OnDestroy {
           if (toast.remainingTime <= 0) {
             this.dismiss(toast);
           }
+        }
+        if (toast.paused) {
+          startTime = Date.now() - (originalTimeout - toast.remainingTime);
         }
       })
     );
@@ -96,6 +99,5 @@ export class ToastComponent implements OnInit, OnDestroy {
 
   resumeTimer(toast: Toast): void {
     toast.paused = false;
-    this.startProgress(toast); // Restart the timer with the remaining time
   }
 }
