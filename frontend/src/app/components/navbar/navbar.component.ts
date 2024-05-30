@@ -41,6 +41,9 @@ export class NavbarComponent {
 
   ngOnInit(): void {
     this.getUser();
+    this.authService.user$.subscribe((user) => {
+      this.user = user;
+    });
   }
 
   getUser() {

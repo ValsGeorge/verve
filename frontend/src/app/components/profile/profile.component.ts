@@ -87,10 +87,16 @@ export class ProfileComponent implements OnInit {
 
     this.authService.updateUser(updatedUser).subscribe(
       (response) => {
-        console.log(response);
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Account updated successfully'
+        );
+        this.authService.getUser().subscribe((user) => {
+          this.user = user;
+        });
       },
       (error) => {
-        console.error(error);
         this.toastService.showToast(
           'error-toast',
           'Error',
@@ -98,6 +104,8 @@ export class ProfileComponent implements OnInit {
         );
       }
     );
+
+    this.accountForm.reset();
   }
 
   getProfilePicture() {
@@ -128,7 +136,6 @@ export class ProfileComponent implements OnInit {
       this.authService
         .uploadProfilePicture(this.user.id, this.selectedFile)
         .subscribe((response) => {
-          console.log('Profile picture updated', response);
           this.getProfilePicture();
           this.selectedFile = null;
           this.previewImage = null;

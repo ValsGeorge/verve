@@ -112,7 +112,13 @@ class UserService {
 
         await this.users.updateOne({ _id: userId }, { $set: userData });
 
-        return updateUserById;
+        const updatedUser: User = await this.users
+            .findOne({
+                _id: userId,
+            })
+            .select("-password");
+
+        return updatedUser;
     }
 
     public async deleteUser(userId: string): Promise<User> {

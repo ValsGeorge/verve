@@ -78,6 +78,7 @@ export class AuthService {
     return this.httpClient.get(url, { withCredentials: true }).pipe(
       tap((response: any) => {
         this.user$ = response;
+        response.profilePicture = this.getProfilePictureUrl(response.id);
         return response;
       }),
       catchError((error) => {
@@ -106,6 +107,7 @@ export class AuthService {
       .put(url, updatedUser, { withCredentials: true })
       .pipe(
         tap((response: any) => {
+          this.userSubject.next(response);
           return response;
         }),
         catchError((error: any) => {
