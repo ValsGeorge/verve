@@ -17,49 +17,58 @@
         </div>
 
         <div class="panel flex flex-col items-start h-full justify-center w-4/5 p-4 pl-8">
-            <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
-                <div class="flex flex-col items-center container mx-auto">
-                    <div class="relative flex flex-col px-2 py-4" (mouseenter)="hovered = true"
-                        (mouseleave)="hovered = false">
-                        <img [src]="previewImage || user.profilePicture" alt="user" class="w-20 h-20 rounded-full" />
-                        <div *ngIf="hovered" (click)="uploadImage()" appClickStopPropagation
-                            class="absolute flex flex-col bg-black opacity-50 items-center text-center justify-center text-xs h-20 w-20 rounded-full">
-                            <div class="text-white">
-                                <div>Change Icon</div>
+            <ng-container *ngIf="selectedOption === 'Account'">
+                <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
+                    <div class="flex flex-col items-center container mx-auto">
+                        <div class="relative flex flex-col px-2 py-4" (mouseenter)="hovered = true"
+                            (mouseleave)="hovered = false">
+                            <img [src]="previewImage || user.profilePicture" alt="user"
+                                class="w-20 h-20 rounded-full" />
+                            <div *ngIf="hovered" (click)="uploadImage()" appClickStopPropagation
+                                class="absolute flex flex-col bg-black opacity-50 items-center text-center justify-center text-xs h-20 w-20 rounded-full">
+                                <div class="text-white">
+                                    <div>Change Icon</div>
+                                </div>
+                                <input type="file" accept=".png, .jpg" (change)="onFileSelected($event)"
+                                    style="display: none;" #fileInput />
                             </div>
-                            <input type="file" accept=".png, .jpg" (change)="onFileSelected($event)"
-                                style="display: none;" #fileInput />
+                        </div>
+                        <div class="flex flex-col px-2 py-4">
+                            <label for="username" class="text-text-faded">Username</label>
+                            <input type="text" formControlName="username" class="rounded p-1 w-full"
+                                [placeholder]="user.username" autocomplete="username" />
+                        </div>
+
+                        <div class="flex flex-col w-full px-2 py-4">
+                            <label for="email" class="text-text-faded">Email</label>
+                            <input type="email" formControlName="email" class="rounded p-1 w-full"
+                                [placeholder]="user.email" autocomplete="email" />
+                        </div>
+
+                        <div class="flex flex-col w-full px-2 py-4">
+                            <label for="password" class="text-text-faded">Current Password</label>
+                            <input type="password" formControlName="currentPassword" class="rounded p-1 w-full"
+                                autocomplete="current-password" />
+                        </div>
+                        <div class="flex flex-col w-full px-2 py-4">
+                            <label for="password" class="text-text-faded">New Password</label>
+                            <input type="password" formControlName="password" class="rounded p-1 w-full"
+                                autocomplete="new-password" />
+                        </div>
+                        <div class="flex flex-col w-full px-2 py-4">
+                            <label for="confirmPassword" class="text-text-faded">Confirm New Password</label>
+                            <input type="password" formControlName="confirmPassword" class="rounded p-1 w-full"
+                                autocomplete="new-password" />
                         </div>
                     </div>
-                    <div class="flex flex-col px-2 py-4">
-                        <label for="username" class="text-text-faded">Username</label>
-                        <input type="text" formControlName="username" class="rounded p-1 w-full"
-                            [placeholder]="user.username" autocomplete="username" />
-                    </div>
+                </form>
+            </ng-container>
 
-                    <div class="flex flex-col w-full px-2 py-4">
-                        <label for="email" class="text-text-faded">Email</label>
-                        <input type="email" formControlName="email" class="rounded p-1 w-full"
-                            [placeholder]="user.email" autocomplete="email" />
-                    </div>
+            <ng-container *ngIf="selectedOption === 'Statistics'">
+                <div class="flex flex-col items-center container mx-auto">
 
-                    <div class="flex flex-col w-full px-2 py-4">
-                        <label for="password" class="text-text-faded">Current Password</label>
-                        <input type="password" formControlName="currentPassword" class="rounded p-1 w-full"
-                            autocomplete="current-password" />
-                    </div>
-                    <div class="flex flex-col w-full px-2 py-4">
-                        <label for="password" class="text-text-faded">New Password</label>
-                        <input type="password" formControlName="password" class="rounded p-1 w-full"
-                            autocomplete="new-password" />
-                    </div>
-                    <div class="flex flex-col w-full px-2 py-4">
-                        <label for="confirmPassword" class="text-text-faded">Confirm New Password</label>
-                        <input type="password" formControlName="confirmPassword" class="rounded p-1 w-full"
-                            autocomplete="new-password" />
-                    </div>
                 </div>
-            </form>
+            </ng-container>
         </div>
     </div>
     <div [@slideInOut]="isFormEdited ? 'in' : 'out'"
