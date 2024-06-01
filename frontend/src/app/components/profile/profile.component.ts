@@ -1,15 +1,73 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { Form, FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import {
+  animate,
+  state,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css'],
+  animations: [
+    trigger('slideInOut', [
+      state(
+        'in',
+        style({
+          transform: 'translateY(0)',
+          opacity: 1,
+        })
+      ),
+      state(
+        'out',
+        style({
+          transform: 'translateY(100%)',
+          opacity: 0,
+        })
+      ),
+      transition('in => out', [animate('0.5s ease-in')]),
+      transition('out => in', [animate('0.5s ease-out')]),
+    ]),
+  ],
 })
 export class ProfileComponent implements OnInit {
+  user: User = {
+    id: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profilePicture: '',
+  };
+
+  originalUser: User = {
+    id: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profilePicture: '',
+  };
+  accountForm: FormGroup;
+  options: string[] = ['Account', 'Statistics', 'Option 3'];
+  selectedOption: string = this.options[0];
+  subOptions: string[] = ['Profile Picture and Username', 'Email', 'Password'];
+  selectedSubOption: string = this.subOptions[0];
+  hovered: boolean = false;
+  selectedFile: File | null = null;
+  previewImage: string | ArrayBuffer | null = null;
+  showSavePopup: boolean = false;
+
+  @ViewChild('fileInput') fileInput!: ElementRef;
+
+  isFormEdited: boolean = false;
+
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
@@ -37,25 +95,39 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  user: User = {
-    id: '',
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    profilePicture: '',
-  };
-
-  accountForm: FormGroup;
-  options: string[] = ['Account', 'Statistics', 'Option 3'];
-  selectedOption: string = this.options[0];
-  hovered: boolean = false;
-  selectedFile: File | null = null;
-  previewImage: string | ArrayBuffer | null = null;
-  @ViewChild('fileInput') fileInput!: ElementRef;
-
   ngOnInit(): void {
     this.selectOption(this.options[0]);
+    this.accountForm.statusChanges.subscribe((status) => {
+      this.showSavePopup = this.accountForm.dirty;
+    });
+
+    if (this.user) {
+      this.originalUser = { ...this.user };
+
+      this.accountForm.patchValue({
+        id: this.user.id,
+        username: this.user.username,
+        email: this.user.email,
+        password: this.user.password,
+        confirmPassword: this.user.confirmPassword,
+        profilePicture: this.user.profilePicture,
+      });
+    }
+
+    this.accountForm.valueChanges.subscribe((value) => {
+      const isUsernameSame = value.username === this.originalUser.username;
+      const isEmailSame = value.email === this.originalUser.email;
+      const isOldPasswordChanged =
+        value.currentPassword !== this.originalUser.password;
+      const isPasswordChanged = value.password !== this.originalUser.password;
+      const isConfirmPasswordChanged =
+        value.confirmPassword !== this.originalUser.confirmPassword;
+
+      this.isFormEdited =
+        !isUsernameSame ||
+        !isEmailSame ||
+        (isOldPasswordChanged && isPasswordChanged && isConfirmPasswordChanged);
+    });
   }
 
   getUser() {
@@ -67,6 +139,22 @@ export class ProfileComponent implements OnInit {
 
   selectOption(option: string) {
     this.selectedOption = option;
+    if (option === 'Account') {
+      this.selectedSubOption = this.subOptions[0];
+    }
+  }
+
+  selectSubOption(subOption: string) {
+    this.selectedSubOption = subOption;
+  }
+
+  resetForm() {
+    this.accountForm.reset();
+    this.selectedFile = null;
+    this.previewImage = null;
+    this.showSavePopup = false;
+
+    this.isFormEdited = false;
   }
 
   updateAccount() {
@@ -95,6 +183,8 @@ export class ProfileComponent implements OnInit {
         this.authService.getUser().subscribe((user) => {
           this.user = user;
         });
+        this.originalUser = { ...this.user };
+        this.isFormEdited = false;
       },
       (error) => {
         this.toastService.showToast(
@@ -106,6 +196,7 @@ export class ProfileComponent implements OnInit {
     );
 
     this.accountForm.reset();
+    this.showSavePopup = false;
   }
 
   getProfilePicture() {
@@ -125,6 +216,7 @@ export class ProfileComponent implements OnInit {
         this.previewImage = reader.result;
       };
       reader.readAsDataURL(file);
+      this.isFormEdited = true;
     }
   }
 
