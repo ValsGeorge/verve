@@ -12,6 +12,7 @@ export class SessionService {
   constructor(private http: HttpClient) {}
 
   sessionData: Session = {
+    id: '',
     session_type: '',
     session_start: new Date(),
     session_end: new Date(),
@@ -22,7 +23,7 @@ export class SessionService {
 
   saveSession(data: Session) {
     const url = `${this.baseUrl}/`;
-    console.log('data: ', data);
+    // console.log('data: ', data);
 
     const body = {
       session_type: data.session_type,
@@ -34,10 +35,19 @@ export class SessionService {
     };
 
     console.log('body: ', body);
-
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
         console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  getSessions() {
+    const url = `${this.baseUrl}/user`;
+
+    return this.http.get(url, { withCredentials: true }).pipe(
+      map((res: any) => {
         return res;
       })
     );

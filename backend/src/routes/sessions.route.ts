@@ -27,6 +27,11 @@ class SessionsRoute implements Routes {
             this.sessionsController.createSession
         );
         this.router.get(
+            `${this.path}/user`,
+            authMiddleware,
+            this.sessionsController.getSessionsByUserId
+        );
+        this.router.get(
             `${this.path}/:id`,
             authMiddleware,
             this.sessionsController.getSessionById

@@ -38,6 +38,23 @@ class SessionsController {
         }
     };
 
+    public getSessionsByUserId = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const userId: string = req.user.id;
+            console.log("userId", userId);
+            const findAllSessionsData: Session[] =
+                await this.sessionService.findSessionsByUserId(userId);
+
+            res.status(200).json(findAllSessionsData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     public createSession = async (
         req: Request,
         res: Response,

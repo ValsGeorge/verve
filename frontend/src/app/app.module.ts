@@ -27,6 +27,7 @@ import { TimerComponent } from './components/timer/timer.component';
 import { ProfileComponent } from './components/profile/profile.component';
 import { ToastComponent } from './components/ui/toast/toast.component';
 import { ToastService } from './services/toast/toast.service';
+import { ChartModule } from 'primeng/chart';
 @NgModule({
   declarations: [
     AppComponent,
@@ -56,6 +57,7 @@ import { ToastService } from './services/toast/toast.service';
     FormsModule,
     DialogModule,
     ButtonModule,
+    ChartModule,
   ],
   providers: [DatePipe, ToastService],
   bootstrap: [AppComponent],

@@ -26,6 +26,7 @@ export class TimerComponent implements OnInit {
   };
 
   sessionData: Session = {
+    id: '',
     session_type: '',
     session_start: new Date(),
     session_end: new Date(),
@@ -76,6 +77,7 @@ export class TimerComponent implements OnInit {
     if (!this.isTimerRunning) {
       this.isTimerRunning = true;
       this.sessionData = {
+        id: '',
         session_type: '',
         session_start: new Date(),
         session_end: new Date(),
@@ -107,6 +109,7 @@ export class TimerComponent implements OnInit {
     this.sessionData.session_end = new Date();
     this.saveSession(this.sessionData);
     this.sessionData = {
+      id: '',
       session_type: '',
       session_start: new Date(),
       session_end: new Date(),

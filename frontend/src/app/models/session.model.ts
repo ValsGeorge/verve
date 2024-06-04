@@ -1,4 +1,5 @@
 export interface Session {
+  id: string;
   session_type: string;
   session_start: Date;
   session_end: Date;

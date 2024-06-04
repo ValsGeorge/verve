@@ -24,6 +24,17 @@ class SessionService {
         return findSession;
     }
 
+    public async findSessionsByUserId(userId: string): Promise<Session[]> {
+        if (isEmpty(userId)) throw new HttpException(400, "UserId is empty");
+
+        const findSessions: Session[] = await this.sessions.find({
+            user: userId,
+        });
+        if (!findSessions) throw new HttpException(409, "Sessions not found");
+
+        return findSessions;
+    }
+
     public async createSession(
         sessionData: CreateSessionDto,
         userId: string

@@ -4,20 +4,33 @@
     <div class="flex flex-row h-screen z-[1]">
         <app-toast class="z-[100]"></app-toast>
         <div
-            class="panel flex flex-col items-end h-full w-1/5 p-5 pt-16 text-left bg-opacity-10 border-r-2 border-r-secondary-accent shadow-xl">
+            class="panel flex flex-col items-center h-full w-1/5 p-5 pt-16 text-left bg-opacity-10 border-r-2 border-r-secondary-accent shadow-xl">
             <div class="text-text-faded text-lg">
-                <div class="font-normal pt-1 -ml-1" *ngFor="let option of options">
-                    <button
-                        class="w-full text-left hover:bg-hover rounded p-1 {{ option === selectedOption && 'bg-hover text-text font-semibold' }}"
-                        (click)="selectOption(option)">
-                        {{option}}
-                    </button>
-                </div>
+                <ng-container *ngFor="let tab of tabs">
+                    <!-- Main tab -->
+                    <div class="font-normal pt-1 -ml-4">
+                        <button
+                            class="w-full text-left hover:bg-hover rounded p-1 {{ tab === selectedTab && 'bg-hover text-text font-semibold' }}"
+                            (click)="selectTab(tab)">
+                            {{ tab.name }}
+                        </button>
+                    </div>
+                    <!-- Sub-tabs under the main tab -->
+                    <div *ngIf=" tab===selectedTab && tab.subTabs">
+                        <div *ngFor="let subTab of tab.subTabs" class="font-normal pt-1 -ml-1">
+                            <button
+                                class="w-full text-left hover:bg-hover rounded p-1 {{ subTab === selectedSubTab && 'bg-hover text-text font-semibold' }}"
+                                (click)="selectSubTab(subTab)">
+                                {{ subTab }}
+                            </button>
+                        </div>
+                    </div>
+                </ng-container>
             </div>
         </div>
 
         <div class="panel flex flex-col items-start h-full justify-center w-4/5 p-4 pl-8">
-            <ng-container *ngIf="selectedOption === 'Account'">
+            <ng-container *ngIf="selectedTab.name === 'Account'">
                 <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
                     <div class="flex flex-col items-center container mx-auto">
                         <div class="relative flex flex-col px-2 py-4" (mouseenter)="hovered = true"
@@ -64,10 +77,54 @@
                 </form>
             </ng-container>
 
-            <ng-container *ngIf="selectedOption === 'Statistics'">
+            <ng-container *ngIf="selectedTab.name === 'Statistics'">
                 <div class="flex flex-col items-center container mx-auto">
+                    <!-- Statistics Section -->
+                    <div class="mt-2">
+                        <h1 class="text-2xl font-bold mb-2 text-text">Statistics</h1>
+                        <ng-container *ngIf="selectedSubTab === 'To do'">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <!-- Number of Categories -->
+                                <div class="bg-white p-4 shadow-md rounded-lg">
+                                    <h3 class="text-lg font-semibold mb-2">Number of Categories</h3>
+                                    <p class="text-gray-700">{{ categories.length }}</p>
+                                </div>
+                                <!-- Number of Tasks -->
+                                <div class="bg-white p-4 shadow-md rounded-lg">
+                                    <h3 class="text-lg font-semibold mb-2">Number of Tasks</h3>
+                                    <p class="text-gray-700">{{ tasks.length }}</p>
+                                </div>
+                                <!-- Most Used Category -->
+                                <div class="bg-white p-4 shadow-md rounded-lg">
+                                    <h3 class="text-lg font-semibold mb-2">Most Used Category</h3>
+                                    <p class="text-gray-700">{{ mostUsedCategory?.name }} ({{ mostUsedCategory?.count }}
+                                        times)</p>
+                                </div>
 
+                            </div>
+                        </ng-container>
+                    </div>
+                    <ng-container *ngIf="selectedSubTab === 'Session'">
+                        <div class="mt-4 w-full">
+                            <div class="p-4 shadow-md rounded-lg chart-container">
+                                <button (click)="changeWeek(-1)"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Previous
+                                    Week</button>
+                                <button (click)="changeWeek(1)"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Next
+                                    Week</button>
+                                <button (click)="setDayView()"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Day
+                                    View</button>
+                                <button (click)="setWeekView()"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Week
+                                    View</button>
+                                <p-chart height="400" type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+                            </div>
+                        </div>
+                    </ng-container>
                 </div>
+
             </ng-container>
         </div>
     </div>
