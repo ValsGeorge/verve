@@ -99,7 +99,8 @@ export class ProfileComponent implements OnInit {
 
   currentWeekStart: Date = new Date();
   currentWeekEnd: Date = new Date();
-  currentDay: Date = new Date();
+  currentDayStart: Date = new Date();
+  currentDayEnd: Date = new Date();
   isWeekView: boolean = true;
 
   constructor(
@@ -295,7 +296,8 @@ export class ProfileComponent implements OnInit {
       this.sessions = sessions;
       this.currentWeekStart = this.getStartOfWeek(new Date());
       this.currentWeekEnd = this.getEndOfWeek(new Date());
-      this.currentDay = new Date();
+      this.currentDayStart = new Date();
+      this.currentDayEnd = new Date();
       this.prepareChartData();
     });
   }
@@ -397,6 +399,14 @@ export class ProfileComponent implements OnInit {
     this.currentWeekEnd.setDate(this.currentWeekEnd.getDate() + weeks * 7);
     this.prepareChartData();
   }
+  changeDay(days: number) {
+    const newStart = new Date(this.currentDayStart);
+    newStart.setDate(this.currentDayStart.getDate() + days);
+    this.currentDayStart = newStart;
+    this.currentDayEnd = new Date(newStart);
+    this.currentDayEnd.setDate(this.currentDayEnd.getDate() + 1);
+    this.prepareChartData();
+  }
 
   setDayView() {
     this.isWeekView = false;
@@ -408,12 +418,15 @@ export class ProfileComponent implements OnInit {
     this.prepareChartData();
   }
 
-  changeDay(days: number) {
-    this.currentDay.setDate(this.currentDay.getDate() + days);
-    this.prepareChartData();
+  prepareChartData() {
+    if (this.isWeekView) {
+      this.prepareWeekViewChartData();
+    } else {
+      this.prepareDayViewChartData();
+    }
   }
 
-  prepareChartData() {
+  prepareWeekViewChartData() {
     const sessionsByDate: { [key: string]: { work: number; break: number } } =
       {};
 
@@ -507,7 +520,7 @@ export class ProfileComponent implements OnInit {
           bodyColor: 'white',
           callbacks: {
             title: (items: any) => {
-              return items[0].label;
+              return `Date: ${items[0].label}`;
             },
             label: (tooltipItem: any) => {
               const totalSeconds = tooltipItem.parsed.y;
@@ -527,15 +540,138 @@ export class ProfileComponent implements OnInit {
           },
           ticks: {
             color: 'white',
-            maxRotation: 90,
-            minRotation: 45,
-            callback: (value: any, index: any, values: any) => {
-              const date = new Date(this.chartData.labels[value]);
-              return date.toLocaleDateString('en-UK', {
-                month: 'numeric',
-                day: 'numeric',
-              });
+          },
+        },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)',
+          },
+          ticks: {
+            color: 'white',
+            stepSize: 30 * 60,
+            callback: (value: number) => {
+              const hours = Math.floor(value / 3600);
+              const minutes = Math.floor((value % 3600) / 60);
+              const seconds = value % 60;
+              return `${hours}h ${minutes}m ${seconds}s`;
             },
+          },
+        },
+      },
+      layout: {
+        padding: {
+          left: 10,
+          right: 10,
+          top: 10,
+          bottom: 10,
+        },
+      },
+    };
+  }
+
+  prepareDayViewChartData() {
+    const sessionsByHour: { [key: string]: { work: number; break: number } } =
+      {};
+
+    this.sessions.forEach((session) => {
+      const sessionStart = new Date(session.session_start);
+      const sessionEnd = new Date(session.session_end);
+      if (
+        sessionStart >= this.currentDayStart &&
+        sessionEnd < this.currentDayEnd
+      ) {
+        const hour = sessionStart.getHours().toString();
+        if (!sessionsByHour[hour]) {
+          sessionsByHour[hour] = { work: 0, break: 0 };
+        }
+        if (session.session_type.toLowerCase() === 'work') {
+          sessionsByHour[hour].work += session.session_minutes;
+        } else if (session.session_type.toLowerCase() === 'break') {
+          sessionsByHour[hour].break += session.session_minutes;
+        }
+      }
+    });
+
+    const hours = Array.from(Array(24).keys()).map((hour) => hour.toString());
+    const workMinutes = hours.map(
+      (hour) => sessionsByHour[hour]?.work * 60 || 0
+    );
+    const breakMinutes = hours.map(
+      (hour) => sessionsByHour[hour]?.break * 60 || 0
+    );
+
+    this.chartData = {
+      labels: hours,
+      datasets: [
+        {
+          label: 'Work Time',
+          data: workMinutes,
+          backgroundColor: 'rgba(54, 162, 235, 0.4)',
+          borderWidth: 1,
+          borderColor: 'rgba(54, 162, 235, 1)',
+        },
+        {
+          label: 'Break Time',
+          data: breakMinutes,
+          backgroundColor: 'rgba(255, 99, 132, 0.4)',
+          borderWidth: 1,
+          borderColor: 'rgba(255, 99, 132, 1)',
+        },
+      ],
+    };
+
+    this.chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: 'white',
+          },
+        },
+        title: {
+          display: true,
+          text: this.currentDayStart.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          }),
+          color: 'white',
+        },
+        tooltip: {
+          enabled: true,
+          mode: 'point',
+          intersect: false,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          borderColor: 'rgba(0, 0, 0, 0.5)',
+          followCursor: true,
+          borderWidth: 1,
+          titleColor: 'white',
+          bodyColor: 'white',
+          callbacks: {
+            title: (items: any) => {
+              return `Hour: ${items[0].label}`;
+            },
+            label: (tooltipItem: any) => {
+              const totalSeconds = tooltipItem.parsed.y;
+              const hours = Math.floor(totalSeconds / 3600);
+              const minutes = Math.floor((totalSeconds % 3600) / 60);
+              const seconds = totalSeconds % 60;
+              return `Total Time: ${hours}h ${minutes}m ${seconds}s`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)',
+          },
+          ticks: {
+            color: 'white',
           },
         },
         y: {

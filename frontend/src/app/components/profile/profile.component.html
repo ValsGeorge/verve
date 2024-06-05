@@ -107,12 +107,18 @@
                     <ng-container *ngIf="selectedSubTab === 'Session'">
                         <div class="mt-4 w-full">
                             <div class="p-4 shadow-md rounded-lg chart-container">
-                                <button (click)="changeWeek(-1)"
+                                <button (click)="changeWeek(-1)" *ngIf="isWeekView"
                                     class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Previous
                                     Week</button>
-                                <button (click)="changeWeek(1)"
+                                <button (click)="changeWeek(1)" *ngIf="isWeekView"
                                     class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Next
                                     Week</button>
+                                <button (click)="changeDay(-1)" *ngIf="!isWeekView"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Previous
+                                    Day</button>
+                                <button (click)="changeDay(1)" *ngIf="!isWeekView"
+                                    class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Next
+                                    Day</button>
                                 <button (click)="setDayView()"
                                     class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Day
                                     View</button>
@@ -120,6 +126,7 @@
                                     class="bg-accent bg-opacity-50 text-white p-2 rounded-lg m-1">Week
                                     View</button>
                                 <p-chart height="400" type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+
                             </div>
                         </div>
                     </ng-container>
