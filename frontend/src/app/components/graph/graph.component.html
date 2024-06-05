@@ -1,1 +1,22 @@
-<p>graph works!</p>
+<div class="mt-4 w-full">
+    <div class="p-4 shadow-md rounded-lg chart-container">
+        <div class="flex justify-between">
+            <div>
+                <button (click)="changeWeek(-1)" *ngIf="isWeekView" class="text-text p-2 rounded-lg m-1">Previous
+                    Week</button>
+                <button (click)="changeWeek(1)" *ngIf="isWeekView" class="text-text p-2 rounded-lg m-1">Next
+                    Week</button>
+                <button (click)="changeDay(-1)" *ngIf="!isWeekView" class="text-text p-2 rounded-lg m-1">Previous
+                    Day</button>
+                <button (click)="changeDay(1)" *ngIf="!isWeekView" class="text-text p-2 rounded-lg m-1">Next
+                    Day</button>
+            </div>
+            <div>
+                <button (click)="toggleView()" class="text-text p-2 rounded-lg m-1">
+                    {{ isWeekView ? 'Day View' : 'Week View' }}
+                </button>
+            </div>
+        </div>
+        <p-chart height="400" type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+    </div>
+</div>
