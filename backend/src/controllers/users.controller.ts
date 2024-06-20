@@ -111,23 +111,6 @@ class UsersController {
 
     getFriends = async (req: Request, res: Response, next: NextFunction) => {};
 
-    public createUser = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userData: CreateUserDto = req.body;
-            const createUserData: User = await this.userService.createUser(
-                userData
-            );
-
-            res.status(201).json(createUserData);
-        } catch (error) {
-            next(error);
-        }
-    };
-
     public updateUser = async (
         req: Request,
         res: Response,
@@ -162,23 +145,6 @@ class UsersController {
                     profilePicture
                 );
             res.status(200).json({ fileName: profilePicture });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    public deleteUser = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userId: string = req.params.id;
-            const deleteUserData: User = await this.userService.deleteUser(
-                userId
-            );
-
-            res.status(200).json({ data: deleteUserData, message: "deleted" });
         } catch (error) {
             next(error);
         }
