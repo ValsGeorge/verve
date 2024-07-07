@@ -5,6 +5,7 @@ import { isEmpty } from "@utils/util";
 import { Types } from "mongoose";
 import { HttpException } from "@exceptions/HttpException";
 import userService from "@services/users.service";
+import { User } from "@/interfaces/users.interface";
 
 class CategoryService {
     public categories = categoryModel;
@@ -26,6 +27,20 @@ class CategoryService {
         if (!findCategory) throw new HttpException(409, "Categories not found");
 
         return findCategory;
+    }
+
+    public async findAllCategoryByUserId(
+        userID: string
+    ): Promise<Categories[]> {
+        if (isEmpty(userID)) throw new HttpException(400, "User is empty");
+        const user: User = await new userService().findUserById(userID);
+
+        if (!user) throw new HttpException(409, "User not found");
+
+        const categories: Categories[] = await this.categories.find({
+            where: { user: user },
+        });
+        return categories;
     }
 
     public async createCategory(

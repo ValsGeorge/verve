@@ -1,10 +1,9 @@
 <div class="card flex justify-content-center">
     <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
-        [style]="{ width: '70vw', height: '50vw'}" [resizable]="false">
+        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
+        [resizable]="false">
         <ng-template pTemplate="headless">
-            <!-- make a simple square modal that have these fields: name, date -->
-            <div
-                class="flex justify-center items-center bg-opacity-50 bg-secondary-accent backdrop-filter backdrop-blur-lg shadow-lg h-full w-full rounded-lg text-text">
+            <div class="flex justify-center items-center h-full w-full rounded-lg text-text">
 
                 <div class="absolute top-0 right-0 mt-2 mr-2 cursor-pointer text-3xl z-10" (click)="closeDialog()">
                     <span
