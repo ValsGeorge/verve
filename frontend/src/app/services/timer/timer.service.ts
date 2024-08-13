@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Subject, map } from 'rxjs';
 import { Session } from 'src/app/models/session.model';
 import { Timer } from 'src/app/models/timer.model';
+import { RoomService } from '../room/room.service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { Timer } from 'src/app/models/timer.model';
 export class TimerService {
   baseUrl = 'http://localhost:8000/timers';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private roomService: RoomService) {}
 
   timerUpdatedSubject = new Subject<void>();
   timerUpdated$ = this.timerUpdatedSubject.asObservable();

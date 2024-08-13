@@ -4,6 +4,11 @@ import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
+import { RoomService } from 'src/app/services/room/room.service';
+import { Room } from 'src/app/models/room.model';
+import { WebSocketSubject } from 'rxjs/webSocket';
+import { SocketService } from 'src/app/services/socket/socket.service';
+import { delay, filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-timer',
@@ -35,6 +40,16 @@ export class TimerComponent implements OnInit {
     session_seconds: 0,
   };
 
+  room: Room = {
+    id: '',
+    name: '',
+    code: '',
+    host: '',
+    members: [],
+    created_at: new Date(),
+    updated_at: new Date(),
+  };
+
   hours: number = 0;
   minutes: number = 0;
   seconds: number = 0;
@@ -43,9 +58,17 @@ export class TimerComponent implements OnInit {
   timerInterval: any;
   isWorkInterval: boolean = true;
 
+  workMinutes: number = 25;
+  workSeconds: number = 0;
+  breakMinutes: number = 5;
+  breakSeconds: number = 0;
+  autoRestart: boolean = true;
+
   constructor(
     private timerService: TimerService,
-    private sessionService: SessionService
+    private sessionService: SessionService,
+    private roomService: RoomService,
+    private socketService: SocketService
   ) {}
 
   ngOnInit(): void {
@@ -54,7 +77,51 @@ export class TimerComponent implements OnInit {
     this.timerService.timerUpdated$.subscribe(() => {
       this.getTimer();
     });
+
+    this.socketGetTimer('getTimer', this.timer);
+
+    this.roomService.getRoom().subscribe((data) => {
+      const roomData = data as Room;
+      this.room = data as Room;
+      if (this.room.host === roomData.host) {
+        this.isHost = true;
+      }
+    });
+    this.roomService.roomUpdated$.subscribe(() => {
+      this.roomService.getRoom();
+      console.log('Room updated: ', this.room);
+    });
+
+    this.socketService.room$.subscribe((data) => {
+      console.log('Room data: ', data);
+      if (data.message === 'start') {
+        this.startTimer();
+      } else if (data.message === 'pause') {
+        this.pauseTimer();
+      } else if (data.message === 'reset') {
+        this.resetTimer();
+      } else if (data.message === 'get') {
+        this.timer = data.timerData;
+        this.hours = this.timer.work_hours;
+        this.minutes = this.timer.work_minutes;
+        this.seconds = this.timer.work_seconds;
+      }
+    });
   }
+
+  socketGetTimer(event: string, data?: any) {
+    this.socketService.socket
+      ?.timeout(1000)
+      .emit('getTimer', this.timer, (err: any, response: any) => {
+        if (err) {
+          console.error('Timeout occurred: ', err);
+          this.socketGetTimer(event, data);
+        } else {
+          console.log('Response: ', response.status);
+        }
+      });
+  }
+  isHost: boolean = false;
 
   getTimer() {
     this.timerService.getTimer().subscribe((data) => {
@@ -75,6 +142,11 @@ export class TimerComponent implements OnInit {
 
   startTimer(): void {
     if (!this.isTimerRunning) {
+      this.socketService.socket?.emit('startTimer', {
+        hours: this.hours,
+        minutes: this.minutes,
+        seconds: this.seconds,
+      });
       this.isTimerRunning = true;
       this.sessionData = {
         id: '',
@@ -100,12 +172,22 @@ export class TimerComponent implements OnInit {
     if (this.isTimerRunning) {
       this.isTimerRunning = false;
       this.sessionData.session_end = new Date();
+      this.socketService.socket?.emit('pauseTimer', {
+        hours: this.hours,
+        minutes: this.minutes,
+        seconds: this.seconds,
+      });
       clearInterval(this.timerInterval);
     }
   }
 
   resetTimer(): void {
     this.isTimerRunning = false;
+    this.socketService.socket?.emit('resetTimer', {
+      hours: this.hours,
+      minutes: this.minutes,
+      seconds: this.seconds,
+    });
     this.sessionData.session_end = new Date();
     this.saveSession(this.sessionData);
     this.sessionData = {

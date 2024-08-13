@@ -17,6 +17,18 @@ export class SocketService {
   private connectedSubject = new Subject<boolean>();
   connected$ = this.connectedSubject.asObservable();
 
+  private onlineUsersSubject = new Subject<User[]>();
+  onlineUsers$ = this.onlineUsersSubject.asObservable();
+
+  private messagesSubject = new Subject<any>();
+  messages$ = this.messagesSubject.asObservable();
+
+  private roomSubject = new Subject<any>();
+  room$ = this.roomSubject.asObservable();
+
+  private socketConnectionSubject = new Subject<boolean>();
+  socketConnection$ = this.socketConnectionSubject.asObservable();
+
   private connectedUser: any = {};
 
   setupSocketConnection(): void {
@@ -32,8 +44,27 @@ export class SocketService {
       if (this.socket) {
         this.connectedUser[this.authService.getUserId()] = this.socket.id;
       }
-
       this.connectedSubject.next(true);
+      this.socketConnectionSubject.next(true);
+    });
+
+    this.socket.on('getTimer', (data: any) => {
+      console.log('socket getTimer', data);
+      this.roomSubject.next(data);
+    });
+
+    this.socket.on('startTimer', (data: any) => {
+      console.log('startTimer', data);
+      this.roomSubject.next(data);
+    });
+
+    this.socket.on('pauseTimer', (data: any) => {
+      console.log('pauseTimer', data);
+      this.roomSubject.next(data);
+    });
+    this.socket.on('resetTimer', (data: any) => {
+      console.log('resetTimer', data);
+      this.roomSubject.next(data);
     });
 
     this.socket.on('disconnect', () => {

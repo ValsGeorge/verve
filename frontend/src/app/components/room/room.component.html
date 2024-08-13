@@ -1,0 +1,31 @@
+<!-- create a html code that includes the room name if there is one, or just the input for the room code, with a join button -->
+<div *ngIf="room.name" class="bg-secondary bg-opacity-20 rounded-md">
+    <div class="flex flex-col items-center justify-center h-full">
+        <h1 class="text-xl text-text m-1">Room: {{room.name}}</h1>
+        <button
+            class="m-2 bg-primary border-none text-white rounded transition ease-in-out duration-300 p-2 px-4 hover:bg-blue-600"
+            (click)="getRoomCode()">Invite</button>
+        <button
+            class="m-2 bg-primary border-none text-white rounded transition ease-in-out duration-300 p-2 px-4 hover:bg-blue-600"
+            (click)="leaveRoom()">Leave</button>
+    </div>
+</div>
+<div *ngIf="!room.name" class="bg-secondary bg-opacity-20 rounded-md">
+
+    <div class="flex flex-col items-center justify-center h-full">
+        <h1 class="text-xl text-text m-1">Join a room</h1>
+        <input type="text" class="bg-secondary p-1 m-1 rounded-md" placeholder="Room code" [(ngModel)]="room.code">
+        <button
+            class="m-2 bg-primary border-none text-white rounded transition ease-in-out duration-300 p-2 px-4 hover:bg-blue-600"
+            (click)="joinRoom()">Join</button>
+    </div>
+    <!-- or create a room -->
+    <div class="flex flex-col items-center justify-center h-full">
+        <h1 class="text-xl text-text m-1">Create a room</h1>
+        <input type="text" class="bg-secondary p-1 m-1 rounded-md" placeholder="Room name" [(ngModel)]="room.name">
+        <button
+            class="m-2 bg-primary border-none text-white rounded transition ease-in-out duration-300 p-2 px-4 hover:bg-blue-600"
+            (click)="createRoom()">Create</button>
+    </div>
+
+</div>

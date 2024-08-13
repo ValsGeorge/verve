@@ -2,6 +2,8 @@ import { Socket, Server } from "socket.io";
 import authMiddlewareSocket from "./middlewares/socket.middleware";
 import { User } from "./interfaces/users.interface";
 import UserService from "./services/users.service";
+import RoomService from "./services/rooms.service";
+import TimerService from "./services/timers.service";
 
 interface ISocket extends Socket {
     decoded?: any;
@@ -9,7 +11,8 @@ interface ISocket extends Socket {
 
 const onlineUsers: { [key: string]: User } = {};
 const connectedUsers: { [key: string]: string } = {};
-
+const members: { [key: string]: string } = {};
+const hosts: { [key: string]: string } = {};
 // Each serverId will have a mapping to channelIds, and each channelId will have a set of user ids
 // that are connected to that server and channel.
 const serverChannelUsers: {
@@ -40,13 +43,155 @@ const initSocketIO = () => {
         onlineUsers[userId] = user;
         connectedUsers[userId] = socket.id;
 
+        // check in what room the user is connected
+        // if the user is connected to a room, add the user to the room's user list
+        // if the user is not connected to any room, add the user to the general channel
+
+        try {
+            const roomMember = await new RoomService().findRoomByUserId(userId);
+
+            console.log("roomMember", roomMember);
+            if (roomMember) {
+                members[userId] = roomMember.id;
+            }
+        } catch (error) {
+            console.error("Error fetching room by user ID:", error.message);
+        }
+
+        try {
+            const roomHost = await new RoomService().findRoomByHostId(userId);
+            if (roomHost) {
+                hosts[userId] = roomHost.id;
+            }
+        } catch (error) {
+            console.error("Error fetching room by host ID:", error.message);
+        }
+
+        // add room to the online user
+
+        console.log("members", members);
+        console.log("hosts", hosts);
         // Broadcast the updated online user list to all clients
         io.emit("updateOnlineUsers", Object.values(onlineUsers));
 
-        try {
-        } catch (error) {
-            console.error("Error fetching user details:", error);
-        }
+        socket.on("getTimer", async (data, callback) => {
+            console.log("getTimer1", data);
+            callback({
+                status: "ok",
+            });
+
+            // find in what room the user is connected
+            // if the user is connected to a room, get the timer data from the host timer and emit getTimer only to the user
+            // if the user is not connected to any room, do nothing
+
+            // if the user is connected to a room,
+
+            if (members[userId]) {
+                const roomId = members[userId];
+                console.log("roomId", roomId);
+
+                // check who is the host of the room
+                const roomHost = Object.keys(hosts).find(
+                    (hostId) => hosts[hostId] === roomId
+                );
+                console.log("roomHost", roomHost);
+                const timerData = await new TimerService().findTimerByUserId(
+                    roomHost
+                );
+
+                console.log("timerData", timerData);
+
+                data = {
+                    message: "get",
+                    timerData,
+                    roomId,
+                };
+
+                socket.emit("getTimer", data);
+            }
+        });
+
+        socket.on("startTimer", (data) => {
+            // console log who started the timer
+            console.log("user started the timer", userId);
+            // checkk if user is host of the room
+            // if user is host, emit startTimer to all users in the room
+            // if user is not host, do nothing
+
+            if (hosts[userId]) {
+                console.log("startTimer", data);
+                // find in what room the user is host
+                const roomId = hosts[userId];
+                console.log("roomId", roomId);
+
+                // find all members in the room except the host
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === roomId
+                );
+                console.log("roomMembers", roomMembers);
+
+                data = {
+                    message: "start",
+                    ...data,
+                    roomId,
+                };
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    socket
+                        .to(connectedUsers[memberId])
+                        .emit("startTimer", data);
+                });
+            }
+        });
+
+        socket.on("pauseTimer", (data) => {
+            console.log("pauseTimer", data);
+
+            if (hosts[userId]) {
+                const roomId = hosts[userId];
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) =>
+                        members[memberId] === roomId && memberId !== userId
+                );
+                console.log("roomMembers", roomMembers);
+
+                data = {
+                    message: "pause",
+                    ...data,
+                    roomId,
+                };
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    io.to(connectedUsers[memberId]).emit("pauseTimer", data);
+                });
+            }
+        });
+
+        socket.on("resetTimer", (data) => {
+            console.log("resetTimer", data);
+
+            if (hosts[userId]) {
+                const roomId = hosts[userId];
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) =>
+                        members[memberId] === roomId && memberId !== userId
+                );
+                console.log("roomMembers", roomMembers);
+
+                data = {
+                    message: "reset",
+                    ...data,
+                    roomId,
+                };
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    io.to(connectedUsers[memberId]).emit("resetTimer", data);
+                });
+            }
+        });
 
         socket.on("disconnect", () => {
             console.log("user disconnected", socket.id);
