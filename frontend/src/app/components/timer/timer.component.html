@@ -1,12 +1,17 @@
 <div class="">
     <ng-container *ngIf="isIndividualTimer == true">
-        <p class="text-3xl text-white">Individual Timer</p>
         <div class="flex flex-col items-center justify-center h-[50vh] w-[240px]">
+            <div class="flex flex-col items-center">
+                <p class="text-xl text-white">Personal Timer</p>
+            </div>
             <ng-container *ngIf="isRoomTimerRunning == true; else normalPart">
-                <p class="text-xl text-red-500 ">
-                    {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
-                    seconds.toString().padStart(2, '0') }}
-                </p>
+                <div class="">
+                    <p class="text-xl text-red-500"> Your timer is still running</p>
+                    <p class="text-xl text-red-500 ">
+                        {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
+                        seconds.toString().padStart(2, '0') }}
+                    </p>
+                </div>
                 <p class="text-3xl text-white">
                     {{ individualTimer.work_hours.toString().padStart(2, '0') }}:{{
                     individualTimer.work_minutes.toString().padStart(2, '0') }}:{{
@@ -42,13 +47,18 @@
         </div>
     </ng-container>
     <ng-container *ngIf="isIndividualTimer == false">
-        <p class="text-3xl text-white">Room Timer</p>
         <div class="flex flex-col items-center justify-center h-[50vh] w-[240px]">
+            <div class="flex flex-col items-center">
+                <p class="text-xl text-white">Room Timer</p>
+            </div>
             <ng-container *ngIf="isIndividualTimerRunning == true; else normalPart">
-                <p class="text-xl text-red-500">
-                    {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
-                    seconds.toString().padStart(2, '0') }}
-                </p>
+                <div class="flex flex-col items-end">
+                    <p class="text-sm text-red-500"> Your timer is still running</p>
+                    <p class="text-sm text-red-500 ">
+                        {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
+                        seconds.toString().padStart(2, '0') }}
+                    </p>
+                </div>
                 <p class="text-3xl text-white">
                     {{ roomTimer.work_hours.toString().padStart(2, '0') }}:{{
                     roomTimer.work_minutes.toString().padStart(2, '0') }}:{{
