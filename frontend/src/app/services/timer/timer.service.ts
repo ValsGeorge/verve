@@ -16,6 +16,9 @@ export class TimerService {
   timerUpdatedSubject = new Subject<void>();
   timerUpdated$ = this.timerUpdatedSubject.asObservable();
 
+  individualTimerUpdatedSubject = new Subject<boolean>();
+  individualTimerUpdated$ = this.individualTimerUpdatedSubject.asObservable();
+
   getTimer() {
     const url = `${this.baseUrl}/`;
 
@@ -55,5 +58,9 @@ export class TimerService {
         return res;
       })
     );
+  }
+
+  updateIndividualTimer(value: boolean): void {
+    this.individualTimerUpdatedSubject.next(value);
   }
 }

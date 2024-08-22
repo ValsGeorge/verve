@@ -6,9 +6,7 @@ import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
 import { RoomService } from 'src/app/services/room/room.service';
 import { Room } from 'src/app/models/room.model';
-import { WebSocketSubject } from 'rxjs/webSocket';
 import { SocketService } from 'src/app/services/socket/socket.service';
-import { delay, filter, take } from 'rxjs';
 
 @Component({
   selector: 'app-timer',
@@ -19,6 +17,30 @@ export class TimerComponent implements OnInit {
   showTimerSettings: boolean = false;
 
   timer: Timer = {
+    id: '',
+    work_hours: 0,
+    work_minutes: 0,
+    work_seconds: 0,
+    break_hours: 0,
+    break_minutes: 0,
+    break_seconds: 0,
+    user: '',
+    auto_restart: false,
+  };
+
+  individualTimer: Timer = {
+    id: '',
+    work_hours: 0,
+    work_minutes: 0,
+    work_seconds: 0,
+    break_hours: 0,
+    break_minutes: 0,
+    break_seconds: 0,
+    user: '',
+    auto_restart: false,
+  };
+
+  roomTimer: Timer = {
     id: '',
     work_hours: 0,
     work_minutes: 0,
@@ -54,7 +76,6 @@ export class TimerComponent implements OnInit {
   minutes: number = 0;
   seconds: number = 0;
 
-  isTimerRunning: boolean = false;
   timerInterval: any;
   isWorkInterval: boolean = true;
 
@@ -63,6 +84,11 @@ export class TimerComponent implements OnInit {
   breakMinutes: number = 5;
   breakSeconds: number = 0;
   autoRestart: boolean = true;
+
+  isIndividualTimerRunning: boolean = false;
+  isRoomTimerRunning: boolean = false;
+
+  isIndividualTimer: boolean = true;
 
   constructor(
     private timerService: TimerService,
@@ -79,7 +105,6 @@ export class TimerComponent implements OnInit {
     });
 
     this.socketGetTimer('getTimer', this.timer);
-
     this.roomService.getRoom().subscribe((data) => {
       const roomData = data as Room;
       this.room = data as Room;
@@ -89,11 +114,9 @@ export class TimerComponent implements OnInit {
     });
     this.roomService.roomUpdated$.subscribe(() => {
       this.roomService.getRoom();
-      console.log('Room updated: ', this.room);
     });
 
     this.socketService.room$.subscribe((data) => {
-      console.log('Room data: ', data);
       if (data.message === 'start') {
         this.startTimer();
       } else if (data.message === 'pause') {
@@ -101,10 +124,10 @@ export class TimerComponent implements OnInit {
       } else if (data.message === 'reset') {
         this.resetTimer();
       } else if (data.message === 'get') {
-        this.timer = data.timerData;
-        this.hours = this.timer.work_hours;
-        this.minutes = this.timer.work_minutes;
-        this.seconds = this.timer.work_seconds;
+        this.roomTimer = data.timerData;
+        if (!this.isIndividualTimer) {
+          this.assignTimerValues(this.roomTimer);
+        }
       }
     });
   }
@@ -113,22 +136,24 @@ export class TimerComponent implements OnInit {
     this.socketService.socket
       ?.timeout(1000)
       .emit('getTimer', this.timer, (err: any, response: any) => {
-        if (err) {
-          console.error('Timeout occurred: ', err);
-          this.socketGetTimer(event, data);
-        } else {
-          console.log('Response: ', response.status);
-        }
+        if (err) this.socketGetTimer(event, data);
       });
   }
   isHost: boolean = false;
 
+  assignTimerValues(timer: Timer): void {
+    this.timer = timer;
+    this.hours = timer.work_hours;
+    this.minutes = timer.work_minutes;
+    this.seconds = timer.work_seconds;
+  }
+
   getTimer() {
     this.timerService.getTimer().subscribe((data) => {
-      this.timer = data;
-      this.hours = this.timer.work_hours;
-      this.minutes = this.timer.work_minutes;
-      this.seconds = this.timer.work_seconds;
+      this.individualTimer = data;
+      if (this.isIndividualTimer) {
+        this.assignTimerValues(this.individualTimer);
+      }
     });
   }
 
@@ -141,13 +166,18 @@ export class TimerComponent implements OnInit {
   }
 
   startTimer(): void {
-    if (!this.isTimerRunning) {
+    if (!this.isIndividualTimer || !this.isRoomTimerRunning) {
+      if (this.isIndividualTimer) {
+        this.isIndividualTimerRunning = true;
+      } else {
+        this.isRoomTimerRunning = true;
+      }
+
       this.socketService.socket?.emit('startTimer', {
         hours: this.hours,
         minutes: this.minutes,
         seconds: this.seconds,
       });
-      this.isTimerRunning = true;
       this.sessionData = {
         id: '',
         session_type: '',
@@ -169,8 +199,12 @@ export class TimerComponent implements OnInit {
   }
 
   pauseTimer(): void {
-    if (this.isTimerRunning) {
-      this.isTimerRunning = false;
+    if (this.isIndividualTimer || this.isRoomTimerRunning) {
+      if (this.isIndividualTimer) {
+        this.isIndividualTimerRunning = false;
+      } else {
+        this.isRoomTimerRunning = false;
+      }
       this.sessionData.session_end = new Date();
       this.socketService.socket?.emit('pauseTimer', {
         hours: this.hours,
@@ -182,7 +216,6 @@ export class TimerComponent implements OnInit {
   }
 
   resetTimer(): void {
-    this.isTimerRunning = false;
     this.socketService.socket?.emit('resetTimer', {
       hours: this.hours,
       minutes: this.minutes,
@@ -263,5 +296,19 @@ export class TimerComponent implements OnInit {
     // this.titleService.setTitle(
     //   this.minutes + ':' + this.seconds + ' - ' + 'Todo'
     // );
+  }
+
+  switchTimerType(): void {
+    this.isIndividualTimer = !this.isIndividualTimer;
+    // timer time needs to be updated
+    if (this.isIndividualTimer) {
+      this.timer = this.individualTimer;
+      if (!this.isRoomTimerRunning && !this.isIndividualTimerRunning)
+        this.assignTimerValues(this.individualTimer);
+    } else {
+      this.timer = this.roomTimer;
+      if (!this.isIndividualTimerRunning && !this.isRoomTimerRunning)
+        this.assignTimerValues(this.roomTimer);
+    }
   }
 }
