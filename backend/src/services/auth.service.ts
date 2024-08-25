@@ -123,7 +123,7 @@ class AuthService {
     public createToken(user: User): TokenData {
         const dataStoredInToken: DataStoredInToken = { _id: user.id };
         const secretKey: string = SECRET_KEY;
-        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
+        const expiresIn: number = 60 * 60 * 24 * 7 * 30; // 30 days
 
         return {
             expiresIn,
