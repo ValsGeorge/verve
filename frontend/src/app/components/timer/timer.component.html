@@ -1,13 +1,16 @@
-<div class="">
-    <ng-container *ngIf="isIndividualTimer == true">
-        <div class="flex flex-col items-center justify-center h-[50vh] w-[240px]">
+<div class="relative overflow-hidden w-[240px] h-[50vh] flex flex-col items-start justify-center">
+    <!-- Timer Container -->
+    <div class="flex transition-transform duration-500"
+        [ngStyle]="{'transform': isIndividualTimer ? 'translateX(0)' : 'translateX(-50%)'}">
+        <!-- Personal Timer -->
+        <div class="flex flex-col items-center justify-center w-[240px] h-full">
             <div class="flex flex-col items-center">
                 <p class="text-xl text-white">Personal Timer</p>
             </div>
-            <ng-container *ngIf="isRoomTimerRunning == true; else normalPart">
-                <div class="">
+            <ng-container *ngIf="isRoomTimerRunning == true; else personalNormalPart">
+                <div>
                     <p class="text-xl text-red-500"> Your timer is still running</p>
-                    <p class="text-xl text-red-500 ">
+                    <p class="text-xl text-red-500">
                         {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                         seconds.toString().padStart(2, '0') }}
                     </p>
@@ -18,20 +21,19 @@
                     individualTimer.work_seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-container>
-            <ng-template #normalPart>
+            <ng-template #personalNormalPart>
                 <p class="text-3xl text-white">
                     {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                     seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-template>
-            <div class="flex flex-row ">
+            <div class="flex flex-row">
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="startTimer()">
-                    <i class="bi bi-play
-                    -btn"></i>
+                    (click)="startTimer()" [class.hidden]="isIndividualTimerRunning">
+                    <i class="bi bi-play-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="pauseTimer()">
+                    (click)="pauseTimer()" [class.hidden]="!isIndividualTimerRunning">
                     <i class="bi bi-pause-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
@@ -40,21 +42,20 @@
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
                     (click)="openTimerSettings()">
-                    <i class="bi bi-gear
-                    "></i>
+                    <i class="bi bi-gear"></i>
                 </button>
             </div>
         </div>
-    </ng-container>
-    <ng-container *ngIf="isIndividualTimer == false">
-        <div class="flex flex-col items-center justify-center h-[50vh] w-[240px]">
+
+        <!-- Room Timer -->
+        <div class="flex flex-col items-center justify-center w-[240px] h-full">
             <div class="flex flex-col items-center">
                 <p class="text-xl text-white">Room Timer</p>
             </div>
-            <ng-container *ngIf="isIndividualTimerRunning == true; else normalPart">
+            <ng-container *ngIf="isIndividualTimerRunning == true; else roomNormalPart">
                 <div class="flex flex-col items-end">
                     <p class="text-sm text-red-500"> Your timer is still running</p>
-                    <p class="text-sm text-red-500 ">
+                    <p class="text-sm text-red-500">
                         {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                         seconds.toString().padStart(2, '0') }}
                     </p>
@@ -65,20 +66,19 @@
                     roomTimer.work_seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-container>
-            <ng-template #normalPart>
+            <ng-template #roomNormalPart>
                 <p class="text-3xl text-white">
                     {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                     seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-template>
-            <div class="flex flex-row ">
+            <div class="flex flex-row">
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="startTimer()">
-                    <i class="bi bi-play
-                    -btn"></i>
+                    (click)="startTimer()" [class.hidden]="isRoomTimerRunning">
+                    <i class="bi bi-play-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="pauseTimer()">
+                    (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning">
                     <i class="bi bi-pause-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
@@ -87,23 +87,20 @@
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
                     (click)="openTimerSettings()">
-                    <i class="bi bi-gear
-                    "></i>
+                    <i class="bi bi-gear"></i>
                 </button>
             </div>
         </div>
-    </ng-container>
-
-    <!-- implement a way to switch between individual timer and room timer -->
-    <div class="flex flex-row justify-center items-center">
-        <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-            (click)="switchTimerType()">
-            Switch Timer
-        </button>
-
     </div>
 
-
-    <app-timer-settings [visible]="showTimerSettings" [timer]="timer"
-        (modalClosed)="closeTimerSettings()"></app-timer-settings>
+    <!-- Switch Timer Indicator -->
+    <div class="flex justify-center items-center mt-4 w-[240px]">
+        <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
+            [class.bg-accent]="isIndividualTimer"></button>
+        <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full"
+            [class.bg-accent]="!isIndividualTimer"></button>
+    </div>
 </div>
+
+<app-timer-settings [visible]="showTimerSettings" [timer]="timer"
+    (modalClosed)="closeTimerSettings()"></app-timer-settings>
