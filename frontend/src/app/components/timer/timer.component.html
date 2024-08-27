@@ -1,4 +1,4 @@
-<div class="relative overflow-hidden w-[240px] h-[50vh] flex flex-col items-start justify-center">
+<div class="relative overflow-hidden w-[240px] h-[50vh] flex flex-col items-start justify-start">
     <!-- Timer Container -->
     <div class="flex transition-transform duration-500"
         [ngStyle]="{'transform': isIndividualTimer ? 'translateX(0)' : 'translateX(-50%)'}">
@@ -94,7 +94,7 @@
     </div>
 
     <!-- Switch Timer Indicator -->
-    <div class="flex justify-center items-center mt-4 w-[240px]">
+    <div class="flex justify-center mt-4 w-[240px]">
         <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
             [class.bg-accent]="isIndividualTimer"></button>
         <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full"
