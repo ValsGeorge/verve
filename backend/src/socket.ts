@@ -85,7 +85,6 @@ const initSocketIO = () => {
             // if the user is not connected to any room, do nothing
 
             // if the user is connected to a room,
-
             if (members[userId]) {
                 const roomId = members[userId];
                 console.log("roomId", roomId);
@@ -114,7 +113,7 @@ const initSocketIO = () => {
         socket.on("startTimer", (data) => {
             // console log who started the timer
             console.log("user started the timer", userId);
-            // checkk if user is host of the room
+            // check if user is host of the room
             // if user is host, emit startTimer to all users in the room
             // if user is not host, do nothing
 

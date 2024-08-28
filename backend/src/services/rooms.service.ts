@@ -21,7 +21,7 @@ class RoomService {
         if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
 
         const findRoom: Rooms = await this.rooms.findOne({ _id: roomId });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         return findRoom;
     }
@@ -30,11 +30,14 @@ class RoomService {
         if (isEmpty(userID)) throw new HttpException(400, "User is empty");
         const user: User = await new userService().findUserById(userID);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         const rooms: Rooms[] = await this.rooms.find({
             where: { members: user },
         });
+
+        if (!rooms) throw new HttpException(404, "Room not found");
+
         return rooms;
     }
 
@@ -43,12 +46,12 @@ class RoomService {
 
         const user: User = await new userService().findUserById(userId);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         console.log(user);
         const findRoom: Rooms = await this.rooms.findOne({ host: user });
 
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         return findRoom;
     }
@@ -58,10 +61,10 @@ class RoomService {
 
         const user: User = await new userService().findUserById(userId);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         const findRoom: Rooms = await this.rooms.findOne({ members: user });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         return findRoom;
     }
@@ -70,7 +73,7 @@ class RoomService {
         if (isEmpty(code)) throw new HttpException(400, "Code is empty");
 
         const findRoom: Rooms = await this.rooms.findOne({ code: code });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         return findRoom;
     }
@@ -84,7 +87,7 @@ class RoomService {
 
         const user = await new userService().findUserById(userID);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         // create a random 6 digit code that is unique
         const code = Math.floor(100000 + Math.random() * 900000).toString();
@@ -109,11 +112,11 @@ class RoomService {
             throw new HttpException(400, "Room Id or User Id is empty");
 
         const findRoom: Rooms = await this.rooms.findOne({ _id: roomId });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         const user: User = await new userService().findUserById(userId);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         findRoom.members.push(user);
         const updatedRoom: Rooms = await this.rooms.findByIdAndUpdate(roomId, {
@@ -127,11 +130,11 @@ class RoomService {
             throw new HttpException(400, "Room Id or User Id is empty");
 
         const findRoom: Rooms = await this.rooms.findOne({ _id: roomId });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         const user: User = await new userService().findUserById(userId);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         findRoom.members = findRoom.members.filter(
             (member) => !new Types.ObjectId(member.id).equals(user.id)
@@ -150,7 +153,7 @@ class RoomService {
             throw new HttpException(400, "Room data is empty");
 
         const findRoom: Rooms = await this.rooms.findOne({ _id: roomId });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         const updatedRoom: Rooms = await this.rooms.findByIdAndUpdate(roomId, {
             roomData,
@@ -160,7 +163,7 @@ class RoomService {
 
     public async deleteRoom(roomId: string): Promise<Rooms> {
         const findRoom: Rooms = await this.rooms.findOne({ _id: roomId });
-        if (!findRoom) throw new HttpException(409, "Room not found");
+        if (!findRoom) throw new HttpException(404, "Room not found");
 
         const deletedRoom: Rooms = await this.rooms.findByIdAndDelete(roomId);
         return deletedRoom;

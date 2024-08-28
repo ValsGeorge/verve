@@ -28,10 +28,22 @@ export class RoomComponent {
   }
 
   getRoom() {
-    this.roomService.getRoom().subscribe((res) => {
-      console.log('Room: ', res);
-      this.room = res as Room;
-    });
+    this.roomService
+      .getRoom()
+      .pipe()
+      .subscribe({
+        next: (res) => {
+          console.log('Room: ', res);
+          this.room = res as Room;
+        },
+        error: (error) => {
+          this.toastService.showToast(
+            'error-toast',
+            'Error',
+            error.error.message
+          );
+        },
+      });
   }
 
   joinRoom() {

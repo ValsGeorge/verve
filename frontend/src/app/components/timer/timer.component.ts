@@ -7,6 +7,7 @@ import { SessionService } from 'src/app/services/session/session.service';
 import { RoomService } from 'src/app/services/room/room.service';
 import { Room } from 'src/app/models/room.model';
 import { SocketService } from 'src/app/services/socket/socket.service';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-timer',
@@ -94,7 +95,8 @@ export class TimerComponent implements OnInit {
     private timerService: TimerService,
     private sessionService: SessionService,
     private roomService: RoomService,
-    private socketService: SocketService
+    private socketService: SocketService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -105,13 +107,26 @@ export class TimerComponent implements OnInit {
     });
 
     this.socketGetTimer('getTimer', this.timer);
-    this.roomService.getRoom().subscribe((data) => {
-      const roomData = data as Room;
-      this.room = data as Room;
-      if (this.room.host === roomData.host) {
-        this.isHost = true;
-      }
-    });
+
+    this.roomService
+      .getRoom()
+      .pipe()
+      .subscribe({
+        next: (res) => {
+          const roomData = res as Room;
+          this.room = res as Room;
+          if (this.room.host === roomData.host) {
+            this.isHost = true;
+          }
+        },
+        error: (error) => {
+          this.toastService.showToast(
+            'error-toast',
+            'Error',
+            error.error.message
+          );
+        },
+      });
     this.roomService.roomUpdated$.subscribe(() => {
       this.roomService.getRoom();
     });
@@ -303,12 +318,16 @@ export class TimerComponent implements OnInit {
     // timer time needs to be updated
     if (this.isIndividualTimer) {
       this.timer = this.individualTimer;
-      if (!this.isRoomTimerRunning && !this.isIndividualTimerRunning)
-        this.assignTimerValues(this.individualTimer);
+      setTimeout(() => {
+        if (!this.isRoomTimerRunning && !this.isIndividualTimerRunning)
+          this.assignTimerValues(this.individualTimer);
+      }, 250);
     } else {
       this.timer = this.roomTimer;
-      if (!this.isIndividualTimerRunning && !this.isRoomTimerRunning)
-        this.assignTimerValues(this.roomTimer);
+      setTimeout(() => {
+        if (!this.isIndividualTimerRunning && !this.isRoomTimerRunning)
+          this.assignTimerValues(this.roomTimer);
+      }, 250);
     }
   }
 }
