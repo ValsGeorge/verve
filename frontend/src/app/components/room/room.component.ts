@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { Room } from 'src/app/models/room.model';
 import { RoomService } from 'src/app/services/room/room.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { AuthService } from 'src/app/services/auth/auth.service';
+import { User } from 'src/app/models/user.model';
 @Component({
   selector: 'app-room',
   templateUrl: './room.component.html',
@@ -20,11 +22,31 @@ export class RoomComponent {
 
   constructor(
     private roomService: RoomService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private authService: AuthService
   ) {}
+
+  user: User = {
+    id: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profilePicture: '',
+  };
 
   ngOnInit() {
     this.getRoom();
+    this.getUser();
+    this.authService.user$.subscribe((user) => {
+      this.user;
+    });
+  }
+
+  getUser() {
+    this.authService.getUser().subscribe((user) => {
+      this.user = user;
+    });
   }
 
   getRoom() {
