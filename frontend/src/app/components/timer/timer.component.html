@@ -74,19 +74,23 @@
             </ng-template>
             <div class="flex flex-row">
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="startTimer()" [class.hidden]="isRoomTimerRunning">
+                    (click)="startTimer()" [class.hidden]="isRoomTimerRunning" [disabled]="room.host !== user.id"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
                     <i class="bi bi-play-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning">
+                    (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning" [disabled]="room.host !== user.id"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
                     <i class="bi bi-pause-btn"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="resetTimer()">
+                    (click)="resetTimer()" [disabled]="room.host !== user.id"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
                     <i class="bi bi-arrow-repeat"></i>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
-                    (click)="openTimerSettings()">
+                    (click)="openTimerSettings()" [disabled]="room.host !== user.id"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
                     <i class="bi bi-gear"></i>
                 </button>
             </div>

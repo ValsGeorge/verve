@@ -8,6 +8,8 @@ import { RoomService } from 'src/app/services/room/room.service';
 import { Room } from 'src/app/models/room.model';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { AuthService } from 'src/app/services/auth/auth.service';
+import { User } from 'src/app/models/user.model';
 
 @Component({
   selector: 'app-timer',
@@ -73,6 +75,15 @@ export class TimerComponent implements OnInit {
     updated_at: new Date(),
   };
 
+  user: User = {
+    id: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profilePicture: '',
+  };
+
   hours: number = 0;
   minutes: number = 0;
   seconds: number = 0;
@@ -96,7 +107,8 @@ export class TimerComponent implements OnInit {
     private sessionService: SessionService,
     private roomService: RoomService,
     private socketService: SocketService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -108,6 +120,7 @@ export class TimerComponent implements OnInit {
 
     this.socketGetTimer('getTimer', this.timer);
 
+    // Get room data
     this.roomService
       .getRoom()
       .pipe()
@@ -131,6 +144,15 @@ export class TimerComponent implements OnInit {
       this.roomService.getRoom();
     });
 
+    // Get user data
+    this.authService.getUser().subscribe((user) => {
+      this.user = user;
+    });
+    this.authService.user$.subscribe((user) => {
+      this.user = user;
+    });
+
+    // Listen for timer events
     this.socketService.room$.subscribe((data) => {
       if (data.message === 'start') {
         this.startTimer();
