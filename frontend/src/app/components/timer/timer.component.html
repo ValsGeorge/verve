@@ -99,9 +99,9 @@
 
     <!-- Switch Timer Indicator -->
     <div class="flex justify-center mt-4 w-[240px]">
-        <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
+        <button (click)="switchTimerType('individual')" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
             [class.bg-secondary]="isIndividualTimer"></button>
-        <button (click)="switchTimerType()" class="w-4 h-4 bg-accent-2 rounded-full"
+        <button (click)="switchTimerType('room')" class="w-4 h-4 bg-accent-2 rounded-full"
             [class.bg-secondary]="!isIndividualTimer"></button>
     </div>
 </div>

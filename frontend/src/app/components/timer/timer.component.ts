@@ -270,6 +270,11 @@ export class TimerComponent implements OnInit {
       session_seconds: 0,
     };
     clearInterval(this.timerInterval);
+    if (this.isIndividualTimer) {
+      this.isIndividualTimerRunning = false;
+    } else {
+      this.isRoomTimerRunning = false;
+    }
 
     if (this.isWorkInterval) {
       this.hours = this.timer.work_hours;
@@ -335,8 +340,9 @@ export class TimerComponent implements OnInit {
     // );
   }
 
-  switchTimerType(): void {
-    this.isIndividualTimer = !this.isIndividualTimer;
+  switchTimerType(type: string): void {
+    if (type === 'individual') this.isIndividualTimer = true;
+    else this.isIndividualTimer = false;
     // timer time needs to be updated
     if (this.isIndividualTimer) {
       this.timer = this.individualTimer;
