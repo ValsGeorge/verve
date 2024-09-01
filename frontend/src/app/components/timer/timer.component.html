@@ -3,12 +3,12 @@
     <div class="flex transition-transform duration-500"
         [ngStyle]="{'transform': isIndividualTimer ? 'translateX(0)' : 'translateX(-50%)'}">
         <!-- Personal Timer -->
-        <div class="flex flex-col items-center justify-center w-[240px] h-full">
+        <div class="flex flex-col items-center w-[240px]">
             <div class="flex flex-col items-center">
                 <p class="text-xl text-white">Personal Timer</p>
             </div>
             <ng-container *ngIf="isRoomTimerRunning == true; else personalNormalPart">
-                <div>
+                <div [class.hidden]="!isIndividualTimer">
                     <p class="text-xl text-red-500"> Your timer is still running</p>
                     <p class="text-xl text-red-500">
                         {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
@@ -48,12 +48,12 @@
         </div>
 
         <!-- Room Timer -->
-        <div class="flex flex-col items-center justify-center w-[240px] h-full">
+        <div class="flex flex-col items-center w-[240px]">
             <div class="flex flex-col items-center">
                 <p class="text-xl text-white">Room Timer</p>
             </div>
             <ng-container *ngIf="isIndividualTimerRunning == true; else roomNormalPart">
-                <div class="flex flex-col items-end">
+                <div [class.hidden]="isIndividualTimer">
                     <p class="text-sm text-red-500"> Your timer is still running</p>
                     <p class="text-sm text-red-500">
                         {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
@@ -98,7 +98,7 @@
     </div>
 
     <!-- Switch Timer Indicator -->
-    <div class="flex justify-center mt-4 w-[240px]">
+    <div class="flex justify-center items-start mt-4 w-[240px]">
         <button (click)="switchTimerType('individual')" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
             [class.bg-secondary]="isIndividualTimer"></button>
         <button (click)="switchTimerType('room')" class="w-4 h-4 bg-accent-2 rounded-full"
