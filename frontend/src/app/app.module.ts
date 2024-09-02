@@ -30,6 +30,7 @@ import { ToastService } from './services/toast/toast.service';
 import { ChartModule } from 'primeng/chart';
 import { GraphComponent } from './components/graph/graph.component';
 import { RoomComponent } from './components/room/room.component';
+import { ChatComponent } from './components/chat/chat.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -50,6 +51,7 @@ import { RoomComponent } from './components/room/room.component';
     ToastComponent,
     GraphComponent,
     RoomComponent,
+    ChatComponent,
   ],
   imports: [
     BrowserModule,
