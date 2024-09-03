@@ -37,6 +37,8 @@ export class ChatComponent implements OnInit {
 
   messages: Message[] = [];
 
+  chatVisible: boolean = true;
+
   constructor(
     private roomService: RoomService,
     private socketService: SocketService,
@@ -143,5 +145,13 @@ export class ChatComponent implements OnInit {
         updated_at: new Date(),
       },
     ];
+  }
+
+  openChat() {
+    this.chatVisible = true;
+  }
+
+  closeChat() {
+    this.chatVisible = false;
   }
 }

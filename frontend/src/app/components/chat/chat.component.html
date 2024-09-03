@@ -1,24 +1,40 @@
-<div class="w-[400px] h-[400px] absolute bottom-0 right-0 mr-[20px] mb-[20px] z-[100]">
-    <div class=" w-[400px] h-[400px] bg-accent-2 rounded-lg shadow-lg">
-        <div class="flex flex-col">
-            <div class="flex justify-center items-center">
-                <p class="text-text text-base p-1"> {{ room.name }} </p>"
-            </div>
-            <div class="flex flex-col h-full max-h-[300px] overflow-y-auto">
-                <div class="flex flex-col px-2 py-1" *ngFor="let message of messages">
-                    <div class="flex flex-col justify-start bg-accent rounded pt-2 pr-2 pl-2">
-                        <div class="flex justify-between">
-                            <p class="text-text text-sm"> {{ message.user }} </p>
-                            <p class="text-text text-sm"> {{ message.updated_at | customDate }} </p>
+<div class="absolute bottom-0 right-0 mr-[20px] mb-[20px] " *ngIf="!chatVisible">
+    <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded ">
+        <i class="fa fa-comment text-text  cursor-pointer fa-2x" (click)="openChat()"></i>
+    </div>
+</div>
+<!-- rounded shadow-lg border-2 border-secondary-accent [style]="{ 'backdrop-filter': 'blur(0.5rem)'}"-->
+<div class="card flex justify-content-center">
+    <p-dialog [(visible)]="chatVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="true"
+        [position]="'bottomright'"
+        [style]="{width: '400px', height: '400px', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
+        [resizable]="false">
+        <ng-template pTemplate="headless">
+            <div class="flex flex-col">
+
+                <div class="flex flex-col">
+                    <div class="flex justify-center items-center">
+                        <p class="text-text text-base p-1"> {{ room.name }} </p>"
+                    </div>
+                    <div class="flex flex-col h-full max-h-[300px] overflow-y-auto">
+                        <div class="flex flex-col px-2 py-1" *ngFor="let message of messages">
+                            <div class="flex flex-col justify-start bg-accent rounded pt-2 pr-2 pl-2">
+                                <div class="flex justify-between">
+                                    <p class="text-text text-sm"> {{ message.user }} </p>
+                                    <p class="text-text text-sm"> {{ message.updated_at | customDate }} </p>
+                                </div>
+                                <p class="text-text text-base"> {{ message.content }} </p>
+                            </div>
                         </div>
-                        <p class="text-text text-base"> {{ message.content }} </p>
                     </div>
                 </div>
+                <div class="mx-2">
+                    <input type="text" class="w-full h-full bg-accent rounded shadow-lg p-2 mt-2 text-text"
+                        placeholder="Type a message...">
+                </div>
             </div>
-        </div>
-        <div class="mx-2">
-            <input type="text" class="w-full h-full bg-accent rounded shadow-lg p-2 mt-2 text-text"
-                placeholder="Type a message...">
-        </div>
-    </div>
+
+        </ng-template>
+
+    </p-dialog>
 </div>
