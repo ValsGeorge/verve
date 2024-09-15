@@ -111,6 +111,51 @@ export class SvgComponent {
       this.strokeWidth
     }" stroke-linecap="${this.strokeLinecap}" />
     </svg>`,
+    menu: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 6H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M4 12H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M4 18H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>`,
+    play: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linejoin="${this.strokeLinecap}" />
+      </svg>`,
+    pause: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+    <path d="M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+      </svg>`,
+    stop: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 12C4 8.72077 4 7.08116 4.81382 5.91891C5.1149 5.48891 5.48891 5.1149 5.91891 4.81382C7.08116 4 8.72077 4 12 4C15.2792 4 16.9188 4 18.0811 4.81382C18.5111 5.1149 18.8851 5.48891 19.1862 5.91891C20 7.08116 20 8.72077 20 12C20 15.2792 20 16.9188 19.1862 18.0811C18.8851 18.5111 18.5111 18.8851 18.0811 19.1862C16.9188 20 15.2792 20 12 20C8.72077 20 7.08116 20 5.91891 19.1862C5.48891 18.8851 5.1149 18.5111 4.81382 18.0811C4 16.9188 4 15.2792 4 12Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+      </svg>`,
   };
 
   get icon(): string {

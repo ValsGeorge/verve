@@ -30,19 +30,19 @@
             <div class="flex flex-row">
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="startTimer()" [class.hidden]="isIndividualTimerRunning">
-                    <i class="bi bi-play-btn"></i>
+                    <app-svg iconName="play" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="pauseTimer()" [class.hidden]="!isIndividualTimerRunning">
-                    <i class="bi bi-pause-btn"></i>
+                    <app-svg iconName="pause" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="resetTimer()">
-                    <i class="bi bi-arrow-repeat"></i>
+                    <app-svg iconName="stop" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
                     (click)="openTimerSettings()">
-                    <i class="bi bi-gear"></i>
+                    <app-svg iconName="gear" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
             </div>
         </div>
@@ -76,22 +76,22 @@
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="startTimer()" [class.hidden]="isRoomTimerRunning" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <i class="bi bi-play-btn"></i>
+                    <app-svg iconName="play" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <i class="bi bi-pause-btn"></i>
+                    <app-svg iconName="pause" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
                     (click)="resetTimer()" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <i class="bi bi-arrow-repeat"></i>
+                    <app-svg iconName="stop" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
                 <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
                     (click)="openTimerSettings()" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <i class="bi bi-gear"></i>
+                    <app-svg iconName="gear" [size]="20" otherClasses="text-white"></app-svg>
                 </button>
             </div>
         </div>
