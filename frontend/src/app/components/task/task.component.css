@@ -269,22 +269,6 @@ h2 {
   margin-left: 5%;
 }
 
-.delete-btn {
-  width: 30px;
-  height: 30px;
-  margin-left: 10px;
-  margin-right: 5%;
-  background-color: #3b3b3b;
-  border: none;
-  color: #fff;
-  border-radius: 5px;
-  transition: 0.3s ease-in-out;
-}
-
-.delete-btn:hover {
-  background-color: #e62c2c;
-}
-
 /* @media screen and (max-width: 980px) {
     .left-div {
         width: 200px;

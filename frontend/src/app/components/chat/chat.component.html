@@ -8,12 +8,26 @@
     [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
     [resizable]="false">
     <ng-template pTemplate="headless">
-        <div class="flex flex-col h-full">
-            <div class="flex flex-col">
-                <div class="flex justify-center items-center">
-                    <p class="text-text text-base p-1"> {{ room.name }} </p>"
+        <div class="flex flex-col h-full w-full">
+            <div class="flex flex-col h-full w-full">
+                <div class="flex justify-between items-center">
+                    <p class="text-text text-lg p-1 mx-auto"> {{ room.name }} </p>
+                    <div class="flex flex-row justify-end items-start">
+
+                        <button
+                            class="ml-1 p-1 flex justify-center items-center transition-transform transform rounded "
+                            (click)="closeChat()">
+                            <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
+                        </button>
+                        <button
+                            class="ml-1 p-1 flex justify-center items-center hover:bg-red-600 transition-transform transform rounded "
+                            (click)="closeChat()">
+                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                        </button>
+
+                    </div>
                 </div>
-                <div class="flex flex-col flex-grow max-h-[300px] overflow-y-auto p-2 rounded">
+                <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded">
                     <div class="flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index">
                         <div [ngClass]="{
                             'bg-secondary': i % 2 === 0,

@@ -31,6 +31,8 @@ import { ChartModule } from 'primeng/chart';
 import { GraphComponent } from './components/graph/graph.component';
 import { RoomComponent } from './components/room/room.component';
 import { ChatComponent } from './components/chat/chat.component';
+import { SvgComponent } from './components/svg/svg/svg.component';
+import { SafeHtmlPipe } from './models/safeHtml.custompipe';
 @NgModule({
   declarations: [
     AppComponent,
@@ -52,6 +54,8 @@ import { ChatComponent } from './components/chat/chat.component';
     GraphComponent,
     RoomComponent,
     ChatComponent,
+    SvgComponent,
+    SafeHtmlPipe,
   ],
   imports: [
     BrowserModule,

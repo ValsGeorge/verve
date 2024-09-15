@@ -8,3 +8,6 @@
 :host ::ng-deep .p-dialog-footer {
   background-color: rgba(0, 0, 0, 0);
 }
+:host ::ng-deep .p-dialog .p-dialog-header {
+  display: none;
+}

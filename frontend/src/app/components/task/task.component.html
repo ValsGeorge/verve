@@ -8,7 +8,12 @@
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
                         <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
-                        <button class="delete-btn" (click)="deleteCategory(category)">X</button>
+                        <button
+                            class="m-1 p-1 bg-accent flex justify-center items-center hover:bg-red-600 transition-transform transform rounded "
+                            (click)="deleteCategory(category)">
+                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                        </button>
+
                     </ng-container>
                     <ng-container *ngIf="category.isEditing">
                         <form>
@@ -38,8 +43,9 @@
 
                         </div>
                     </div>
-                    <button class="add-task-btn" (click)="createTask(category)">
-                        <i class="fa fa-plus"></i> Add task
+                    <button class="add-task-btn flex flex-row justify-center" (click)="createTask(category)">
+                        <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                        Add Task
                     </button>
 
                 </div>
@@ -49,8 +55,9 @@
             <div class="add-new-category">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()" class="p-2">
-                <button class="add-task-btn" (click)="createCategory()">
-                    <i class="fa fa-plus"></i> Add category
+                <button class="add-task-btn flex flex-row justify-center" (click)="createCategory()">
+                    <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                    <p>Add Category</p>
                 </button>
             </div>
         </div>
