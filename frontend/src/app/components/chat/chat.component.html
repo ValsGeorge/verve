@@ -1,6 +1,7 @@
 <div class="absolute bottom-0 right-0 mr-[20px] mb-[20px] " *ngIf="!chatVisible">
     <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded ">
-        <i class="fa fa-comment text-text  cursor-pointer fa-2x" (click)="openChat()"></i>
+        <app-svg iconName="message02" [size]="20" otherClasses="text-text cursor-pointer"
+            (click)="openChat()"></app-svg>
     </div>
 </div>
 <p-dialog [(visible)]="chatVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="false"
