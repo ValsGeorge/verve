@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import { EventEmitter, Input, Output } from '@angular/core';
+import { TaskService } from 'src/app/services/task/task.service';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -9,8 +10,18 @@ import { EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./edit-task-dialog.component.css'],
 })
 export class EditTaskDialogComponent {
+  constructor(private taskService: TaskService) {}
   saveTask() {
-    throw new Error('Method not implemented.');
+    console.log('save task');
+    this.taskService.updateTask(this.task).subscribe({
+      next: (res) => {
+        console.log('res: ', res);
+        this.closeDialog();
+      },
+      error: (err) => {
+        console.log('err: ', err);
+      },
+    });
   }
   @Input() visible: boolean = false;
 

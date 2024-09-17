@@ -63,6 +63,8 @@ class TasksController {
         res: Response,
         next: NextFunction
     ) => {
+        console.log("updateTask");
+        console.log("req.body: ", req.body);
         try {
             const taskId: string = req.params.id;
             const taskData: CreateTaskDto = req.body;

@@ -54,13 +54,19 @@ export class TaskService {
       description: task.description,
       due_date: task.due_date,
     };
+    console.log('body: ', body);
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
-      map((res: any) => {
-        console.log('res: ', res);
-        this.taskUpdatedSubject.next();
-        return res;
-      })
+      map(
+        (res: any) => {
+          console.log('res: ', res);
+          this.taskUpdatedSubject.next();
+          return res;
+        },
+        (err: any) => {
+          console.error('err: ', err);
+        }
+      )
     );
   }
 
