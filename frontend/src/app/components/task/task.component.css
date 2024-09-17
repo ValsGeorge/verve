@@ -30,7 +30,7 @@
 .example-list {
   min-height: 30px;
   border-radius: 4px;
-  overflow: hidden;
+  /* overflow: hidden; */
   display: block;
 }
 
