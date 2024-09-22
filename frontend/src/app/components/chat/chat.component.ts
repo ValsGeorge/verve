@@ -8,6 +8,7 @@ import { User } from 'src/app/models/user.model';
 import { OnInit } from '@angular/core';
 import { Message } from 'src/app/models/message.model';
 import { MessagesService } from 'src/app/services/messages/messages.service';
+import { FormBuilder, FormGroup } from '@angular/forms';
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
@@ -41,13 +42,22 @@ export class ChatComponent implements OnInit {
 
   chatVisible: boolean = true;
 
+  showOptionsForMessage: string | null = null;
+
+  editMessageForm: FormGroup;
+
   constructor(
     private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
     private authService: AuthService,
-    private messagesService: MessagesService
-  ) {}
+    private messagesService: MessagesService,
+    private formBuilder: FormBuilder
+  ) {
+    this.editMessageForm = this.formBuilder.group({
+      editedContent: [''], // Add a form control for edited content
+    });
+  }
 
   ngOnInit(): void {
     this.roomService
@@ -111,5 +121,43 @@ export class ChatComponent implements OnInit {
 
   closeChat() {
     this.chatVisible = false;
+  }
+
+  showOptions(message: Message): void {
+    const userId = this.authService.getUserId();
+    if (message.user.id === userId) this.showOptionsForMessage = message.id;
+  }
+
+  hideOptions(): void {
+    this.showOptionsForMessage = null;
+  }
+
+  handleEditClick(message: Message): void {
+    console.log('editing message');
+    this.startEditing(message);
+  }
+
+  startEditing(message: Message): void {
+    console.log('start editing message');
+    message.isEditing = true;
+    this.editMessageForm.setValue({
+      editedContent: message.content,
+    });
+  }
+
+  cancelEditing(message: Message): void {
+    message.isEditing = false;
+  }
+
+  saveEditedMessage(message: Message): void {
+    const editedContent = this.editMessageForm.value.editedContent;
+    message.content = editedContent;
+    this.messagesService.editMessage(message);
+    message.isEditing = false;
+  }
+
+  deleteMessage(message: Message): void {
+    console.log('deleting message');
+    this.messagesService.deleteMessage(message);
   }
 }

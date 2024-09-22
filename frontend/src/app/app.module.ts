@@ -33,6 +33,7 @@ import { RoomComponent } from './components/room/room.component';
 import { ChatComponent } from './components/chat/chat.component';
 import { SvgComponent } from './components/svg/svg/svg.component';
 import { SafeHtmlPipe } from './models/safeHtml.custompipe';
+import { MessageOptionsComponent } from './components/message-options/message-options.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -56,6 +57,7 @@ import { SafeHtmlPipe } from './models/safeHtml.custompipe';
     ChatComponent,
     SvgComponent,
     SafeHtmlPipe,
+    MessageOptionsComponent,
   ],
   imports: [
     BrowserModule,

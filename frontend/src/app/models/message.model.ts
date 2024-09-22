@@ -5,4 +5,5 @@ export interface Message {
   content: string;
   createdAt: Date;
   updatedAt: Date;
+  isEditing: boolean;
 }

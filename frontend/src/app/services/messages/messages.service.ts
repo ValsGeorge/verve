@@ -103,4 +103,32 @@ export class MessagesService {
       );
     }
   }
+
+  editMessage(message: Message): void {
+    if (this.socketService.socket) {
+      this.socketService.socket.emit(
+        'editMessage',
+        message,
+        (response: any) => {
+          if (!response.success) {
+            console.error('Failed to edit message');
+          }
+        }
+      );
+    }
+  }
+
+  deleteMessage(message: Message): void {
+    if (this.socketService.socket) {
+      this.socketService.socket.emit(
+        'deleteMessage',
+        message.id,
+        (response: any) => {
+          if (!response.success) {
+            console.error('Failed to delete message');
+          }
+        }
+      );
+    }
+  }
 }

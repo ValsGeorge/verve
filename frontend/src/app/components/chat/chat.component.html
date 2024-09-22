@@ -1,5 +1,5 @@
-<div class="absolute bottom-0 right-0 mr-[20px] mb-[20px] " *ngIf="!chatVisible">
-    <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded ">
+<div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
+    <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
         <app-svg iconName="message02" [size]="20" otherClasses="text-text cursor-pointer"
             (click)="openChat()"></app-svg>
     </div>
@@ -14,36 +14,64 @@
                 <div class="flex justify-between items-center">
                     <p class="text-text text-lg p-1 mx-auto"> {{ room.name }} </p>
                     <div class="flex flex-row justify-end items-start">
-
-                        <button
-                            class="ml-1 p-1 flex justify-center items-center transition-transform transform rounded "
+                        <button class="ml-1 p-1 flex justify-center items-center transition-transform transform rounded"
                             (click)="closeChat()">
                             <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
                         <button
-                            class="ml-1 p-1 flex justify-center items-center hover:bg-red-600 transition-transform transform rounded "
+                            class="ml-1 p-1 flex justify-center items-center hover:bg-red-600 transition-transform transform rounded"
                             (click)="closeChat()">
                             <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
-
                     </div>
                 </div>
+
                 <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded">
-                    <div class="flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index">
+                    <div class="flex flex-col px-2 py-1 relative" *ngFor="let message of messages; let i = index"
+                        (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()">
                         <div [ngClass]="{
                             'bg-secondary': i % 2 === 0,
                             'bg-secondary-accent': i % 2 !== 0
-                          }" class="flex flex-col justify-start rounded pt-2 pr-2 pl-2 shadow-lg bg-opacity-20">
+                          }"
+                            class="flex flex-col justify-start rounded pt-2 pr-2 pl-2 shadow-lg bg-opacity-20 relative">
                             <div class="flex justify-between">
                                 <p class="text-text text-sm"> {{ message.user.username }} </p>
                                 <p class="text-text text-sm"> {{ message.updatedAt | customDate }} </p>
                             </div>
-                            <p class="text-text text-base"> {{ message.content }} </p>
+
+                            <!-- Check if the message is being edited -->
+                            <ng-container *ngIf="!message.isEditing; else editMessageTemplate">
+                                <p class="text-text text-base"> {{ message.content }} </p>
+                            </ng-container>
+
+                            <!-- Editing Template -->
+                            <ng-template #editMessageTemplate>
+                                <input [(ngModel)]="message.isEditing" type="text"
+                                    class="bg-primary border border-secondary text-text rounded-md p-2">
+                                <div class="flex flex-row justify-end mt-1">
+                                    <button (click)="saveEditedMessage(message)"
+                                        class="text-blue-600 mx-2">Save</button>
+                                    <button (click)="cancelEditing(message)" class="text-blue-600 mx-2">Cancel</button>
+                                </div>
+                            </ng-template>
+                        </div>
+
+                        <!-- Floating Message Options -->
+                        <div class="absolute -top-3 right-0 mt-1 mr-1 flex"
+                            *ngIf="showOptionsForMessage === message.id && !message.isEditing">
+                            <button (click)="handleEditClick(message)"
+                                class="bg-accent-2 p-2 rounded text-text hover:bg-color-accent">
+                                <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                            <button (click)="deleteMessage(message)"
+                                class="bg-accent-2 p-2 rounded text-text ml-1 hover:bg-color-accent">
+                                <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
                         </div>
                     </div>
-
                 </div>
             </div>
+
             <div class="mx-2 flex flex-row">
                 <input type="text" class="w-full h-full bg-accent rounded shadow-lg p-2 mt-2 text-text"
                     placeholder="Type a message..." [(ngModel)]="msg">
@@ -54,7 +82,5 @@
                 </button>
             </div>
         </div>
-
     </ng-template>
-
 </p-dialog>
