@@ -31,7 +31,7 @@ export class EditTaskDialogComponent {
     description: '',
     createdAt: null,
     updatedAt: null,
-    due_date: null,
+    dueDate: null,
     order: 0,
     user: '',
     category: '',

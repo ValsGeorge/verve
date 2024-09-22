@@ -49,7 +49,7 @@ class TaskService {
             description: taskData.description || "a",
             createdAt: new Date(),
             updatedAt: new Date(),
-            due_date: taskData.due_date ? new Date(taskData.due_date) : null,
+            dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
             category: category,
             order: order,
             user: user,

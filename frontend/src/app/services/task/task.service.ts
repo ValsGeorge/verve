@@ -33,7 +33,7 @@ export class TaskService {
     const body = {
       title: task.title,
       description: task.description,
-      due_date: task.due_date,
+      dueDate: task.dueDate,
       categoryID: category.id,
     };
 
@@ -52,7 +52,7 @@ export class TaskService {
     const body = {
       title: task.title,
       description: task.description,
-      due_date: task.due_date,
+      dueDate: task.dueDate,
     };
     console.log('body: ', body);
 
@@ -91,7 +91,7 @@ export class TaskService {
       description: task.description,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
-      due_date: task.due_date,
+      dueDate: task.dueDate,
       category: task.category,
       order: task.order,
       user: task.user,

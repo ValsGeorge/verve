@@ -20,7 +20,7 @@ export class TaskPopUpComponent {
     description: '',
     createdAt: null,
     updatedAt: null,
-    due_date: null,
+    dueDate: null,
     order: 0,
     user: '',
     category: '',

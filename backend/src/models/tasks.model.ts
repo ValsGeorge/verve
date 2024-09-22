@@ -18,7 +18,7 @@ const taskSchema: Schema = new Schema({
         type: Date,
         required: true,
     },
-    due_date: {
+    dueDate: {
         type: Date,
         required: false,
     },

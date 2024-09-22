@@ -151,7 +151,7 @@ export class TaskComponent {
           description: task.description,
           createdAt: task.createdAt,
           updatedAt: task.updatedAt,
-          due_date: task.due_date,
+          dueDate: task.dueDate,
           category: task.category,
           order: task.positionID,
           user: task.user_id,
