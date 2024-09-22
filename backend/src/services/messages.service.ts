@@ -37,16 +37,12 @@ class MessageService {
         if (isEmpty(messageData))
             throw new HttpException(400, "Message data is empty");
 
-        console.log("messageData", messageData);
-
         const createMessageData: Messages = await this.messages.create({
             ...messageData,
             room: new Types.ObjectId(messageData.roomId),
             createdAt: new Date(),
             updatedAt: new Date(),
         });
-
-        console.log("createMessageData", createMessageData);
 
         return createMessageData;
     }
@@ -61,10 +57,7 @@ class MessageService {
             _id: messageId,
         });
 
-        console.log("findMessage", findMessage);
         if (!findMessage) throw new HttpException(404, "Message not found");
-
-        console.log("messageData", messageData);
 
         const updateMessageById: Messages =
             await this.messages.findByIdAndUpdate(

@@ -51,7 +51,6 @@ const initSocketIO = () => {
         try {
             const roomMember = await new RoomService().findRoomByUserId(userId);
 
-            console.log("roomMember", roomMember);
             if (roomMember) {
                 members[userId] = roomMember.id;
             }
@@ -70,13 +69,10 @@ const initSocketIO = () => {
 
         // add room to the online user
 
-        console.log("members", members);
-        console.log("hosts", hosts);
         // Broadcast the updated online user list to all clients
         io.emit("updateOnlineUsers", Object.values(onlineUsers));
 
         socket.on("getTimer", async (data, callback) => {
-            console.log("getTimer1", data);
             callback({
                 status: "ok",
             });
@@ -88,18 +84,14 @@ const initSocketIO = () => {
             // if the user is connected to a room,
             if (members[userId]) {
                 const roomId = members[userId];
-                console.log("roomId", roomId);
 
                 // check who is the host of the room
                 const roomHost = Object.keys(hosts).find(
                     (hostId) => hosts[hostId] === roomId
                 );
-                console.log("roomHost", roomHost);
                 const timerData = await new TimerService().findTimerByUserId(
                     roomHost
                 );
-
-                console.log("timerData", timerData);
 
                 data = {
                     message: "get",
@@ -112,8 +104,6 @@ const initSocketIO = () => {
         });
 
         socket.on("startTimer", (data) => {
-            // console log who started the timer
-            console.log("user started the timer", userId);
             // check if user is host of the room
             // if user is host, emit startTimer to all users in the room
             // if user is not host, do nothing
@@ -122,13 +112,11 @@ const initSocketIO = () => {
                 console.log("startTimer", data);
                 // find in what room the user is host
                 const roomId = hosts[userId];
-                console.log("roomId", roomId);
 
                 // find all members in the room except the host
                 const roomMembers = Object.keys(members).filter(
                     (memberId) => members[memberId] === roomId
                 );
-                console.log("roomMembers", roomMembers);
 
                 data = {
                     message: "start",
@@ -137,7 +125,6 @@ const initSocketIO = () => {
                 };
 
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     socket
                         .to(connectedUsers[memberId])
                         .emit("startTimer", data);
@@ -154,7 +141,6 @@ const initSocketIO = () => {
                     (memberId) =>
                         members[memberId] === roomId && memberId !== userId
                 );
-                console.log("roomMembers", roomMembers);
 
                 data = {
                     message: "pause",
@@ -163,7 +149,6 @@ const initSocketIO = () => {
                 };
 
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit("pauseTimer", data);
                 });
             }
@@ -178,7 +163,6 @@ const initSocketIO = () => {
                     (memberId) =>
                         members[memberId] === roomId && memberId !== userId
                 );
-                console.log("roomMembers", roomMembers);
 
                 data = {
                     message: "reset",
@@ -187,14 +171,12 @@ const initSocketIO = () => {
                 };
 
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit("resetTimer", data);
                 });
             }
         });
 
         socket.on("sendMessage", async (data) => {
-            console.log("sendMessage", data);
             // check if user is in a room
             // if user is in a room, emit sendMessage to all users in the room
             // if user is not in a room, emit sendMessage to all users in the general channel
@@ -204,7 +186,6 @@ const initSocketIO = () => {
                 const roomMembers = Object.keys(members).filter(
                     (memberId) => members[memberId] === roomId
                 );
-                console.log("roomMembers", roomMembers);
 
                 // insert the user id to the data and create the message
                 data.user = userId;
@@ -219,10 +200,7 @@ const initSocketIO = () => {
                     updatedAt: createMessageData.updatedAt,
                 };
 
-                console.log("messageBack", messageBack);
-
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack
@@ -232,7 +210,6 @@ const initSocketIO = () => {
         });
 
         socket.on("editMessage", async (message) => {
-            console.log("editMessage", message);
             // check if user is in a room
             // if user is in a room, emit editMessage to all users in the room
             // if user is not in a room, emit editMessage to all users in the general channel, except the sender
@@ -260,7 +237,6 @@ const initSocketIO = () => {
                 };
 
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack
@@ -270,7 +246,6 @@ const initSocketIO = () => {
         });
 
         socket.on("deleteMessage", async (messageId) => {
-            console.log("deleteMessage", messageId);
             // check if user is in a room
             // if user is in a room, emit deleteMessage to all users in the room
             // if user is not in a room, emit deleteMessage to all users in the general channel
@@ -294,7 +269,6 @@ const initSocketIO = () => {
                 };
 
                 roomMembers.forEach((memberId) => {
-                    console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack

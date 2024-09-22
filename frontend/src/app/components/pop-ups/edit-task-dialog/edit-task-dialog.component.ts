@@ -12,10 +12,8 @@ import { TaskService } from 'src/app/services/task/task.service';
 export class EditTaskDialogComponent {
   constructor(private taskService: TaskService) {}
   saveTask() {
-    console.log('save task');
     this.taskService.updateTask(this.task).subscribe({
       next: (res) => {
-        console.log('res: ', res);
         this.closeDialog();
       },
       error: (err) => {
@@ -45,7 +43,6 @@ export class EditTaskDialogComponent {
 
   closeDialog() {
     this.visible = false;
-    console.log('close dialog');
     this.modalClosed.emit();
   }
 }

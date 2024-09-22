@@ -93,19 +93,16 @@ export class ChatComponent implements OnInit {
 
     // Listen for timer events
     this.socketService.room$.subscribe((data) => {
-      console.log(data);
+      console.log('Timer event:', data);
     });
 
     this.messagesService.messageUpdate$.subscribe((messages) => {
       this.messages = messages;
-      console.log('messages:', this.messages);
     });
   }
 
   sendMessage() {
     if (this.msg) {
-      console.log('sending message:', this.msg);
-      console.log('this.room.id:', this.room.id);
       this.messagesService.sendMessage(this.msg, this.room.id);
       this.msg = '';
     }
@@ -129,12 +126,10 @@ export class ChatComponent implements OnInit {
   }
 
   handleEditClick(message: Message): void {
-    console.log('editing message');
     this.startEditing(message);
   }
 
   startEditing(message: Message): void {
-    console.log('start editing message');
     message.isEditing = true;
     this.editMessageForm.setValue({
       editedContent: message.content,
@@ -148,14 +143,11 @@ export class ChatComponent implements OnInit {
   saveEditedMessage(message: Message): void {
     const editedContent = this.editMessageForm.value.editedContent;
     message.content = editedContent;
-    console.log('editedContent:', editedContent);
-    console.log('message:', message);
     this.messagesService.editMessage(message);
     message.isEditing = false;
   }
 
   deleteMessage(message: Message): void {
-    console.log('deleting message');
     this.messagesService.deleteMessage(message);
   }
 }

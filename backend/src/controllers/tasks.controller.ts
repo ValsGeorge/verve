@@ -63,8 +63,6 @@ class TasksController {
         res: Response,
         next: NextFunction
     ) => {
-        console.log("updateTask");
-        console.log("req.body: ", req.body);
         try {
             const taskId: string = req.params.id;
             const taskData: CreateTaskDto = req.body;
@@ -84,7 +82,6 @@ class TasksController {
         res: Response,
         next: NextFunction
     ) => {
-        console.log("req.body: ", req.body);
         try {
             const tasksData: Task = req.body;
             const updateTaskOrderData: Task[] =

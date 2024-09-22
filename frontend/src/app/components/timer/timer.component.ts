@@ -288,9 +288,7 @@ export class TimerComponent implements OnInit {
   }
 
   saveSession(session: Session): void {
-    this.sessionService.saveSession(session).subscribe((data) => {
-      console.log(data);
-    });
+    this.sessionService.saveSession(session).subscribe((data) => {});
   }
 
   updateTimer(): void {

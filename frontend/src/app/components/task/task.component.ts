@@ -222,7 +222,6 @@ export class TaskComponent {
 
     this.categoryService.updateCategory(category).subscribe(
       (res: any) => {
-        console.log('ressss: ', res);
         this.fetchCategories();
       },
       (err: any) => {
@@ -232,7 +231,6 @@ export class TaskComponent {
   }
 
   deleteCategory(category: Category) {
-    console.log('delete category');
     this.categoryService.deleteCategory(category).subscribe(
       (res: any) => {
         this.fetchCategories();

@@ -45,7 +45,6 @@ class SessionsController {
     ) => {
         try {
             const userId: string = req.user.id;
-            console.log("userId", userId);
             const findAllSessionsData: Session[] =
                 await this.sessionService.findSessionsByUserId(userId);
 

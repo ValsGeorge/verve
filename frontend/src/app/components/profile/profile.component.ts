@@ -177,7 +177,6 @@ export class ProfileComponent implements OnInit {
   }
 
   selectSubTab(selectedSubTab: string) {
-    console.log('selectedSubTab: ', selectedSubTab);
     this.selectedSubTab = selectedSubTab;
   }
 

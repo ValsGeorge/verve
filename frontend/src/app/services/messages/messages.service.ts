@@ -27,10 +27,8 @@ export class MessagesService {
     });
 
     this.socketService.messages$.subscribe((message: any) => {
-      console.log('Received message:', message);
       if (message.action === 'delete') {
         this.messages = this.messages.filter((m) => m.id !== message.id);
-        console.log('Messages:', this.messages);
         this.messageUpdateSubject.next([...this.messages]);
       } else {
         this.updateMessages(message);

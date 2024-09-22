@@ -48,7 +48,6 @@ class RoomService {
 
         if (!user) throw new HttpException(404, "User not found");
 
-        console.log(user);
         const findRoom: Rooms = await this.rooms.findOne({ host: user });
 
         if (!findRoom) throw new HttpException(404, "Room not found");

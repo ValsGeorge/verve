@@ -57,7 +57,6 @@ export class RoomComponent {
       .pipe()
       .subscribe({
         next: (res) => {
-          console.log('Room: ', res);
           this.room = res as Room;
 
           // write room id to local storage
@@ -75,17 +74,13 @@ export class RoomComponent {
 
   joinRoom() {
     this.roomService.joinRoom(this.room.code).subscribe((res) => {
-      console.log('Room joined: ', res);
       this.getRoom();
     });
   }
   createRoom() {
-    this.roomService.createRoom(this.roomName).subscribe((res) => {
-      console.log('Room created: ', res);
-    });
+    this.roomService.createRoom(this.roomName).subscribe((res) => {});
   }
   getRoomCode() {
-    console.log(this.room.code);
     // copy to clipboard
     navigator.clipboard.writeText(this.room.code).then(
       () => {
@@ -106,7 +101,6 @@ export class RoomComponent {
   }
   leaveRoom() {
     this.roomService.leaveRoom().subscribe((res) => {
-      console.log('Room left: ', res);
       // reset this.room
       this.room = {
         id: '',

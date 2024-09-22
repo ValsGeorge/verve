@@ -40,7 +40,6 @@ export class RegisterComponent {
 
       this.authService.register(this.user).subscribe(
         (response: any) => {
-          console.log(response);
           this.toastService.showToast(
             'success-toast',
             'Success',
@@ -48,7 +47,6 @@ export class RegisterComponent {
           );
         },
         (error: any) => {
-          console.log(error);
           this.toastService.showToast(
             'error-toast',
             'Error',

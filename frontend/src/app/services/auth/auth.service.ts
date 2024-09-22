@@ -117,7 +117,6 @@ export class AuthService {
   }
 
   uploadProfilePicture(userID: string, file: File): Observable<any> {
-    console.log('userID: ', userID);
     const url = `${this.userUrl}/uploads/${userID}`;
     const formData = new FormData();
     formData.append('profilePicture', file);
