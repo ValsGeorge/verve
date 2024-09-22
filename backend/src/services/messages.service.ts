@@ -51,6 +51,34 @@ class MessageService {
         return createMessageData;
     }
 
+    public async updateMessage(
+        messageId: string,
+        messageData: CreateMessageDto
+    ): Promise<Messages> {
+        if (isEmpty(messageData))
+            throw new HttpException(400, "Message data is empty");
+        const findMessage: Messages = await this.messages.findOne({
+            _id: messageId,
+        });
+
+        console.log("findMessage", findMessage);
+        if (!findMessage) throw new HttpException(404, "Message not found");
+
+        console.log("messageData", messageData);
+
+        const updateMessageById: Messages =
+            await this.messages.findByIdAndUpdate(
+                { _id: new Types.ObjectId(messageId) },
+                { content: messageData.content, updatedAt: new Date() },
+                { new: true }
+            );
+
+        if (!updateMessageById)
+            throw new HttpException(404, "Message not found");
+
+        return updateMessageById;
+    }
+
     public async deleteMessage(messageId: string): Promise<Messages> {
         if (isEmpty(messageId))
             throw new HttpException(400, "Message Id is empty");

@@ -231,6 +231,78 @@ const initSocketIO = () => {
             }
         });
 
+        socket.on("editMessage", async (message) => {
+            console.log("editMessage", message);
+            // check if user is in a room
+            // if user is in a room, emit editMessage to all users in the room
+            // if user is not in a room, emit editMessage to all users in the general channel, except the sender
+
+            if (members[userId]) {
+                const roomId = members[userId];
+                // find all members in the room, except the sender
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) =>
+                        members[memberId] === roomId && memberId !== userId
+                );
+
+                // update the message
+                const updateMessageData =
+                    await new MessageService().updateMessage(
+                        message.id,
+                        message
+                    );
+                const messageBack = {
+                    id: updateMessageData.id,
+                    content: updateMessageData.content,
+                    user: userId,
+                    createdAt: updateMessageData.createdAt,
+                    updatedAt: updateMessageData.updatedAt,
+                };
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    io.to(connectedUsers[memberId]).emit(
+                        "receiveMessage",
+                        messageBack
+                    );
+                });
+            }
+        });
+
+        socket.on("deleteMessage", async (messageId) => {
+            console.log("deleteMessage", messageId);
+            // check if user is in a room
+            // if user is in a room, emit deleteMessage to all users in the room
+            // if user is not in a room, emit deleteMessage to all users in the general channel
+
+            if (members[userId]) {
+                const roomId = members[userId];
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === roomId
+                );
+
+                // delete the message
+                const deleteMessageData =
+                    await new MessageService().deleteMessage(messageId);
+                const messageBack = {
+                    id: deleteMessageData.id,
+                    content: deleteMessageData.content,
+                    user: userId,
+                    createdAt: deleteMessageData.createdAt,
+                    updatedAt: deleteMessageData.updatedAt,
+                    action: "delete",
+                };
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    io.to(connectedUsers[memberId]).emit(
+                        "receiveMessage",
+                        messageBack
+                    );
+                });
+            }
+        });
+
         socket.on("disconnect", () => {
             console.log("user disconnected", socket.id);
             delete onlineUsers[userId];

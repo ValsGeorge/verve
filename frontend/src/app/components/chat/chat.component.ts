@@ -96,11 +96,6 @@ export class ChatComponent implements OnInit {
       console.log(data);
     });
 
-    this.socketService.messages$.subscribe((data: Message) => {
-      console.log('data: ', data);
-      this.messages.push(data);
-    });
-
     this.messagesService.messageUpdate$.subscribe((messages) => {
       this.messages = messages;
       console.log('messages:', this.messages);
@@ -112,6 +107,7 @@ export class ChatComponent implements OnInit {
       console.log('sending message:', this.msg);
       console.log('this.room.id:', this.room.id);
       this.messagesService.sendMessage(this.msg, this.room.id);
+      this.msg = '';
     }
   }
 
@@ -152,6 +148,8 @@ export class ChatComponent implements OnInit {
   saveEditedMessage(message: Message): void {
     const editedContent = this.editMessageForm.value.editedContent;
     message.content = editedContent;
+    console.log('editedContent:', editedContent);
+    console.log('message:', message);
     this.messagesService.editMessage(message);
     message.isEditing = false;
   }

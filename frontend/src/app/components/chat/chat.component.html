@@ -46,7 +46,7 @@
 
                             <!-- Editing Template -->
                             <ng-template #editMessageTemplate>
-                                <input [(ngModel)]="message.isEditing" type="text"
+                                <input [(ngModel)]="editMessageForm.value.editedContent" type="text"
                                     class="bg-primary border border-secondary text-text rounded-md p-2">
                                 <div class="flex flex-row justify-end mt-1">
                                     <button (click)="saveEditedMessage(message)"
@@ -74,7 +74,7 @@
 
             <div class="mx-2 flex flex-row">
                 <input type="text" class="w-full h-full bg-accent rounded shadow-lg p-2 mt-2 text-text"
-                    placeholder="Type a message..." [(ngModel)]="msg">
+                    placeholder="Type a message..." [(ngModel)]="msg" (keydown.enter)="sendMessage()">
                 <button
                     class="h-full bg-accent-2 rounded shadow-lg p-2 mt-2 ml-1 text-text hover:bg-accent transition-transform transform"
                     (click)="sendMessage()">
