@@ -4,6 +4,7 @@ import { User } from "./interfaces/users.interface";
 import UserService from "./services/users.service";
 import RoomService from "./services/rooms.service";
 import TimerService from "./services/timers.service";
+import MessageService from "./services/messages.service";
 
 interface ISocket extends Socket {
     decoded?: any;
@@ -188,6 +189,41 @@ const initSocketIO = () => {
                 roomMembers.forEach((memberId) => {
                     console.log("memberId", memberId);
                     io.to(connectedUsers[memberId]).emit("resetTimer", data);
+                });
+            }
+        });
+
+        socket.on("sendMessage", async (data) => {
+            console.log("sendMessage", data);
+            // check if user is in a room
+            // if user is in a room, emit sendMessage to all users in the room
+            // if user is not in a room, emit sendMessage to all users in the general channel
+
+            if (members[userId]) {
+                const roomId = members[userId];
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === roomId
+                );
+                console.log("roomMembers", roomMembers);
+
+                const createMessageData =
+                    await new MessageService().createMessage(data);
+                const messageBack = {
+                    id: createMessageData.id,
+                    content: createMessageData.content,
+                    user: userId,
+                    created_at: createMessageData.created_at,
+                    updated_at: createMessageData.updated_at,
+                };
+
+                console.log("messageBack", messageBack);
+
+                roomMembers.forEach((memberId) => {
+                    console.log("memberId", memberId);
+                    io.to(connectedUsers[memberId]).emit(
+                        "receiveMessage",
+                        messageBack
+                    );
                 });
             }
         });

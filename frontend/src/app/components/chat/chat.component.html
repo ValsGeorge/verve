@@ -35,7 +35,7 @@
                             'bg-secondary-accent': i % 2 !== 0
                           }" class="flex flex-col justify-start rounded pt-2 pr-2 pl-2 shadow-lg bg-opacity-20">
                             <div class="flex justify-between">
-                                <p class="text-text text-sm"> {{ message.user }} </p>
+                                <p class="text-text text-sm"> {{ message.user.username }} </p>
                                 <p class="text-text text-sm"> {{ message.updated_at | customDate }} </p>
                             </div>
                             <p class="text-text text-base"> {{ message.content }} </p>
@@ -44,9 +44,14 @@
 
                 </div>
             </div>
-            <div class="mx-2">
+            <div class="mx-2 flex flex-row">
                 <input type="text" class="w-full h-full bg-accent rounded shadow-lg p-2 mt-2 text-text"
-                    placeholder="Type a message...">
+                    placeholder="Type a message..." [(ngModel)]="msg">
+                <button
+                    class="h-full bg-accent-2 rounded shadow-lg p-2 mt-2 ml-1 text-text hover:bg-accent transition-transform transform"
+                    (click)="sendMessage()">
+                    Send
+                </button>
             </div>
         </div>
 

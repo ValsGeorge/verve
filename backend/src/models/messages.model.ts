@@ -1,0 +1,39 @@
+import { model, Schema, Document } from "mongoose";
+import { Messages } from "@/interfaces/messages.interface";
+import userModel from "./users.model";
+import roomModel from "./rooms.model";
+
+const messageSchema: Schema = new Schema(
+    {
+        content: {
+            type: String,
+            required: true,
+        },
+        user: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+        },
+        room: {
+            type: Schema.Types.ObjectId,
+            ref: "Room",
+        },
+    },
+    { timestamps: true }
+);
+
+messageSchema.virtual("id").get(function (this: Document) {
+    return this._id.toHexString();
+});
+
+// Ensure virtual fields are serialised.
+messageSchema.set("toJSON", {
+    virtuals: true,
+    versionKey: false,
+    transform: function (doc: any, ret: any) {
+        delete ret._id;
+    },
+});
+
+const messageModel = model<Messages & Document>("Message", messageSchema);
+
+export default messageModel;

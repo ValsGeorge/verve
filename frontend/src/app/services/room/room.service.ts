@@ -25,6 +25,9 @@ export class RoomService {
     console.log('id', id);
     const url = `${this.url}/user/${id}`;
 
+    // write the room id to web storage
+    localStorage.setItem('roomId', id);
+
     return this.http.get(url, { withCredentials: true });
   }
 

@@ -3,6 +3,7 @@ import { AuthService } from '../auth/auth.service';
 import { io, Socket } from 'socket.io-client';
 import { User } from 'src/app/models/user.model';
 import { Subject } from 'rxjs';
+import { Message } from 'src/app/models/message.model';
 @Injectable({
   providedIn: 'root',
 })
@@ -20,7 +21,7 @@ export class SocketService {
   private onlineUsersSubject = new Subject<User[]>();
   onlineUsers$ = this.onlineUsersSubject.asObservable();
 
-  private messagesSubject = new Subject<any>();
+  private messagesSubject = new Subject<Message>();
   messages$ = this.messagesSubject.asObservable();
 
   private roomSubject = new Subject<any>();
@@ -65,6 +66,10 @@ export class SocketService {
     this.socket.on('resetTimer', (data: any) => {
       console.log('resetTimer', data);
       this.roomSubject.next(data);
+    });
+    this.socket.on('receiveMessage', (data: any) => {
+      console.log('receiveMessage', data);
+      this.messagesSubject.next(data);
     });
 
     this.socket.on('disconnect', () => {

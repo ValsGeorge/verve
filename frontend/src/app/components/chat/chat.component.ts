@@ -7,7 +7,7 @@ import { Room } from 'src/app/models/room.model';
 import { User } from 'src/app/models/user.model';
 import { OnInit } from '@angular/core';
 import { Message } from 'src/app/models/message.model';
-
+import { MessagesService } from 'src/app/services/messages/messages.service';
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
@@ -37,13 +37,16 @@ export class ChatComponent implements OnInit {
 
   messages: Message[] = [];
 
+  msg: string = '';
+
   chatVisible: boolean = true;
 
   constructor(
     private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
-    private authService: AuthService
+    private authService: AuthService,
+    private messagesService: MessagesService
   ) {}
 
   ngOnInit(): void {
@@ -82,69 +85,19 @@ export class ChatComponent implements OnInit {
     this.socketService.room$.subscribe((data) => {
       console.log(data);
     });
-    this.getMessages();
+
+    this.socketService.messages$.subscribe((data: Message) => {
+      console.log('data: ', data);
+      this.messages.push(data);
+    });
   }
 
-  getMessages() {
-    // dummy data
-    this.messages = [
-      {
-        id: '1',
-        user: 'user1',
-        content: 'Hello',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '2',
-        user: 'user2',
-        content: 'Hi',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '3',
-        user: 'user3',
-        content: 'Hey',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '4',
-        user: 'user4',
-        content: 'Hola',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '1',
-        user: 'user1',
-        content: 'Hello',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '2',
-        user: 'user2',
-        content: 'Hi',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '3',
-        user: 'user3',
-        content: 'Hey',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-      {
-        id: '4',
-        user: 'user4',
-        content: 'Hola',
-        created_at: new Date(),
-        updated_at: new Date(),
-      },
-    ];
+  sendMessage() {
+    if (this.msg) {
+      console.log('sending message:', this.msg);
+      console.log('this.room.id:', this.room.id);
+      this.messagesService.sendMessage(this.msg, this.room.id);
+    }
   }
 
   openChat() {
