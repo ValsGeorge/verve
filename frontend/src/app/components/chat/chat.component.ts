@@ -20,8 +20,8 @@ export class ChatComponent implements OnInit {
     code: '',
     host: '',
     members: [],
-    created_at: new Date(),
-    updated_at: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
 
   user: User = {

@@ -42,8 +42,8 @@ class MessageService {
 
         const createMessageData: Messages = await this.messages.create({
             ...messageData,
-            created_at: new Date(),
-            updated_at: new Date(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
         });
 
         console.log("createMessageData", createMessageData);

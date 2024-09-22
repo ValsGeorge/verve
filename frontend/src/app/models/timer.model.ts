@@ -1,11 +1,11 @@
 export interface Timer {
   id: string;
-  work_hours: number;
-  work_minutes: number;
-  work_seconds: number;
-  break_hours: number;
-  break_minutes: number;
-  break_seconds: number;
+  workHours: number;
+  workMinutes: number;
+  workSeconds: number;
+  breakHours: number;
+  breakMinutes: number;
+  breakSeconds: number;
   user: string;
-  auto_restart: boolean;
+  autoRestart: boolean;
 }

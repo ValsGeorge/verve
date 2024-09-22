@@ -2,27 +2,27 @@ import { model, Schema, Document } from "mongoose";
 import { Timer } from "@interfaces/timers.interface";
 
 const timerSchema: Schema = new Schema({
-    work_hours: {
+    workHours: {
         type: Number,
         required: true,
     },
-    work_minutes: {
+    workMinutes: {
         type: Number,
         required: true,
     },
-    work_seconds: {
+    workSeconds: {
         type: Number,
         required: true,
     },
-    break_hours: {
+    breakHours: {
         type: Number,
         required: true,
     },
-    break_minutes: {
+    breakMinutes: {
         type: Number,
         required: true,
     },
-    break_seconds: {
+    breakSeconds: {
         type: Number,
         required: true,
     },
@@ -30,7 +30,7 @@ const timerSchema: Schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
-    auto_restart: {
+    autoRestart: {
         type: Boolean,
         required: true,
     },

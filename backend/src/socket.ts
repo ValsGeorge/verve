@@ -212,8 +212,8 @@ const initSocketIO = () => {
                     id: createMessageData.id,
                     content: createMessageData.content,
                     user: userId,
-                    created_at: createMessageData.created_at,
-                    updated_at: createMessageData.updated_at,
+                    createdAt: createMessageData.createdAt,
+                    updatedAt: createMessageData.updatedAt,
                 };
 
                 console.log("messageBack", messageBack);

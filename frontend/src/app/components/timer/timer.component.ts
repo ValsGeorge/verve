@@ -21,38 +21,38 @@ export class TimerComponent implements OnInit {
 
   timer: Timer = {
     id: '',
-    work_hours: 0,
-    work_minutes: 0,
-    work_seconds: 0,
-    break_hours: 0,
-    break_minutes: 0,
-    break_seconds: 0,
+    workHours: 0,
+    workMinutes: 0,
+    workSeconds: 0,
+    breakHours: 0,
+    breakMinutes: 0,
+    breakSeconds: 0,
     user: '',
-    auto_restart: false,
+    autoRestart: false,
   };
 
   individualTimer: Timer = {
     id: '',
-    work_hours: 0,
-    work_minutes: 0,
-    work_seconds: 0,
-    break_hours: 0,
-    break_minutes: 0,
-    break_seconds: 0,
+    workHours: 0,
+    workMinutes: 0,
+    workSeconds: 0,
+    breakHours: 0,
+    breakMinutes: 0,
+    breakSeconds: 0,
     user: '',
-    auto_restart: false,
+    autoRestart: false,
   };
 
   roomTimer: Timer = {
     id: '',
-    work_hours: 0,
-    work_minutes: 0,
-    work_seconds: 0,
-    break_hours: 0,
-    break_minutes: 0,
-    break_seconds: 0,
+    workHours: 0,
+    workMinutes: 0,
+    workSeconds: 0,
+    breakHours: 0,
+    breakMinutes: 0,
+    breakSeconds: 0,
     user: '',
-    auto_restart: false,
+    autoRestart: false,
   };
 
   sessionData: Session = {
@@ -71,8 +71,8 @@ export class TimerComponent implements OnInit {
     code: '',
     host: '',
     members: [],
-    created_at: new Date(),
-    updated_at: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
 
   user: User = {
@@ -180,9 +180,9 @@ export class TimerComponent implements OnInit {
 
   assignTimerValues(timer: Timer): void {
     this.timer = timer;
-    this.hours = timer.work_hours;
-    this.minutes = timer.work_minutes;
-    this.seconds = timer.work_seconds;
+    this.hours = timer.workHours;
+    this.minutes = timer.workMinutes;
+    this.seconds = timer.workSeconds;
   }
 
   getTimer() {
@@ -277,13 +277,13 @@ export class TimerComponent implements OnInit {
     }
 
     if (this.isWorkInterval) {
-      this.hours = this.timer.work_hours;
-      this.minutes = this.timer.work_minutes;
-      this.seconds = this.timer.work_seconds;
+      this.hours = this.timer.workHours;
+      this.minutes = this.timer.workMinutes;
+      this.seconds = this.timer.workSeconds;
     } else {
-      this.hours = this.timer.break_hours;
-      this.minutes = this.timer.break_minutes;
-      this.seconds = this.timer.break_seconds;
+      this.hours = this.timer.breakHours;
+      this.minutes = this.timer.breakMinutes;
+      this.seconds = this.timer.breakSeconds;
     }
   }
 
@@ -300,13 +300,13 @@ export class TimerComponent implements OnInit {
       this.isWorkInterval = !this.isWorkInterval; // Toggle between work and break intervals
 
       if (this.isWorkInterval) {
-        this.hours = this.timer.work_hours;
-        this.minutes = this.timer.work_minutes;
-        this.seconds = this.timer.work_seconds;
+        this.hours = this.timer.workHours;
+        this.minutes = this.timer.workMinutes;
+        this.seconds = this.timer.workSeconds;
       } else {
-        this.hours = this.timer.break_hours;
-        this.minutes = this.timer.break_minutes;
-        this.seconds = this.timer.break_seconds;
+        this.hours = this.timer.breakHours;
+        this.minutes = this.timer.breakMinutes;
+        this.seconds = this.timer.breakSeconds;
       }
 
       this.startTimer();

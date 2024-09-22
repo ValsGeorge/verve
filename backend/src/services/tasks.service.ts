@@ -47,8 +47,8 @@ class TaskService {
         const creationValues = {
             title: taskData.title,
             description: taskData.description || "a",
-            created_at: new Date(),
-            updated_at: new Date(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
             due_date: taskData.due_date ? new Date(taskData.due_date) : null,
             category: category,
             order: order,

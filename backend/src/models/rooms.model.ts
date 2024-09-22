@@ -8,11 +8,11 @@ const roomSchema: Schema = new Schema(
             type: String,
             required: true,
         },
-        created_at: {
+        createdAt: {
             type: Date,
             required: true,
         },
-        updated_at: {
+        updatedAt: {
             type: Date,
             required: true,
         },

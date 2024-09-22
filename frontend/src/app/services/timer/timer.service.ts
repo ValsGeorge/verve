@@ -33,13 +33,13 @@ export class TimerService {
     const url = `${this.baseUrl}/`;
 
     const body = {
-      work_hours: timer.work_hours,
-      work_minutes: timer.work_minutes,
-      work_seconds: timer.work_seconds,
-      break_hours: timer.break_hours,
-      break_minutes: timer.break_minutes,
-      break_seconds: timer.break_seconds,
-      auto_restart: timer.auto_restart,
+      workHours: timer.workHours,
+      workMinutes: timer.workMinutes,
+      workSeconds: timer.workSeconds,
+      breakHours: timer.breakHours,
+      breakMinutes: timer.breakMinutes,
+      breakSeconds: timer.breakSeconds,
+      autoRestart: timer.autoRestart,
     };
 
     return this.http.post(url, body, { withCredentials: true }).pipe(

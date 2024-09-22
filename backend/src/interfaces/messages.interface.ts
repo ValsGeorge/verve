@@ -6,8 +6,8 @@ export interface Messages {
     content: string;
     user: User;
     room: Rooms;
-    created_at: Date;
-    updated_at: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export interface DirectMessages {
@@ -15,6 +15,6 @@ export interface DirectMessages {
     content: string;
     sender: User;
     receiver: User;
-    created_at: Date;
-    updated_at: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }

@@ -14,14 +14,14 @@ export class TimerSettingsComponent {
 
   @Input() timer: Timer = {
     id: '',
-    work_hours: 0,
-    work_minutes: 0,
-    work_seconds: 0,
-    break_hours: 0,
-    break_minutes: 0,
-    break_seconds: 0,
+    workHours: 0,
+    workMinutes: 0,
+    workSeconds: 0,
+    breakHours: 0,
+    breakMinutes: 0,
+    breakSeconds: 0,
     user: '',
-    auto_restart: false,
+    autoRestart: false,
   };
 
   @Output() modalClosed = new EventEmitter<void>();

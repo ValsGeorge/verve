@@ -4,6 +4,6 @@ export interface User {
     email: string;
     password: string;
     profilePicture: string;
-    created_at: Date;
-    updated_at: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }

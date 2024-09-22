@@ -58,7 +58,7 @@ export class MessagesService {
       this.messages.splice(existingIndex, 1, updatedMessage);
     } else {
       this.messages.push(updatedMessage);
-      this.messages.sort((a, b) => +a.updated_at - +b.updated_at);
+      this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
     }
 
     this.authService.getUserName(updatedMessage.user).subscribe(

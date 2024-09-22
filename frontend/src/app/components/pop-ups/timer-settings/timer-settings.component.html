@@ -19,17 +19,17 @@
                                 <label for="work-time" class="block py-2">Work Time:</label>
                                 <div class="flex flex-row">
                                     <input type="number" id="hours-work-time" name="hours-work-time"
-                                        [(ngModel)]="timer.work_hours" appLeadingZero
+                                        [(ngModel)]="timer.workHours" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0"
                                         max="60" placeholder="00">
                                     <p class="p-1">:</p>
                                     <input type="number" id="minutes-work-time" name="minutes-work-time"
-                                        [(ngModel)]="timer.work_minutes" appLeadingZero
+                                        [(ngModel)]="timer.workMinutes" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0"
                                         max="60" placeholder="25">
                                     <p class="p-1">:</p>
                                     <input type="number" id="seconds-work-time" name="seconds-work-time"
-                                        [(ngModel)]="timer.work_seconds" appLeadingZero
+                                        [(ngModel)]="timer.workSeconds" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="1"
                                         max="60" placeholder="00">
                                 </div>
@@ -38,17 +38,17 @@
                                 <label for="break-time" class="block py-2">Break Time:</label>
                                 <div class="flex flex-row">
                                     <input type="number" id="hours-break-time" name="hours-break-time"
-                                        [(ngModel)]="timer.break_hours" appLeadingZero
+                                        [(ngModel)]="timer.breakHours" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0"
                                         max="60" placeholder="00">
                                     <p class="p-1">:</p>
                                     <input type="number" id="minutes-break-time" name="minutes-break-time"
-                                        [(ngModel)]="timer.break_minutes" appLeadingZero
+                                        [(ngModel)]="timer.breakMinutes" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="0"
                                         max="60" placeholder="05">
                                     <p class="p-1">:</p>
                                     <input type="number" id="seconds-break-time" name="seconds-break-time"
-                                        [(ngModel)]="timer.break_seconds" appLeadingZero
+                                        [(ngModel)]="timer.breakSeconds" appLeadingZero
                                         class="w-10 h-8 py-2 rounded-md shadow-sm bg-primary text-center" min="1"
                                         max="60" placeholder="00">
                                 </div>
@@ -56,7 +56,7 @@
                             <div class="flex flex-row">
                                 <label for="auto-restart" class="block py-2">Auto Restart:</label>
                                 <input type="checkbox" id="auto-restart" name="auto-restart"
-                                    [(ngModel)]="timer.auto_restart"
+                                    [(ngModel)]="timer.autoRestart"
                                     class="w-6 h-6 py-2 ml-4 mt-1 rounded-md shadow-sm bg-primary text-center">
                             </div>
 

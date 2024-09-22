@@ -97,8 +97,8 @@ class RoomService {
             code: code,
             host: user,
             members: [user],
-            created_at: new Date(),
-            updated_at: new Date(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
         };
 
         const createRoomData: Rooms = await this.rooms.create(

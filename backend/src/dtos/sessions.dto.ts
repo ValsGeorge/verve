@@ -2,20 +2,20 @@ import { IsDate, IsString, IsNumber } from "class-validator";
 
 export class CreateSessionDto {
     @IsString()
-    public session_start: string;
+    public sessionStart: string;
 
     @IsString()
-    public session_end: string;
+    public sessionEnd: string;
 
     @IsString()
-    public session_type: string;
+    public sessionType: string;
 
     @IsNumber()
-    public session_hours: string;
+    public sessionHours: string;
 
     @IsNumber()
-    public session_minutes: string;
+    public sessionMinutes: string;
 
     @IsNumber()
-    public session_seconds: string;
+    public sessionSeconds: string;
 }

@@ -6,6 +6,6 @@ export interface Rooms {
     code: string;
     host: User;
     members: User[];
-    created_at: Date;
-    updated_at: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }

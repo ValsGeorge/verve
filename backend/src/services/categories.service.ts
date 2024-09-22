@@ -64,8 +64,8 @@ class CategoryService {
 
         const creationValues = {
             name: categoryData.name,
-            created_at: new Date(),
-            updated_at: new Date(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
             order: order,
             user: user,
         };

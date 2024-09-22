@@ -9,6 +9,7 @@ import userModel from "@models/users.model";
 import { isEmpty } from "@utils/util";
 import { v4 as uuidv4 } from "uuid";
 import { COOKIE_DOMAIN } from "@config";
+import TimerService from "./timers.service";
 
 class AuthService {
     public users = userModel;
@@ -71,6 +72,21 @@ class AuthService {
             id: generatedUUID,
             password: hashedPassword,
         });
+
+        // create default timer settings for user
+        const timerService = new TimerService();
+        await timerService.createTimer(
+            {
+                workHours: 0,
+                workMinutes: 25,
+                workSeconds: 0,
+                breakHours: 0,
+                breakMinutes: 5,
+                breakSeconds: 0,
+                autoRestart: true,
+            },
+            createUserData.id
+        );
 
         return createUserData;
     }

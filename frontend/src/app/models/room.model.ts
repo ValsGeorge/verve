@@ -4,6 +4,6 @@ export interface Room {
   code: string;
   host: string;
   members: string[];
-  created_at: Date;
-  updated_at: Date;
+  createdAt: Date;
+  updatedAt: Date;
 }

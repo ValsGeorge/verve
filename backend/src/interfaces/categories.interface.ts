@@ -7,6 +7,6 @@ export interface Categories {
     user: User;
     tasks: Task[];
     order: number;
-    created_at: Date;
-    updated_at: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }

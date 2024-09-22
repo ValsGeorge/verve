@@ -16,9 +16,11 @@ export class RoomComponent {
     code: '',
     host: '',
     members: [],
-    created_at: new Date(),
-    updated_at: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
+
+  roomName: string = '';
 
   constructor(
     private roomService: RoomService,
@@ -75,7 +77,7 @@ export class RoomComponent {
     });
   }
   createRoom() {
-    this.roomService.createRoom(this.room.name).subscribe((res) => {
+    this.roomService.createRoom(this.roomName).subscribe((res) => {
       console.log('Room created: ', res);
     });
   }
@@ -109,8 +111,8 @@ export class RoomComponent {
         code: '',
         host: '',
         members: [],
-        created_at: new Date(),
-        updated_at: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
     });
   }
