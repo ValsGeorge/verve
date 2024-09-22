@@ -28,35 +28,6 @@ class MessagesController {
         }
     };
 
-    public createMessage = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        console.log("createMessage", req.body);
-        try {
-            const messageData: CreateMessageDto = req.body;
-            const userId: string = req.user.id;
-            const roomId: string = messageData.roomId;
-            const user = await this.userService.findUserById(userId);
-            const room = await this.roomService.findRoomById(roomId);
-
-            if (!user) throw new HttpException(404, "User not found");
-            if (!room) throw new HttpException(404, "Room not found");
-
-            const createMessageData: Messages =
-                await this.messageService.createMessage(
-                    messageData,
-                    user,
-                    room
-                );
-
-            res.status(201).json(createMessageData);
-        } catch (error) {
-            next(error);
-        }
-    };
-
     public deleteMessage = async (
         req: Request,
         res: Response,

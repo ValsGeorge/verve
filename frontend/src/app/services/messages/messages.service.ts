@@ -35,13 +35,24 @@ export class MessagesService {
 
   fetchMessages() {
     const roomId = localStorage.getItem('roomId');
-    console.log('fetching messages for room:', roomId);
 
     this.http
       .get(`${this.baseUrl}/${roomId}`, { withCredentials: true })
       .subscribe({
-        next: (res) => {
-          console.log(res);
+        next: (res: any) => {
+          res.forEach((res: any) => {
+            this.authService.getUserName(res.user).subscribe(
+              (response) => {
+                res.user = response;
+              },
+              (error) => {
+                console.error('Error getting username:', error);
+              }
+            );
+          });
+          this.messages = res;
+          this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
+          this.messageUpdateSubject.next([...this.messages]);
         },
         error: (err) => {
           console.log(err);
@@ -64,9 +75,6 @@ export class MessagesService {
     this.authService.getUserName(updatedMessage.user).subscribe(
       (response) => {
         updatedMessage.user = response;
-        // updatedMessage.username = response.username;
-        // updatedMessage.userProfilePicture =
-        //   this.authService.getProfilePictureUrl(updatedMessage.user);
       },
       (error) => {
         console.error('Error getting username:', error);

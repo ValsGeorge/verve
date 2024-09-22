@@ -59,6 +59,9 @@ export class RoomComponent {
         next: (res) => {
           console.log('Room: ', res);
           this.room = res as Room;
+
+          // write room id to local storage
+          localStorage.setItem('roomId', this.room.id);
         },
         error: (error) => {
           this.toastService.showToast(

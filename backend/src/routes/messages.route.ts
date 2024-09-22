@@ -20,12 +20,7 @@ class MessagesRoute implements Routes {
             authMiddleware,
             this.messagesController.getMessages
         );
-        this.router.post(
-            `${this.path}`,
-            authMiddleware,
-            validationMiddleware(CreateMessageDto, "body"),
-            this.messagesController.createMessage
-        );
+
         this.router.delete(
             `${this.path}/:id`,
             authMiddleware,

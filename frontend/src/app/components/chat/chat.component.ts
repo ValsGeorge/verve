@@ -90,6 +90,11 @@ export class ChatComponent implements OnInit {
       console.log('data: ', data);
       this.messages.push(data);
     });
+
+    this.messagesService.messageUpdate$.subscribe((messages) => {
+      this.messages = messages;
+      console.log('messages:', this.messages);
+    });
   }
 
   sendMessage() {

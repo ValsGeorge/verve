@@ -206,6 +206,9 @@ const initSocketIO = () => {
                 );
                 console.log("roomMembers", roomMembers);
 
+                // insert the user id to the data and create the message
+                data.user = userId;
+
                 const createMessageData =
                     await new MessageService().createMessage(data);
                 const messageBack = {
