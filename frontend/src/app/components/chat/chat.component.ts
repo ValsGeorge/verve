@@ -1,4 +1,9 @@
-import { Component, Output } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { RoomService } from 'src/app/services/room/room.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
@@ -14,7 +19,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
 })
-export class ChatComponent implements OnInit {
+export class ChatComponent implements OnInit, AfterViewChecked {
   room: Room = {
     id: '',
     name: '',
@@ -45,6 +50,8 @@ export class ChatComponent implements OnInit {
   showOptionsForMessage: string | null = null;
 
   editMessageForm: FormGroup;
+
+  @ViewChild('messageContainer') messageContainer!: ElementRef;
 
   constructor(
     private roomService: RoomService,
@@ -98,7 +105,30 @@ export class ChatComponent implements OnInit {
 
     this.messagesService.messageUpdate$.subscribe((messages) => {
       this.messages = messages;
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 10);
     });
+  }
+
+  shouldScroll = true;
+
+  ngAfterViewChecked(): void {
+    if (this.shouldScroll) {
+      this.scrollToBottom();
+      setTimeout(() => {
+        this.shouldScroll = false;
+      }, 1000);
+    }
+  }
+
+  scrollToBottom(): void {
+    try {
+      this.messageContainer.nativeElement.scrollTop =
+        this.messageContainer.nativeElement.scrollHeight;
+    } catch (err) {
+      console.error('Failed to scroll', err);
+    }
   }
 
   sendMessage() {

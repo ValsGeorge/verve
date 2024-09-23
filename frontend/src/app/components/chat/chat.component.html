@@ -26,7 +26,8 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded">
+                <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded"
+                    #messageContainer>
                     <div class="flex flex-col px-2 py-1 relative" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()">
                         <div [ngClass]="{
