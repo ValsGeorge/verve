@@ -4,6 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import { SocketService } from '../socket/socket.service';
 import { Subject } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
+import { User } from 'src/app/models/user.model';
 
 @Injectable({
   providedIn: 'root',
@@ -43,16 +44,6 @@ export class MessagesService {
       .get(`${this.baseUrl}/${roomId}`, { withCredentials: true })
       .subscribe({
         next: (res: any) => {
-          res.forEach((res: any) => {
-            this.authService.getUserName(res.user).subscribe(
-              (response) => {
-                res.user = response;
-              },
-              (error) => {
-                console.error('Error getting username:', error);
-              }
-            );
-          });
           this.messages = res;
           this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
           this.messageUpdateSubject.next([...this.messages]);
@@ -75,7 +66,7 @@ export class MessagesService {
       this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
     }
 
-    this.authService.getUserName(updatedMessage.user).subscribe(
+    this.authService.getUserById(updatedMessage.user).subscribe(
       (response) => {
         updatedMessage.user = response;
       },

@@ -27,7 +27,9 @@ class MessageService {
 
     public async findAllMessagesByRoomId(roomId: string): Promise<Messages[]> {
         if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
-        const messages: Messages[] = await this.messages.find({ room: roomId });
+        const messages: Messages[] = await this.messages
+            .find({ room: roomId })
+            .populate("user");
         return messages;
     }
 

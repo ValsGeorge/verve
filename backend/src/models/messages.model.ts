@@ -25,6 +25,13 @@ messageSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });
 
+messageSchema.virtual("userDetails", {
+    ref: "User",
+    localField: "user",
+    foreignField: "_id",
+    justOne: true,
+});
+
 // Ensure virtual fields are serialised.
 messageSchema.set("toJSON", {
     virtuals: true,

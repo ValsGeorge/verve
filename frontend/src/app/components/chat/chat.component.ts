@@ -19,7 +19,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
 })
-export class ChatComponent implements OnInit, AfterViewChecked {
+export class ChatComponent implements OnInit {
   room: Room = {
     id: '',
     name: '',
@@ -107,25 +107,30 @@ export class ChatComponent implements OnInit, AfterViewChecked {
       this.messages = messages;
       setTimeout(() => {
         this.scrollToBottom();
-      }, 10);
+      }, 100);
     });
   }
 
   shouldScroll = true;
-
-  ngAfterViewChecked(): void {
-    if (this.shouldScroll) {
-      this.scrollToBottom();
-      setTimeout(() => {
-        this.shouldScroll = false;
-      }, 1000);
-    }
-  }
+  scrollEnabled = true;
 
   scrollToBottom(): void {
     try {
-      this.messageContainer.nativeElement.scrollTop =
-        this.messageContainer.nativeElement.scrollHeight;
+      // check if the scrool top is at the bottom, if not, don't scroll
+      if (
+        this.messageContainer.nativeElement.scrollHeight -
+          this.messageContainer.nativeElement.scrollTop ===
+        this.messageContainer.nativeElement.clientHeight
+      ) {
+        this.scrollEnabled = true;
+      } else {
+        this.scrollEnabled = false;
+      }
+      if (this.scrollEnabled || this.shouldScroll) {
+        this.messageContainer.nativeElement.scrollTop =
+          this.messageContainer.nativeElement.scrollHeight;
+        this.shouldScroll = false;
+      }
     } catch (err) {
       console.error('Failed to scroll', err);
     }

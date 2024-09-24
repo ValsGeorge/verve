@@ -22,6 +22,8 @@ export class AuthService {
   });
   user$ = this.userSubject.asObservable();
 
+  private users: { [key: string]: User } = {};
+
   constructor(private httpClient: HttpClient, private router: Router) {}
 
   public checkLoginStatus(): Observable<any> {
@@ -75,6 +77,11 @@ export class AuthService {
 
   getUser(): Observable<any> {
     const url = `${this.userUrl}/details`;
+    // check if user is already stored in the service
+    if (this.userSubject.value.id) {
+      return this.userSubject;
+    }
+
     return this.httpClient.get(url, { withCredentials: true }).pipe(
       tap((response: any) => {
         this.user$ = response;
@@ -88,10 +95,23 @@ export class AuthService {
     // return this.user$;
   }
 
-  getUserName(userId: string): Observable<any> {
+  getUserById(userId: string): Observable<any> {
     const url = `${this.userUrl}/${userId}`;
 
-    return this.httpClient.get(url, { withCredentials: true });
+    // check if user is already stored in the service
+    if (this.users[userId]) {
+      return new BehaviorSubject(this.users[userId]).asObservable();
+    }
+
+    return this.httpClient.get(url, { withCredentials: true }).pipe(
+      tap((response: any) => {
+        this.users[userId] = response;
+        return response;
+      }),
+      catchError((error) => {
+        return throwError(() => error);
+      })
+    );
   }
   getProfilePictureUrl(userId: string): string {
     return `${this.userUrl}/uploads/${userId}`;

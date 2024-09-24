@@ -26,7 +26,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded"
+                <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded test"
                     #messageContainer>
                     <div class="flex flex-col px-2 py-1 relative" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()">
@@ -36,7 +36,7 @@
                           }"
                             class="flex flex-col justify-start rounded pt-2 pr-2 pl-2 shadow-lg bg-opacity-20 relative">
                             <div class="flex justify-between">
-                                <p class="text-text text-sm"> {{ message.user.username }} </p>
+                                <p class="text-text text-sm font-bold"> {{ message.user.username }} </p>
                                 <p class="text-text text-sm"> {{ message.updatedAt | customDate }} </p>
                             </div>
 
