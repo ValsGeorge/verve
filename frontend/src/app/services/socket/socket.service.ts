@@ -71,6 +71,9 @@ export class SocketService {
       console.log('receiveMessage', data);
       this.messagesSubject.next(data);
     });
+    this.socket.on('markMessageAsSeen', (data: any) => {
+      console.log('markMessageAsSeen', data);
+    });
 
     this.socket.on('disconnect', () => {
       console.log('Disconnected from socket.io server');

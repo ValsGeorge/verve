@@ -17,6 +17,12 @@ const messageSchema: Schema = new Schema(
             type: Schema.Types.ObjectId,
             ref: "Room",
         },
+        seenBy: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: "User",
+            },
+        ],
     },
     { timestamps: true }
 );
@@ -30,6 +36,19 @@ messageSchema.virtual("userDetails", {
     localField: "user",
     foreignField: "_id",
     justOne: true,
+});
+
+messageSchema.virtual("roomDetails", {
+    ref: "Room",
+    localField: "room",
+    foreignField: "_id",
+    justOne: true,
+});
+
+messageSchema.virtual("seenByDetails", {
+    ref: "User",
+    localField: "seenBy",
+    foreignField: "_id",
 });
 
 // Ensure virtual fields are serialised.

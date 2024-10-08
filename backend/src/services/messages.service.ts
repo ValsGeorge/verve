@@ -29,7 +29,9 @@ class MessageService {
         if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
         const messages: Messages[] = await this.messages
             .find({ room: roomId })
-            .populate("user");
+            .populate("user", "-password") // Populating user, excluding sensitive fields like password
+            .populate("seenBy", "-password"); // Populating seenBy array of users, also excluding sensitive fields
+
         return messages;
     }
 
@@ -84,6 +86,30 @@ class MessageService {
             throw new HttpException(404, "Message not found");
 
         return deleteMessageData;
+    }
+
+    public async markMessageAsSeen(id: string, user: User): Promise<Messages> {
+        if (isEmpty(id)) throw new HttpException(400, "Message Id is empty");
+        const findMessage: Messages = await this.messages.findOne({
+            _id: id,
+        });
+
+        if (!findMessage) throw new HttpException(404, "Message not found");
+
+        // check if user has already seen the message
+        if (findMessage.seenBy.includes(user)) {
+            return findMessage;
+        } else {
+            const markMessageAsSeen: Messages = await this.messages
+                .findByIdAndUpdate(
+                    { _id: id },
+                    { $push: { seenBy: user } },
+                    { new: true }
+                )
+                .populate("user");
+            console.log("markMessageAsSeen: ", markMessageAsSeen);
+            return markMessageAsSeen;
+        }
     }
 }
 

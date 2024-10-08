@@ -3,6 +3,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -16,6 +17,7 @@ export class RegisterComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
+    private router: Router,
     private toastService: ToastService
   ) {
     this.registrationForm = this.fb.group({
@@ -45,6 +47,9 @@ export class RegisterComponent {
             'Success',
             'Registration successful! Redirecting to login page...'
           );
+          setTimeout(() => {
+            return this.router.navigate(['/login']);
+          }, 4900);
         },
         (error: any) => {
           this.toastService.showToast(

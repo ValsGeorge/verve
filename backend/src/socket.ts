@@ -277,6 +277,42 @@ const initSocketIO = () => {
             }
         });
 
+        socket.on("markMessageAsSeen", async (messageId) => {
+            // check if user is in a room
+            // if user is in a room, emit markMessageAsSeen to all users in the room
+            // if user is not in a room, emit markMessageAsSeen to all users in the general channel
+
+            if (members[userId]) {
+                const roomId = members[userId];
+                const roomMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === roomId
+                );
+
+                // mark the message as seen
+                const markMessageAsSeenData =
+                    await new MessageService().markMessageAsSeen(
+                        messageId,
+                        userId
+                    );
+                const messageBack = {
+                    id: markMessageAsSeenData.id,
+                    user: userId,
+                    createdAt: markMessageAsSeenData.createdAt,
+                    updatedAt: markMessageAsSeenData.updatedAt,
+                    seenBy: markMessageAsSeenData.seenBy,
+                };
+
+                console.log("markMessageAsSeen", messageBack);
+
+                roomMembers.forEach((memberId) => {
+                    io.to(connectedUsers[memberId]).emit(
+                        "markMessageAsSeen",
+                        messageBack
+                    );
+                });
+            }
+        });
+
         socket.on("disconnect", () => {
             console.log("user disconnected", socket.id);
             delete onlineUsers[userId];

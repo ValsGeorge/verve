@@ -11,8 +11,18 @@ import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "@config";
 
 // export default sequelize;
 
+// ? MongoDB Atlas connection string
+// export const dbConnection = {
+//     url: `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`,
+//     options: {
+//         useNewUrlParser: true,
+//         useUnifiedTopology: true,
+//     },
+// };
+
+// ? MongoDB local connection string
 export const dbConnection = {
-    url: `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`,
+    url: `mongodb://127.0.0.1:27017/`,
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,

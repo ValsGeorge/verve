@@ -2,7 +2,9 @@ import {
   AfterViewChecked,
   Component,
   ElementRef,
+  QueryList,
   ViewChild,
+  ViewChildren,
 } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { RoomService } from 'src/app/services/room/room.service';
@@ -93,9 +95,11 @@ export class ChatComponent implements OnInit {
     // Get user data
     this.authService.getUser().subscribe((user) => {
       this.user = user;
+      console.log('User:', user);
     });
     this.authService.user$.subscribe((user) => {
       this.user = user;
+      console.log('User2:', user);
     });
 
     // Listen for timer events
@@ -109,6 +113,42 @@ export class ChatComponent implements OnInit {
         this.scrollToBottom();
       }, 100);
     });
+  }
+  @ViewChildren('messageItem')
+  messageItems!: QueryList<ElementRef>;
+
+  ngAfterViewInit() {
+    this.messageItems.changes.subscribe((items) => {
+      items.forEach((item: ElementRef, index: number) => {
+        this.observeMessage(item, this.messages[index]); // Pass the actual message object
+      });
+    });
+  }
+
+  observeMessage(item: ElementRef, message: Message) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          this.markMessageAsSeen(message); // Pass the actual message object
+        }
+      });
+    });
+    observer.observe(item.nativeElement);
+  }
+
+  markMessageAsSeen(message: Message) {
+    // Check if the message has a seenBy property
+    // if (!message.seenBy) {
+    //   message.seenBy = [];
+    // }
+    // // Check if the user has already seen the message
+    // const userAlreadySeen = message.seenBy.some(
+    //   (user) => user.id === this.user.id
+    // );
+    // if (!userAlreadySeen) {
+    //   message.seenBy.push(this.user);
+    // }
+    this.messagesService.markMessageAsSeen(message);
   }
 
   shouldScroll = true;

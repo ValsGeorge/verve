@@ -6,4 +6,5 @@ export interface Message {
   createdAt: Date;
   updatedAt: Date;
   isEditing: boolean;
+  seenBy: User[];
 }

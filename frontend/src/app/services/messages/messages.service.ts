@@ -125,4 +125,18 @@ export class MessagesService {
       );
     }
   }
+
+  markMessageAsSeen(message: Message): void {
+    if (this.socketService.socket) {
+      this.socketService.socket.emit(
+        'markMessageAsSeen',
+        message.id,
+        (response: any) => {
+          if (!response.success) {
+            console.error('Failed to mark message as seen');
+          }
+        }
+      );
+    }
+  }
 }

@@ -8,6 +8,7 @@ export interface Messages {
     room: Rooms;
     createdAt: Date;
     updatedAt: Date;
+    seenBy: User[];
 }
 
 export interface DirectMessages {
