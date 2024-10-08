@@ -109,6 +109,7 @@ export class ChatComponent implements OnInit {
 
     this.messagesService.messageUpdate$.subscribe((messages) => {
       this.messages = messages;
+      console.log('Messages2:', messages);
       setTimeout(() => {
         this.scrollToBottom();
       }, 100);
@@ -137,17 +138,6 @@ export class ChatComponent implements OnInit {
   }
 
   markMessageAsSeen(message: Message) {
-    // Check if the message has a seenBy property
-    // if (!message.seenBy) {
-    //   message.seenBy = [];
-    // }
-    // // Check if the user has already seen the message
-    // const userAlreadySeen = message.seenBy.some(
-    //   (user) => user.id === this.user.id
-    // );
-    // if (!userAlreadySeen) {
-    //   message.seenBy.push(this.user);
-    // }
     this.messagesService.markMessageAsSeen(message);
   }
 

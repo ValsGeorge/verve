@@ -71,6 +71,7 @@ class AuthService {
             ...userData,
             id: generatedUUID,
             password: hashedPassword,
+            profilePicture: `default-profile-picture.jpg`,
         });
 
         // create default timer settings for user

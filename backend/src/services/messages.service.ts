@@ -29,8 +29,10 @@ class MessageService {
         if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
         const messages: Messages[] = await this.messages
             .find({ room: roomId })
-            .populate("user", "-password") // Populating user, excluding sensitive fields like password
-            .populate("seenBy", "-password"); // Populating seenBy array of users, also excluding sensitive fields
+            .populate("user", "-password")
+            .populate("seenBy", "-password");
+
+        console.log("messages: ", messages);
 
         return messages;
     }

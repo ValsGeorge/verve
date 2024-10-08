@@ -1,4 +1,4 @@
-<div class="test h-full">
+<div class="h-full test">
     <div (click)="closeContextMenu()">
         <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
             [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
@@ -9,7 +9,7 @@
                     <ng-container *ngIf="!category.isEditing">
                         <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
                         <button
-                            class="m-1 p-1 bg-accent flex justify-center items-center hover:bg-red-600 transition-transform transform rounded "
+                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-red-600 "
                             (click)="deleteCategory(category)">
                             <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
@@ -19,7 +19,7 @@
                         <form>
                             <input type="text" [(ngModel)]="category.name" name="categoryName"
                                 (keydown.enter)="editCategory(category)" (focusout)="editCategory(category)"
-                                class="bg-secondary p-1 m-1 rounded-md" />
+                                class="p-1 m-1 rounded-md bg-secondary" />
                         </form>
                     </ng-container>
 
@@ -30,10 +30,10 @@
                         <!-- Loop through tasks within the category -->
                         <div class="example-box" *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
-                            <div class="title text-xl">
+                            <div class="text-xl title">
                                 {{ task.title }}
                             </div>
-                            <div class="due-date flex flex-row justify-end" *ngIf="task.dueDate">
+                            <div class="flex flex-row justify-end due-date" *ngIf="task.dueDate">
                                 <div class="relative group">
                                     <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
                                     <span
@@ -48,7 +48,7 @@
 
                         </div>
                     </div>
-                    <button class="add-task-btn flex flex-row justify-center" (click)="createTask(category)">
+                    <button class="flex flex-row justify-center add-task-btn" (click)="createTask(category)">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
                     </button>
@@ -60,7 +60,7 @@
             <div class="add-new-category">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()" class="p-2">
-                <button class="add-task-btn flex flex-row justify-center" (click)="createCategory()">
+                <button class="flex flex-row justify-center add-task-btn" (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     <p>Add Category</p>
                 </button>

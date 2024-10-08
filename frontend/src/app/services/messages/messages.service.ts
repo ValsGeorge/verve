@@ -46,6 +46,12 @@ export class MessagesService {
         next: (res: any) => {
           this.messages = res;
           this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
+          this.messages.forEach((message) => {
+            message.user.profilePicture = this.authService.getProfilePictureUrl(
+              message.user.id
+            );
+          });
+          console.log('Messages: ', this.messages);
           this.messageUpdateSubject.next([...this.messages]);
         },
         error: (err) => {
