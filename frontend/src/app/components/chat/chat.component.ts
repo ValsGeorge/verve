@@ -138,7 +138,9 @@ export class ChatComponent implements OnInit {
   }
 
   markMessageAsSeen(message: Message) {
-    this.messagesService.markMessageAsSeen(message);
+    // Check if the message is already seen by the user
+    if (!message.seenBy.find((user) => user.id === this.user.id))
+      this.messagesService.markMessageAsSeen(message);
   }
 
   shouldScroll = true;
