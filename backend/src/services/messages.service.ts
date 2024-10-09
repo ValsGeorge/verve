@@ -17,9 +17,12 @@ class MessageService {
         if (isEmpty(messageId))
             throw new HttpException(400, "Message Id is empty");
 
-        const findMessage: Messages = await this.messages.findOne({
-            _id: messageId,
-        });
+        const findMessage: Messages = await this.messages
+            .findOne({
+                _id: messageId,
+            })
+            .populate("user", "-password")
+            .populate("seenBy", "-password");
         if (!findMessage) throw new HttpException(404, "Message not found");
 
         return findMessage;
@@ -108,7 +111,8 @@ class MessageService {
                     { $push: { seenBy: user } },
                     { new: true }
                 )
-                .populate("user");
+                .populate("user")
+                .populate("seenBy");
             console.log("markMessageAsSeen: ", markMessageAsSeen);
             return markMessageAsSeen;
         }

@@ -288,21 +288,16 @@ const initSocketIO = () => {
                     (memberId) => members[memberId] === roomId
                 );
 
-                // mark the message as seen
+                // mark the message as seen, then populate the message user and seenBy fields to be returned
                 const markMessageAsSeenData =
                     await new MessageService().markMessageAsSeen(
                         messageId,
                         userId
                     );
-                const messageBack = {
-                    id: markMessageAsSeenData.id,
-                    user: userId,
-                    createdAt: markMessageAsSeenData.createdAt,
-                    updatedAt: markMessageAsSeenData.updatedAt,
-                    seenBy: markMessageAsSeenData.seenBy,
-                };
 
-                console.log("markMessageAsSeen", messageBack);
+                const messageBack = await new MessageService().findMessageById(
+                    messageId
+                );
 
                 roomMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit(

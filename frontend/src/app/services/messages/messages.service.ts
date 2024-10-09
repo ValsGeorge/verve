@@ -35,6 +35,16 @@ export class MessagesService {
         this.updateMessages(message);
       }
     });
+
+    this.socketService.seenMessages$.subscribe((message: any) => {
+      this.messages.forEach((m) => {
+        if (m.id === message.id) {
+          m.seenBy = message.seenBy;
+        }
+        console.log('Seen by: ', m.seenBy);
+      });
+      this.messageUpdateSubject.next([...this.messages]);
+    });
   }
 
   fetchMessages() {
