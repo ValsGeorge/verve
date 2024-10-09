@@ -113,7 +113,6 @@ class MessageService {
                 )
                 .populate("user")
                 .populate("seenBy");
-            console.log("markMessageAsSeen: ", markMessageAsSeen);
             return markMessageAsSeen;
         }
     }
