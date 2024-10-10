@@ -180,7 +180,7 @@ const initSocketIO = () => {
             // check if user is in a room
             // if user is in a room, emit sendMessage to all users in the room
             // if user is not in a room, emit sendMessage to all users in the general channel
-
+            console.log("sendMessage", data);
             if (members[userId]) {
                 const roomId = members[userId];
                 const roomMembers = Object.keys(members).filter(
@@ -192,10 +192,13 @@ const initSocketIO = () => {
 
                 const createMessageData =
                     await new MessageService().createMessage(data);
+
+                const user = await new UserService().findUserById(userId);
+
                 const messageBack = {
                     id: createMessageData.id,
                     content: createMessageData.content,
-                    user: userId,
+                    user: user,
                     createdAt: createMessageData.createdAt,
                     updatedAt: createMessageData.updatedAt,
                 };
@@ -281,7 +284,7 @@ const initSocketIO = () => {
             // check if user is in a room
             // if user is in a room, emit markMessageAsSeen to all users in the room
             // if user is not in a room, emit markMessageAsSeen to all users in the general channel
-
+            console.log("markMessageAsSeen", messageId);
             if (members[userId]) {
                 const roomId = members[userId];
                 const roomMembers = Object.keys(members).filter(

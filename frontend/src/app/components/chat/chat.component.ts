@@ -47,7 +47,7 @@ export class ChatComponent implements OnInit {
 
   msg: string = '';
 
-  chatVisible: boolean = true;
+  chatVisible: boolean = false;
 
   showOptionsForMessage: string | null = null;
 
@@ -93,13 +93,9 @@ export class ChatComponent implements OnInit {
     });
 
     // Get user data
-    this.authService.getUser().subscribe((user) => {
-      this.user = user;
-      console.log('User:', user);
-    });
+
     this.authService.user$.subscribe((user) => {
       this.user = user;
-      console.log('User2:', user);
     });
 
     // Listen for timer events
@@ -107,11 +103,40 @@ export class ChatComponent implements OnInit {
       console.log('Timer event:', data);
     });
 
-    this.messagesService.messageUpdate$.subscribe((messages) => {
-      this.messages = messages;
+    // Get messages
+    this.messagesService
+      .fetchMessages()
+      .then((messages) => {
+        console.log('Fetched Messages:', messages);
+        this.messages = messages;
+        if (this.chatVisible) {
+          this.scrollToBottom();
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching messages:', err);
+      });
+
+    if (this.chatVisible) {
+      this.scrollToBottom();
+    }
+
+    // Subscribe to the messageUpdate$ observable
+    this.messagesService.messagesUpdate$().subscribe((messages: Message[]) => {
       console.log('Messages2:', messages);
+
+      // Check if the chat is visible, if not, show a notification
+      if (!this.chatVisible) {
+        this.toastService.showToast(
+          'info-toast',
+          'New Message',
+          'You have a new message'
+        );
+      }
+
+      // Check if the chat is visible, if so, scroll to the bottom
       setTimeout(() => {
-        this.scrollToBottom();
+        if (this.chatVisible) this.scrollToBottom();
       }, 100);
     });
   }
@@ -139,11 +164,18 @@ export class ChatComponent implements OnInit {
 
   markMessageAsSeen(message: Message) {
     // Check if the message is already seen by the user
-    if (message.seenBy == undefined)
+    if (message.seenBy == undefined) {
+      // Manually mark the message as seen on the client side for now?
+      // message.seenBy = [this.user];
       this.messagesService.markMessageAsSeen(message);
-    if (message.seenBy != undefined)
-      if (!message.seenBy.find((user) => user.id === this.user.id))
+    }
+    if (message.seenBy != undefined) {
+      if (!message.seenBy.find((user) => user.id === this.user.id)) {
+        // Manually mark the message as seen on the client side for now?
+        // message.seenBy.push(this.user);
         this.messagesService.markMessageAsSeen(message);
+      }
+    }
   }
 
   shouldScroll = true;

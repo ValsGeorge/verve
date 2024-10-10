@@ -13,60 +13,55 @@ export class MessagesService {
   baseUrl = 'http://localhost:8000/messages';
 
   private messages: Message[] = [];
-  private messageUpdateSubject = new Subject<Message[]>();
+  private messageUpdateSubject = new Subject<Message>();
   public messageUpdate$ = this.messageUpdateSubject.asObservable();
+
+  private messagesUpdateSubject = new Subject<Message[]>();
+  public messagesUpdate$ = this.messagesUpdateSubject.asObservable;
 
   constructor(
     private http: HttpClient,
     private authService: AuthService,
     private socketService: SocketService
   ) {
-    this.socketService.connected$.subscribe((connected) => {
-      if (connected) {
-        this.fetchMessages();
-      }
-    });
-
     this.socketService.messages$.subscribe((message: any) => {
       if (message.action === 'delete') {
         this.messages = this.messages.filter((m) => m.id !== message.id);
-        this.messageUpdateSubject.next([...this.messages]);
+        this.messagesUpdateSubject.next(this.messages);
       } else {
         this.updateMessages(message);
       }
     });
 
-    this.socketService.seenMessages$.subscribe((message: any) => {
+    this.socketService.seenMessage$.subscribe((message: any) => {
       this.messages.forEach((m) => {
         if (m.id === message.id) {
           m.seenBy = message.seenBy;
         }
       });
-      this.messageUpdateSubject.next([...this.messages]);
+      this.updateMessages(message);
     });
   }
 
-  fetchMessages() {
+  fetchMessages(): Promise<Message[]> {
     const roomId = localStorage.getItem('roomId');
 
-    this.http
-      .get(`${this.baseUrl}/${roomId}`, { withCredentials: true })
-      .subscribe({
-        next: (res: any) => {
-          this.messages = res;
-          this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
-          this.messages.forEach((message) => {
-            message.user.profilePicture = this.authService.getProfilePictureUrl(
-              message.user.id
-            );
-          });
-          console.log('Messages: ', this.messages);
-          this.messageUpdateSubject.next([...this.messages]);
-        },
-        error: (err) => {
-          console.log(err);
-        },
-      });
+    return new Promise((resolve, reject) => {
+      this.http
+        .get(`${this.baseUrl}/${roomId}`, { withCredentials: true })
+        .subscribe({
+          next: (res: any) => {
+            this.messages = res;
+            this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
+            console.log('Messages:', this.messages);
+            resolve(this.messages); // Resolving with the messages after sorting
+          },
+          error: (err) => {
+            console.log(err);
+            reject(err); // Reject the promise in case of an error
+          },
+        });
+    });
   }
 
   updateMessages(updatedMessage: any) {
@@ -74,22 +69,18 @@ export class MessagesService {
       (message) => message.id === updatedMessage.id
     );
 
+    console.log('Updating message:', updatedMessage);
     if (existingIndex !== -1) {
+      console.log('Message already exists, updating');
       this.messages.splice(existingIndex, 1, updatedMessage);
+      console.log('Messages:', this.messages);
     } else {
+      console.log('Message does not exist, adding');
       this.messages.push(updatedMessage);
       this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
     }
 
-    this.authService.getUserById(updatedMessage.user).subscribe(
-      (response) => {
-        updatedMessage.user = response;
-      },
-      (error) => {
-        console.error('Error getting username:', error);
-      }
-    );
-    this.messageUpdateSubject.next([...this.messages]);
+    this.messagesUpdateSubject.next(this.messages);
   }
 
   sendMessage(content: string, roomId: string): void {

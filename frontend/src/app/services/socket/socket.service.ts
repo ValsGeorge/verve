@@ -24,8 +24,8 @@ export class SocketService {
   private messagesSubject = new Subject<Message>();
   messages$ = this.messagesSubject.asObservable();
 
-  private seenMessagesSubject = new Subject<Message>();
-  seenMessages$ = this.seenMessagesSubject.asObservable();
+  private seenMessageSubject = new Subject<Message>();
+  seenMessage$ = this.seenMessageSubject.asObservable();
 
   private roomSubject = new Subject<any>();
   room$ = this.roomSubject.asObservable();
@@ -76,7 +76,7 @@ export class SocketService {
     });
     this.socket.on('markMessageAsSeen', (data: any) => {
       console.log('markMessageAsSeen', data);
-      this.seenMessagesSubject.next(data);
+      this.seenMessageSubject.next(data);
     });
 
     this.socket.on('disconnect', () => {
