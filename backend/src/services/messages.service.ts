@@ -68,12 +68,13 @@ class MessageService {
 
         if (!findMessage) throw new HttpException(404, "Message not found");
 
-        const updateMessageById: Messages =
-            await this.messages.findByIdAndUpdate(
+        const updateMessageById: Messages = await this.messages
+            .findByIdAndUpdate(
                 { _id: new Types.ObjectId(messageId) },
                 { content: messageData.content, updatedAt: new Date() },
                 { new: true }
-            );
+            )
+            .populate("user", "-password");
 
         if (!updateMessageById)
             throw new HttpException(404, "Message not found");

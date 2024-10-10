@@ -53,6 +53,24 @@ export class ChatComponent implements OnInit {
 
   editMessageForm: FormGroup;
 
+  unreadMessages: number = 0;
+  lastSeenMessage: Message = {
+    id: '',
+    content: '',
+    user: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    isEditing: false,
+    seenBy: [],
+  };
+
   @ViewChild('messageContainer') messageContainer!: ElementRef;
 
   constructor(
@@ -112,6 +130,7 @@ export class ChatComponent implements OnInit {
         if (this.chatVisible) {
           this.scrollToBottom();
         }
+        this.lastSeenMessage = this.messages[this.messages.length - 1];
       })
       .catch((err) => {
         console.error('Error fetching messages:', err);
@@ -121,9 +140,9 @@ export class ChatComponent implements OnInit {
       this.scrollToBottom();
     }
 
-    // Subscribe to the messageUpdate$ observable
-    this.messagesService.messagesUpdate$().subscribe((messages: Message[]) => {
-      console.log('Messages2:', messages);
+    // Subscribe to the message service
+    this.messagesService.newMessage$.subscribe((message: Message) => {
+      console.log('Messages2:', message);
 
       // Check if the chat is visible, if not, show a notification
       if (!this.chatVisible) {
@@ -132,12 +151,31 @@ export class ChatComponent implements OnInit {
           'New Message',
           'You have a new message'
         );
+        this.unreadMessages += 1;
+      } else {
+        this.scrollToBottom();
+        this.lastSeenMessage = message;
       }
 
       // Check if the chat is visible, if so, scroll to the bottom
       setTimeout(() => {
         if (this.chatVisible) this.scrollToBottom();
       }, 100);
+    });
+
+    // Subscribe to the message service
+    this.messagesService.messageUpdate$.subscribe((message: Message) => {
+      console.log('Message Updated:', message);
+      const index = this.messages.findIndex((m) => m.id === message.id);
+      if (index !== -1) {
+        this.messages[index] = message;
+      }
+    });
+
+    // Subscribe to the delete message service
+    this.messagesService.deleteMessage$().subscribe((message: Message) => {
+      console.log('Message Deleted:', message);
+      this.messages = this.messages.filter((m) => m.id !== message.id);
     });
   }
   @ViewChildren('messageItem')
@@ -167,12 +205,14 @@ export class ChatComponent implements OnInit {
     if (message.seenBy == undefined) {
       // Manually mark the message as seen on the client side for now?
       // message.seenBy = [this.user];
+      this.unreadMessages -= 1;
       this.messagesService.markMessageAsSeen(message);
     }
     if (message.seenBy != undefined) {
       if (!message.seenBy.find((user) => user.id === this.user.id)) {
         // Manually mark the message as seen on the client side for now?
         // message.seenBy.push(this.user);
+        this.unreadMessages -= 1;
         this.messagesService.markMessageAsSeen(message);
       }
     }

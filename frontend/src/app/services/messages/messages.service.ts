@@ -13,74 +13,77 @@ export class MessagesService {
   baseUrl = 'http://localhost:8000/messages';
 
   private messages: Message[] = [];
-  private messageUpdateSubject = new Subject<Message>();
-  public messageUpdate$ = this.messageUpdateSubject.asObservable();
+
+  private newMessageSubject = new Subject<Message>();
+  public newMessage$ = this.newMessageSubject.asObservable();
+
+  private updateMessageSubject = new Subject<Message>();
+  public messageUpdate$ = this.updateMessageSubject.asObservable();
 
   private messagesUpdateSubject = new Subject<Message[]>();
   public messagesUpdate$ = this.messagesUpdateSubject.asObservable;
+
+  private deleteMessageSubject = new Subject<Message>();
+  public deleteMessage$ = this.deleteMessageSubject.asObservable;
+
+  private seenMessageSubject = new Subject<Message>();
+  public seenMessage$ = this.seenMessageSubject.asObservable();
 
   constructor(
     private http: HttpClient,
     private authService: AuthService,
     private socketService: SocketService
   ) {
+    // Listen for message events from Socket.IO
     this.socketService.messages$.subscribe((message: any) => {
       if (message.action === 'delete') {
         this.messages = this.messages.filter((m) => m.id !== message.id);
-        this.messagesUpdateSubject.next(this.messages);
+        this.deleteMessageSubject.next(message.id);
       } else {
-        this.updateMessages(message);
+        this.processIncomingMessage(message);
       }
     });
 
+    // Listen for seen message events
     this.socketService.seenMessage$.subscribe((message: any) => {
-      this.messages.forEach((m) => {
-        if (m.id === message.id) {
-          m.seenBy = message.seenBy;
-        }
-      });
-      this.updateMessages(message);
+      const msg = this.messages.find((m) => m.id === message.id);
+      if (msg) {
+        msg.seenBy = message.seenBy;
+        this.seenMessageSubject.next(msg);
+      }
     });
   }
 
   fetchMessages(): Promise<Message[]> {
-    const roomId = localStorage.getItem('roomId');
-
-    return new Promise((resolve, reject) => {
-      this.http
-        .get(`${this.baseUrl}/${roomId}`, { withCredentials: true })
-        .subscribe({
-          next: (res: any) => {
-            this.messages = res;
-            this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
-            console.log('Messages:', this.messages);
-            resolve(this.messages); // Resolving with the messages after sorting
-          },
-          error: (err) => {
-            console.log(err);
-            reject(err); // Reject the promise in case of an error
-          },
-        });
-    });
+    const roomId = localStorage.getItem('roomId')!;
+    return this.http
+      .get<Message[]>(`${this.baseUrl}/${roomId}`, { withCredentials: true })
+      .toPromise()
+      .then((res) => {
+        if (res) {
+          this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
+        }
+        return this.messages;
+      })
+      .catch((err) => {
+        console.error(err);
+        throw err;
+      });
   }
 
-  updateMessages(updatedMessage: any) {
+  // Process incoming messages
+  private processIncomingMessage(updatedMessage: Message) {
     const existingIndex = this.messages.findIndex(
       (message) => message.id === updatedMessage.id
     );
 
-    console.log('Updating message:', updatedMessage);
     if (existingIndex !== -1) {
-      console.log('Message already exists, updating');
-      this.messages.splice(existingIndex, 1, updatedMessage);
-      console.log('Messages:', this.messages);
+      this.messages[existingIndex] = updatedMessage;
+      this.updateMessageSubject.next(updatedMessage);
     } else {
-      console.log('Message does not exist, adding');
       this.messages.push(updatedMessage);
-      this.messages.sort((a, b) => +a.updatedAt - +b.updatedAt);
+      this.newMessageSubject.next(updatedMessage);
     }
-
-    this.messagesUpdateSubject.next(this.messages);
   }
 
   sendMessage(content: string, roomId: string): void {

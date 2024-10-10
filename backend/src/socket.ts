@@ -231,10 +231,13 @@ const initSocketIO = () => {
                         message.id,
                         message
                     );
+
+                const user = await new UserService().findUserById(userId);
+
                 const messageBack = {
                     id: updateMessageData.id,
                     content: updateMessageData.content,
-                    user: userId,
+                    user: user,
                     createdAt: updateMessageData.createdAt,
                     updatedAt: updateMessageData.updatedAt,
                 };

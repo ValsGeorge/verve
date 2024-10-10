@@ -1,5 +1,9 @@
 <div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
     <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
+        <!-- if there are unread messages, create a small red circe with the unread messages number -->
+        <div *ngIf="unreadMessages > 0" class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full">
+            <p class="text-xs text-center text-white">{{ unreadMessages }}</p>
+        </div>
         <app-svg iconName="message02" [size]="20" otherClasses="text-text cursor-pointer"
             (click)="openChat()"></app-svg>
     </div>
