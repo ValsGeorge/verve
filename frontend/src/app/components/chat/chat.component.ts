@@ -1,7 +1,8 @@
 import {
-  AfterViewChecked,
+  AfterViewInit,
   Component,
   ElementRef,
+  OnDestroy,
   QueryList,
   ViewChild,
   ViewChildren,
@@ -21,7 +22,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
 })
-export class ChatComponent implements OnInit {
+export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   room: Room = {
     id: '',
     name: '',
@@ -70,6 +71,9 @@ export class ChatComponent implements OnInit {
     isEditing: false,
     seenBy: [],
   };
+
+  private intersectionObserver!: IntersectionObserver;
+  private seenMessages: Set<string> = new Set<string>();
 
   @ViewChild('messageContainer') messageContainer!: ElementRef;
 
@@ -173,71 +177,111 @@ export class ChatComponent implements OnInit {
     });
 
     // Subscribe to the delete message service
-    this.messagesService.deleteMessage$().subscribe((message: Message) => {
+    this.messagesService.deleteMessage$.subscribe((message: Message) => {
       console.log('Message Deleted:', message);
       this.messages = this.messages.filter((m) => m.id !== message.id);
     });
+    this.intersectionObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const messageId = entry.target.getAttribute('data-message-id');
+            const message = this.messages.find((m) => m.id === messageId);
+            if (message) {
+              this.markMessageAsSeen(message);
+              observer.unobserve(entry.target); // Stop observing after marking as seen
+            }
+          }
+        });
+      },
+      {
+        threshold: 0.5, // Adjust based on when you consider a message as "seen"
+      }
+    );
   }
   @ViewChildren('messageItem')
   messageItems!: QueryList<ElementRef>;
 
   ngAfterViewInit() {
+    this.messageItems.forEach((item: ElementRef) => {
+      this.intersectionObserver.observe(item.nativeElement);
+    });
+
+    // Observe new messages as they are added
     this.messageItems.changes.subscribe((items) => {
-      items.forEach((item: ElementRef, index: number) => {
-        this.observeMessage(item, this.messages[index]); // Pass the actual message object
+      items.forEach((item: ElementRef) => {
+        this.intersectionObserver.observe(item.nativeElement);
       });
     });
   }
+  ngOnDestroy(): void {
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
+    }
+  }
 
   observeMessage(item: ElementRef, message: Message) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          this.markMessageAsSeen(message); // Pass the actual message object
-        }
-      });
-    });
+    const observer = new IntersectionObserver(
+      (entries, observerInstance) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            this.markMessageAsSeen(message);
+            observerInstance.unobserve(entry.target); // Stop observing this message
+          }
+        });
+      },
+      {
+        threshold: 0.5, // Adjust threshold as needed
+      }
+    );
     observer.observe(item.nativeElement);
   }
 
   markMessageAsSeen(message: Message) {
-    // Check if the message is already seen by the user
-    if (message.seenBy == undefined) {
-      // Manually mark the message as seen on the client side for now?
-      // message.seenBy = [this.user];
-      this.unreadMessages -= 1;
-      this.messagesService.markMessageAsSeen(message);
+    // Check if the message has already been marked as seen
+    if (this.seenMessages.has(message.id)) {
+      return; // Already marked as seen, do nothing
     }
-    if (message.seenBy != undefined) {
-      if (!message.seenBy.find((user) => user.id === this.user.id)) {
-        // Manually mark the message as seen on the client side for now?
-        // message.seenBy.push(this.user);
-        this.unreadMessages -= 1;
-        this.messagesService.markMessageAsSeen(message);
-      }
+
+    // Check if the current user has not seen the message yet
+    if (!message.seenBy?.some((user) => user.id === this.user.id)) {
+      // **Immediately add to the Set to prevent duplicate processing**
+      this.seenMessages.add(message.id);
+
+      // Decrement unread messages count safely
+      this.unreadMessages = Math.max(this.unreadMessages - 1, 0);
+
+      // Mark the message as seen via the service
+      this.messagesService
+        .markMessageAsSeen(message)
+        .then(() => {
+          // Update the local message's seenBy array
+          message.seenBy.push(this.user);
+        })
+        .catch((err) => {
+          console.error('Failed to mark message as seen', err);
+          // Optionally, remove the message ID from the Set if marking as seen failed
+          this.seenMessages.delete(message.id);
+        });
     }
   }
 
   shouldScroll = true;
   scrollEnabled = true;
+  @ViewChild('scrollAnchor') private scrollAnchor!: ElementRef;
 
-  scrollToBottom(): void {
+  scrollToBottom(
+    behavior: string = 'instant',
+    block: string = 'end',
+    inline: string = 'end'
+  ): void {
     try {
-      // check if the scrool top is at the bottom, if not, don't scroll
-      if (
-        this.messageContainer.nativeElement.scrollHeight -
-          this.messageContainer.nativeElement.scrollTop ===
-        this.messageContainer.nativeElement.clientHeight
-      ) {
-        this.scrollEnabled = true;
-      } else {
-        this.scrollEnabled = false;
-      }
-      if (this.scrollEnabled || this.shouldScroll) {
-        this.messageContainer.nativeElement.scrollTop =
-          this.messageContainer.nativeElement.scrollHeight;
-        this.shouldScroll = false;
-      }
+      // Scroll using an anchor element
+      this.scrollAnchor.nativeElement.scrollIntoView({
+        behavior: behavior,
+        block: block,
+        inline: inline,
+      });
     } catch (err) {
       console.error('Failed to scroll', err);
     }
@@ -252,6 +296,9 @@ export class ChatComponent implements OnInit {
 
   openChat() {
     this.chatVisible = true;
+    setTimeout(() => {
+      this.scrollToBottom('instant', 'end', 'end');
+    }, 100);
   }
 
   closeChat() {

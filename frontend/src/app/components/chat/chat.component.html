@@ -1,6 +1,6 @@
 <div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
     <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
-        <!-- if there are unread messages, create a small red circe with the unread messages number -->
+        <!-- if there are unread messages, create a small red circle with the unread messages number -->
         <div *ngIf="unreadMessages > 0" class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full">
             <p class="text-xs text-center text-white">{{ unreadMessages }}</p>
         </div>
@@ -8,6 +8,7 @@
             (click)="openChat()"></app-svg>
     </div>
 </div>
+
 <p-dialog [(visible)]="chatVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="false"
     [position]="'bottomright'"
     [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
@@ -34,7 +35,7 @@
                     #messageContainer>
                     <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
-                        [attr.data-message]="message">
+                        [attr.data-message-id]="message.id">
                         <div [ngClass]="{
                             'bg-secondary': i % 2 === 0,
                             'bg-secondary-accent': i % 2 !== 0
@@ -72,8 +73,6 @@
                                 </small>
                             </div>
 
-
-
                             <!-- Editing Template -->
                             <ng-template #editMessageTemplate>
                                 <input [(ngModel)]="editMessageForm.value.editedContent" type="text"
@@ -99,6 +98,7 @@
                             </button>
                         </div>
                     </div>
+                    <div #scrollAnchor></div> <!-- Anchor for scrolling -->
                 </div>
             </div>
 

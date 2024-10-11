@@ -21,10 +21,10 @@ export class MessagesService {
   public messageUpdate$ = this.updateMessageSubject.asObservable();
 
   private messagesUpdateSubject = new Subject<Message[]>();
-  public messagesUpdate$ = this.messagesUpdateSubject.asObservable;
+  public messagesUpdate$ = this.messagesUpdateSubject.asObservable();
 
   private deleteMessageSubject = new Subject<Message>();
-  public deleteMessage$ = this.deleteMessageSubject.asObservable;
+  public deleteMessage$ = this.deleteMessageSubject.asObservable();
 
   private seenMessageSubject = new Subject<Message>();
   public seenMessage$ = this.seenMessageSubject.asObservable();
@@ -135,17 +135,24 @@ export class MessagesService {
     }
   }
 
-  markMessageAsSeen(message: Message): void {
-    if (this.socketService.socket) {
-      this.socketService.socket.emit(
-        'markMessageAsSeen',
-        message.id,
-        (response: any) => {
-          if (!response.success) {
-            console.error('Failed to mark message as seen');
+  markMessageAsSeen(message: Message): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (this.socketService.socket) {
+        this.socketService.socket.emit(
+          'markMessageAsSeen',
+          message.id,
+          (response: any) => {
+            if (response.success) {
+              resolve();
+            } else {
+              console.error('Failed to mark message as seen');
+              reject(response.message);
+            }
           }
-        }
-      );
-    }
+        );
+      } else {
+        reject('Socket not connected');
+      }
+    });
   }
 }
