@@ -65,7 +65,6 @@ export class MessagesService {
       .then((res) => {
         if (res) {
           this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
-          console.log('Messages11:', this.messages);
         }
         return this.messages;
       })

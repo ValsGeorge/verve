@@ -149,25 +149,25 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Subscribe to the message service
     this.messagesService.newMessage$.subscribe((message: Message) => {
-      console.log('Messages2:', message);
-
       // Check if the chat is visible, if not, show a notification
       if (!this.chatVisible) {
-        this.toastService.showToast(
-          'info-toast',
-          'New Message',
-          'You have a new message'
-        );
         this.unreadMessages += 1;
       } else {
-        this.scrollToBottom();
-        this.lastSeenMessage = message;
+        // Check if user is at the bottom of the chat, if so, scroll to the new message
+        const container = this.messageContainer.nativeElement;
+        const isAtBottom =
+          container.scrollHeight -
+            container.scrollTop -
+            container.clientHeight <
+          200; // If the user is within 200px of the bottom, consider it as "at the bottom"
+        // 200px is about the height of 2 messages
+        if (isAtBottom) {
+          setTimeout(() => {
+            this.scrollToBottom();
+          }, 10);
+          this.lastSeenMessage = message;
+        }
       }
-
-      // Check if the chat is visible, if so, scroll to the bottom
-      setTimeout(() => {
-        if (this.chatVisible) this.scrollToBottom();
-      }, 100);
     });
 
     // Subscribe to the message service
@@ -306,8 +306,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     inline: string = 'end'
   ): void {
     try {
-      // TODO: Check if the scroll is at the bottom. If not, don't scroll
-
+      console.log('Scrolling to bottom');
       // Scroll using an anchor element
       this.scrollAnchor.nativeElement.scrollIntoView({
         behavior: behavior,
