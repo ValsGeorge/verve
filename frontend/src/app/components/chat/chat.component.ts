@@ -72,6 +72,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     seenBy: [],
   };
 
+  private skip: number = 0;
+  private noMoreMessages: boolean = false;
+
   private intersectionObserver!: IntersectionObserver;
   private seenMessages: Set<string> = new Set<string>();
 
@@ -127,7 +130,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Get messages
     this.messagesService
-      .fetchMessages()
+      .fetchMessages(this.skip)
       .then((messages) => {
         console.log('Fetched Messages:', messages);
         this.messages = messages;
@@ -220,6 +223,33 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  onScroll(): void {
+    const scrollTop = this.messageContainer.nativeElement.scrollTop;
+    if (scrollTop === 0 && !this.noMoreMessages) {
+      this.messagesService.fetchMessages(this.skip + 50).then((messages) => {
+        if (messages.length > 0) {
+          this.skip += 50;
+          this.messages = messages.concat(this.messages);
+
+          // Calculate the new scroll position
+          const currentScrollHeight =
+            this.messageContainer.nativeElement.scrollHeight;
+          setTimeout(() => {
+            const newScrollHeight =
+              this.messageContainer.nativeElement.scrollHeight;
+            const scrollDifference = newScrollHeight - currentScrollHeight;
+            this.messageContainer.nativeElement.scrollTop = scrollDifference;
+          }, 0);
+
+          // Check if there are no more messages
+          if (messages.length < 50) {
+            this.noMoreMessages = true;
+          }
+        }
+      });
+    }
+  }
+
   observeMessage(item: ElementRef, message: Message) {
     const observer = new IntersectionObserver(
       (entries, observerInstance) => {
@@ -276,6 +306,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     inline: string = 'end'
   ): void {
     try {
+      // TODO: Check if the scroll is at the bottom. If not, don't scroll
+
       // Scroll using an anchor element
       this.scrollAnchor.nativeElement.scrollIntoView({
         behavior: behavior,

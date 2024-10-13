@@ -19,8 +19,10 @@ class MessagesController {
     ) => {
         try {
             const roomId: string = req.params.roomId;
+            const skip: number = Number(req.params.skip);
+
             const findAllMessagesData: Messages[] =
-                await this.messageService.findAllMessagesByRoomId(roomId);
+                await this.messageService.findAllMessagesByRoomId(roomId, skip);
 
             res.status(200).json(findAllMessagesData);
         } catch (error) {

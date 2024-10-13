@@ -54,14 +54,18 @@ export class MessagesService {
     });
   }
 
-  fetchMessages(): Promise<Message[]> {
+  fetchMessages(skip: number): Promise<Message[]> {
     const roomId = localStorage.getItem('roomId')!;
+
     return this.http
-      .get<Message[]>(`${this.baseUrl}/${roomId}`, { withCredentials: true })
+      .get<Message[]>(`${this.baseUrl}/${roomId}/${skip}`, {
+        withCredentials: true,
+      })
       .toPromise()
       .then((res) => {
         if (res) {
           this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
+          console.log('Messages11:', this.messages);
         }
         return this.messages;
       })

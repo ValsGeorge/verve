@@ -28,16 +28,23 @@ class MessageService {
         return findMessage;
     }
 
-    public async findAllMessagesByRoomId(roomId: string): Promise<Messages[]> {
+    public async findAllMessagesByRoomId(
+        roomId: string,
+        skip: number = 0
+    ): Promise<Messages[]> {
         if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
+        // Return last 50 messages
         const messages: Messages[] = await this.messages
             .find({ room: roomId })
+            .sort({ createdAt: -1 }) // Sort by latest first
+            .skip(skip)
+            .limit(50)
             .populate("user", "-password")
             .populate("seenBy", "-password");
 
-        console.log("messages: ", messages);
+        // console.log("messages: ", messages);
 
-        return messages;
+        return messages.reverse();
     }
 
     public async createMessage(

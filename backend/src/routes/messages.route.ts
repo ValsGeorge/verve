@@ -16,7 +16,7 @@ class MessagesRoute implements Routes {
 
     private initializeRoutes() {
         this.router.get(
-            `${this.path}/:roomId`,
+            `${this.path}/:roomId/:skip`,
             authMiddleware,
             this.messagesController.getMessages
         );

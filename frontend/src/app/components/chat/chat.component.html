@@ -32,7 +32,7 @@
                 </div>
 
                 <div class="flex flex-col flex-grow max-h-[300px] w-full overflow-y-auto pb-2 rounded test"
-                    #messageContainer>
+                    #messageContainer (scroll)="onScroll()">
                     <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
                         [attr.data-message-id]="message.id">
