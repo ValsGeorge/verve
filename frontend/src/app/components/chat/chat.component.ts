@@ -48,7 +48,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   msg: string = '';
 
-  chatVisible: boolean = true;
+  chatVisible: boolean = false;
 
   showOptionsForMessage: string | null = null;
 
