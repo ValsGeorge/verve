@@ -1,35 +1,38 @@
-<div class="bg-home min-h-screen flex items-center justify-center">
+<div class="flex items-center justify-center min-h-screen bg-home">
+    <div class="fixed top-0 left-0 z-10 w-full">
+        <app-navbar></app-navbar>
+    </div>
     <div class="max-w-md mx-auto p-6 bg-accent-2 rounded-md shadow-md z-[1]">
         <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <div>
                 <label for="username" class="block text-base font-medium text-text">Username</label>
                 <input type="text" formControlName="username" id="username" placeholder="Username"
-                    class="mt-1 block w-full border border-secondary rounded-md shadow-sm focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50 text-base p-1">
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50">
             </div>
             <div>
                 <label for="email" class="block text-base font-medium text-text ">Email</label>
                 <input type="text" formControlName="email" id="email" placeholder="Email"
-                    class="mt-1 block w-full border border-secondary rounded-md shadow-sm focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50 text-base p-1">
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50">
             </div>
             <div>
                 <label for="password" class="block text-base font-medium text-text">Password</label>
                 <input type="password" formControlName="password" id="password" placeholder="Password"
-                    class="mt-1 block w-full border border-secondary rounded-md shadow-sm focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50 text-base p-1"
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50"
                     autocomplete="on">
             </div>
             <div>
                 <label for="confirmPassword" class="block text-base font-medium text-text">Confirm Password</label>
                 <input type="password" formControlName="confirmPassword" id="confirmPassword"
                     placeholder="Confirm Password"
-                    class="mt-1 block w-full border border-secondary rounded-md shadow-sm focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50 text-base p-1"
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50"
                     autocomplete="on">
             </div>
             <div>
                 <button type="submit"
-                    class="w-full flex justify-center py-2 px-4 rounded-md shadow-sm text-base font-medium text-text bg-accent hover:bg-hover focus:outline-none focus:ring-2 focus:ring-secondary-accent focus:ring-offset-2">
+                    class="flex justify-center w-full px-4 py-2 text-base font-medium rounded-md shadow-sm text-text bg-accent hover:bg-hover focus:outline-none focus:ring-2 focus:ring-secondary-accent focus:ring-offset-2">
                     Create
                 </button>
-                <p class="mt-2 text-base text-text text-center">
+                <p class="mt-2 text-base text-center text-text">
                     Already registered? <a routerLink="/login"
                         class="font-medium text-indigo-600 hover:text-indigo-500">Sign
                         In</a>
