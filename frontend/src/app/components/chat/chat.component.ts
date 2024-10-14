@@ -48,7 +48,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   msg: string = '';
 
-  chatVisible: boolean = false;
+  chatVisible: boolean = true;
 
   showOptionsForMessage: string | null = null;
 
@@ -166,6 +166,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
             this.scrollToBottom();
           }, 10);
           this.lastSeenMessage = message;
+        } else {
+          this.unreadMessages += 1;
         }
       }
     });
