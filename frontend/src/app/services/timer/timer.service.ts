@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Subject, map } from 'rxjs';
 import { Session } from 'src/app/models/session.model';
 import { Timer } from 'src/app/models/timer.model';
+import { RoomService } from '../room/room.service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,10 +11,13 @@ import { Timer } from 'src/app/models/timer.model';
 export class TimerService {
   baseUrl = 'http://localhost:8000/timers';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private roomService: RoomService) {}
 
   timerUpdatedSubject = new Subject<void>();
   timerUpdated$ = this.timerUpdatedSubject.asObservable();
+
+  individualTimerUpdatedSubject = new Subject<boolean>();
+  individualTimerUpdated$ = this.individualTimerUpdatedSubject.asObservable();
 
   getTimer() {
     const url = `${this.baseUrl}/`;
@@ -29,13 +33,13 @@ export class TimerService {
     const url = `${this.baseUrl}/`;
 
     const body = {
-      work_hours: timer.work_hours,
-      work_minutes: timer.work_minutes,
-      work_seconds: timer.work_seconds,
-      break_hours: timer.break_hours,
-      break_minutes: timer.break_minutes,
-      break_seconds: timer.break_seconds,
-      auto_restart: timer.auto_restart,
+      workHours: timer.workHours,
+      workMinutes: timer.workMinutes,
+      workSeconds: timer.workSeconds,
+      breakHours: timer.breakHours,
+      breakMinutes: timer.breakMinutes,
+      breakSeconds: timer.breakSeconds,
+      autoRestart: timer.autoRestart,
     };
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
@@ -54,5 +58,9 @@ export class TimerService {
         return res;
       })
     );
+  }
+
+  updateIndividualTimer(value: boolean): void {
+    this.individualTimerUpdatedSubject.next(value);
   }
 }

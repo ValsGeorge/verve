@@ -4,9 +4,11 @@ import { Categories } from "@/interfaces/categories.interface";
 import { HttpException } from "@exceptions/HttpException";
 import CategoryService from "@/services/categories.service";
 import { CreateCategoryDto } from "@/dtos/categories.dto";
+import UserService from "@/services/users.service";
 
 class CategoriesController {
     public categoryService = new CategoryService();
+    public userService = new UserService();
 
     public getCategories = async (
         req: Request,
@@ -14,8 +16,9 @@ class CategoriesController {
         next: NextFunction
     ) => {
         try {
+            console.log("user id", req.user.id);
             const findAllCategoriesData: Categories[] =
-                await this.categoryService.findAllCategory();
+                await this.categoryService.findAllCategoryByUserId(req.user.id);
 
             res.status(200).json(findAllCategoriesData);
         } catch (error) {

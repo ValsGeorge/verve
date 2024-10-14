@@ -149,9 +149,9 @@ export class TaskComponent {
           id: task.id,
           title: task.title,
           description: task.description,
-          created_at: task.created_at,
-          updated_at: task.updated_at,
-          due_date: task.due_date,
+          createdAt: task.createdAt,
+          updatedAt: task.updatedAt,
+          dueDate: task.dueDate,
           category: task.category,
           order: task.positionID,
           user: task.user_id,
@@ -222,7 +222,6 @@ export class TaskComponent {
 
     this.categoryService.updateCategory(category).subscribe(
       (res: any) => {
-        console.log('ressss: ', res);
         this.fetchCategories();
       },
       (err: any) => {
@@ -232,7 +231,6 @@ export class TaskComponent {
   }
 
   deleteCategory(category: Category) {
-    console.log('delete category');
     this.categoryService.deleteCategory(category).subscribe(
       (res: any) => {
         this.fetchCategories();

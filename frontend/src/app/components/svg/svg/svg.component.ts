@@ -1,0 +1,210 @@
+import { Component } from '@angular/core';
+import { Input } from '@angular/core';
+
+@Component({
+  selector: 'app-svg',
+  templateUrl: './svg.component.html',
+  styleUrls: ['./svg.component.css'],
+})
+export class SvgComponent {
+  @Input() iconName: string = '';
+  @Input() size: number = 20;
+  @Input() strokeWidth: string = '2';
+  @Input() strokeLinecap: string = 'round';
+  @Input() otherClasses: string = '';
+
+  icons: { [key: string]: () => string } = {
+    close: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+                    <path d="M19.0005 4.99988L5.00049 18.9999M5.00049 4.99988L19.0005 18.9999" 
+                      stroke="currentColor" stroke-width="${
+                        this.strokeWidth
+                      }" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>`,
+    gear: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M21.3175 7.14139L20.8239 6.28479C20.4506 5.63696 20.264 5.31305 19.9464 5.18388C19.6288 5.05472 19.2696 5.15664 18.5513 5.36048L17.3311 5.70418C16.8725 5.80994 16.3913 5.74994 15.9726 5.53479L15.6357 5.34042C15.2766 5.11043 15.0004 4.77133 14.8475 4.37274L14.5136 3.37536C14.294 2.71534 14.1842 2.38533 13.9228 2.19657C13.6615 2.00781 13.3143 2.00781 12.6199 2.00781H11.5051C10.8108 2.00781 10.4636 2.00781 10.2022 2.19657C9.94085 2.38533 9.83106 2.71534 9.61149 3.37536L9.27753 4.37274C9.12465 4.77133 8.84845 5.11043 8.48937 5.34042L8.15249 5.53479C7.73374 5.74994 7.25259 5.80994 6.79398 5.70418L5.57375 5.36048C4.85541 5.15664 4.49625 5.05472 4.17867 5.18388C3.86109 5.31305 3.67445 5.63696 3.30115 6.28479L2.80757 7.14139C2.45766 7.74864 2.2827 8.05227 2.31666 8.37549C2.35061 8.69871 2.58483 8.95918 3.05326 9.48012L4.0843 10.6328C4.3363 10.9518 4.51521 11.5078 4.51521 12.0077C4.51521 12.5078 4.33636 13.0636 4.08433 13.3827L3.05326 14.5354C2.58483 15.0564 2.35062 15.3168 2.31666 15.6401C2.2827 15.9633 2.45766 16.2669 2.80757 16.8741L3.30114 17.7307C3.67443 18.3785 3.86109 18.7025 4.17867 18.8316C4.49625 18.9608 4.85542 18.8589 5.57377 18.655L6.79394 18.3113C7.25263 18.2055 7.73387 18.2656 8.15267 18.4808L8.4895 18.6752C8.84851 18.9052 9.12464 19.2442 9.2775 19.6428L9.61149 20.6403C9.83106 21.3003 9.94085 21.6303 10.2022 21.8191C10.4636 22.0078 10.8108 22.0078 11.5051 22.0078H12.6199C13.3143 22.0078 13.6615 22.0078 13.9228 21.8191C14.1842 21.6303 14.294 21.3003 14.5136 20.6403L14.8476 19.6428C15.0004 19.2442 15.2765 18.9052 15.6356 18.6752L15.9724 18.4808C16.3912 18.2656 16.8724 18.2055 17.3311 18.3113L18.5513 18.655C19.2696 18.8589 19.6288 18.9608 19.9464 18.8316C20.264 18.7025 20.4506 18.3785 20.8239 17.7307L21.3175 16.8741C21.6674 16.2669 21.8423 15.9633 21.8084 15.6401C21.7744 15.3168 21.5402 15.0564 21.0718 14.5354L20.0407 13.3827C19.7887 13.0636 19.6098 12.5078 19.6098 12.0077C19.6098 11.5078 19.7888 10.9518 20.0407 10.6328L21.0718 9.48012C21.5402 8.95918 21.7744 8.69871 21.8084 8.37549C21.8423 8.05227 21.6674 7.74864 21.3175 7.14139Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M15.5195 12C15.5195 13.933 13.9525 15.5 12.0195 15.5C10.0865 15.5 8.51953 13.933 8.51953 12C8.51953 10.067 10.0865 8.5 12.0195 8.5C13.9525 8.5 15.5195 10.067 15.5195 12Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+</svg>`,
+    plus: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M12 4V20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M4 12H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>`,
+    message02: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M14.1706 20.8905C18.3536 20.6125 21.6856 17.2332 21.9598 12.9909C22.0134 12.1607 22.0134 11.3009 21.9598 10.4707C21.6856 6.22838 18.3536 2.84913 14.1706 2.57107C12.7435 2.47621 11.2536 2.47641 9.8294 2.57107C5.64639 2.84913 2.31441 6.22838 2.04024 10.4707C1.98659 11.3009 1.98659 12.1607 2.04024 12.9909C2.1401 14.536 2.82343 15.9666 3.62791 17.1746C4.09501 18.0203 3.78674 19.0758 3.30021 19.9978C2.94941 20.6626 2.77401 20.995 2.91484 21.2351C3.05568 21.4752 3.37026 21.4829 3.99943 21.4982C5.24367 21.5285 6.08268 21.1757 6.74868 20.6846C7.1264 20.4061 7.31527 20.2668 7.44544 20.2508C7.5756 20.2348 7.83177 20.3403 8.34401 20.5513C8.8044 20.7409 9.33896 20.8579 9.8294 20.8905C11.2536 20.9852 12.7435 20.9854 14.1706 20.8905Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linejoin="${this.strokeLinecap}" />
+    <path d="M11.9953 12H12.0043M15.9908 12H15.9998M7.99982 12H8.00879" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    </svg>`,
+    clock: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M2 22H13C17.9706 22 22 17.9706 22 13C22 8.02944 17.9706 4 13 4C8.36745 4 4.49744 7.50005 4 12" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M18.5 5.5L19.5 4.5M5.5 4.5L6.5 5.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M16.5001 9.00003L13.5608 11.9394M13.5608 11.9394C13.2893 11.6679 12.9143 11.5 12.5001 11.5C11.6717 11.5 11.0001 12.1716 11.0001 13C11.0001 13.8285 11.6717 14.5 12.5001 14.5C13.3285 14.5 14.0001 13.8285 14.0001 13C14.0001 12.5858 13.8322 12.2108 13.5608 11.9394Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M12.5 3.5V2" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M10.5 2H14.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M2 15H5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M2 19H7" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    </svg>`,
+    user: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M12 14C14.2091 14 16 12.2091 16 10C16 7.79086 14.2091 6 12 6C9.79086 6 8 7.79086 8 10C8 12.2091 9.79086 14 12 14Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M12 14C9.79086 14 8 15.7909 8 18H16C16 15.7909 14.2091 14 12 14Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>`,
+    menu: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 6H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M4 12H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M4 18H20" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>`,
+    play: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linejoin="${this.strokeLinecap}" />
+      </svg>`,
+    pause: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+    <path d="M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+      </svg>`,
+    stop: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 12C4 8.72077 4 7.08116 4.81382 5.91891C5.1149 5.48891 5.48891 5.1149 5.91891 4.81382C7.08116 4 8.72077 4 12 4C15.2792 4 16.9188 4 18.0811 4.81382C18.5111 5.1149 18.8851 5.48891 19.1862 5.91891C20 7.08116 20 8.72077 20 12C20 15.2792 20 16.9188 19.1862 18.0811C18.8851 18.5111 18.5111 18.8851 18.0811 19.1862C16.9188 20 15.2792 20 12 20C8.72077 20 7.08116 20 5.91891 19.1862C5.48891 18.8851 5.1149 18.5111 4.81382 18.0811C4 16.9188 4 15.2792 4 12Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+      </svg>`,
+    pencil_edit_01: () => `<svg class="${this.otherClasses}"
+      xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M15.2141 5.98239L16.6158 4.58063C17.39 3.80646 18.6452 3.80646 19.4194 4.58063C20.1935 5.3548 20.1935 6.60998 19.4194 7.38415L18.0176 8.78591M15.2141 5.98239L6.98023 14.2163C5.93493 15.2616 5.41226 15.7842 5.05637 16.4211C4.70047 17.058 4.3424 18.5619 4 20C5.43809 19.6576 6.94199 19.2995 7.57889 18.9436C8.21579 18.5877 8.73844 18.0651 9.78375 17.0198L18.0176 8.78591M15.2141 5.98239L18.0176 8.78591" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M11 20H17" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>
+    `,
+    trash: () => `<svg class="${this.otherClasses}"
+      xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M19.5 5.5L18.8803 15.5251C18.7219 18.0864 18.6428 19.3671 18.0008 20.2879C17.6833 20.7431 17.2747 21.1273 16.8007 21.416C15.8421 22 14.559 22 11.9927 22C9.42312 22 8.1383 22 7.17905 21.4149C6.7048 21.1257 6.296 20.7408 5.97868 20.2848C5.33688 19.3626 5.25945 18.0801 5.10461 15.5152L4.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M3 5.5H21M16.0557 5.5L15.3731 4.09173C14.9196 3.15626 14.6928 2.68852 14.3017 2.39681C14.215 2.3321 14.1231 2.27454 14.027 2.2247C13.5939 2 13.0741 2 12.0345 2C10.9688 2 10.436 2 9.99568 2.23412C9.8981 2.28601 9.80498 2.3459 9.71729 2.41317C9.32164 2.7167 9.10063 3.20155 8.65861 4.17126L8.05292 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M9.5 16.5L9.5 10.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M14.5 16.5L14.5 10.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+stroke-width="${this.strokeWidth}" stroke-linecap="${this.strokeLinecap}" />
+        `,
+    note_edit: () => `
+    <svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M10.2892 21.9614H9.39111C6.14261 21.9614 4.51836 21.9614 3.50918 20.9363C2.5 19.9111 2.5 18.2612 2.5 14.9614V9.96139C2.5 6.66156 2.5 5.01165 3.50918 3.98653C4.51836 2.9614 6.14261 2.9614 9.39111 2.9614H12.3444C15.5929 2.9614 17.4907 3.01658 18.5 4.04171C19.5092 5.06683 19.5 6.66156 19.5 9.96139V11.1478" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M15.9453 2V4M10.9453 2V4M5.94531 2V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="${
+      this.strokeLinecap
+    }" stroke-linejoin="${this.strokeLinecap}" />
+    <path d="M7 15H11M7 10H15" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path opacity="0.93" d="M20.7598 14.8785C19.8544 13.8641 19.3112 13.9245 18.7076 14.1056C18.2851 14.166 16.8365 15.8568 16.2329 16.3952C15.2419 17.3743 14.2464 18.3823 14.1807 18.5138C13.9931 18.8188 13.8186 19.3592 13.7341 19.963C13.5771 20.8688 13.3507 21.8885 13.6375 21.9759C13.9242 22.0632 14.7239 21.8954 15.6293 21.7625C16.2329 21.6538 16.6554 21.533 16.9572 21.3519C17.3797 21.0983 18.1644 20.2046 19.5164 18.8761C20.3644 17.9833 21.1823 17.3664 21.4238 16.7626C21.6652 15.8568 21.3031 15.3737 20.7598 14.8785Z" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" />
+</svg>
+`,
+  };
+
+  get icon(): string {
+    return this.icons[this.iconName] ? this.icons[this.iconName]() : '<p>?</p>';
+  }
+}

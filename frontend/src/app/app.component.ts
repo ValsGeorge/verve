@@ -1,8 +1,5 @@
 import { Component } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
-import { OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from './services/auth/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -14,7 +11,6 @@ export class AppComponent {
   constructor(private lightdarkService: LightdarkService) {}
   ngOnInit(): void {
     // Check if the user has a theme preference
-
     const themes = ['light', 'dark', 'darker'];
     const themeColor = localStorage.getItem('themeColor') || 'dark';
 

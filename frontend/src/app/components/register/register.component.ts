@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
+import { ToastService } from 'src/app/services/toast/toast.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -12,7 +14,12 @@ export class RegisterComponent {
   registrationForm: FormGroup;
   user: User | undefined;
 
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router,
+    private toastService: ToastService
+  ) {
     this.registrationForm = this.fb.group({
       username: [''],
       email: [''],
@@ -34,9 +41,22 @@ export class RegisterComponent {
       };
 
       this.authService.register(this.user).subscribe(
-        (response: any) => {},
+        (response: any) => {
+          this.toastService.showToast(
+            'success-toast',
+            'Success',
+            'Registration successful! Redirecting to login page...'
+          );
+          setTimeout(() => {
+            return this.router.navigate(['/login']);
+          }, 4900);
+        },
         (error: any) => {
-          console.log(error);
+          this.toastService.showToast(
+            'error-toast',
+            'Error',
+            error.error.message
+          );
         }
       );
     }

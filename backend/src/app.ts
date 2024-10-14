@@ -14,6 +14,7 @@ import { Routes } from "@interfaces/routes.interface";
 import errorMiddleware from "@middlewares/error.middleware";
 import { logger, stream } from "@utils/logger";
 import { Server } from "socket.io";
+import initSocketIO from "@/socket";
 
 class App {
     public app: express.Application;
@@ -31,6 +32,7 @@ class App {
         await this.connectToDatabase();
         this.initializeMiddleware();
         this.initializeRoutes(routes);
+        this.initializeSocket();
         if (this.env !== "production") {
             this.initializeSwagger();
         }
@@ -43,6 +45,9 @@ class App {
             logger.info(`🚀 App listening on the port ${this.port}`);
             logger.info(`=================================`);
         });
+    }
+    private initializeSocket() {
+        initSocketIO();
     }
 
     public getServer() {

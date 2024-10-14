@@ -1,0 +1,124 @@
+<div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
+    <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
+        <!-- if there are unread messages, create a small red circle with the unread messages number -->
+        <div *ngIf="unreadMessages > 0" class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full">
+            <p class="text-xs text-center text-white">{{ unreadMessages }}</p>
+        </div>
+        <app-svg iconName="message02" [size]="20" otherClasses="text-text cursor-pointer"
+            (click)="openChat()"></app-svg>
+    </div>
+</div>
+
+<p-dialog [(visible)]="chatVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="false"
+    [position]="'bottomright'"
+    [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
+    [resizable]="false">
+    <ng-template pTemplate="headless">
+        <div class="flex flex-col w-full h-full">
+            <div class="flex flex-col w-full h-full item">
+                <div class="flex flex-col items-stretch justify-start">
+                    <div class="flex flex-row items-start justify-between">
+                        <p class="text-lg text-text"> {{ room.name }} </p>
+                        <div class="flex flex-row items-center justify-end">
+                            <button class="flex items-center justify-center ml-1 transition-transform transform rounded"
+                                (click)="closeChat()">
+                                <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                            <button
+                                class="flex items-center justify-center p-1 ml-1 transition-transform transform rounded hover:bg-red-600"
+                                (click)="closeChat()">
+                                <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div *ngIf="unreadMessages >= 1"
+                        class="absolute h-5 text-sm text-center text-white rounded cursor-pointer top-6 left-6 right-6 "
+                        (click)="scrollToBottom()">
+                        <p *ngIf="unreadMessages === 1">{{ unreadMessages }} new message received</p>
+                        <p *ngIf="unreadMessages > 1">{{ unreadMessages }} new messages received</p>
+                    </div>
+                </div>
+
+                <div class="flex mt-2 flex-col flex-grow max-h-[320px] w-full overflow-y-auto rounded test"
+                    #messageContainer (scroll)="onScroll()">
+                    <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
+                        (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
+                        [attr.data-message-id]="message.id">
+                        <div [ngClass]="{
+                            'bg-secondary': i % 2 === 0,
+                            'bg-secondary-accent': i % 2 !== 0
+                          }"
+                            class="relative flex flex-col justify-start pt-2 pl-2 pr-2 rounded shadow-lg bg-opacity-20">
+                            <div class="flex justify-between">
+                                <div class="flex flex-row">
+                                    <img [src]="message.user.profilePicture" alt="Profile Picture"
+                                        class="w-5 h-5 rounded-full">
+                                    <p class="pl-1 text-sm font-bold text-text"> {{ message.user.username }} </p>
+                                </div>
+                                <p class="text-sm text-text"> {{ message.updatedAt | customDate }} </p>
+                            </div>
+                            <!-- Check if the message is being edited -->
+                            <ng-container *ngIf="!message.isEditing; else editMessageTemplate">
+                                <p class="text-base text-text"> {{ message.content }} </p>
+                            </ng-container>
+                            <div class="flex justify-end">
+                                <small *ngIf="message.seenBy?.length && message.seenBy.length > 0">
+                                    <!-- Display each user in seenBy -->
+                                    <div class="flex space-x-1">
+                                        <div *ngFor="let user of message.seenBy" class="relative group">
+                                            <!-- Display user's profile picture -->
+                                            <div class="relative w-4 h-4">
+                                                <img [src]="user.profilePicture" alt="Profile Picture"
+                                                    class="w-4 h-4 rounded-full">
+                                            </div>
+                                            <!-- Tooltip for username -->
+                                            <div
+                                                class="absolute p-1 mb-1 text-sm transition-opacity duration-300 transform -translate-x-1/2 rounded shadow-lg opacity-0 -translate-y-14 border-1 border-accent-2 text-text bg-accent left-1/2 group-hover:opacity-100">
+                                                {{ user.username }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </small>
+                            </div>
+
+                            <!-- Editing Template -->
+                            <ng-template #editMessageTemplate>
+                                <input [(ngModel)]="editMessageForm.value.editedContent" type="text"
+                                    class="p-2 border rounded-md bg-primary border-secondary text-text">
+                                <div class="flex flex-row justify-end mt-1">
+                                    <button (click)="saveEditedMessage(message)"
+                                        class="mx-2 text-blue-600">Save</button>
+                                    <button (click)="cancelEditing(message)" class="mx-2 text-blue-600">Cancel</button>
+                                </div>
+                            </ng-template>
+                        </div>
+
+                        <!-- Floating Message Options -->
+                        <div class="absolute right-0 flex mt-1 mr-1 -top-3"
+                            *ngIf="showOptionsForMessage === message.id && !message.isEditing">
+                            <button (click)="handleEditClick(message)"
+                                class="p-2 rounded bg-accent-2 text-text hover:bg-color-accent">
+                                <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                            <button (click)="deleteMessage(message)"
+                                class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-color-accent">
+                                <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div #scrollAnchor></div> <!-- Anchor for scrolling -->
+                </div>
+            </div>
+
+            <div class="flex flex-row mx-2">
+                <input type="text" class="w-full h-full p-2 mt-2 rounded shadow-lg bg-accent text-text"
+                    placeholder="Type a message..." [(ngModel)]="msg" (keydown.enter)="sendMessage()">
+                <button
+                    class="h-full p-2 mt-2 ml-1 transition-transform transform rounded shadow-lg bg-accent-2 text-text hover:bg-accent"
+                    (click)="sendMessage()">
+                    Send
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

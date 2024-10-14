@@ -25,28 +25,6 @@ class UserService {
         return findUser;
     }
 
-    public async createUser(userData: CreateUserDto): Promise<User> {
-        if (isEmpty(userData))
-            throw new HttpException(400, "userData is empty");
-
-        const findUser: User = await this.users.findOne({
-            email: userData.email,
-        });
-        if (findUser)
-            throw new HttpException(
-                409,
-                `This email ${userData.email} already exists`
-            );
-
-        const hashedPassword = await hash(userData.password, 10);
-        const createUserData: User = await this.users.create({
-            ...userData,
-            password: hashedPassword,
-        });
-
-        return createUserData;
-    }
-
     public async updateUser(
         userId: string,
         userData: UpdateUserDto
@@ -119,18 +97,6 @@ class UserService {
             .select("-password");
 
         return updatedUser;
-    }
-
-    public async deleteUser(userId: string): Promise<User> {
-        const findUser: User = await this.users.findOne({
-            _id: userId,
-        });
-
-        if (!findUser) throw new HttpException(409, "User doesn't exist");
-
-        await (findUser as any).remove();
-
-        return findUser;
     }
 
     public async updateUserProfilePicture(

@@ -27,12 +27,20 @@ userSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });
 
+const PROFILE_PICTURE_URL = "http://localhost:8000/user/uploads/";
+
+userSchema.virtual("profilePictureURL").get(function () {
+    return `${PROFILE_PICTURE_URL}${this.id}`;
+});
+
 // Ensure virtual fields are serialised.
 userSchema.set("toJSON", {
     virtuals: true,
     versionKey: false,
     transform: function (doc: any, ret: any) {
         delete ret._id;
+        ret.profilePicture = ret.profilePictureURL; // Change the field value
+        delete ret.profilePictureURL; // Remove the virtual from the output
     },
 });
 

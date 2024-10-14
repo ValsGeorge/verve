@@ -9,8 +9,27 @@ export class CustomDatePipe extends DatePipe implements PipeTransform {
     const dateValue = value instanceof Date ? value : new Date(value);
 
     if (args === 'onlyDate') {
-      // dd MMMM, yyyy
-      return super.transform(dateValue, 'dd MMMM, yyyy');
+      // dd/MM/yyyy
+      if (this.isDateFromToday(dateValue)) {
+        return 'Today';
+      } else if (this.isDateFromTomorrow(dateValue)) {
+        return 'Tomorrow';
+      }
+      return super.transform(dateValue, 'dd/MM/yyyy');
+    } else if (args === 'onlyTime') {
+      // hh:mm a
+      return super.transform(dateValue, 'hh:mm a');
+    } else if (args === 'onlyDay') {
+      // EEEE
+      if (this.isDateFromToday(dateValue)) {
+        return 'Today';
+      } else if (this.isDateFromTomorrow(dateValue)) {
+        return 'Tomorrow';
+      }
+      return super.transform(dateValue, 'EEEE');
+    } else if (args === 'onlyTime') {
+      // hh:mm a
+      return super.transform(dateValue, 'hh:mm a');
     } else {
       if (this.isDateFromYesterday(dateValue)) {
         const timePart = super.transform(dateValue, 'hh:mm a');
@@ -44,6 +63,17 @@ export class CustomDatePipe extends DatePipe implements PipeTransform {
       date.getDate() === now.getDate() &&
       date.getMonth() === now.getMonth() &&
       date.getFullYear() === now.getFullYear()
+    );
+  }
+  private isDateFromTomorrow(date: Date): boolean {
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(now.getDate() + 1);
+
+    return (
+      date.getDate() === tomorrow.getDate() &&
+      date.getMonth() === tomorrow.getMonth() &&
+      date.getFullYear() === tomorrow.getFullYear()
     );
   }
 }

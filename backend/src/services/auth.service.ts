@@ -9,6 +9,7 @@ import userModel from "@models/users.model";
 import { isEmpty } from "@utils/util";
 import { v4 as uuidv4 } from "uuid";
 import { COOKIE_DOMAIN } from "@config";
+import TimerService from "./timers.service";
 
 class AuthService {
     public users = userModel;
@@ -34,14 +35,33 @@ class AuthService {
     public async signup(userData: CreateUserDto): Promise<User> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
-        const findUser: User = await this.users.findOne({
+
+        const findUserByUsername = await this.users.findOne({
             username: userData.username,
         });
-        if (findUser)
+        if (findUserByUsername)
             throw new HttpException(
                 409,
                 `This username ${userData.username} already exists`
             );
+
+        const findUserByEmail = await this.users.findOne({
+            email: userData.email,
+        });
+        if (findUserByEmail)
+            throw new HttpException(
+                409,
+                `This email ${userData.email} already exists`
+            );
+
+        if (!userData.password || !userData.confirmPassword)
+            throw new HttpException(
+                400,
+                "Password and confirm password are required"
+            );
+
+        if (userData.password !== userData.confirmPassword)
+            throw new HttpException(400, "Passwords do not match");
 
         const hashedPassword = await hash(userData.password, 10);
 
@@ -51,7 +71,23 @@ class AuthService {
             ...userData,
             id: generatedUUID,
             password: hashedPassword,
+            profilePicture: `default-profile-picture.jpg`,
         });
+
+        // create default timer settings for user
+        const timerService = new TimerService();
+        await timerService.createTimer(
+            {
+                workHours: 0,
+                workMinutes: 25,
+                workSeconds: 0,
+                breakHours: 0,
+                breakMinutes: 5,
+                breakSeconds: 0,
+                autoRestart: true,
+            },
+            createUserData.id
+        );
 
         return createUserData;
     }
@@ -104,7 +140,7 @@ class AuthService {
     public createToken(user: User): TokenData {
         const dataStoredInToken: DataStoredInToken = { _id: user.id };
         const secretKey: string = SECRET_KEY;
-        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
+        const expiresIn: number = 60 * 60 * 24 * 7 * 30; // 30 days
 
         return {
             expiresIn,

@@ -5,9 +5,9 @@ export interface Task {
     id: string;
     title: string;
     description: string;
-    created_at: Date;
-    updated_at: Date;
-    due_date: Date;
+    createdAt: Date;
+    updatedAt: Date;
+    dueDate: Date;
     order: number;
     user: User;
     category: Categories;

@@ -21,7 +21,6 @@ export class TaskService {
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );
@@ -33,13 +32,12 @@ export class TaskService {
     const body = {
       title: task.title,
       description: task.description,
-      due_date: task.due_date,
+      dueDate: task.dueDate,
       categoryID: category.id,
     };
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         this.taskUpdatedSubject.next();
         return res;
       })
@@ -52,15 +50,19 @@ export class TaskService {
     const body = {
       title: task.title,
       description: task.description,
-      due_date: task.due_date,
+      dueDate: task.dueDate,
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
-      map((res: any) => {
-        console.log('res: ', res);
-        this.taskUpdatedSubject.next();
-        return res;
-      })
+      map(
+        (res: any) => {
+          this.taskUpdatedSubject.next();
+          return res;
+        },
+        (err: any) => {
+          console.error('err: ', err);
+        }
+      )
     );
   }
 
@@ -83,9 +85,9 @@ export class TaskService {
       id: task.id,
       title: task.title,
       description: task.description,
-      created_at: task.created_at,
-      updated_at: task.updated_at,
-      due_date: task.due_date,
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
+      dueDate: task.dueDate,
       category: task.category,
       order: task.order,
       user: task.user,
@@ -93,7 +95,6 @@ export class TaskService {
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         // this.taskUpdatedSubject.next();
         return res;
       })

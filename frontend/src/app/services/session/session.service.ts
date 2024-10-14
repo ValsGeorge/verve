@@ -23,7 +23,6 @@ export class SessionService {
 
   saveSession(data: Session) {
     const url = `${this.baseUrl}/`;
-    // console.log('data: ', data);
 
     const body = {
       session_type: data.session_type,
@@ -34,10 +33,8 @@ export class SessionService {
       session_seconds: data.session_seconds,
     };
 
-    console.log('body: ', body);
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );

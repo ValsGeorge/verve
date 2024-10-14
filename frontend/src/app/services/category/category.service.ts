@@ -27,7 +27,6 @@ export class CategoryService {
   }
 
   updateCategory(category: Category) {
-    console.log('category: ', category);
     const url = `${this.backUrl}/${category.id}/`;
 
     const body = {

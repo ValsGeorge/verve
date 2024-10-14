@@ -45,7 +45,7 @@ module.exports = {
         "accent-2": "#ffffff",
         "bgray-1": "#e1e2e4",
         "scrollbar-bar": "#c4c9ce",
-        "color-accent": "#0b24b5", // blue
+        "color-accent": "#0b24b5", // gray
         "color-contrast": "#222", // black
       },
       dark: {

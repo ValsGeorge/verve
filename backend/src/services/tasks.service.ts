@@ -47,9 +47,9 @@ class TaskService {
         const creationValues = {
             title: taskData.title,
             description: taskData.description || "a",
-            created_at: new Date(),
-            updated_at: new Date(),
-            due_date: taskData.due_date ? new Date(taskData.due_date) : null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
             category: category,
             order: order,
             user: user,
@@ -68,11 +68,13 @@ class TaskService {
         if (isEmpty(taskData))
             throw new HttpException(400, "Task data is empty");
 
-        const updateTaskById: Task = await this.tasks.findByIdAndUpdate(
-            taskId,
-            { taskData }
-        );
+        const updateTaskById: Task = await this.tasks.findById(taskId);
         if (!updateTaskById) throw new HttpException(409, "Task not found");
+
+        const updatedTask = await this.tasks.updateOne(
+            { _id: updateTaskById.id },
+            { ...taskData }
+        );
 
         return updateTaskById;
     }

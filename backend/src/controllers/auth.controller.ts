@@ -30,7 +30,7 @@ class AuthController {
                 userData
             );
 
-            res.status(201).json({ data: signUpUserData, message: "signup" });
+            res.status(201).json(signUpUserData);
         } catch (error) {
             next(error);
         }
@@ -59,7 +59,7 @@ class AuthController {
             );
 
             res.setHeader("Set-Cookie", ["Authorization=; Max-age=0"]);
-            res.status(200).json({ data: logOutUserData, message: "logout" });
+            res.status(200).json(logOutUserData);
         } catch (error) {
             next(error);
         }

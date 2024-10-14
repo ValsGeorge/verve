@@ -10,7 +10,7 @@ export class CreateTaskDto {
 
     @IsString()
     @IsOptional()
-    public due_date: string;
+    public dueDate: string;
 
     @IsString()
     public categoryID: string;
@@ -27,13 +27,13 @@ export class UpdateTaskDto {
     public description: string;
 
     @IsDate()
-    public created_at: Date;
+    public createdAt: Date;
 
     @IsDate()
-    public updated_at: Date;
+    public updatedAt: Date;
 
     @IsDate()
-    public due_date: Date;
+    public dueDate: Date;
 
     @IsString()
     public category: string;

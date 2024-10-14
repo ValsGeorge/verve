@@ -2,25 +2,25 @@ import { IsBoolean, IsNumber, IsString } from "class-validator";
 
 export class CreateTimerDto {
     @IsNumber()
-    public work_hours: number;
+    public workHours: number;
 
     @IsNumber()
-    public work_minutes: number;
+    public workMinutes: number;
 
     @IsNumber()
-    public work_seconds: number;
+    public workSeconds: number;
 
     @IsNumber()
-    public break_hours: number;
+    public breakHours: number;
 
     @IsNumber()
-    public break_minutes: number;
+    public breakMinutes: number;
 
     @IsNumber()
-    public break_seconds: number;
+    public breakSeconds: number;
 
     @IsBoolean()
-    public auto_restart: boolean;
+    public autoRestart: boolean;
 }
 
 export class UpdateTimerDto {
@@ -28,26 +28,26 @@ export class UpdateTimerDto {
     public id: string;
 
     @IsNumber()
-    public work_hours: number;
+    public workHours: number;
 
     @IsNumber()
-    public work_minutes: number;
+    public workMinutes: number;
 
     @IsNumber()
-    public work_seconds: number;
+    public workSeconds: number;
 
     @IsNumber()
-    public break_hours: number;
+    public breakHours: number;
 
     @IsNumber()
-    public break_minutes: number;
+    public breakMinutes: number;
 
     @IsNumber()
-    public break_seconds: number;
+    public breakSeconds: number;
 
     @IsString()
     public user: string;
 
     @IsBoolean()
-    public auto_restart: boolean;
+    public autoRestart: boolean;
 }

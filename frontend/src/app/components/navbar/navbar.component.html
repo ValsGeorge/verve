@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between -m-2 text-text-faded">
         <!-- Menu button for small screens (mobile) -->
         <button (click)="toggleSidePanel()" id="menuToggle" class="md:hidden">
-            <i class="bi bi-list text-2xl"></i>
+            <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
         </button>
 
 
@@ -25,12 +25,12 @@
 
     <!-- Side panel for small screens (mobile) -->
     <div *ngIf="isSidePanelOpen" #sidePanel
-        class="md:hidden fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-20">
+        class="md:hidden fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-[2000]">
         <div class="backdrop-filter backdrop-blur-md h-full">
             <div class="flex flex-row p-4 pt-10">
                 <p class="font-bold text-xl">Verve</p>
                 <button (click)="toggleSidePanel()" class="ml-auto">
-                    <i class="bi bi-x-lg"></i>
+                    <app-svg iconName="close" [size]="24" otherClasses="text-text"></app-svg>
                 </button>
             </div>
 

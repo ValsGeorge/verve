@@ -29,6 +29,11 @@ import { ToastComponent } from './components/ui/toast/toast.component';
 import { ToastService } from './services/toast/toast.service';
 import { ChartModule } from 'primeng/chart';
 import { GraphComponent } from './components/graph/graph.component';
+import { RoomComponent } from './components/room/room.component';
+import { ChatComponent } from './components/chat/chat.component';
+import { SvgComponent } from './components/svg/svg/svg.component';
+import { SafeHtmlPipe } from './models/safeHtml.custompipe';
+import { MessageOptionsComponent } from './components/message-options/message-options.component';
 @NgModule({
   declarations: [
     AppComponent,
@@ -48,6 +53,11 @@ import { GraphComponent } from './components/graph/graph.component';
     ProfileComponent,
     ToastComponent,
     GraphComponent,
+    RoomComponent,
+    ChatComponent,
+    SvgComponent,
+    SafeHtmlPipe,
+    MessageOptionsComponent,
   ],
   imports: [
     BrowserModule,

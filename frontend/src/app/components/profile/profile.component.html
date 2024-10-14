@@ -1,14 +1,14 @@
-<div class="flex flex-col min-h-screen h-screen bg-home">
+<div class="flex flex-col h-screen min-h-screen bg-home">
     <app-navbar></app-navbar>
 
     <div class="flex flex-row h-screen z-[1]">
         <app-toast class="z-[100]"></app-toast>
         <div
-            class="panel flex flex-col items-center h-full w-1/5 p-5 pt-16 text-left bg-opacity-10 border-r-2 border-r-secondary-accent shadow-xl">
-            <div class="text-text-faded text-lg">
+            class="flex flex-col items-center w-1/5 h-full p-5 pt-16 text-left border-r-2 shadow-xl panel bg-opacity-10 border-r-secondary-accent">
+            <div class="text-lg text-text-faded">
                 <ng-container *ngFor="let tab of tabs">
                     <!-- Main tab -->
-                    <div class="font-normal pt-1 -ml-4">
+                    <div class="pt-1 -ml-4 font-normal">
                         <button
                             class="w-full text-left hover:bg-hover rounded p-1 {{ tab === selectedTab && 'bg-hover text-text font-semibold' }}"
                             (click)="selectTab(tab)">
@@ -17,7 +17,7 @@
                     </div>
                     <!-- Sub-tabs under the main tab -->
                     <div *ngIf=" tab===selectedTab && tab.subTabs">
-                        <div *ngFor="let subTab of tab.subTabs" class="font-normal pt-1 -ml-1">
+                        <div *ngFor="let subTab of tab.subTabs" class="pt-1 -ml-1 font-normal">
                             <button
                                 class="w-full text-left hover:bg-hover rounded p-1 {{ subTab === selectedSubTab && 'bg-hover text-text font-semibold' }}"
                                 (click)="selectSubTab(subTab)">
@@ -29,16 +29,16 @@
             </div>
         </div>
 
-        <div class="panel flex flex-col items-start h-full justify-center w-4/5 p-4 pl-8">
+        <div class="flex flex-col items-start justify-center w-4/5 h-full p-4 pl-8 panel">
             <ng-container *ngIf="selectedTab.name === 'Account'">
                 <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
-                    <div class="flex flex-col items-center container mx-auto">
+                    <div class="container flex flex-col items-center mx-auto">
                         <div class="relative flex flex-col px-2 py-4" (mouseenter)="hovered = true"
                             (mouseleave)="hovered = false">
                             <img [src]="previewImage || user.profilePicture" alt="user"
                                 class="w-20 h-20 rounded-full" />
                             <div *ngIf="hovered" (click)="uploadImage()" appClickStopPropagation
-                                class="absolute flex flex-col bg-black opacity-50 items-center text-center justify-center text-xs h-20 w-20 rounded-full">
+                                class="absolute flex flex-col items-center justify-center w-20 h-20 text-xs text-center bg-black rounded-full opacity-50">
                                 <div class="text-white">
                                     <div>Change Icon</div>
                                 </div>
@@ -48,29 +48,29 @@
                         </div>
                         <div class="flex flex-col px-2 py-4">
                             <label for="username" class="text-text-faded">Username</label>
-                            <input type="text" formControlName="username" class="rounded p-1 w-full"
+                            <input type="text" formControlName="username" class="w-full p-1 rounded"
                                 [placeholder]="user.username" autocomplete="username" />
                         </div>
 
                         <div class="flex flex-col w-full px-2 py-4">
                             <label for="email" class="text-text-faded">Email</label>
-                            <input type="email" formControlName="email" class="rounded p-1 w-full"
+                            <input type="email" formControlName="email" class="w-full p-1 rounded"
                                 [placeholder]="user.email" autocomplete="email" />
                         </div>
 
                         <div class="flex flex-col w-full px-2 py-4">
                             <label for="password" class="text-text-faded">Current Password</label>
-                            <input type="password" formControlName="currentPassword" class="rounded p-1 w-full"
+                            <input type="password" formControlName="currentPassword" class="w-full p-1 rounded"
                                 autocomplete="current-password" />
                         </div>
                         <div class="flex flex-col w-full px-2 py-4">
                             <label for="password" class="text-text-faded">New Password</label>
-                            <input type="password" formControlName="password" class="rounded p-1 w-full"
+                            <input type="password" formControlName="password" class="w-full p-1 rounded"
                                 autocomplete="new-password" />
                         </div>
                         <div class="flex flex-col w-full px-2 py-4">
                             <label for="confirmPassword" class="text-text-faded">Confirm New Password</label>
-                            <input type="password" formControlName="confirmPassword" class="rounded p-1 w-full"
+                            <input type="password" formControlName="confirmPassword" class="w-full p-1 rounded"
                                 autocomplete="new-password" />
                         </div>
                     </div>
@@ -78,27 +78,27 @@
             </ng-container>
 
             <ng-container *ngIf="selectedTab.name === 'Statistics'">
-                <div class="flex flex-col items-center container mx-auto">
+                <div class="container flex flex-col items-center mx-auto">
                     <!-- Statistics Section -->
                     <div class="mt-2">
                         <ng-container *ngIf="selectedSubTab === 'To do'">
-                            <div class="text-text grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="grid grid-cols-1 gap-6 text-text sm:grid-cols-2 lg:grid-cols-3">
                                 <!-- Number of Categories -->
                                 <div
-                                    class="bg-secondary-accent bg-opacity-50 backdrop-filter backdrop-blur-lg shadow-lg p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold mb-2">Number of Categories</h3>
+                                    class="p-4 bg-opacity-50 rounded-lg shadow-lg bg-secondary-accent backdrop-filter backdrop-blur-lg">
+                                    <h3 class="mb-2 text-lg font-semibold">Number of Categories</h3>
                                     <p class="text-text">{{ categories.length }}</p>
                                 </div>
                                 <!-- Number of Tasks -->
                                 <div
-                                    class="bg-secondary-accent bg-opacity-50 backdrop-filter backdrop-blur-lg shadow-lg p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold mb-2">Number of Tasks</h3>
+                                    class="p-4 bg-opacity-50 rounded-lg shadow-lg bg-secondary-accent backdrop-filter backdrop-blur-lg">
+                                    <h3 class="mb-2 text-lg font-semibold">Number of Tasks</h3>
                                     <p class="text-text">{{ tasks.length }}</p>
                                 </div>
                                 <!-- Most Used Category -->
                                 <div
-                                    class="bg-secondary-accent bg-opacity-50 backdrop-filter backdrop-blur-lg shadow-lg p-4 rounded-lg">
-                                    <h3 class="text-lg font-semibold mb-2">Most Used Category</h3>
+                                    class="p-4 bg-opacity-50 rounded-lg shadow-lg bg-secondary-accent backdrop-filter backdrop-blur-lg">
+                                    <h3 class="mb-2 text-lg font-semibold">Most Used Category</h3>
                                     <p class="text-text">{{ mostUsedCategory?.name }} ({{ mostUsedCategory?.count }}
                                         times)</p>
                                 </div>
@@ -117,12 +117,12 @@
         <p class="pt-2 pl-2">Careful - you have unsaved changes!</p>
         <div class="mt-1">
             <button type="button" [disabled]="!isFormEdited"
-                class="px-4 py-1 text-text rounded-md cursor-pointer disabled:bg-opacity-20 mx-2 hover:bg-opacity-80 transition-transform duration-300 ease-in-out transform hover:scale-105"
+                class="px-4 py-1 mx-2 transition-transform duration-300 ease-in-out transform rounded-md cursor-pointer text-text disabled:bg-opacity-20 hover:bg-opacity-80 hover:scale-105"
                 (click)="resetForm()">
                 Reset Changes
             </button>
             <button type="button" [disabled]="!isFormEdited || accountForm.invalid"
-                class="px-4 py-1 bg-opacity-50 bg-green-500 backdrop-filter backdrop-blur-lg text-text rounded-md cursor-pointer disabled:bg-opacity-20 mx-2 hover:bg-opacity-80 transition-transform duration-300 ease-in-out transform hover:scale-105"
+                class="px-4 py-1 mx-2 transition-transform duration-300 ease-in-out transform bg-green-500 bg-opacity-50 rounded-md cursor-pointer backdrop-filter backdrop-blur-lg text-text disabled:bg-opacity-20 hover:bg-opacity-80 hover:scale-105"
                 (click)="updateAccount()">
                 Save Changes
             </button>

@@ -79,12 +79,17 @@ class UsersController {
 
     public getUserProfilePicture = async (req: Request, res: Response) => {
         try {
+            console.log("Get user profile picture!!!");
             const userId: string = req.params.id;
 
             const findUser = await this.userService.findUserById(userId);
 
             let profilePicturePath = "";
-            if (!findUser.profilePicture || findUser.profilePicture === "") {
+            if (
+                !findUser.profilePicture ||
+                findUser.profilePicture === "" ||
+                findUser.profilePicture === "default-profile-picture.jpg"
+            ) {
                 profilePicturePath = path.join(
                     __dirname,
                     `../../uploads/default-profile-picture.jpg`
@@ -96,6 +101,7 @@ class UsersController {
                     findUser.profilePicture
                 );
             }
+            console.log("profilePicturePath: ", profilePicturePath);
 
             res.sendFile(profilePicturePath);
         } catch (error) {
@@ -110,23 +116,6 @@ class UsersController {
     ) => {};
 
     getFriends = async (req: Request, res: Response, next: NextFunction) => {};
-
-    public createUser = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userData: CreateUserDto = req.body;
-            const createUserData: User = await this.userService.createUser(
-                userData
-            );
-
-            res.status(201).json(createUserData);
-        } catch (error) {
-            next(error);
-        }
-    };
 
     public updateUser = async (
         req: Request,
@@ -162,23 +151,6 @@ class UsersController {
                     profilePicture
                 );
             res.status(200).json({ fileName: profilePicture });
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    public deleteUser = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userId: string = req.params.id;
-            const deleteUserData: User = await this.userService.deleteUser(
-                userId
-            );
-
-            res.status(200).json({ data: deleteUserData, message: "deleted" });
         } catch (error) {
             next(error);
         }

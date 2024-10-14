@@ -5,6 +5,7 @@ import { isEmpty } from "@utils/util";
 import { Types } from "mongoose";
 import { HttpException } from "@exceptions/HttpException";
 import userService from "@services/users.service";
+import { User } from "@/interfaces/users.interface";
 
 class CategoryService {
     public categories = categoryModel;
@@ -23,9 +24,23 @@ class CategoryService {
         const findCategory: Categories = await this.categories.findOne({
             _id: categoryId,
         });
-        if (!findCategory) throw new HttpException(409, "Categories not found");
+        if (!findCategory) throw new HttpException(404, "Categories not found");
 
         return findCategory;
+    }
+
+    public async findAllCategoryByUserId(
+        userID: string
+    ): Promise<Categories[]> {
+        if (isEmpty(userID)) throw new HttpException(400, "User is empty");
+        const user: User = await new userService().findUserById(userID);
+
+        if (!user) throw new HttpException(404, "User not found");
+        const categories: Categories[] = await this.categories.find({
+            user: user,
+        });
+
+        return categories;
     }
 
     public async createCategory(
@@ -37,7 +52,7 @@ class CategoryService {
 
         const user = await new userService().findUserById(userID);
 
-        if (!user) throw new HttpException(409, "User not found");
+        if (!user) throw new HttpException(404, "User not found");
 
         const maxOrderCategory: Categories = await this.categories
             .findOne()
@@ -49,8 +64,8 @@ class CategoryService {
 
         const creationValues = {
             name: categoryData.name,
-            created_at: new Date(),
-            updated_at: new Date(),
+            createdAt: new Date(),
+            updatedAt: new Date(),
             order: order,
             user: user,
         };
@@ -74,7 +89,7 @@ class CategoryService {
                 categoryData,
             });
         if (!updateCategoryById)
-            throw new HttpException(409, "Categories not found");
+            throw new HttpException(404, "Categories not found");
 
         return updateCategoryById;
     }
@@ -96,7 +111,7 @@ class CategoryService {
             _id: categoryId,
         });
 
-        if (!findCategory) throw new HttpException(409, "Categories not found");
+        if (!findCategory) throw new HttpException(404, "Categories not found");
 
         await (findCategory as any).remove();
 
