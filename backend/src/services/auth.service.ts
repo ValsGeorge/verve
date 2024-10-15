@@ -1,5 +1,5 @@
 import { hash, compare } from "bcrypt";
-import { sign } from "jsonwebtoken";
+import { sign, verify } from "jsonwebtoken";
 import { REFRESH_SECRET_KEY, SECRET_KEY } from "@config";
 import { CreateUserDto, LoginUserDto } from "@dtos/users.dto";
 import { HttpException } from "@exceptions/HttpException";
@@ -10,6 +10,7 @@ import { isEmpty } from "@utils/util";
 import { v4 as uuidv4 } from "uuid";
 import { COOKIE_DOMAIN } from "@config";
 import TimerService from "./timers.service";
+import refreshTokenModel from "@models/refreshToken.model";
 
 class AuthService {
     public users = userModel;
@@ -118,7 +119,7 @@ class AuthService {
         const refreshToken = this.createRefreshToken(findUser);
 
         const cookie = this.createCookie(accessToken);
-        const refreshCookie = this.createRefreshCookie(refreshToken);
+        const refreshCookie = this.createRefreshCookie(await refreshToken);
 
         return { cookie, refreshCookie: refreshCookie, findUser };
     }
@@ -151,17 +152,6 @@ class AuthService {
         };
     }
 
-    public createRefreshToken(user: User): TokenData {
-        const dataStoredInToken: DataStoredInToken = { _id: user.id };
-        const secretKey: string = REFRESH_SECRET_KEY;
-        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
-
-        return {
-            expiresIn,
-            token: sign(dataStoredInToken, secretKey, { expiresIn }),
-        };
-    }
-
     public createCookie(tokenData: TokenData): string {
         return `Authorization=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
     }
@@ -169,6 +159,61 @@ class AuthService {
     public createRefreshCookie(tokenData: TokenData): string {
         return `Refresh=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
     }
-}
 
+    // Add a model for Refresh Tokens if not already present
+
+    public async createRefreshToken(user: User): Promise<TokenData> {
+        const dataStoredInToken: DataStoredInToken = { _id: user.id };
+        const secretKey: string = REFRESH_SECRET_KEY;
+        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
+
+        const token = sign(dataStoredInToken, secretKey, { expiresIn });
+
+        // Store the refresh token in the database
+        await refreshTokenModel.create({
+            token,
+            userId: user.id,
+            isValid: true,
+            expiresAt: new Date(Date.now() + expiresIn * 1000),
+        });
+
+        return { expiresIn, token };
+    }
+
+    public async verifyRefreshToken(
+        refreshToken: string
+    ): Promise<DataStoredInToken> {
+        try {
+            const verificationResponse = verify(
+                refreshToken,
+                REFRESH_SECRET_KEY
+            ) as DataStoredInToken;
+            const storedToken = await refreshTokenModel.findOne({
+                token: refreshToken,
+                isValid: true,
+            });
+
+            if (!storedToken) {
+                throw new HttpException(
+                    401,
+                    "Refresh token is invalid or expired"
+                );
+            }
+
+            return verificationResponse;
+        } catch (error) {
+            throw new HttpException(401, "Invalid refresh token");
+        }
+    }
+
+    public async invalidateRefreshToken(
+        refreshToken: string,
+        userId: string
+    ): Promise<void> {
+        await refreshTokenModel.updateOne(
+            { token: refreshToken, userId },
+            { isValid: false }
+        );
+    }
+}
 export default AuthService;

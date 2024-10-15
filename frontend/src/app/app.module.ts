@@ -8,7 +8,7 @@ import { RegisterComponent } from './components/register/register.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { HomeComponent } from './components/home/home.component';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { CoreComponent } from './components/core/core.component';
 import { TaskComponent } from './components/task/task.component';
 import { PanelComponent } from './components/panel/panel.component';
@@ -34,6 +34,7 @@ import { ChatComponent } from './components/chat/chat.component';
 import { SvgComponent } from './components/svg/svg/svg.component';
 import { SafeHtmlPipe } from './models/safeHtml.custompipe';
 import { MessageOptionsComponent } from './components/message-options/message-options.component';
+import { AuthInterceptor } from './interceptor/auth/auth.interceptor';
 @NgModule({
   declarations: [
     AppComponent,
@@ -71,7 +72,11 @@ import { MessageOptionsComponent } from './components/message-options/message-op
     ButtonModule,
     ChartModule,
   ],
-  providers: [DatePipe, ToastService],
+  providers: [
+    DatePipe,
+    ToastService,
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

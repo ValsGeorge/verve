@@ -23,6 +23,8 @@ export class AuthService {
   user$ = this.userSubject.asObservable();
 
   private users: { [key: string]: User } = {};
+  private accessToken: string | null = null;
+  private authStatusListener = new BehaviorSubject<boolean>(false);
 
   constructor(private httpClient: HttpClient, private router: Router) {}
 
@@ -67,13 +69,38 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
-        console.log('login response', response);
+        this.accessToken = response.accessToken;
         return response;
       }),
       catchError((error) => {
         return throwError(() => error);
       })
     );
+  }
+
+  getAccessToken(): string | null {
+    return this.accessToken;
+  }
+
+  refreshToken(): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
+      .pipe(
+        tap((response: any) => {
+          this.accessToken = response.accessToken;
+        })
+      );
+  }
+
+  logOut(): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/logout`, {}, { withCredentials: true })
+      .pipe(
+        tap(() => {
+          this.accessToken = null;
+          this.authStatusListener.next(false);
+        })
+      );
   }
 
   getUser(): Observable<any> {

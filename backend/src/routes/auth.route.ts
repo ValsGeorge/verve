@@ -35,6 +35,10 @@ class AuthRoute implements Routes {
             authMiddleware,
             this.authController.logOut
         );
+        this.router.post(
+            `${this.path}/refresh`,
+            this.authController.refreshToken
+        );
     }
 }
 

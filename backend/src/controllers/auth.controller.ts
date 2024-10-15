@@ -43,9 +43,9 @@ class AuthController {
                 await this.authService.login(userData);
 
             // Set the access and refresh tokens as cookies in the response header
-            res.setHeader("Set-Cookie", [cookie, refreshCookie]);
+            res.setHeader("Set-Cookie", [refreshCookie]);
 
-            res.status(200).json(findUser);
+            res.status(200).json({ cookie, findUser });
         } catch (error) {
             next(error);
         }
@@ -64,6 +64,41 @@ class AuthController {
 
             res.setHeader("Set-Cookie", ["Authorization=; Max-age=0"]);
             res.status(200).json(logOutUserData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public refreshToken = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            console.log("refreshToken route hit");
+            const refreshToken = req.cookies["Refresh"];
+            console.log("refreshToken", refreshToken);
+
+            const authService = new AuthService();
+            const tokenData = authService.verifyRefreshToken(refreshToken);
+
+            const findUser: User = await this.authService.users.findById(
+                (
+                    await tokenData
+                )._id
+            );
+
+            const newAccessToken = authService.createToken(findUser);
+            console.log("newAccessToken", newAccessToken);
+
+            // Optionally, implement refresh token rotation here
+            // const newRefreshToken = authService.createRefreshToken(findUser);
+            // const newRefreshCookie = authService.createRefreshCookie(newRefreshToken);
+
+            // res.setHeader("Set-Cookie", [
+            //     newAccessCookie /*, newRefreshCookie */,
+            // ]);
+            res.status(200).json({ accessToken: newAccessToken.token });
         } catch (error) {
             next(error);
         }
