@@ -39,8 +39,12 @@ class AuthController {
     public logIn = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const userData: CreateUserDto = req.body;
-            const { cookie, findUser } = await this.authService.login(userData);
-            res.setHeader("Set-Cookie", [cookie]);
+            const { cookie, refreshCookie, findUser } =
+                await this.authService.login(userData);
+
+            // Set the access and refresh tokens as cookies in the response header
+            res.setHeader("Set-Cookie", [cookie, refreshCookie]);
+
             res.status(200).json(findUser);
         } catch (error) {
             next(error);

@@ -67,6 +67,7 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
+        console.log('login response', response);
         return response;
       }),
       catchError((error) => {

@@ -1,6 +1,6 @@
 import { hash, compare } from "bcrypt";
 import { sign } from "jsonwebtoken";
-import { SECRET_KEY } from "@config";
+import { REFRESH_SECRET_KEY, SECRET_KEY } from "@config";
 import { CreateUserDto, LoginUserDto } from "@dtos/users.dto";
 import { HttpException } from "@exceptions/HttpException";
 import { DataStoredInToken, TokenData } from "@interfaces/auth.interface";
@@ -94,7 +94,7 @@ class AuthService {
 
     public async login(
         userData: LoginUserDto
-    ): Promise<{ cookie: string; findUser: User }> {
+    ): Promise<{ cookie: string; refreshCookie: string; findUser: User }> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
         const findUser: User = await this.users.findOne({
@@ -114,10 +114,13 @@ class AuthService {
         if (!isPasswordMatching)
             throw new HttpException(409, "Password is not matching");
 
-        const tokenData = this.createToken(findUser);
-        const cookie = this.createCookie(tokenData);
+        const accessToken = this.createToken(findUser);
+        const refreshToken = this.createRefreshToken(findUser);
 
-        return { cookie, findUser };
+        const cookie = this.createCookie(accessToken);
+        const refreshCookie = this.createRefreshCookie(refreshToken);
+
+        return { cookie, refreshCookie: refreshCookie, findUser };
     }
 
     public async logout(userData: User): Promise<User> {
@@ -140,7 +143,18 @@ class AuthService {
     public createToken(user: User): TokenData {
         const dataStoredInToken: DataStoredInToken = { _id: user.id };
         const secretKey: string = SECRET_KEY;
-        const expiresIn: number = 60 * 60 * 24 * 7 * 30; // 30 days
+        const expiresIn: number = 60 * 15; // 15 minutes
+
+        return {
+            expiresIn,
+            token: sign(dataStoredInToken, secretKey, { expiresIn }),
+        };
+    }
+
+    public createRefreshToken(user: User): TokenData {
+        const dataStoredInToken: DataStoredInToken = { _id: user.id };
+        const secretKey: string = REFRESH_SECRET_KEY;
+        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
 
         return {
             expiresIn,
@@ -150,6 +164,10 @@ class AuthService {
 
     public createCookie(tokenData: TokenData): string {
         return `Authorization=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
+    }
+
+    public createRefreshCookie(tokenData: TokenData): string {
+        return `Refresh=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
     }
 }
 
