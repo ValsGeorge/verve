@@ -10,6 +10,7 @@ import {
 import { Observable, throwError, BehaviorSubject } from 'rxjs';
 import { catchError, switchMap, filter, take } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth/auth.service';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
@@ -17,7 +18,7 @@ export class AuthInterceptor implements HttpInterceptor {
   private refreshTokenSubject: BehaviorSubject<string | null> =
     new BehaviorSubject<string | null>(null);
 
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   intercept(
     req: HttpRequest<any>,
@@ -60,9 +61,12 @@ export class AuthInterceptor implements HttpInterceptor {
           );
         }),
         catchError((err) => {
+          console.log('err: ', err);
           this.isRefreshing = false;
           this.authService.logOut().subscribe();
-          // Optionally, redirect to login page
+          // Redirect to login page
+
+          this.router.navigate(['/login']);
           return throwError(err);
         })
       );

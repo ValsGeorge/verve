@@ -16,7 +16,6 @@ const authMiddleware = async (
             (req.header("Authorization")
                 ? req.header("Authorization").split("Bearer ")[1]
                 : null);
-
         if (!accessToken) {
             throw new HttpException(401, "Access token is missing");
         }
