@@ -31,7 +31,9 @@ const initSocketIO = () => {
     });
     io.use((socket: ISocket, next) => {
         if (socket.handshake.headers.cookie) {
-            const token: string = socket.handshake.headers.cookie.split("=")[1];
+            console.log("Cookie from socket.io:", socket.handshake.auth.token);
+            const token: string = socket.handshake.auth.token;
+            console.log("Token from socket.io:", token);
             authMiddlewareSocket(token, socket, next);
         } else {
             next(new Error("Authentication error"));

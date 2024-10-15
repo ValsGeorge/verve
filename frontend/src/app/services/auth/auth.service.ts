@@ -26,6 +26,9 @@ export class AuthService {
   private accessToken: string | null = null;
   private authStatusListener = new BehaviorSubject<boolean>(false);
 
+  private accessTokenSubject = new BehaviorSubject<string | null>(null);
+  accessToken$ = this.accessTokenSubject.asObservable();
+
   constructor(private httpClient: HttpClient, private router: Router) {}
 
   public checkLoginStatus(): Observable<any> {
@@ -70,6 +73,7 @@ export class AuthService {
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
         this.accessToken = response.accessToken;
+        this.accessTokenSubject.next(this.accessToken);
         return response;
       }),
       catchError((error) => {
@@ -88,6 +92,7 @@ export class AuthService {
       .pipe(
         tap((response: any) => {
           this.accessToken = response.accessToken;
+          this.accessTokenSubject.next(this.accessToken);
         })
       );
   }
