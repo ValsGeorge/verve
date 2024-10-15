@@ -1,5 +1,5 @@
 <!-- navbar.component.html -->
-<nav class="bg-transparent p-4">
+<nav class="p-4 bg-transparent">
     <div class="flex items-center justify-between -m-2 text-text-faded">
         <!-- Menu button for small screens (mobile) -->
         <button (click)="toggleSidePanel()" id="menuToggle" class="md:hidden">
@@ -8,13 +8,14 @@
 
 
         <!-- Navigation links for larger screens (medium and above) -->
-        <div class="hidden md:flex flex-row space-x-4">
+        <div class="flex-row hidden space-x-4 md:flex">
             <a routerLink="#" class="font-bold hover:underline hover:text-text">Home</a>
             <a routerLink="/register" class="hover:underline hover:text-text" *ngIf="!user.username">Register</a>
             <a routerLink="/login" class="hover:underline hover:text-text" *ngIf="!user.username">Login</a>
             <a routerLink="/profile" class="hover:underline hover:text-text" *ngIf="user.username">Profile
                 {{user.username}}
             </a>
+            <a routerLink="/logout" class="hover:underline hover:text-text" *ngIf="user.username">Logout</a>
         </div>
 
         <a routerLink="/core"
@@ -26,18 +27,18 @@
     <!-- Side panel for small screens (mobile) -->
     <div *ngIf="isSidePanelOpen" #sidePanel
         class="md:hidden fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-[2000]">
-        <div class="backdrop-filter backdrop-blur-md h-full">
+        <div class="h-full backdrop-filter backdrop-blur-md">
             <div class="flex flex-row p-4 pt-10">
-                <p class="font-bold text-xl">Verve</p>
+                <p class="text-xl font-bold">Verve</p>
                 <button (click)="toggleSidePanel()" class="ml-auto">
                     <app-svg iconName="close" [size]="24" otherClasses="text-text"></app-svg>
                 </button>
             </div>
 
-            <div class="border-b border-text-faded mx-4"></div>
+            <div class="mx-4 border-b border-text-faded"></div>
 
             <!-- Side panel links -->
-            <div class="flex flex-col space-y-4 p-4">
+            <div class="flex flex-col p-4 space-y-4">
                 <a routerLink="#" class="font-bold hover:underline hover:text-text">Home</a>
                 <a routerLink="/register" class="hover:underline hover:text-text">Register</a>
                 <a routerLink="/login" class="hover:underline hover:text-text">Login</a>

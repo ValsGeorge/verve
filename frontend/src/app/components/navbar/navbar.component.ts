@@ -51,4 +51,10 @@ export class NavbarComponent {
       this.user = user;
     });
   }
+
+  logout() {
+    this.authService.logOut().subscribe(() => {
+      console.log('Logged out');
+    });
+  }
 }

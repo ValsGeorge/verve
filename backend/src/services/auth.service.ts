@@ -157,7 +157,7 @@ class AuthService {
     }
 
     public createRefreshCookie(tokenData: TokenData): string {
-        return `Refresh=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
+        return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=Lax;`;
     }
 
     // Add a model for Refresh Tokens if not already present

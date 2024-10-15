@@ -76,7 +76,7 @@ class AuthController {
     ) => {
         try {
             console.log("refreshToken route hit");
-            const refreshToken = req.cookies["Refresh"];
+            const refreshToken = req.cookies["Auth"];
             console.log("refreshToken", refreshToken);
 
             const authService = new AuthService();
