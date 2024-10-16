@@ -9,13 +9,13 @@
 
         <!-- Navigation links for larger screens (medium and above) -->
         <div class="flex-row hidden space-x-4 md:flex">
-            <a routerLink="#" class="font-bold hover:underline hover:text-text">Home</a>
+            <a routerLink="/" class="font-bold hover:underline hover:text-text">Home</a>
             <a routerLink="/register" class="hover:underline hover:text-text" *ngIf="!user.username">Register</a>
             <a routerLink="/login" class="hover:underline hover:text-text" *ngIf="!user.username">Login</a>
             <a routerLink="/profile" class="hover:underline hover:text-text" *ngIf="user.username">Profile
                 {{user.username}}
             </a>
-            <a routerLink="/logout" class="hover:underline hover:text-text" *ngIf="user.username">Logout</a>
+            <a class="hover:underline hover:text-text" *ngIf="user.username" (click)="logout()">Logout</a>
         </div>
 
         <a routerLink="/core"

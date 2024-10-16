@@ -98,11 +98,17 @@ export class AuthService {
   }
 
   logOut(): Observable<any> {
+    console.log('logging out');
+    console.log('url', `${this.authUrl}/logout`);
     return this.httpClient
       .post(`${this.authUrl}/logout`, {}, { withCredentials: true })
       .pipe(
         tap(() => {
+          // Clear access token
           this.accessToken = null;
+          // Clear refresh token from cookies
+          document.cookie = 'Auth=; expires=0; path=/;';
+
           this.authStatusListener.next(false);
         })
       );

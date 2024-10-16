@@ -49,11 +49,13 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
     if (!this.isRefreshing) {
+      console.log('Refreshing token');
       this.isRefreshing = true;
       this.refreshTokenSubject.next(null);
 
       return this.authService.refreshToken().pipe(
         switchMap((tokenData: any) => {
+          console.log('tokenData: ', tokenData);
           this.isRefreshing = false;
           this.refreshTokenSubject.next(tokenData.accessToken);
           return next.handle(

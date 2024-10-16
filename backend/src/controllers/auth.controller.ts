@@ -58,12 +58,12 @@ class AuthController {
     ) => {
         try {
             const userData: User = req.user;
-            const logOutUserData: User = await this.authService.logout(
-                userData
-            );
+            await this.authService.logout(userData);
 
-            res.setHeader("Set-Cookie", ["Authorization=; Max-age=0"]);
-            res.status(200).json(logOutUserData);
+            res.setHeader("Set-Cookie", [
+                "Auth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+            ]);
+            res.status(200).json({ message: "Logged out" });
         } catch (error) {
             next(error);
         }
@@ -75,9 +75,7 @@ class AuthController {
         next: NextFunction
     ) => {
         try {
-            console.log("refreshToken route hit");
             const refreshToken = req.cookies["Auth"];
-            console.log("refreshToken", refreshToken);
 
             const authService = new AuthService();
             const tokenData = authService.verifyRefreshToken(refreshToken);
@@ -89,15 +87,7 @@ class AuthController {
             );
 
             const newAccessToken = authService.createToken(findUser);
-            console.log("newAccessToken", newAccessToken);
 
-            // Optionally, implement refresh token rotation here
-            // const newRefreshToken = authService.createRefreshToken(findUser);
-            // const newRefreshCookie = authService.createRefreshCookie(newRefreshToken);
-
-            // res.setHeader("Set-Cookie", [
-            //     newAccessCookie /*, newRefreshCookie */,
-            // ]);
             res.status(200).json({ accessToken: newAccessToken.token });
         } catch (error) {
             next(error);

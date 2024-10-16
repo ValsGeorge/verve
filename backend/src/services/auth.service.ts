@@ -124,21 +124,31 @@ class AuthService {
         return { cookie, refreshCookie: refreshCookie, findUser };
     }
 
-    public async logout(userData: User): Promise<User> {
+    public async logout(userData: User): Promise<void> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
 
+        // Find the user by username (or other identifier) without needing a password check.
         const findUser: User = await this.users.findOne({
             username: userData.username,
-            password: userData.password,
         });
+
         if (!findUser)
             throw new HttpException(
                 409,
                 `This username ${userData.username} was not found`
             );
 
-        return findUser;
+        // Invalidate all refresh tokens for the user
+        await refreshTokenModel.updateMany(
+            { userId: findUser.id },
+            { isValid: false }
+        );
+
+        // Optionally, you might want to delete the tokens from the database if you're not
+        // planning to use them again, but be cautious with this approach if you may need
+        // to audit tokens for security reasons.
+        // await refreshTokenModel.deleteMany({ userId: findUser.id });
     }
 
     public createToken(user: User): TokenData {
