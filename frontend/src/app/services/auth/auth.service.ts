@@ -31,22 +31,6 @@ export class AuthService {
 
   constructor(private httpClient: HttpClient, private router: Router) {}
 
-  public checkLoginStatus(): Observable<any> {
-    return this.httpClient
-      .get(`${this.authUrl}/check-login`, {
-        withCredentials: true,
-      })
-      .pipe(
-        tap((response: any) => {
-          this.userSubject.next(response);
-          return response;
-        }),
-        catchError((error: any) => {
-          return throwError(() => error);
-        })
-      );
-  }
-
   register(userData: User) {
     const url = `${this.authUrl}/register`;
     const headers = {
@@ -90,10 +74,17 @@ export class AuthService {
     return this.httpClient
       .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
       .pipe(
-        tap((response: any) => {
-          this.accessToken = response.accessToken;
-          this.accessTokenSubject.next(this.accessToken);
-        })
+        tap(
+          (response: any) => {
+            console.log('refresh token response', response);
+            this.accessToken = response.accessToken;
+            this.accessTokenSubject.next(this.accessToken);
+            this.userSubject.next(response.user);
+          },
+          catchError((error) => {
+            return throwError(() => error);
+          })
+        )
       );
   }
 

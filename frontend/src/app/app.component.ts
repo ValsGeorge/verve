@@ -14,7 +14,14 @@ export class AppComponent {
     private authService: AuthService
   ) {}
   ngOnInit(): void {
-    this.authService.refreshToken();
+    this.authService.refreshToken().subscribe({
+      next: (res) => {
+        console.log('Refresh token response', res);
+      },
+      error: (err) => {
+        console.log('Refresh token error', err);
+      },
+    });
 
     // Check if the user has a theme preference
     const themes = ['light', 'dark', 'darker'];

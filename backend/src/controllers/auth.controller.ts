@@ -3,25 +3,11 @@ import { CreateUserDto } from "@dtos/users.dto";
 import { RequestWithUser } from "@interfaces/auth.interface";
 import { User } from "@interfaces/users.interface";
 import AuthService from "@services/auth.service";
+import UserService from "@/services/users.service";
 
 class AuthController {
     public authService = new AuthService();
-
-    public checkLogin = async (
-        req: RequestWithUser,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userData: User = req.user;
-            const checkLoginUserData: User = await this.authService.checkLogin(
-                userData
-            );
-            res.status(200).json(checkLoginUserData);
-        } catch (error) {
-            next(error);
-        }
-    };
+    public userService = new UserService();
 
     public signUp = async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -45,7 +31,7 @@ class AuthController {
             // Set the access and refresh tokens as cookies in the response header
             res.setHeader("Set-Cookie", [refreshCookie]);
 
-            res.status(200).json({ cookie, findUser });
+            res.status(200).json({ cookie, user: findUser });
         } catch (error) {
             next(error);
         }
@@ -78,17 +64,21 @@ class AuthController {
             const refreshToken = req.cookies["Auth"];
 
             const authService = new AuthService();
-            const tokenData = authService.verifyRefreshToken(refreshToken);
-
-            const findUser: User = await this.authService.users.findById(
-                (
-                    await tokenData
-                )._id
+            const tokenData = await authService.verifyRefreshToken(
+                refreshToken
             );
 
+            const findUser: User = await this.userService.findUserById(
+                tokenData._id
+            );
+
+            console.log("findUser", findUser);
             const newAccessToken = authService.createToken(findUser);
 
-            res.status(200).json({ accessToken: newAccessToken.token });
+            res.status(200).json({
+                accessToken: newAccessToken.token,
+                user: findUser,
+            });
         } catch (error) {
             next(error);
         }

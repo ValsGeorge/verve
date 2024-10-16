@@ -15,24 +15,6 @@ import refreshTokenModel from "@models/refreshToken.model";
 class AuthService {
     public users = userModel;
 
-    public async checkLogin(userData: User): Promise<User> {
-        if (isEmpty(userData))
-            throw new HttpException(400, "userData is empty");
-        const findUser: User = await this.users
-            .findOne({
-                username: userData.username,
-                password: userData.password,
-            })
-            .select("-password");
-        if (!findUser)
-            throw new HttpException(
-                409,
-                `This username ${userData.username} was not found`
-            );
-
-        return findUser;
-    }
-
     public async signup(userData: CreateUserDto): Promise<User> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
@@ -120,7 +102,8 @@ class AuthService {
 
         const cookie = this.createCookie(accessToken);
         const refreshCookie = this.createRefreshCookie(await refreshToken);
-
+        // remove password field from user object
+        findUser.password = undefined;
         return { cookie, refreshCookie: refreshCookie, findUser };
     }
 

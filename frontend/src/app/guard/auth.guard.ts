@@ -7,7 +7,7 @@ import {
   Router,
 } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { SocketService } from '../services/socket/socket.service';
 
@@ -26,25 +26,36 @@ export class AuthGuard implements CanActivate {
     next: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Observable<boolean> | Promise<boolean> | boolean {
-    if (this.authenticated) {
-      return true;
-    } else {
-      return this.authService.checkLoginStatus().pipe(
-        map((response: any) => {
-          if (response) {
-            // Setup socket connection
-            this.socketService.setupSocketConnection();
-            this.authenticated = true;
-            return true;
-          }
-          this.router.navigate(['/login']);
-          return false;
-        }),
-        catchError((error: any) => {
-          this.router.navigate(['/login']);
-          return of(false);
-        })
-      );
-    }
+    console.log('AuthGuard#canActivate called');
+    return this.authService.accessToken$.pipe(
+      switchMap((token) => {
+        if (token) {
+          this.authenticated = true;
+          this.socketService.setupSocketConnection();
+          return of(true);
+        } else {
+          return this.authService.refreshToken().pipe(
+            map((response) => {
+              if (response.accessToken) {
+                this.authenticated = true;
+                this.socketService.setupSocketConnection();
+                return true;
+              } else {
+                this.router.navigate(['/login']);
+                return false;
+              }
+            }),
+            catchError(() => {
+              this.router.navigate(['/login']);
+              return of(false);
+            })
+          );
+        }
+      }),
+      catchError(() => {
+        this.router.navigate(['/login']);
+        return of(false);
+      })
+    );
   }
 }
