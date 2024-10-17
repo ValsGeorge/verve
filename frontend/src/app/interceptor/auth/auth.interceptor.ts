@@ -1,3 +1,4 @@
+// src/app/interceptors/auth.interceptor.ts
 import { Injectable } from '@angular/core';
 import {
   HttpEvent,
@@ -24,6 +25,12 @@ export class AuthInterceptor implements HttpInterceptor {
     request: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
+    // Exclude the refresh token endpoint from interception
+    if (request.url.includes('/auth/refresh')) {
+      console.log('AuthInterceptor: Skipping refresh token request');
+      return next.handle(request);
+    }
+
     const accessToken = this.authService.getAccessToken();
 
     if (accessToken) {
@@ -34,6 +41,7 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((error) => {
         if (error instanceof HttpErrorResponse && error.status === 401) {
           // Unauthorized error, try to refresh the token
+          console.log('AuthInterceptor: 401 error detected');
           return this.handle401Error(request, next);
         } else {
           return throwError(() => error);
@@ -43,46 +51,62 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   private addTokenHeader(request: HttpRequest<any>, token: string) {
+    console.log('AuthInterceptor: Adding Authorization header');
     return request.clone({
       headers: request.headers.set('Authorization', `Bearer ${token}`),
     });
   }
 
   private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
-    console.log('Handling 401 error');
+    console.log('AuthInterceptor: Handling 401 error');
+
     if (!this.isRefreshing) {
-      console.log('Refresh token');
       this.isRefreshing = true;
       this.refreshTokenSubject.next(null);
 
       return this.authService.refreshToken().pipe(
         switchMap((tokenData: any) => {
-          console.log('Token refreshed', tokenData);
           this.isRefreshing = false;
-          this.refreshTokenSubject.next(tokenData.accessToken);
-          return next.handle(
-            this.addTokenHeader(request, tokenData.accessToken)
-          );
+          if (tokenData && tokenData.accessToken) {
+            console.log('AuthInterceptor: Token refreshed successfully');
+            this.refreshTokenSubject.next(tokenData.accessToken);
+            return next.handle(
+              this.addTokenHeader(request, tokenData.accessToken)
+            );
+          }
+          console.log('AuthInterceptor: Token refresh failed, logging out');
+          // If token refresh failed, logout
+          this.authService.logOut().subscribe({
+            next: () => {
+              console.log(
+                'AuthInterceptor: Navigated to login after failed refresh'
+              );
+              this.router.navigate(['/login']);
+            },
+          });
+          return throwError(() => new Error('Unable to refresh token'));
         }),
         catchError((err) => {
-          console.log('Error refreshing token', err);
           this.isRefreshing = false;
-          return this.authService.logOut().pipe(
-            switchMap(() => {
-              console.log('Logged out, redirecting to login');
+          console.error('AuthInterceptor: Error during token refresh', err);
+          this.authService.logOut().subscribe({
+            next: () => {
+              console.log(
+                'AuthInterceptor: Navigated to login after error during refresh'
+              );
               this.router.navigate(['/login']);
-              return throwError(() => err);
-            })
-          );
+            },
+          });
+          return throwError(() => err);
         })
       );
     } else {
-      console.log('Waiting for token refresh');
+      console.log('AuthInterceptor: Waiting for ongoing token refresh');
       return this.refreshTokenSubject.pipe(
         filter((token) => token != null),
         take(1),
         switchMap((token) => {
-          console.log('Token available, retrying request');
+          console.log('AuthInterceptor: Received new token, retrying request');
           return next.handle(this.addTokenHeader(request, token));
         })
       );

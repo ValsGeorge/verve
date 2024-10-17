@@ -9,6 +9,8 @@ import { AuthService } from './services/auth/auth.service';
 })
 export class AppComponent {
   title = 'Verve';
+
+  isLoading = true;
   constructor(
     private lightdarkService: LightdarkService,
     private authService: AuthService
@@ -33,6 +35,7 @@ export class AppComponent {
     } else {
       this.lightdarkService.toggleTheme(themeColor);
     }
+    this.isLoading = false;
   }
 
   toggleTheme(color: string): void {

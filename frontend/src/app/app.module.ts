@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -35,6 +35,13 @@ import { SvgComponent } from './components/svg/svg/svg.component';
 import { SafeHtmlPipe } from './models/safeHtml.custompipe';
 import { MessageOptionsComponent } from './components/message-options/message-options.component';
 import { AuthInterceptor } from './interceptor/auth/auth.interceptor';
+import { AuthService } from './services/auth/auth.service';
+
+export function initializeAuthFactory(
+  authService: AuthService
+): () => Promise<void> {
+  return () => authService.initializeAuth();
+}
 @NgModule({
   declarations: [
     AppComponent,
@@ -75,6 +82,18 @@ import { AuthInterceptor } from './interceptor/auth/auth.interceptor';
   providers: [
     DatePipe,
     ToastService,
+    AuthService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAuthFactory,
+      deps: [AuthService],
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthInterceptor,
+      multi: true,
+    },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],

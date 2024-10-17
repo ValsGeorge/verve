@@ -1,60 +1,46 @@
-// auth.guard.ts
+// src/app/guards/auth.guard.ts
 import { Injectable } from '@angular/core';
 import {
   CanActivate,
   ActivatedRouteSnapshot,
   RouterStateSnapshot,
+  UrlTree,
   Router,
 } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth/auth.service';
-import { SocketService } from '../services/socket/socket.service';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthGuard implements CanActivate {
-  authenticated = false;
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private socketService: SocketService
-  ) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   canActivate(
-    next: ActivatedRouteSnapshot,
+    route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): Observable<boolean> | Promise<boolean> | boolean {
-    console.log('AuthGuard#canActivate called');
+  ):
+    | Observable<boolean | UrlTree>
+    | Promise<boolean | UrlTree>
+    | boolean
+    | UrlTree {
     return this.authService.accessToken$.pipe(
-      switchMap((token) => {
+      take(1),
+      map((token) => {
+        console.log('AuthGuard: canActivate called');
+        console.log('AuthGuard: Token:', token);
+        // Check again from authService if token is valid
+        token = this.authService.getAccessToken();
+        console.log('AuthGuard: Token from authService:', token);
         if (token) {
-          this.authenticated = true;
-          this.socketService.setupSocketConnection();
-          return of(true);
+          // Optionally, check token validity here
+          return true;
         } else {
-          return this.authService.refreshToken().pipe(
-            map((response) => {
-              if (response.accessToken) {
-                this.authenticated = true;
-                this.socketService.setupSocketConnection();
-                return true;
-              } else {
-                this.router.navigate(['/login']);
-                return false;
-              }
-            }),
-            catchError(() => {
-              this.router.navigate(['/login']);
-              return of(false);
-            })
-          );
+          // Redirect to login page
+          this.router.navigate(['/login']);
+          return false;
         }
-      }),
-      catchError(() => {
-        this.router.navigate(['/login']);
-        return of(false);
       })
     );
   }
