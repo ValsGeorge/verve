@@ -1,50 +1,44 @@
-// auth.guard.ts
+// src/app/guards/auth.guard.ts
 import { Injectable } from '@angular/core';
 import {
   CanActivate,
   ActivatedRouteSnapshot,
   RouterStateSnapshot,
+  UrlTree,
   Router,
 } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth/auth.service';
-import { SocketService } from '../services/socket/socket.service';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthGuard implements CanActivate {
-  authenticated = false;
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private socketService: SocketService
-  ) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   canActivate(
-    next: ActivatedRouteSnapshot,
+    route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): Observable<boolean> | Promise<boolean> | boolean {
-    if (this.authenticated) {
-      return true;
-    } else {
-      return this.authService.checkLoginStatus().pipe(
-        map((response: any) => {
-          if (response) {
-            // Setup socket connection
-            this.socketService.setupSocketConnection();
-            this.authenticated = true;
-            return true;
-          }
+  ):
+    | Observable<boolean | UrlTree>
+    | Promise<boolean | UrlTree>
+    | boolean
+    | UrlTree {
+    return this.authService.accessToken$.pipe(
+      take(1),
+      map((token) => {
+        // Check again from authService if token is valid
+        token = this.authService.getAccessToken();
+        if (token) {
+          // Optionally, check token validity here
+          return true;
+        } else {
+          // Redirect to login page
           this.router.navigate(['/login']);
           return false;
-        }),
-        catchError((error: any) => {
-          this.router.navigate(['/login']);
-          return of(false);
-        })
-      );
-    }
+        }
+      })
+    );
   }
 }

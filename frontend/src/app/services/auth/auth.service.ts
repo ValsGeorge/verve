@@ -2,7 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { User } from 'src/app/models/user.model';
-import { BehaviorSubject, Observable, catchError, tap, throwError } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  catchError,
+  firstValueFrom,
+  of,
+  tap,
+  throwError,
+} from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -23,23 +31,32 @@ export class AuthService {
   user$ = this.userSubject.asObservable();
 
   private users: { [key: string]: User } = {};
+  private accessToken: string | null = null;
+  private authStatusListener = new BehaviorSubject<boolean>(false);
+
+  private accessTokenSubject = new BehaviorSubject<string | null>(null);
+  accessToken$ = this.accessTokenSubject.asObservable();
 
   constructor(private httpClient: HttpClient, private router: Router) {}
 
-  public checkLoginStatus(): Observable<any> {
-    return this.httpClient
-      .get(`${this.authUrl}/check-login`, {
-        withCredentials: true,
-      })
-      .pipe(
-        tap((response: any) => {
-          this.userSubject.next(response);
-          return response;
-        }),
-        catchError((error: any) => {
-          return throwError(() => error);
+  initializeAuth(): Promise<void> {
+    return firstValueFrom(
+      this.refreshToken().pipe(
+        catchError((error) => {
+          console.warn(
+            'AuthService: Refresh token failed during initialization',
+            error
+          );
+          // Allow the initializer to complete even if refresh fails
+          return of(null);
         })
-      );
+      )
+    )
+      .then(() => {})
+      .catch((error) => {
+        // This catch block ensures that any unexpected errors are logged
+        console.error('AuthService: Error during initialization: ', error);
+      });
   }
 
   register(userData: User) {
@@ -67,12 +84,80 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
+        this.accessToken = response.cookie;
+
+        this.accessTokenSubject.next(this.accessToken);
+        this.userSubject.next(response.user);
         return response;
       }),
       catchError((error) => {
         return throwError(() => error);
       })
     );
+  }
+
+  getAccessToken(): string | null {
+    return this.accessToken;
+  }
+
+  refreshToken(): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
+      .pipe(
+        tap((response: any) => {
+          this.accessToken = response.accessToken;
+          this.accessTokenSubject.next(this.accessToken);
+          this.userSubject.next(response.user);
+          this.authStatusListener.next(true);
+        }),
+        catchError((error: any) => {
+          console.error('AuthService: Error refreshing token', error);
+          // Clear authentication state
+          this.accessToken = null;
+          this.accessTokenSubject.next(null);
+          this.userSubject.next({
+            id: '',
+            username: '',
+            email: '',
+            password: '',
+            confirmPassword: '',
+            profilePicture: '',
+          });
+          this.authStatusListener.next(false);
+          // Return null to allow the initializer to complete
+          return of(null);
+        })
+      );
+  }
+
+  logOut(): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/logout`, {}, { withCredentials: true })
+      .pipe(
+        tap(() => {
+          // Clear access token
+          this.accessToken = null;
+          this.accessTokenSubject.next(null);
+          // Clear user data
+          this.userSubject.next({
+            id: '',
+            username: '',
+            email: '',
+            password: '',
+            confirmPassword: '',
+            profilePicture: '',
+          });
+          // Clear refresh token from cookies if needed
+          document.cookie = 'Auth=; expires=0; path=/;';
+          this.authStatusListener.next(false);
+          // Navigate to login page
+          this.router.navigate(['/login']);
+        }),
+        catchError((error) => {
+          console.error('AuthService: Error during logout', error);
+          return throwError(() => error);
+        })
+      );
   }
 
   getUser(): Observable<any> {

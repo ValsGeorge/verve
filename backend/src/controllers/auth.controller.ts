@@ -3,25 +3,11 @@ import { CreateUserDto } from "@dtos/users.dto";
 import { RequestWithUser } from "@interfaces/auth.interface";
 import { User } from "@interfaces/users.interface";
 import AuthService from "@services/auth.service";
+import UserService from "@/services/users.service";
 
 class AuthController {
     public authService = new AuthService();
-
-    public checkLogin = async (
-        req: RequestWithUser,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userData: User = req.user;
-            const checkLoginUserData: User = await this.authService.checkLogin(
-                userData
-            );
-            res.status(200).json(checkLoginUserData);
-        } catch (error) {
-            next(error);
-        }
-    };
+    public userService = new UserService();
 
     public signUp = async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -39,9 +25,13 @@ class AuthController {
     public logIn = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const userData: CreateUserDto = req.body;
-            const { cookie, findUser } = await this.authService.login(userData);
-            res.setHeader("Set-Cookie", [cookie]);
-            res.status(200).json(findUser);
+            const { cookie, refreshCookie, findUser } =
+                await this.authService.login(userData);
+
+            // Set the access and refresh tokens as cookies in the response header
+            res.setHeader("Set-Cookie", [refreshCookie]);
+
+            res.status(200).json({ cookie, user: findUser });
         } catch (error) {
             next(error);
         }
@@ -54,12 +44,40 @@ class AuthController {
     ) => {
         try {
             const userData: User = req.user;
-            const logOutUserData: User = await this.authService.logout(
-                userData
+            await this.authService.logout(userData);
+
+            res.setHeader("Set-Cookie", [
+                "Auth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+            ]);
+            res.status(200).json({ message: "Logged out" });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public refreshToken = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const refreshToken = req.cookies["Auth"];
+
+            const authService = new AuthService();
+            const tokenData = await authService.verifyRefreshToken(
+                refreshToken
             );
 
-            res.setHeader("Set-Cookie", ["Authorization=; Max-age=0"]);
-            res.status(200).json(logOutUserData);
+            const findUser: User = await this.userService.findUserById(
+                tokenData._id
+            );
+
+            const newAccessToken = authService.createToken(findUser);
+
+            res.status(200).json({
+                accessToken: newAccessToken.token,
+                user: findUser,
+            });
         } catch (error) {
             next(error);
         }

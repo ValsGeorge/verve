@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { io, Socket } from 'socket.io-client';
 import { User } from 'src/app/models/user.model';
-import { Subject } from 'rxjs';
+import { filter, Subject, Subscription } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
+import { OnDestroy } from '@angular/core';
 @Injectable({
   providedIn: 'root',
 })
-export class SocketService {
+export class SocketService implements OnDestroy {
   constructor(private authService: AuthService) {}
 
   socketUrl = 'http://localhost:3000';
@@ -35,11 +36,23 @@ export class SocketService {
 
   private connectedUser: any = {};
 
-  setupSocketConnection(): void {
-    console.log('Setting up socket connection');
+  private authSubscription: Subscription | undefined;
 
+  setupSocketConnection(): void {
+    // Subscribe to accessToken$ and wait until a valid token is emitted
+    this.authSubscription = this.authService.accessToken$
+      .pipe(filter((token) => !!token)) // Only proceed if token is not null
+      .subscribe((token) => {
+        this.connectSocket(token!);
+      });
+  }
+
+  connectSocket(token: string): void {
     this.socket = io(this.socketUrl, {
       withCredentials: true,
+      auth: {
+        token: token, // Pass the access token here
+      },
     });
 
     this.socket.on('connect', () => {
@@ -82,5 +95,20 @@ export class SocketService {
     this.socket.on('disconnect', () => {
       console.log('Disconnected from socket.io server');
     });
+  }
+
+  disconnectSocket(): void {
+    if (this.socket) {
+      this.socket.disconnect();
+      this.socket = undefined;
+      console.log('Socket disconnected');
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
+    this.disconnectSocket();
   }
 }

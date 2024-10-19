@@ -12,6 +12,7 @@ export const {
     DB_USERNAME,
     DB_PASS,
     SECRET_KEY,
+    REFRESH_SECRET_KEY,
     LOG_FORMAT,
     LOG_DIR,
     ORIGIN,

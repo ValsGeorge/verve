@@ -1,6 +1,6 @@
 import { hash, compare } from "bcrypt";
-import { sign } from "jsonwebtoken";
-import { SECRET_KEY } from "@config";
+import { sign, verify } from "jsonwebtoken";
+import { REFRESH_SECRET_KEY, SECRET_KEY } from "@config";
 import { CreateUserDto, LoginUserDto } from "@dtos/users.dto";
 import { HttpException } from "@exceptions/HttpException";
 import { DataStoredInToken, TokenData } from "@interfaces/auth.interface";
@@ -10,27 +10,10 @@ import { isEmpty } from "@utils/util";
 import { v4 as uuidv4 } from "uuid";
 import { COOKIE_DOMAIN } from "@config";
 import TimerService from "./timers.service";
+import refreshTokenModel from "@models/refreshToken.model";
 
 class AuthService {
     public users = userModel;
-
-    public async checkLogin(userData: User): Promise<User> {
-        if (isEmpty(userData))
-            throw new HttpException(400, "userData is empty");
-        const findUser: User = await this.users
-            .findOne({
-                username: userData.username,
-                password: userData.password,
-            })
-            .select("-password");
-        if (!findUser)
-            throw new HttpException(
-                409,
-                `This username ${userData.username} was not found`
-            );
-
-        return findUser;
-    }
 
     public async signup(userData: CreateUserDto): Promise<User> {
         if (isEmpty(userData))
@@ -94,7 +77,7 @@ class AuthService {
 
     public async login(
         userData: LoginUserDto
-    ): Promise<{ cookie: string; findUser: User }> {
+    ): Promise<{ cookie: string; refreshCookie: string; findUser: User }> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
         const findUser: User = await this.users.findOne({
@@ -114,33 +97,47 @@ class AuthService {
         if (!isPasswordMatching)
             throw new HttpException(409, "Password is not matching");
 
-        const tokenData = this.createToken(findUser);
-        const cookie = this.createCookie(tokenData);
+        const accessToken = this.createToken(findUser);
+        const refreshToken = this.createRefreshToken(findUser);
 
-        return { cookie, findUser };
+        const cookie = this.createCookie(accessToken);
+        const refreshCookie = this.createRefreshCookie(await refreshToken);
+        // remove password field from user object
+        findUser.password = undefined;
+        return { cookie, refreshCookie: refreshCookie, findUser };
     }
 
-    public async logout(userData: User): Promise<User> {
+    public async logout(userData: User): Promise<void> {
         if (isEmpty(userData))
             throw new HttpException(400, "userData is empty");
 
+        // Find the user by username (or other identifier) without needing a password check.
         const findUser: User = await this.users.findOne({
             username: userData.username,
-            password: userData.password,
         });
+
         if (!findUser)
             throw new HttpException(
                 409,
                 `This username ${userData.username} was not found`
             );
 
-        return findUser;
+        // Invalidate all refresh tokens for the user
+        await refreshTokenModel.updateMany(
+            { userId: findUser.id },
+            { isValid: false }
+        );
+
+        // Optionally, you might want to delete the tokens from the database if you're not
+        // planning to use them again, but be cautious with this approach if you may need
+        // to audit tokens for security reasons.
+        // await refreshTokenModel.deleteMany({ userId: findUser.id });
     }
 
     public createToken(user: User): TokenData {
         const dataStoredInToken: DataStoredInToken = { _id: user.id };
         const secretKey: string = SECRET_KEY;
-        const expiresIn: number = 60 * 60 * 24 * 7 * 30; // 30 days
+        const expiresIn: number = 60 * 15; // 15 minutes
 
         return {
             expiresIn,
@@ -151,6 +148,65 @@ class AuthService {
     public createCookie(tokenData: TokenData): string {
         return `Authorization=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
     }
-}
 
+    public createRefreshCookie(tokenData: TokenData): string {
+        return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=Lax;`;
+    }
+
+    // Add a model for Refresh Tokens if not already present
+
+    public async createRefreshToken(user: User): Promise<TokenData> {
+        const dataStoredInToken: DataStoredInToken = { _id: user.id };
+        const secretKey: string = REFRESH_SECRET_KEY;
+        const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
+
+        const token = sign(dataStoredInToken, secretKey, { expiresIn });
+
+        // Store the refresh token in the database
+        await refreshTokenModel.create({
+            token,
+            userId: user.id,
+            isValid: true,
+            expiresAt: new Date(Date.now() + expiresIn * 1000),
+        });
+
+        return { expiresIn, token };
+    }
+
+    public async verifyRefreshToken(
+        refreshToken: string
+    ): Promise<DataStoredInToken> {
+        try {
+            const verificationResponse = verify(
+                refreshToken,
+                REFRESH_SECRET_KEY
+            ) as DataStoredInToken;
+            const storedToken = await refreshTokenModel.findOne({
+                token: refreshToken,
+                isValid: true,
+            });
+
+            if (!storedToken) {
+                throw new HttpException(
+                    401,
+                    "Refresh token is invalid or expired"
+                );
+            }
+
+            return verificationResponse;
+        } catch (error) {
+            throw new HttpException(401, "Invalid refresh token");
+        }
+    }
+
+    public async invalidateRefreshToken(
+        refreshToken: string,
+        userId: string
+    ): Promise<void> {
+        await refreshTokenModel.updateOne(
+            { token: refreshToken, userId },
+            { isValid: false }
+        );
+    }
+}
 export default AuthService;

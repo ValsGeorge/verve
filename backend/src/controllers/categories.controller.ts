@@ -16,7 +16,6 @@ class CategoriesController {
         next: NextFunction
     ) => {
         try {
-            console.log("user id", req.user.id);
             const findAllCategoriesData: Categories[] =
                 await this.categoryService.findAllCategoryByUserId(req.user.id);
 

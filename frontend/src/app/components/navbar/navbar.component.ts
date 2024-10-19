@@ -47,8 +47,19 @@ export class NavbarComponent {
   }
 
   getUser() {
-    this.authService.getUser().subscribe((user) => {
-      this.user = user;
+    this.authService.user$.subscribe({
+      next: (user) => {
+        this.user = user;
+      },
+      error: (error) => {
+        console.log('error', error);
+      },
+    });
+  }
+
+  logout() {
+    this.authService.logOut().subscribe(() => {
+      console.log('Logged out');
     });
   }
 }
