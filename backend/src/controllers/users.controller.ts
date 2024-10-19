@@ -79,7 +79,6 @@ class UsersController {
 
     public getUserProfilePicture = async (req: Request, res: Response) => {
         try {
-            console.log("Get user profile picture!!!");
             const userId: string = req.params.id;
 
             const findUser = await this.userService.findUserById(userId);
@@ -101,7 +100,6 @@ class UsersController {
                     findUser.profilePicture
                 );
             }
-            console.log("profilePicturePath: ", profilePicturePath);
 
             res.sendFile(profilePicturePath);
         } catch (error) {

@@ -132,7 +132,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.messagesService
       .fetchMessages(this.skip)
       .then((messages) => {
-        console.log('Fetched Messages:', messages);
         this.messages = messages;
         if (this.chatVisible) {
           this.scrollToBottom();
@@ -174,7 +173,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Subscribe to the message service
     this.messagesService.messageUpdate$.subscribe((message: Message) => {
-      console.log('Message Updated:', message);
       const index = this.messages.findIndex((m) => m.id === message.id);
       if (index !== -1) {
         this.messages[index] = message;
@@ -183,7 +181,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Subscribe to the delete message service
     this.messagesService.deleteMessage$.subscribe((message: Message) => {
-      console.log('Message Deleted:', message);
       this.messages = this.messages.filter((m) => m.id !== message.id);
     });
     this.intersectionObserver = new IntersectionObserver(
@@ -308,7 +305,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     inline: string = 'end'
   ): void {
     try {
-      console.log('Scrolling to bottom');
       // Scroll using an anchor element
       this.scrollAnchor.nativeElement.scrollIntoView({
         behavior: behavior,

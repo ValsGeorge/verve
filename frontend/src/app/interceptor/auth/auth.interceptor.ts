@@ -27,7 +27,6 @@ export class AuthInterceptor implements HttpInterceptor {
   ): Observable<HttpEvent<any>> {
     // Exclude the refresh token endpoint from interception
     if (request.url.includes('/auth/refresh')) {
-      console.log('AuthInterceptor: Skipping refresh token request');
       return next.handle(request);
     }
 
@@ -41,7 +40,6 @@ export class AuthInterceptor implements HttpInterceptor {
       catchError((error) => {
         if (error instanceof HttpErrorResponse && error.status === 401) {
           // Unauthorized error, try to refresh the token
-          console.log('AuthInterceptor: 401 error detected');
           return this.handle401Error(request, next);
         } else {
           return throwError(() => error);
@@ -51,15 +49,12 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   private addTokenHeader(request: HttpRequest<any>, token: string) {
-    console.log('AuthInterceptor: Adding Authorization header');
     return request.clone({
       headers: request.headers.set('Authorization', `Bearer ${token}`),
     });
   }
 
   private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
-    console.log('AuthInterceptor: Handling 401 error');
-
     if (!this.isRefreshing) {
       this.isRefreshing = true;
       this.refreshTokenSubject.next(null);
@@ -68,19 +63,14 @@ export class AuthInterceptor implements HttpInterceptor {
         switchMap((tokenData: any) => {
           this.isRefreshing = false;
           if (tokenData && tokenData.accessToken) {
-            console.log('AuthInterceptor: Token refreshed successfully');
             this.refreshTokenSubject.next(tokenData.accessToken);
             return next.handle(
               this.addTokenHeader(request, tokenData.accessToken)
             );
           }
-          console.log('AuthInterceptor: Token refresh failed, logging out');
           // If token refresh failed, logout
           this.authService.logOut().subscribe({
             next: () => {
-              console.log(
-                'AuthInterceptor: Navigated to login after failed refresh'
-              );
               this.router.navigate(['/login']);
             },
           });
@@ -91,9 +81,6 @@ export class AuthInterceptor implements HttpInterceptor {
           console.error('AuthInterceptor: Error during token refresh', err);
           this.authService.logOut().subscribe({
             next: () => {
-              console.log(
-                'AuthInterceptor: Navigated to login after error during refresh'
-              );
               this.router.navigate(['/login']);
             },
           });
@@ -101,12 +88,10 @@ export class AuthInterceptor implements HttpInterceptor {
         })
       );
     } else {
-      console.log('AuthInterceptor: Waiting for ongoing token refresh');
       return this.refreshTokenSubject.pipe(
         filter((token) => token != null),
         take(1),
         switchMap((token) => {
-          console.log('AuthInterceptor: Received new token, retrying request');
           return next.handle(this.addTokenHeader(request, token));
         })
       );

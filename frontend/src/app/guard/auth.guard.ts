@@ -28,11 +28,8 @@ export class AuthGuard implements CanActivate {
     return this.authService.accessToken$.pipe(
       take(1),
       map((token) => {
-        console.log('AuthGuard: canActivate called');
-        console.log('AuthGuard: Token:', token);
         // Check again from authService if token is valid
         token = this.authService.getAccessToken();
-        console.log('AuthGuard: Token from authService:', token);
         if (token) {
           // Optionally, check token validity here
           return true;

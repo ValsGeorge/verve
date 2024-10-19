@@ -72,7 +72,6 @@ class AuthController {
                 tokenData._id
             );
 
-            console.log("findUser", findUser);
             const newAccessToken = authService.createToken(findUser);
 
             res.status(200).json({

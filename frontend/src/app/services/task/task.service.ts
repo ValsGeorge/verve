@@ -71,7 +71,6 @@ export class TaskService {
 
     return this.http.delete(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         this.taskUpdatedSubject.next();
         return res;
       })

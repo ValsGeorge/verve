@@ -17,13 +17,10 @@ export class PanelComponent {
   }
 
   ngOnInit() {
-    this.timerService.individualTimerUpdated$.subscribe((data) => {
-      console.log('data: ', data);
-    });
+    this.timerService.individualTimerUpdated$.subscribe((data) => {});
   }
 
   switchActiveTimer(timer: string) {
     this.activeTimer = timer;
-    console.log('activeTimer: ', this.activeTimer);
   }
 }

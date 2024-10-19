@@ -40,7 +40,6 @@ export class AuthService {
   constructor(private httpClient: HttpClient, private router: Router) {}
 
   initializeAuth(): Promise<void> {
-    console.log('AuthService: initializeAuth called');
     return firstValueFrom(
       this.refreshToken().pipe(
         catchError((error) => {
@@ -53,15 +52,10 @@ export class AuthService {
         })
       )
     )
-      .then(() => {
-        console.log('AuthService: initializeAuth completed');
-      })
+      .then(() => {})
       .catch((error) => {
         // This catch block ensures that any unexpected errors are logged
-        console.error(
-          'AuthService: initializeAuth encountered an unexpected error',
-          error
-        );
+        console.error('AuthService: Error during initialization: ', error);
       });
   }
 
@@ -90,10 +84,8 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
-        console.log('AuthService: Logged in successfully', response);
         this.accessToken = response.cookie;
 
-        console.log('AuthService: Token:', this.accessToken);
         this.accessTokenSubject.next(this.accessToken);
         this.userSubject.next(response.user);
         return response;
@@ -105,17 +97,14 @@ export class AuthService {
   }
 
   getAccessToken(): string | null {
-    console.log('AuthService: getAccessToken called');
     return this.accessToken;
   }
 
   refreshToken(): Observable<any> {
-    console.log('AuthService: Attempting to refresh token');
     return this.httpClient
       .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
       .pipe(
         tap((response: any) => {
-          console.log('AuthService: Token refreshed successfully', response);
           this.accessToken = response.accessToken;
           this.accessTokenSubject.next(this.accessToken);
           this.userSubject.next(response.user);
@@ -142,12 +131,10 @@ export class AuthService {
   }
 
   logOut(): Observable<any> {
-    console.log('AuthService: logOut called');
     return this.httpClient
       .post(`${this.authUrl}/logout`, {}, { withCredentials: true })
       .pipe(
         tap(() => {
-          console.log('AuthService: Logged out successfully');
           // Clear access token
           this.accessToken = null;
           this.accessTokenSubject.next(null);

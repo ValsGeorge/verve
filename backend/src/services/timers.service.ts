@@ -12,7 +12,6 @@ class TimerService {
     public userService = userService;
 
     public async findAllTimer(userID: string): Promise<Timer> {
-        console.log("userID", userID);
         const user: User = await new userService().findUserById(userID);
         if (!user) throw new HttpException(409, "User not found");
 

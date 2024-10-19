@@ -17,11 +17,9 @@ export class AppComponent {
   ) {}
   ngOnInit(): void {
     this.authService.refreshToken().subscribe({
-      next: (res) => {
-        console.log('Refresh token response', res);
-      },
+      next: (res) => {},
       error: (err) => {
-        console.log('Refresh token error', err);
+        console.log(err);
       },
     });
 
