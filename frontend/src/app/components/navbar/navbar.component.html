@@ -1,6 +1,6 @@
 <!-- navbar.component.html -->
 <nav class="p-4 bg-transparent">
-    <div class="flex items-center justify-between -m-2 text-text-faded">
+    <div class="flex items-center justify-between -m-2 text-text-faded ">
         <!-- Menu button for small screens (mobile) -->
         <button (click)="toggleSidePanel()" id="menuToggle" class="md:hidden">
             <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
@@ -19,7 +19,7 @@
         </div>
 
         <a routerLink="/core"
-            class="text-black ml-auto mr-4 bg-white p-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
+            class="text-black ml-auto mr-4 bg-white p-1 px-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
             Verve
         </a>
     </div>

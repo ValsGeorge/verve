@@ -1,26 +1,26 @@
-<div class="flex flex-col items-center justify-center min-h-screen bg-home">
+<div class="flex flex-col items-center justify-center min-h-screen bg-primary">
     <div class="fixed top-0 left-0 z-10 w-full">
         <app-navbar></app-navbar>
     </div>
-    <div class="max-w-md mx-auto p-6 bg-accent-2 rounded-md shadow-md z-[1] mt-16">
+    <div class="max-w-md mx-auto p-6 rounded-md shadow-md shadow-accent z-[1] mt-16 bg-secondary">
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <div class="form-lab">
                 <label for="username" class="block text-base font-medium text-text">Username</label>
                 <input type="text" formControlName="username" id="username" placeholder="Username"
-                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50">
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent ">
             </div>
 
             <div class="form-lab">
                 <label for="password" class="block text-base font-medium text-text">Password</label>
                 <input type="password" formControlName="password" id="password" placeholder="Password"
-                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent focus:ring focus:ring-secondary-accent focus:ring-opacity-50"
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary"
                     autocomplete="on">
             </div>
             <div class="form-lab">
                 <button type="submit"
-                    class="flex justify-center w-full px-4 py-2 text-base font-medium rounded-md shadow-sm text-text bg-accent hover:bg-hover focus:outline-none focus:ring-2 focus:ring-secondary-accent focus:ring-offset-2">Login</button>
-                <p class="mt-2 text-base text-center text-text">Already registered? <a routerLink="/register"
-                        class="font-medium text-indigo-600 hover:text-indigo-500">Sign In</a></p>
+                    class="flex justify-center w-full px-4 py-2 text-base font-medium border-2 rounded-md shadow-sm text-text bg-secondary border-accent hover:bg-accent-blue hover:border-accent-blue hover:shadow-md hover:shadow-accent-blue">Login</button>
+                <p class="pt-2 text-base text-center text-text">No account? <a routerLink="/register"
+                        class="font-medium text-accent-blue hover:text-accent-purple">Sign In</a></p>
             </div>
         </form>
     </div>

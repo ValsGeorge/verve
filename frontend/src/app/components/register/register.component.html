@@ -1,8 +1,8 @@
-<div class="flex items-center justify-center min-h-screen bg-home">
+<div class="flex items-center justify-center min-h-screen bg-primary">
     <div class="fixed top-0 left-0 z-10 w-full">
         <app-navbar></app-navbar>
     </div>
-    <div class="max-w-md mx-auto p-6 bg-accent-2 rounded-md shadow-md z-[1]">
+    <div class="max-w-md mx-auto p-6 rounded-md shadow-md shadow-accent z-[1] bg-secondary">
         <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <div>
                 <label for="username" class="block text-base font-medium text-text">Username</label>
@@ -29,12 +29,12 @@
             </div>
             <div>
                 <button type="submit"
-                    class="flex justify-center w-full px-4 py-2 text-base font-medium rounded-md shadow-sm text-text bg-accent hover:bg-hover focus:outline-none focus:ring-2 focus:ring-secondary-accent focus:ring-offset-2">
-                    Create
+                    class="flex justify-center w-full px-4 py-2 text-base font-medium border-2 rounded-md shadow-sm text-text bg-secondary border-accent hover:bg-accent-blue hover:border-accent-blue hover:shadow-md hover:shadow-accent-blue">
+                    Register
                 </button>
-                <p class="mt-2 text-base text-center text-text">
+                <p class="pt-2 text-base text-center text-text">
                     Already registered? <a routerLink="/login"
-                        class="font-medium text-indigo-600 hover:text-indigo-500">Sign
+                        class="font-medium text-accent-blue hover:text-accent-purple">Sign
                         In</a>
                 </p>
             </div>
