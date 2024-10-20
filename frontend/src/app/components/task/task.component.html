@@ -3,8 +3,8 @@
         <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
             [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="tasks-container bg-opacity-80 backdrop-filter backdrop-blur bg-primary"
-                *ngFor="let category of categories" cdkDrag>
+            <div class="tasks-container bg-opacity-80 backdrop-filter bg-primary"
+                [ngClass]="{ 'backdrop-blur': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
@@ -25,11 +25,12 @@
                     </ng-container>
 
                 </div>
-                <div class="example-container">
+                <div class="min-h-[30px] rounded block">
                     <div cdkDropList [cdkDropListData]="category.tasks" class="example-list"
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
-                        <div class="example-box bg-opacity-80 backdrop-filter backdrop-blur bg-accent"
+                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded cursor-move bg-opacity-80 backdrop-filter bg-accent align-items-start text-text"
+                            [ngClass]="{ 'backdrop-blur': !taskBeingEdited }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
                             <div class="text-xl title">
@@ -58,7 +59,7 @@
                                 </div>
                             </div>
                             <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
-                                [task]="task"></app-edit-task-dialog>
+                                [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
                     <button class="flex flex-row justify-center add-task-btn" (click)="createTask(category)">
@@ -82,7 +83,11 @@
     </div>
 
 
-    <div *ngIf="contextMenuTask" class="context-menu" [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
-        <div class="option" (click)="openEditDialog(contextMenuTask); closeContextMenu()">Edit</div>
-        <div class="option" (click)="deleteTask(contextMenuTask)">Delete</div>
+    <div *ngIf="contextMenuTask" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
+        [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
+        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+            (click)="openEditDialog(contextMenuTask); closeContextMenu()">
+            Edit</div>
+        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteTask(contextMenuTask)">Delete
+        </div>
     </div>
