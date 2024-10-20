@@ -3,14 +3,14 @@
 }
 
 .left-div {
-  background: #1b1b1b;
+  background: theme("colors.primary");
   height: 91vh;
   border-radius: 10px;
   /* width: 15%; */
 }
 
 .form-color {
-  background: #1b1b1b;
+  background: theme("colors.primary");
   border-radius: 10px;
   color: white;
   width: auto;
@@ -36,20 +36,17 @@
 
 .example-box {
   border-radius: 10px;
-  color: rgba(0, 0, 0, 0.87);
   display: flex;
   flex-direction: column;
   align-items: left;
   justify-content: space-between;
   box-sizing: border-box;
   cursor: move;
-  background: white;
   font-size: 12px;
   width: 92%;
   margin-left: 4%;
   margin-right: 4%;
   margin-top: 10px;
-  background-color: #3b3b3b;
   color: #fff;
   padding: 8px;
   margin-bottom: 8px;
@@ -190,10 +187,7 @@ h2 {
   width: 96%;
   padding: 5px;
   margin: 2%;
-  /* cursor: pointer; */
   width: 200px;
-  background-color: #161616;
-  /* border: 2px solid #161616ff; */
   height: 100%;
 }
 
@@ -215,7 +209,7 @@ h2 {
 }
 .add-new-category {
   border-radius: 4px;
-  background: #161616;
+  background: theme("colors.primary");
   width: 300px;
   max-width: 100%;
   display: inline-block;
@@ -232,14 +226,14 @@ h2 {
   margin-bottom: 10px;
   margin-left: 5%;
   width: 90%;
-  background: #ffffff23;
+  background: theme("colors.secondary");
   border: none;
-  color: #ffffff;
+  color: theme("colors.text");
   padding-top: 5px;
   padding-bottom: 5px;
 }
 .add-new-category input::placeholder {
-  color: #bdbdbd;
+  color: theme("colors.text-faded");
 }
 .test {
   overflow-x: auto; /* or overflow-x: scroll; */

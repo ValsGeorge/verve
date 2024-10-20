@@ -1,15 +1,16 @@
-<div class="h-full test">
+<div class="flex flex-row h-full test">
     <div (click)="closeContextMenu()">
         <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
             [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="tasks-container" *ngFor="let category of categories" cdkDrag>
+            <div class="tasks-container bg-opacity-80 backdrop-filter backdrop-blur bg-primary"
+                *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
                         <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
                         <button
-                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-red-600 "
+                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-accent-red "
                             (click)="deleteCategory(category)">
                             <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
@@ -28,7 +29,8 @@
                     <div cdkDropList [cdkDropListData]="category.tasks" class="example-list"
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
-                        <div class="example-box" *ngFor="let task of category.tasks; let i = index" cdkDrag
+                        <div class="example-box bg-opacity-80 backdrop-filter backdrop-blur bg-accent"
+                            *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
                             <div class="text-xl title">
                                 {{ task.title }}
