@@ -9,9 +9,9 @@
   position: absolute;
   width: 400px;
   height: 400px;
-  background-color: theme("colors.accent");
   left: -10%;
   top: 20%;
+  background-color: theme("colors.accent-blue");
   filter: blur(200px);
   pointer-events: none;
 }
@@ -26,9 +26,9 @@
   border-image: linear-gradient(
       var(--rotate),
       theme("colors.primary"),
-      theme("colors.accent") 43%,
+      theme("colors.accent-blue") 43%,
       theme("colors.primary"),
-      theme("colors.accent") 43%,
+      theme("colors.accent-blue") 43%,
       theme("colors.primary")
     )
     1;
