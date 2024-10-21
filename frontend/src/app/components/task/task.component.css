@@ -28,43 +28,16 @@
 /* add task buttons */
 .add-task-btn {
   border-radius: 5px;
-  background-color: rgba(0, 0, 0, 0);
   width: 96%;
   padding: 5px;
   margin: 2%;
   border: none;
-  color: #fff;
   cursor: pointer;
   transition: 0.3s ease-in-out;
 }
-.add-task-btn:hover {
-  background-color: #2b2a2a;
-  color: #ffffff;
-}
 /* align the task container into a row */
-.tasks-list {
-  display: flex;
-  flex-direction: row;
-  /* justify-content: space-between; */
-  align-items: left;
-  min-width: 1000px;
-}
-/* task container for all the tasks */
-.tasks-container {
-  color: #fff;
-  border-radius: 10px;
-  width: 96%;
-  padding: 5px;
-  margin: 2%;
-  width: 200px;
-  height: 100%;
-}
 
-.tasks-container h2 {
-  font-size: 20px;
-  text-align: center;
-  cursor: pointer;
-}
+/* task container for all the tasks */
 
 .title {
   font-size: 16px;
@@ -125,7 +98,7 @@
   align-items: center;
 }
 
-.name-wrapper h2 {
+.name-wrapper h3 {
   text-align: left;
   flex-grow: 1;
   margin: 0;

@@ -47,13 +47,14 @@ module.exports = {
         "accent-purple": "#6f42c1", // purple
       },
       dark: {
-        primary: "#191919", // dark grey/black
-        secondary: "#202020", // slightly lighter dark
-        accent: "#585858", // blue (accent)
+        backgroundColor: "#202020", // dark grey/black
+        primary: "#181818", // dark grey/black
+        secondary: "#1a1a1a", // slightly lighter dark
+        accent: "#222929", // dark grey (accent)
         neutral: "#6c757d", // grey (neutral)
         text: "#ffffff", // white (text)
         "text-faded": "#adb5bd", // light grey (faded text)
-        "accent-blue": "#0d6efd", // blue
+        "accent-blue": "#0940e3", // blue
         "accent-green": "#198754", // green
         "accent-red": "#dc3545", // red
         "accent-yellow": "#ffc107", // yellow

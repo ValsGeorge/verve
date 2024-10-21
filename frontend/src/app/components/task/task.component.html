@@ -1,14 +1,14 @@
-<div class="flex flex-row h-full test">
+<div class="flex flex-row h-full test text-text">
     <div (click)="closeContextMenu()">
-        <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
-            [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
+        <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
+            cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="tasks-container bg-opacity-80 backdrop-filter bg-primary"
-                [ngClass]="{ 'backdrop-blur': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
+            <div class="h-full p-2 m-1 rounded-lg w-72 bg-opacity-80 backdrop-filter bg-primary text-text"
+                [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
-                        <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
+                        <h3 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h3>
                         <button
                             class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-accent-red "
                             (click)="deleteCategory(category)">
@@ -25,11 +25,11 @@
                     </ng-container>
 
                 </div>
-                <div class="min-h-[30px] rounded block">
-                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list"
+                <div class="min-h-[30px] rounded-lg block">
+                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list text-text"
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded cursor-move bg-opacity-80 backdrop-filter bg-accent align-items-start text-text"
+                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded-lg cursor-move bg-opacity-80 backdrop-filter bg-accent align-items-start text-text"
                             [ngClass]="{ 'backdrop-blur': !taskBeingEdited }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
@@ -62,7 +62,8 @@
                                 [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
-                    <button class="flex flex-row justify-center add-task-btn" (click)="createTask(category)">
+                    <button class="flex flex-row justify-center add-task-btn hover:bg-text hover:bg-opacity-10"
+                        (click)="createTask(category)">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
                     </button>
@@ -74,7 +75,8 @@
             <div class="add-new-category">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()" class="p-2">
-                <button class="flex flex-row justify-center add-task-btn" (click)="createCategory()">
+                <button class="flex flex-row justify-center text-text add-task-btn hover:bg-text hover:bg-opacity-10"
+                    (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     <p>Add Category</p>
                 </button>
