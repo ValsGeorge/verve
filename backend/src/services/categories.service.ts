@@ -84,15 +84,12 @@ class CategoryService {
         if (isEmpty(categoryData))
             throw new HttpException(400, "Categories data is empty");
 
-        console.log("categoryData: ", categoryData);
-
         const updateCategoryById: Categories =
             await this.categories.findByIdAndUpdate(categoryId, {
                 ...categoryData,
                 updatedAt: new Date(),
             });
 
-        console.log("updateCategoryById: ", updateCategoryById);
         if (!updateCategoryById)
             throw new HttpException(404, "Categories not found");
 

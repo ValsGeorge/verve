@@ -20,6 +20,7 @@ export class TaskComponent {
   taskBeingEdited: Task | null = null;
 
   newCategoryName: string = '';
+  categoryName: string = '';
 
   tasks: Task[] = [];
   categories: Category[] = [];
@@ -217,9 +218,20 @@ export class TaskComponent {
     this.categoryService.updateCategoryOrders(categories).subscribe();
   }
 
-  editCategory(category: Category) {
+  startEditingCategory(category: Category) {
+    this.categoryName = category.name;
+    category.isEditing = true;
+  }
+
+  editCategory(category: Category, newName: string) {
     category.isEditing = false;
 
+    if (!category.name) {
+      return;
+    }
+    if (category.name === newName) {
+      return;
+    }
     this.categoryService.updateCategory(category).subscribe(
       (res: any) => {
         this.fetchCategories();

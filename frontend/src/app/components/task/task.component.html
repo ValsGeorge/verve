@@ -8,7 +8,7 @@
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
-                        <h3 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h3>
+                        <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                         <button
                             class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-accent-red "
                             (click)="deleteCategory(category)">
@@ -18,12 +18,12 @@
                     </ng-container>
                     <ng-container *ngIf="category.isEditing">
                         <form>
-                            <input type="text" [(ngModel)]="category.name" name="categoryName"
-                                (keydown.enter)="editCategory(category)" (focusout)="editCategory(category)"
-                                class="p-1 m-1 rounded-md bg-secondary" />
+                            <input type="text" [(ngModel)]="categoryName" name="categoryName"
+                                (keydown.enter)="editCategory(category, categoryName)"
+                                (focusout)="editCategory(category, categoryName)"
+                                class="p-1 m-1 rounded-md bg-secondary" autofocus="true" />
                         </form>
                     </ng-container>
-
                 </div>
                 <div class="min-h-[30px] rounded-lg block">
                     <div cdkDropList [cdkDropListData]="category.tasks" class="example-list text-text"
