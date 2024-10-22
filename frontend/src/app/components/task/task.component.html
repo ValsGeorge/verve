@@ -3,7 +3,7 @@
         <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="h-full p-2 m-1 rounded-lg w-72 bg-opacity-80 backdrop-filter bg-primary text-text"
+            <div class="h-full p-2 m-1 rounded-lg shadow w-72 bg-opacity-80 backdrop-filter bg-primary text-text shadow-accent"
                 [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
@@ -72,7 +72,7 @@
                 <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
                     (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
-            <div class="inline-block h-full p-2 m-1 rounded-lg bg-primary bg-opacity-80 backdrop-filter text-text w-72"
+            <div class="inline-block h-full p-2 m-1 rounded-lg shadow bg-primary bg-opacity-80 backdrop-filter text-text w-72 shadow-accent"
                 [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"

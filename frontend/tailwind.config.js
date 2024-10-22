@@ -47,7 +47,6 @@ module.exports = {
         "accent-purple": "#6f42c1", // purple
       },
       dark: {
-        backgroundColor: "#202020", // dark grey/black
         primary: "#181818", // dark grey/black
         secondary: "#1a1a1a", // slightly lighter dark
         accent: "#222929", // dark grey (accent)
