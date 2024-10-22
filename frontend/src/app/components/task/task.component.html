@@ -33,11 +33,11 @@
                             [ngClass]="{ 'backdrop-blur': !taskBeingEdited }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
-                            <div class="text-xl title">
+                            <div class="text-xl text-text">
                                 {{ task.title }}
                             </div>
                             <div class="flex flex-row justify-end">
-                                <div class="flex flex-row justify-end due-date" *ngIf="task.description">
+                                <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.description">
                                     <div class="relative group">
                                         <app-svg iconName="note_edit" [size]="20"
                                             otherClasses="text-text mr-1"></app-svg>
@@ -47,7 +47,7 @@
                                         </span>
                                     </div>
                                 </div>
-                                <div class="flex flex-row justify-end due-date" *ngIf="task.dueDate">
+                                <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.dueDate">
                                     <div class="relative group">
                                         <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
                                         <span
