@@ -62,7 +62,7 @@
                                 [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
-                    <button class="flex flex-row justify-center add-task-btn hover:bg-text hover:bg-opacity-10 "
+                    <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10 "
                         (click)="createTask(category)">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
@@ -77,7 +77,7 @@
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"
                     class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-accent duration-100 transition-all mx-auto block">
-                <button class="flex flex-row justify-center add-task-btn hover:bg-text hover:bg-opacity-10"
+                <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10"
                     (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Add Category

@@ -25,8 +25,8 @@
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* add task buttons */
-.add-task-btn {
+/* add buttons */
+.add-btn {
   border-radius: 5px;
   width: 96%;
   padding: 5px;
