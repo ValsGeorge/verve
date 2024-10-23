@@ -1,15 +1,16 @@
-<div class="h-full test">
+<div class="flex flex-row h-full test text-text">
     <div (click)="closeContextMenu()">
-        <div class="tasks-list" cdkDropList cdkDropListOrientation="horizontal" cdkDropListGroup
-            [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
+        <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
+            cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="tasks-container" *ngFor="let category of categories" cdkDrag>
+            <div class="h-full p-2 m-1 rounded-lg shadow w-72 bg-opacity-80 backdrop-filter bg-primary text-text shadow-accent"
+                [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
-                        <h2 cdkDragHandle (click)="category.isEditing = true">{{ category.name }}</h2>
+                        <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                         <button
-                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-red-600 "
+                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-accent-red "
                             (click)="deleteCategory(category)">
                             <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
@@ -17,24 +18,26 @@
                     </ng-container>
                     <ng-container *ngIf="category.isEditing">
                         <form>
-                            <input type="text" [(ngModel)]="category.name" name="categoryName"
-                                (keydown.enter)="editCategory(category)" (focusout)="editCategory(category)"
-                                class="p-1 m-1 rounded-md bg-secondary" />
+                            <input type="text" [(ngModel)]="categoryName" name="categoryName"
+                                (keydown.enter)="editCategory(category, categoryName)"
+                                (focusout)="editCategory(category, categoryName)"
+                                class="p-1 m-1 rounded-md bg-secondary" autofocus="true" />
                         </form>
                     </ng-container>
-
                 </div>
-                <div class="example-container">
-                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list"
+                <div class="min-h-[30px] rounded-lg block">
+                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list text-text"
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
-                        <div class="example-box" *ngFor="let task of category.tasks; let i = index" cdkDrag
+                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded-lg cursor-move bg-opacity-80 backdrop-filter bg-accent align-items-start text-text"
+                            [ngClass]="{ 'backdrop-blur': !taskBeingEdited }"
+                            *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
-                            <div class="text-xl title">
+                            <div class="text-xl text-text">
                                 {{ task.title }}
                             </div>
                             <div class="flex flex-row justify-end">
-                                <div class="flex flex-row justify-end due-date" *ngIf="task.description">
+                                <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.description">
                                     <div class="relative group">
                                         <app-svg iconName="note_edit" [size]="20"
                                             otherClasses="text-text mr-1"></app-svg>
@@ -44,7 +47,7 @@
                                         </span>
                                     </div>
                                 </div>
-                                <div class="flex flex-row justify-end due-date" *ngIf="task.dueDate">
+                                <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.dueDate">
                                     <div class="relative group">
                                         <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
                                         <span
@@ -56,10 +59,11 @@
                                 </div>
                             </div>
                             <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
-                                [task]="task"></app-edit-task-dialog>
+                                [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
-                    <button class="flex flex-row justify-center add-task-btn" (click)="createTask(category)">
+                    <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10 "
+                        (click)="createTask(category)">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
                     </button>
@@ -68,19 +72,27 @@
                 <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
                     (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
-            <div class="add-new-category">
+            <div class="inline-block h-full p-2 m-1 rounded-lg shadow bg-primary bg-opacity-80 backdrop-filter text-text w-72 shadow-accent"
+                [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
-                    (keyup.enter)="createCategory()" class="p-2">
-                <button class="flex flex-row justify-center add-task-btn" (click)="createCategory()">
+                    (keyup.enter)="createCategory()"
+                    class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-accent duration-100 transition-all mx-auto block">
+                <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10"
+                    (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
-                    <p>Add Category</p>
+                    Add Category
                 </button>
             </div>
+
         </div>
     </div>
 
 
-    <div *ngIf="contextMenuTask" class="context-menu" [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
-        <div class="option" (click)="openEditDialog(contextMenuTask); closeContextMenu()">Edit</div>
-        <div class="option" (click)="deleteTask(contextMenuTask)">Delete</div>
+    <div *ngIf="contextMenuTask" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
+        [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
+        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+            (click)="openEditDialog(contextMenuTask); closeContextMenu()">
+            Edit</div>
+        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteTask(contextMenuTask)">Delete
+        </div>
     </div>

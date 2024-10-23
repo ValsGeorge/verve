@@ -14,7 +14,7 @@ module.exports = {
       },
       letterSpacing: {
         extraTight: "-0.05em",
-        superTight: "-0.0.8em",
+        superTight: "-0.08em",
       },
       spacing: {
         "1/7": "14.2857143%",
@@ -23,7 +23,6 @@ module.exports = {
         "4/7": "57.1428571%",
         "5/7": "71.4285714%",
         "6/7": "85.7142857%",
-
         "1/8": "12.5%",
         "3/8": "37.5%",
         "5/8": "62.5%",
@@ -33,54 +32,34 @@ module.exports = {
   plugins: [
     createThemes({
       light: {
-        home: "#eee",
-        primary: "#ffffff",
-        secondary: "#f2f3f5",
-        accent: "#e3e5e8",
-        "secondary-accent": "#ebedef",
-        hover: "#e0e1e5",
-        text: "#060607",
-        "message-hover": "#f4f5f7",
-        "text-faded": "#121213",
-        "accent-2": "#ffffff",
-        "bgray-1": "#e1e2e4",
-        "scrollbar-bar": "#c4c9ce",
-        "color-accent": "#0b24b5", // gray
-        "color-contrast": "#222", // black
+        primary: "#ffffff", // white
+        secondary: "#f0f0f0", // light grey
+        accent: "#007bff", // blue (accent)
+        neutral: "#6c757d", // grey (neutral)
+        text: "#212529", // black (text)
+        "text-faded": "#6c757d", // grey (faded text)
+        "accent-blue": "#007bff", // blue
+        "accent-green": "#28a745", // green
+        "accent-red": "#dc3545", // red
+        "accent-yellow": "#ffc107", // yellow
+        "accent-orange": "#fd7e14", // orange
+        "accent-pink": "#e83e8c", // pink
+        "accent-purple": "#6f42c1", // purple
       },
       dark: {
-        home: "#222",
-        primary: "#313338",
-        secondary: "#2b2d31",
-        accent: "#232428",
-        "secondary-accent": "#1e1f22",
-        hover: "#3a3c41",
-        text: "#e9eaeb",
-        "message-hover": "#2e3035",
-        "text-faded": "#dbdee1",
-        "text-faded-2": "#949ba4",
-        "accent-2": "#111214",
-        "bgray-1": "#2e2f34",
-        "scrollbar-bar": "#1a1b1e",
-        "color-accent": "#0b24b5", // blue
-        "color-contrast": "#eee", // white
-      },
-      darker: {
-        home: "#222",
-        primary: "#17181a",
-        secondary: "#171717",
-        accent: "#0d0d0d",
-        "secondary-accent": "#0a0a0a",
-        hover: "#1f1f1f",
-        text: "#e9eaeb",
-        "message-hover": "#2e3035",
-        "text-faded": "#dbdee1",
-        "text-faded-2": "#949ba4",
-        "accent-2": "#111214",
-        "bgray-1": "#2e2f34",
-        "scrollbar-bar": "#1a1b1e",
-        "color-accent": "#0b24b5", // blue
-        "color-contrast": "#eee", // white
+        primary: "#181818", // dark grey/black
+        secondary: "#1a1a1a", // slightly lighter dark
+        accent: "#222929", // dark grey (accent)
+        neutral: "#6c757d", // grey (neutral)
+        text: "#ffffff", // white (text)
+        "text-faded": "#adb5bd", // light grey (faded text)
+        "accent-blue": "#0940e3", // blue
+        "accent-green": "#198754", // green
+        "accent-red": "#dc3545", // red
+        "accent-yellow": "#ffc107", // yellow
+        "accent-orange": "#fd7e14", // orange
+        "accent-pink": "#e83e8c", // pink
+        "accent-purple": "#6f42c1", // purple
       },
     }),
     require("tailwind-scrollbar"),

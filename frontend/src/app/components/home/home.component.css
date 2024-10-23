@@ -9,9 +9,9 @@
   position: absolute;
   width: 400px;
   height: 400px;
-  background-color: theme("colors.color-accent");
   left: -10%;
   top: 20%;
+  background-color: theme("colors.accent-blue");
   filter: blur(200px);
   pointer-events: none;
 }
@@ -25,11 +25,11 @@
 .biscord-card {
   border-image: linear-gradient(
       var(--rotate),
-      theme("colors.home"),
-      theme("colors.color-accent") 43%,
       theme("colors.primary"),
-      theme("colors.color-accent") 43%,
-      theme("colors.home")
+      theme("colors.accent-blue") 43%,
+      theme("colors.primary"),
+      theme("colors.accent-blue") 43%,
+      theme("colors.primary")
     )
     1;
   animation: spin 5s linear infinite;

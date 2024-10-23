@@ -86,8 +86,10 @@ class CategoryService {
 
         const updateCategoryById: Categories =
             await this.categories.findByIdAndUpdate(categoryId, {
-                categoryData,
+                ...categoryData,
+                updatedAt: new Date(),
             });
+
         if (!updateCategoryById)
             throw new HttpException(404, "Categories not found");
 
