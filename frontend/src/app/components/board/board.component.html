@@ -36,7 +36,7 @@
                 <div class="flex flex-row flex-wrap">
                     <div *ngFor="let board of boards" (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()">
                         <div
-                            class="w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary">
+                            class="flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary">
                             <div class="flex flex-row items-center justify-between">
                                 <div class="text-lg font-semibold">{{ board.name }}</div>
                                 <div class="flex flex-row items-center">
