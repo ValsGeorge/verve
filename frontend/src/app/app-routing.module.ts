@@ -5,6 +5,7 @@ import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
 import { CoreComponent } from './components/core/core.component';
 import { ProfileComponent } from './components/profile/profile.component';
+import { BoardComponent } from './components/board/board.component';
 import { AuthGuard } from './guard/auth.guard';
 
 const routes: Routes = [
@@ -19,6 +20,11 @@ const routes: Routes = [
   {
     path: 'profile',
     component: ProfileComponent,
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'boards',
+    component: BoardComponent,
     canActivate: [AuthGuard],
   },
 ];

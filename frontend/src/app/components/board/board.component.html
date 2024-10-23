@@ -1,0 +1,64 @@
+<div class="w-screen h-full bg-primary text-text">
+    <app-navbar></app-navbar>
+    <div class="flex flex-row">
+        <div class="w-1/4 side-panel">
+            <div class="flex flex-col items-start justify-start ">
+                <div class="text-lg text-text-faded">
+                    <ng-container *ngFor="let tab of tabs">
+                        <!-- Main tab -->
+                        <div class="pt-1 ml-4 font-normal">
+                            <button
+                                class="w-full text-left hover:bg-hover rounded p-1 {{ tab === selectedTab && 'bg-hover text-text font-semibold' }}"
+                                (click)="selectTab(tab)">
+                                {{ tab.name }}
+                            </button>
+                        </div>
+                        <!-- Sub-tabs under the main tab -->
+                        <div *ngIf=" tab===selectedTab && tab.subTabs">
+                            <div *ngFor="let subTab of tab.subTabs" class="pt-1 ml-8 font-normal">
+                                <button
+                                    class="w-full text-left hover:bg-hover rounded p-1 {{ subTab === selectedSubTab && 'bg-hover text-text font-semibold' }}"
+                                    (click)="selectSubTab(subTab)">
+                                    {{ subTab.name }}
+                                </button>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+        <div class="w-full main-panel">
+            <ng-container *ngIf="selectedTab.name === 'Boards'">
+                <div class="flex flex-row items-center justify-between">
+                    <div class="text-2xl font-semibold text-text">Boards</div>
+                    <button class="btn-primary">Create Board</button>
+                </div>
+                <div class="flex flex-row flex-wrap">
+                    <div *ngFor="let board of boards" (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()">
+                        <div
+                            class="w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary">
+                            <div class="flex flex-row items-center justify-between">
+                                <div class="text-lg font-semibold">{{ board.name }}</div>
+                                <div class="flex flex-row items-center">
+                                    <div class="absolute right-0 flex mt-1 mr-1 -top-3"
+                                        *ngIf="showBoardOptions === board.id">
+                                        <button (click)="editBoard(board)"
+                                            class="p-2 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                            <app-svg iconName="pencil_edit_01" [size]="20"
+                                                otherClasses="text-text"></app-svg>
+                                        </button>
+                                        <button (click)="deleteBoard(board)"
+                                            class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                            <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-text-faded">{{ board.description }}</div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+</div>

@@ -68,6 +68,8 @@ class TaskService {
         if (isEmpty(taskData))
             throw new HttpException(400, "Task data is empty");
 
+        console.log("taskData: ", taskData);
+
         const updateTaskById: Task = await this.tasks.findById(taskId);
         if (!updateTaskById) throw new HttpException(409, "Task not found");
 

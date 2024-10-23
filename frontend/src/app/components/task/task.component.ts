@@ -225,13 +225,13 @@ export class TaskComponent {
 
   editCategory(category: Category, newName: string) {
     category.isEditing = false;
-
     if (!category.name) {
       return;
     }
     if (category.name === newName) {
       return;
     }
+    category.name = newName;
     this.categoryService.updateCategory(category).subscribe(
       (res: any) => {
         this.fetchCategories();

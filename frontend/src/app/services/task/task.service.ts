@@ -52,6 +52,7 @@ export class TaskService {
       description: task.description,
       dueDate: task.dueDate,
     };
+    console.log('body: ', body);
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map(
