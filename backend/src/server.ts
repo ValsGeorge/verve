@@ -8,6 +8,7 @@ import TimersRoute from "./routes/timers.route";
 import SessionsRoute from "./routes/sessions.route";
 import RoomsRoute from "./routes/rooms.route";
 import MessagesRoute from "./routes/messages.route";
+import BoardsRoute from "./routes/boards.route";
 
 async function bootstrap() {
     validateEnv();
@@ -20,6 +21,7 @@ async function bootstrap() {
         new SessionsRoute(),
         new RoomsRoute(),
         new MessagesRoute(),
+        new BoardsRoute(),
     ];
     const app = new App();
     await app.initialize(routes);

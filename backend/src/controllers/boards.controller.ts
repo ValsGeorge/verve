@@ -14,8 +14,9 @@ class BoardsController {
         next: NextFunction
     ) => {
         try {
+            const userId: string = req.user.id;
             const findAllBoardsData: Boards[] =
-                await this.boardService.findAllBoard();
+                await this.boardService.findBoardsByUserId(userId);
 
             res.status(200).json(findAllBoardsData);
         } catch (error) {
@@ -46,8 +47,12 @@ class BoardsController {
     ) => {
         try {
             const boardData: CreateBoardDto = req.body;
+
+            const ownerId: string = req.user.id;
+
             const createBoardData: Boards = await this.boardService.createBoard(
-                boardData
+                boardData,
+                ownerId
             );
 
             res.status(201).json(createBoardData);

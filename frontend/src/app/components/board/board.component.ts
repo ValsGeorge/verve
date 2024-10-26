@@ -11,12 +11,6 @@ export class BoardComponent {
     this.getBoards();
   }
 
-  getBoards() {
-    this.boardService.getBoards().subscribe((response) => {
-      console.log('Boards:', response);
-    });
-  }
-
   tabs = [
     {
       name: 'Boards',
@@ -68,7 +62,19 @@ export class BoardComponent {
   ];
 
   showBoardOptions: string | null = null;
+  showCreateBoard: boolean = false;
 
+  getBoards() {
+    this.boardService.getBoards().subscribe((response) => {
+      console.log('Boards:', response);
+    });
+  }
+
+  createBoard() {
+    this.showCreateBoard = true;
+  }
+
+  //* Tab and sub-tab selection
   selectTab(tab: any) {
     this.selectedTab = tab;
     this.selectedSubTab = tab.subTabs[0];
@@ -94,16 +100,11 @@ export class BoardComponent {
     this.showBoardOptions = null;
   }
 
-  @ViewChild('divRef') divRef!: ElementRef<HTMLDivElement>;
-
+  //* Spotlight effect section
   focusedBoardID: string | null = null;
 
   position = { x: 0, y: 0 };
   opacity = 0;
-
-  ngAfterViewInit(): void {
-    // Check if divRef is defined
-  }
 
   handleMouseMove(event: MouseEvent, boardId: string): void {
     const boardElement = (event.target as HTMLElement).closest('.board-card');
@@ -135,5 +136,10 @@ export class BoardComponent {
 
   handleMouseLeave(): void {
     this.opacity = 0;
+  }
+
+  //* Create board section
+  closeModal() {
+    this.showCreateBoard = false;
   }
 }

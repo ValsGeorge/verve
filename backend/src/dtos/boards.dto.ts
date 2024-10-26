@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from "class-validator";
+import { IsString, IsNotEmpty, isObject } from "class-validator";
 
 export class CreateBoardDto {
     @IsString()

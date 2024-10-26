@@ -15,4 +15,15 @@ export class BoardService {
 
     return this.http.get(url, { withCredentials: true });
   }
+
+  createBoard(data: any) {
+    const url = `${this.url}/`;
+
+    const body = {
+      name: data.name,
+      description: data.description,
+    };
+
+    return this.http.post(url, body, { withCredentials: true });
+  }
 }

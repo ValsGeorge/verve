@@ -13,14 +13,6 @@ const boardSchema: Schema = new Schema(
             type: String,
             required: true,
         },
-        createdAt: {
-            type: Date,
-            required: true,
-        },
-        updatedAt: {
-            type: Date,
-            required: true,
-        },
         owner: {
             type: Schema.Types.ObjectId,
             ref: "User",
@@ -37,6 +29,19 @@ const boardSchema: Schema = new Schema(
 
 boardSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
+});
+
+boardSchema.virtual("ownerDetails", {
+    ref: "User",
+    localField: "owner",
+    foreignField: "_id",
+    justOne: true,
+});
+
+boardSchema.virtual("membersDetails", {
+    ref: "User",
+    localField: "members",
+    foreignField: "_id",
 });
 
 // Ensure virtual fields are serialised.
