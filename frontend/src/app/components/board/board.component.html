@@ -34,29 +34,70 @@
                     <button class="btn-primary">Create Board</button>
                 </div>
                 <div class="flex flex-row flex-wrap">
-                    <div *ngFor="let board of boards" (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()">
-                        <div
-                            class="flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary">
-                            <div class="flex flex-row items-center justify-between">
-                                <div class="text-lg font-semibold">{{ board.name }}</div>
-                                <div class="flex flex-row items-center">
-                                    <div class="absolute right-0 flex mt-1 mr-1 -top-3"
-                                        *ngIf="showBoardOptions === board.id">
-                                        <button (click)="editBoard(board)"
-                                            class="p-2 rounded bg-accent-2 text-text hover:bg-accent-blue">
-                                            <app-svg iconName="pencil_edit_01" [size]="20"
-                                                otherClasses="text-text"></app-svg>
-                                        </button>
-                                        <button (click)="deleteBoard(board)"
-                                            class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-accent-blue">
-                                            <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="text-text-faded">{{ board.description }}</div>
+                    <!-- Create New Board -->
+
+                    <div class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                        (mousemove)="handleMouseMove($event, '0')" (mouseenter)="handleMouseEnter('0')"
+                        (mouseleave)="handleMouseLeave()" (focus)="handleFocus('0')" (blur)="handleBlur()" tabindex="0">
+                        <!-- Shine effect element, only applied to the hovered board -->
+                        <div *ngIf="focusedBoardID === '0'"
+                            [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                            class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-accent-orange">
+                        </div>
+
+                        <div class="text-lg font-semibold">Create New Board</div>
+                    </div>
+                    <!-- Board cards -->
+                    <div *ngFor="let board of boards" (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
+                        class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                        (mousemove)="handleMouseMove($event, board.id)" (mouseenter)="handleMouseEnter(board.id)"
+                        (mouseleave)="handleMouseLeave()">
+
+                        <!-- Shine effect element, only applied to the hovered board -->
+                        <div *ngIf="focusedBoardID === board.id"
+                            [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                            class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-accent-orange">
+                        </div>
+
+                        <div class="text-lg font-semibold">{{ board.name }}</div>
+                        <div class="text-text-faded">{{ board.description }}</div>
+                        <div *ngIf="showBoardOptions === board.id" class="absolute right-0 flex mt-1 mr-1 -top-3">
+                            <button (click)="editBoard(board)"
+                                class="z-10 p-2 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
+                            <button (click)="deleteBoard(board)"
+                                class="z-10 p-2 ml-1 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                            </button>
                         </div>
                     </div>
+
+                    <!-- <div *ngFor="let board of boards" (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
+                        class="flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                        (mousemove)="handleMouseMove($event)" (mouseenter)="handleMouseEnter()"
+                        (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
+                        <div #divRef
+                            [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 45%, transparent 60%)'}"
+                            class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-neutral">
+                            <div class="flex flex-row items-center">
+                                <div class="absolute right-0 flex mt-1 mr-1 -top-3"
+                                    *ngIf="showBoardOptions === board.id">
+                                    <button (click)="editBoard(board)"
+                                        class="p-2 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                        <app-svg iconName="pencil_edit_01" [size]="20"
+                                            otherClasses="text-text"></app-svg>
+                                    </button>
+                                    <button (click)="deleteBoard(board)"
+                                        class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                        <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-lg font-semibold">{{ board.name }}</div>
+                        <div class="text-text-faded">{{ board.description }}</div>
+                    </div> -->
                 </div>
             </ng-container>
         </div>

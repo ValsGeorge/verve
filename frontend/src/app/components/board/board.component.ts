@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { BoardService } from 'src/app/services/board.service';
 
 @Component({
   selector: 'app-board',
@@ -6,7 +7,15 @@ import { Component } from '@angular/core';
   styleUrls: ['./board.component.css'],
 })
 export class BoardComponent {
-  constructor() {}
+  constructor(private boardService: BoardService) {
+    this.getBoards();
+  }
+
+  getBoards() {
+    this.boardService.getBoards().subscribe((response) => {
+      console.log('Boards:', response);
+    });
+  }
 
   tabs = [
     {
@@ -83,5 +92,48 @@ export class BoardComponent {
 
   hideOptions() {
     this.showBoardOptions = null;
+  }
+
+  @ViewChild('divRef') divRef!: ElementRef<HTMLDivElement>;
+
+  focusedBoardID: string | null = null;
+
+  position = { x: 0, y: 0 };
+  opacity = 0;
+
+  ngAfterViewInit(): void {
+    // Check if divRef is defined
+  }
+
+  handleMouseMove(event: MouseEvent, boardId: string): void {
+    const boardElement = (event.target as HTMLElement).closest('.board-card');
+    if (boardElement) {
+      const rect = boardElement.getBoundingClientRect();
+      this.position = {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      };
+      this.focusedBoardID = boardId;
+    }
+  }
+
+  handleFocus(boardID: string): void {
+    this.focusedBoardID = boardID;
+
+    this.opacity = 1;
+  }
+
+  handleBlur(): void {
+    this.focusedBoardID = null;
+    this.opacity = 0;
+  }
+
+  handleMouseEnter(boardID: string): void {
+    this.focusedBoardID = boardID;
+    this.opacity = 1;
+  }
+
+  handleMouseLeave(): void {
+    this.opacity = 0;
   }
 }
