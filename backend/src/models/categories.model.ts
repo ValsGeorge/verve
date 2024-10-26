@@ -23,6 +23,10 @@ const categorySchema: Schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+    board: {
+        type: Schema.Types.ObjectId,
+        ref: "Board",
+    },
     tasks: [
         {
             type: Schema.Types.ObjectId,

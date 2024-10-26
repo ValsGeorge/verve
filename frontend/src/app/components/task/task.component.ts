@@ -30,11 +30,16 @@ export class TaskComponent {
   contextMenuX = 0;
   contextMenuY = 0;
 
+  boardId: string = '';
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
     private route: ActivatedRoute
-  ) {}
+  ) {
+    if (this.route.snapshot.paramMap.get('boardId'))
+      this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
+  }
 
   ngOnInit() {
     this.taskService.taskUpdated$.subscribe(() => {
@@ -45,12 +50,9 @@ export class TaskComponent {
   }
 
   fetchCategories() {
-    // Get board ID from URL
-    const boardId = this.route.snapshot.paramMap.get('boardId');
-
     // Get all categories
-    if (boardId) {
-      this.getCategories(boardId);
+    if (this.boardId) {
+      this.getCategories(this.boardId);
     } else {
       console.error('Board ID is null');
     }
@@ -205,15 +207,17 @@ export class TaskComponent {
   }
 
   createCategory() {
-    this.categoryService.createCategory(this.newCategoryName).subscribe(
-      (res: any) => {
-        this.newCategoryName = '';
-        this.fetchCategories();
-      },
-      (err) => {
-        console.error('err: ', err);
-      }
-    );
+    this.categoryService
+      .createCategory(this.newCategoryName, this.boardId)
+      .subscribe(
+        (res: any) => {
+          this.newCategoryName = '';
+          this.fetchCategories();
+        },
+        (err) => {
+          console.error('err: ', err);
+        }
+      );
   }
 
   private updateCategoryOrders(): void {

@@ -6,11 +6,15 @@ import { Types } from "mongoose";
 import { HttpException } from "@exceptions/HttpException";
 import userService from "@services/users.service";
 import { User } from "@/interfaces/users.interface";
+import { Boards } from "@/interfaces/boards.interface";
+import BoardService from "./boards.service";
 
 class CategoryService {
     public categories = categoryModel;
 
     public userService = userService;
+
+    public boardService = BoardService;
 
     public async findAllCategory(): Promise<Categories[]> {
         const categories: Categories[] = await this.categories.find();
@@ -56,6 +60,12 @@ class CategoryService {
 
         if (!user) throw new HttpException(404, "User not found");
 
+        const findBoard: Boards = await new this.boardService().findBoardById(
+            categoryData.board
+        );
+
+        if (!findBoard) throw new HttpException(404, "Board not found");
+
         const maxOrderCategory: Categories = await this.categories
             .findOne()
             .sort({
@@ -70,6 +80,7 @@ class CategoryService {
             updatedAt: new Date(),
             order: order,
             user: user,
+            board: findBoard,
         };
 
         const createCategoryData: Categories = await this.categories.create({
