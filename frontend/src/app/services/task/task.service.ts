@@ -17,7 +17,7 @@ export class TaskService {
   taskUpdated$ = this.taskUpdatedSubject.asObservable();
 
   getTasks() {
-    const url = `${this.backUrl}/`;
+    const url = `${this.backUrl}`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {

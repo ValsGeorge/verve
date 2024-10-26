@@ -16,7 +16,7 @@ class CategoriesRoute implements Routes {
 
     private initializeRoutes() {
         this.router.get(
-            `${this.path}`,
+            `${this.path}/:boardId`,
             authMiddleware,
             this.categoriesController.getCategories
         );

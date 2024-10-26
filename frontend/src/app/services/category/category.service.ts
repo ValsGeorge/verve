@@ -10,8 +10,8 @@ export class CategoryService {
 
   backUrl = 'http://localhost:8000/categories';
 
-  getCategories() {
-    const url = `${this.backUrl}/`;
+  getCategories(boardId: string) {
+    const url = `${this.backUrl}/${boardId}`;
 
     return this.http.get(url, { withCredentials: true });
   }

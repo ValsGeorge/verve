@@ -29,7 +29,8 @@ class CategoryService {
         return findCategory;
     }
 
-    public async findAllCategoryByUserId(
+    public async findAllCategoryByBoardId(
+        boardId: string,
         userID: string
     ): Promise<Categories[]> {
         if (isEmpty(userID)) throw new HttpException(400, "User is empty");
@@ -37,6 +38,7 @@ class CategoryService {
 
         if (!user) throw new HttpException(404, "User not found");
         const categories: Categories[] = await this.categories.find({
+            board: new Types.ObjectId(boardId),
             user: user,
         });
 

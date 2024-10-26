@@ -8,6 +8,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-task',
@@ -31,7 +32,8 @@ export class TaskComponent {
 
   constructor(
     private taskService: TaskService,
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
@@ -43,8 +45,15 @@ export class TaskComponent {
   }
 
   fetchCategories() {
+    // Get board ID from URL
+    const boardId = this.route.snapshot.paramMap.get('boardId');
+
     // Get all categories
-    this.getCategories();
+    if (boardId) {
+      this.getCategories(boardId);
+    } else {
+      console.error('Board ID is null');
+    }
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
@@ -182,8 +191,8 @@ export class TaskComponent {
     }
   }
 
-  getCategories() {
-    this.categoryService.getCategories().subscribe(
+  getCategories(boardId: string) {
+    this.categoryService.getCategories(boardId).subscribe(
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);

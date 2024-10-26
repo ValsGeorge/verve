@@ -1,4 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 
 @Component({
@@ -7,7 +9,7 @@ import { BoardService } from 'src/app/services/board.service';
   styleUrls: ['./board.component.css'],
 })
 export class BoardComponent {
-  constructor(private boardService: BoardService) {
+  constructor(private boardService: BoardService, private router: Router) {
     this.getBoards();
   }
 
@@ -43,35 +45,24 @@ export class BoardComponent {
   selectedTab = this.tabs[0];
   selectedSubTab = this.selectedTab.subTabs[0];
 
-  boards: any = [
-    {
-      id: 1,
-      name: 'Board 1',
-      description: 'Description 1',
-    },
-    {
-      id: 2,
-      name: 'Board 2',
-      description: 'Description 2',
-    },
-    {
-      id: 3,
-      name: 'Board 3',
-      description: 'Description 3',
-    },
-  ];
+  boards: Board[] = [];
 
   showBoardOptions: string | null = null;
   showCreateBoard: boolean = false;
 
   getBoards() {
-    this.boardService.getBoards().subscribe((response) => {
+    this.boardService.getBoards().subscribe((response: any) => {
       console.log('Boards:', response);
+      this.boards = response;
     });
   }
 
   createBoard() {
     this.showCreateBoard = true;
+  }
+
+  navigateToBoard(boardId: string) {
+    this.router.navigate([`/core/${boardId}`]);
   }
 
   //* Tab and sub-tab selection

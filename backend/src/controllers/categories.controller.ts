@@ -16,8 +16,14 @@ class CategoriesController {
         next: NextFunction
     ) => {
         try {
+            const boardId: string = req.params.boardId;
+            console.log("boardId: ", boardId);
+
             const findAllCategoriesData: Categories[] =
-                await this.categoryService.findAllCategoryByUserId(req.user.id);
+                await this.categoryService.findAllCategoryByBoardId(
+                    boardId,
+                    req.user.id
+                );
 
             res.status(200).json(findAllCategoriesData);
         } catch (error) {
