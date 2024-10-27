@@ -41,10 +41,14 @@ class CategoryService {
         const user: User = await new userService().findUserById(userID);
 
         if (!user) throw new HttpException(404, "User not found");
-        const categories: Categories[] = await this.categories.find({
-            board: new Types.ObjectId(boardId),
-            user: user,
-        });
+        const categories: Categories[] = await this.categories
+            .find({
+                board: new Types.ObjectId(boardId),
+                user: user,
+            })
+            .populate("tasks");
+
+        console.log("categories:", categories);
 
         return categories;
     }

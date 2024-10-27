@@ -43,6 +43,26 @@ categorySchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });
 
+categorySchema.virtual("userDetails", {
+    ref: "User",
+    localField: "user",
+    foreignField: "_id",
+    justOne: true,
+});
+
+categorySchema.virtual("boardDetails", {
+    ref: "Board",
+    localField: "board",
+    foreignField: "_id",
+    justOne: true,
+});
+
+categorySchema.virtual("tasksDetails", {
+    ref: "Task",
+    localField: "tasks",
+    foreignField: "_id",
+});
+
 // Ensure virtual fields are serialised.
 categorySchema.set("toJSON", {
     virtuals: true,

@@ -198,7 +198,12 @@ export class TaskComponent {
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
-        this.getTasks();
+        // this.getTasks();
+
+        // Get all tasks for each category
+        this.categories.forEach((category) => {
+          this.tasks.push(...category.tasks);
+        });
       },
       (err) => {
         console.error('err: ', err);

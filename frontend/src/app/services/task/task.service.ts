@@ -31,7 +31,7 @@ export class TaskService {
 
     const body = {
       title: task.title,
-      description: task.description,
+      description: task.description || null,
       dueDate: task.dueDate,
       categoryID: category.id,
     };
