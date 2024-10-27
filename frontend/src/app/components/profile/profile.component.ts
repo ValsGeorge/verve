@@ -274,7 +274,8 @@ export class ProfileComponent implements OnInit {
   // ? Statistics
 
   getStatistics() {
-    this.categoryService.getCategories().subscribe((categories: any) => {
+    // ! EDIT LATER
+    this.categoryService.getCategories('0').subscribe((categories: any) => {
       this.categories = categories;
       this.calculateMostUsedCategory();
     });

@@ -8,6 +8,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-task',
@@ -29,10 +30,16 @@ export class TaskComponent {
   contextMenuX = 0;
   contextMenuY = 0;
 
+  boardId: string = '';
+
   constructor(
     private taskService: TaskService,
-    private categoryService: CategoryService
-  ) {}
+    private categoryService: CategoryService,
+    private route: ActivatedRoute
+  ) {
+    if (this.route.snapshot.paramMap.get('boardId'))
+      this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
+  }
 
   ngOnInit() {
     this.taskService.taskUpdated$.subscribe(() => {
@@ -44,7 +51,11 @@ export class TaskComponent {
 
   fetchCategories() {
     // Get all categories
-    this.getCategories();
+    if (this.boardId) {
+      this.getCategories(this.boardId);
+    } else {
+      console.error('Board ID is null');
+    }
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
@@ -182,12 +193,17 @@ export class TaskComponent {
     }
   }
 
-  getCategories() {
-    this.categoryService.getCategories().subscribe(
+  getCategories(boardId: string) {
+    this.categoryService.getCategories(boardId).subscribe(
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
-        this.getTasks();
+        // this.getTasks();
+
+        // Get all tasks for each category
+        this.categories.forEach((category) => {
+          this.tasks.push(...category.tasks);
+        });
       },
       (err) => {
         console.error('err: ', err);
@@ -196,15 +212,17 @@ export class TaskComponent {
   }
 
   createCategory() {
-    this.categoryService.createCategory(this.newCategoryName).subscribe(
-      (res: any) => {
-        this.newCategoryName = '';
-        this.fetchCategories();
-      },
-      (err) => {
-        console.error('err: ', err);
-      }
-    );
+    this.categoryService
+      .createCategory(this.newCategoryName, this.boardId)
+      .subscribe(
+        (res: any) => {
+          this.newCategoryName = '';
+          this.fetchCategories();
+        },
+        (err) => {
+          console.error('err: ', err);
+        }
+      );
   }
 
   private updateCategoryOrders(): void {
@@ -225,13 +243,13 @@ export class TaskComponent {
 
   editCategory(category: Category, newName: string) {
     category.isEditing = false;
-
     if (!category.name) {
       return;
     }
     if (category.name === newName) {
       return;
     }
+    category.name = newName;
     this.categoryService.updateCategory(category).subscribe(
       (res: any) => {
         this.fetchCategories();

@@ -1,0 +1,39 @@
+<div class="flex card justify-content-center">
+    <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
+        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
+        [resizable]="false" [baseZIndex]="9999">
+        <ng-template pTemplate="headless">
+            <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
+
+                <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
+                    <span
+                        class="bg-red-500 w-[30px] h-[30px] flex justify-center items-center rounded-md">&times;</span>
+                </div>
+
+                <div class="relative w-full max-w-md p-8">
+                    <h1 class="mb-4 text-3xl font-bold">Create New Board</h1>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="name" class="block py-2">Name:</label>
+                            <input type="text" id="name" name="name" [(ngModel)]="board.name"
+                                class="w-full h-8 py-2 rounded-md shadow-sm bg-primary">
+                        </div>
+                        <div class="">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" [(ngModel)]="board.description"
+                                class="w-full py-2 rounded-md shadow-sm resize-none bg-primary">
+                            </textarea>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button class="px-4 py-2 rounded-md bg-accent text-text"
+                                (click)="createBoard()">Create</button>
+                            <button class="px-4 py-2 ml-2 rounded-md bg-primary text-text"
+                                (click)="closeDialog()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </p-dialog>
+</div>

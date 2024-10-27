@@ -6,11 +6,15 @@ import { Types } from "mongoose";
 import { HttpException } from "@exceptions/HttpException";
 import userService from "@services/users.service";
 import { User } from "@/interfaces/users.interface";
+import { Boards } from "@/interfaces/boards.interface";
+import BoardService from "./boards.service";
 
 class CategoryService {
     public categories = categoryModel;
 
     public userService = userService;
+
+    public boardService = BoardService;
 
     public async findAllCategory(): Promise<Categories[]> {
         const categories: Categories[] = await this.categories.find();
@@ -29,16 +33,22 @@ class CategoryService {
         return findCategory;
     }
 
-    public async findAllCategoryByUserId(
+    public async findAllCategoryByBoardId(
+        boardId: string,
         userID: string
     ): Promise<Categories[]> {
         if (isEmpty(userID)) throw new HttpException(400, "User is empty");
         const user: User = await new userService().findUserById(userID);
 
         if (!user) throw new HttpException(404, "User not found");
-        const categories: Categories[] = await this.categories.find({
-            user: user,
-        });
+        const categories: Categories[] = await this.categories
+            .find({
+                board: new Types.ObjectId(boardId),
+                user: user,
+            })
+            .populate("tasks");
+
+        console.log("categories:", categories);
 
         return categories;
     }
@@ -54,6 +64,12 @@ class CategoryService {
 
         if (!user) throw new HttpException(404, "User not found");
 
+        const findBoard: Boards = await new this.boardService().findBoardById(
+            categoryData.board
+        );
+
+        if (!findBoard) throw new HttpException(404, "Board not found");
+
         const maxOrderCategory: Categories = await this.categories
             .findOne()
             .sort({
@@ -68,6 +84,7 @@ class CategoryService {
             updatedAt: new Date(),
             order: order,
             user: user,
+            board: findBoard,
         };
 
         const createCategoryData: Categories = await this.categories.create({

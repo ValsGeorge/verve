@@ -36,6 +36,8 @@ import { SafeHtmlPipe } from './models/safeHtml.custompipe';
 import { MessageOptionsComponent } from './components/message-options/message-options.component';
 import { AuthInterceptor } from './interceptor/auth/auth.interceptor';
 import { AuthService } from './services/auth/auth.service';
+import { BoardComponent } from './components/board/board.component';
+import { CreateBoardComponent } from './components/pop-ups/create-board/create-board.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -66,6 +68,8 @@ export function initializeAuthFactory(
     SvgComponent,
     SafeHtmlPipe,
     MessageOptionsComponent,
+    BoardComponent,
+    CreateBoardComponent,
   ],
   imports: [
     BrowserModule,

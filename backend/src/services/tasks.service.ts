@@ -46,7 +46,7 @@ class TaskService {
 
         const creationValues = {
             title: taskData.title,
-            description: taskData.description || "a",
+            description: taskData.description,
             createdAt: new Date(),
             updatedAt: new Date(),
             dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
@@ -58,6 +58,17 @@ class TaskService {
             ...creationValues,
         });
 
+        // update the category with the new task
+        category.tasks.push(createTaskData);
+        const categoryDto = {
+            ...category,
+            board: category.board.toString(),
+        };
+        await new this.categoryService().updateCategory(
+            category.id,
+            categoryDto
+        );
+
         return createTaskData;
     }
 
@@ -67,6 +78,8 @@ class TaskService {
     ): Promise<Task> {
         if (isEmpty(taskData))
             throw new HttpException(400, "Task data is empty");
+
+        console.log("taskData: ", taskData);
 
         const updateTaskById: Task = await this.tasks.findById(taskId);
         if (!updateTaskById) throw new HttpException(409, "Task not found");

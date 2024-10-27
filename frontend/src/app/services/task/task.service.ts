@@ -17,7 +17,7 @@ export class TaskService {
   taskUpdated$ = this.taskUpdatedSubject.asObservable();
 
   getTasks() {
-    const url = `${this.backUrl}/`;
+    const url = `${this.backUrl}`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
@@ -31,7 +31,7 @@ export class TaskService {
 
     const body = {
       title: task.title,
-      description: task.description,
+      description: task.description || null,
       dueDate: task.dueDate,
       categoryID: category.id,
     };
@@ -52,6 +52,7 @@ export class TaskService {
       description: task.description,
       dueDate: task.dueDate,
     };
+    console.log('body: ', body);
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map(

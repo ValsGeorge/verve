@@ -4,7 +4,8 @@
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
             <div class="h-full p-2 m-1 rounded-lg shadow w-72 bg-opacity-80 backdrop-filter bg-primary text-text shadow-accent"
-                [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }" *ngFor="let category of categories" cdkDrag>
+                [ngClass]="{ 'backdrop-blur-sm': !(taskBeingEdited || showTaskPopUp) }"
+                *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing">
@@ -30,17 +31,16 @@
                         (cdkDropListDropped)="drop($event)">
                         <!-- Loop through tasks within the category -->
                         <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded-lg cursor-move bg-opacity-80 backdrop-filter bg-accent align-items-start text-text"
-                            [ngClass]="{ 'backdrop-blur': !taskBeingEdited }"
+                            [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag
                             (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
-                            <div class="text-xl text-text">
+                            <div class="text-text">
                                 {{ task.title }}
                             </div>
                             <div class="flex flex-row justify-end">
-                                <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.description">
-                                    <div class="relative group">
-                                        <app-svg iconName="note_edit" [size]="20"
-                                            otherClasses="text-text mr-1"></app-svg>
+                                <div class="flex flex-row justify-end text-text" *ngIf="task.description">
+                                    <div class="relative mr-1 group">
+                                        <app-svg iconName="note_edit" [size]="20" otherClasses="text-text"></app-svg>
                                         <span
                                             class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-white bg-accent rounded shadow-md whitespace-nowrap z-[100]">
                                             Description: {{ task.description }}
