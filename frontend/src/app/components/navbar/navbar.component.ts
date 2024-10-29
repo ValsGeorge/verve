@@ -1,6 +1,8 @@
 import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
+import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 
 @Component({
   selector: 'app-navbar',
@@ -37,12 +39,28 @@ export class NavbarComponent {
     profilePicture: '',
   };
 
-  constructor(private authService: AuthService) {}
+  boardName = '';
+
+  constructor(
+    private authService: AuthService,
+    private boardNameService: BoardNameService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     this.getUser();
     this.authService.user$.subscribe((user) => {
       this.user = user;
+    });
+    const boardId = this.route.snapshot.paramMap.get('boardId') as string;
+    console.log('boardId', boardId);
+    if (boardId) {
+      this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
+        this.boardNameService.updateBoardName(board.name);
+      });
+    }
+    this.boardNameService.boardName$.subscribe((boardName) => {
+      this.boardName = boardName;
     });
   }
 

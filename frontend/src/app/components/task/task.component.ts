@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import {
@@ -9,13 +9,14 @@ import {
 import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { ActivatedRoute } from '@angular/router';
+import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
   styleUrls: ['./task.component.css'],
 })
-export class TaskComponent {
+export class TaskComponent implements OnDestroy {
   showTaskPopUp: string | null = null;
   isCreatingTask: boolean = false;
   taskBeingEdited: Task | null = null;
@@ -35,7 +36,8 @@ export class TaskComponent {
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private boardNameService: BoardNameService
   ) {
     if (this.route.snapshot.paramMap.get('boardId'))
       this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
@@ -295,5 +297,10 @@ export class TaskComponent {
 
   closeEditDialog() {
     this.taskBeingEdited = null;
+  }
+
+  ngOnDestroy() {
+    // Clear board name on component destruction
+    this.boardNameService.updateBoardName('');
   }
 }

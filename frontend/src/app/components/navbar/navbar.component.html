@@ -16,6 +16,7 @@
                 {{user.username}}
             </a>
             <a class="hover:underline hover:text-text" *ngIf="user.username" (click)="logout()">Logout</a>
+            <p class="hover:underline hover:text-text" *ngIf="boardName">Board: {{boardName}}</p>
         </div>
 
         <a routerLink="/boards"

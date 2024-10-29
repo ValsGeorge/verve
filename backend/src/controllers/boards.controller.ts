@@ -33,7 +33,6 @@ class BoardsController {
             const boardId: string = req.params.id;
             const findOneBoardData: Boards =
                 await this.boardService.findBoardById(boardId);
-
             res.status(200).json(findOneBoardData);
         } catch (error) {
             next(error);
