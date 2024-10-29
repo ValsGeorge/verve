@@ -80,4 +80,34 @@ export class NavbarComponent {
       console.log('Logged out');
     });
   }
+
+  position = { x: 0, y: 0 };
+  opacity = 0;
+
+  handleMouseMove(event: MouseEvent): void {
+    const boardElement = (event.target as HTMLElement).closest('.board-card');
+    if (boardElement) {
+      const rect = boardElement.getBoundingClientRect();
+      this.position = {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      };
+    }
+  }
+
+  handleFocus(): void {
+    this.opacity = 1;
+  }
+
+  handleBlur(): void {
+    this.opacity = 0;
+  }
+
+  handleMouseEnter(): void {
+    this.opacity = 1;
+  }
+
+  handleMouseLeave(): void {
+    this.opacity = 0;
+  }
 }

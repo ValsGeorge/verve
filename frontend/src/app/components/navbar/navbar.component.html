@@ -8,21 +8,31 @@
 
 
         <!-- Navigation links for larger screens (medium and above) -->
-        <div class="flex-row hidden space-x-4 md:flex">
-            <a routerLink="/" class="font-bold hover:underline hover:text-text">Home</a>
-            <a routerLink="/register" class="hover:underline hover:text-text" *ngIf="!user.username">Register</a>
-            <a routerLink="/login" class="hover:underline hover:text-text" *ngIf="!user.username">Login</a>
-            <a routerLink="/profile" class="hover:underline hover:text-text" *ngIf="user.username">Profile
-                {{user.username}}
-            </a>
-            <a class="hover:underline hover:text-text" *ngIf="user.username" (click)="logout()">Logout</a>
-            <p class="hover:underline hover:text-text" *ngIf="boardName">Board: {{boardName}}</p>
-        </div>
+        <div class="flex-row justify-between hidden w-full md:flex">
+            <div class="space-x-4">
+                <a routerLink="/" class="font-bold hover:underline hover:text-text">Home</a>
+                <a routerLink="/register" class="hover:underline hover:text-text" *ngIf="!user.username">Register</a>
+                <a routerLink="/login" class="hover:underline hover:text-text" *ngIf="!user.username">Login</a>
+                <a routerLink="/profile" class="hover:underline hover:text-text" *ngIf="user.username">Profile
+                    {{user.username}}
+                </a>
+                <a class="hover:underline hover:text-text" *ngIf="user.username" (click)="logout()">Logout</a>
+            </div>
+            <div class="relative flex flex-col justify-around h-8 p-2 mx-2 -mt-1 rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                (mousemove)="handleMouseMove($event)" (mouseenter)="handleMouseEnter()"
+                (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
+                <!-- Shine effect element, only applied to the hovered board -->
+                <div [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                    class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-accent-orange">
+                </div>
 
-        <a routerLink="/boards"
-            class="text-black ml-auto mr-4 bg-white p-1 px-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
-            Verve
-        </a>
+                <input [(ngModel)]="boardName" class="w-full bg-transparent" placeholder="Name your board" />
+            </div>
+            <a routerLink="/boards"
+                class="text-black ml-auto mr-4 bg-white p-1 px-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
+                Verve
+            </a>
+        </div>
     </div>
 
     <!-- Side panel for small screens (mobile) -->
