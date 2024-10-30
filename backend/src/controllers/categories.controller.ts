@@ -17,7 +17,6 @@ class CategoriesController {
     ) => {
         try {
             const boardId: string = req.params.boardId;
-            console.log("boardId: ", boardId);
 
             const findAllCategoriesData: Categories[] =
                 await this.categoryService.findAllCategoryByBoardId(

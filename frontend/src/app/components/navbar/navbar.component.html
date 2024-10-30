@@ -20,7 +20,8 @@
             </div>
             <div class="relative flex flex-col justify-around h-8 p-2 mx-2 -mt-1 rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
                 (mousemove)="handleMouseMove($event)" (mouseenter)="handleMouseEnter()"
-                (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
+                (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
+                *ngIf="boardName">
                 <!-- Shine effect element, only applied to the hovered board -->
                 <div [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
                     class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-accent-orange">

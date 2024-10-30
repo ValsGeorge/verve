@@ -52,7 +52,6 @@ export class BoardComponent {
 
   getBoards() {
     this.boardService.getBoards().subscribe((response: any) => {
-      console.log('Boards:', response);
       this.boards = response;
     });
   }

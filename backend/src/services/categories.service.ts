@@ -48,8 +48,6 @@ class CategoryService {
             })
             .populate("tasks");
 
-        console.log("categories:", categories);
-
         return categories;
     }
 

@@ -57,7 +57,6 @@ class BoardService {
         if (isEmpty(boardData))
             throw new HttpException(400, "Boards Data is empty");
         const findUser: User = await new userService().findUserById(ownerId);
-        console.log("findUser: ", findUser);
         if (!findUser) throw new HttpException(404, "User not found");
 
         const boardWithOwnerId = {

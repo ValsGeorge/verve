@@ -53,7 +53,6 @@ export class NavbarComponent {
       this.user = user;
     });
     const boardId = this.route.snapshot.paramMap.get('boardId') as string;
-    console.log('boardId', boardId);
     if (boardId) {
       this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
         this.boardNameService.updateBoardName(board.name);
