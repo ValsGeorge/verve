@@ -39,6 +39,25 @@ export class NavbarComponent {
     profilePicture: '',
   };
 
+  navLinks = [
+    { label: 'Home', routerLink: '/', show: true },
+    { label: 'Register', routerLink: '/register', show: !this.user.username },
+    { label: 'Login', routerLink: '/login', show: !this.user.username },
+    {
+      label: `Profile ${this.user.username}`,
+      routerLink: '/profile',
+      show: !!this.user.username,
+    },
+    {
+      label: 'Logout',
+      routerLink: '',
+      show: !!this.user.username,
+      action: 'logout',
+    },
+  ];
+
+  focusedLink: string | null = null;
+
   boardName = '';
 
   constructor(
@@ -83,7 +102,7 @@ export class NavbarComponent {
   position = { x: 0, y: 0 };
   opacity = 0;
 
-  handleMouseMove(event: MouseEvent): void {
+  handleMouseMove(event: MouseEvent, link: string): void {
     const boardElement = (event.target as HTMLElement).closest('.board-card');
     if (boardElement) {
       const rect = boardElement.getBoundingClientRect();
@@ -102,7 +121,8 @@ export class NavbarComponent {
     this.opacity = 0;
   }
 
-  handleMouseEnter(): void {
+  handleMouseEnter(focusedLink: string): void {
+    this.focusedLink = focusedLink;
     this.opacity = 1;
   }
 
