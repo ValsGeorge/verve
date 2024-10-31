@@ -20,6 +20,6 @@ export class HomeComponent {
 
   updateAccentColor() {
     const root = document.documentElement;
-    root.style.setProperty('--accent-color', this.currentAccentColor);
+    root.style.setProperty('--color-accent', this.currentAccentColor);
   }
 }

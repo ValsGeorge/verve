@@ -27,16 +27,25 @@ export class AppComponent {
     const themes = ['light', 'dark', 'darker'];
     const themeColor = localStorage.getItem('themeColor') || 'dark';
 
+    const accentColor = localStorage.getItem('accentColor') || 'blue';
+
     if (!themes.includes(themeColor)) {
       localStorage.setItem('themeColor', 'dark');
       this.lightdarkService.toggleTheme('dark');
     } else {
       this.lightdarkService.toggleTheme(themeColor);
     }
+    // Set accent color
+    this.lightdarkService.setAccentColor(accentColor);
+
     this.isLoading = false;
   }
 
   toggleTheme(color: string): void {
     this.lightdarkService.toggleTheme(color);
+  }
+  changeAccentColor(color: string): void {
+    localStorage.setItem('accentColor', color);
+    this.lightdarkService.setAccentColor(color);
   }
 }

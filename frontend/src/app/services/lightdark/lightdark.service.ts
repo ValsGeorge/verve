@@ -12,4 +12,12 @@ export class LightdarkService {
   getTheme(): string {
     return localStorage.getItem('themeColor') ?? '';
   }
+
+  getAccentColor(): string {
+    return localStorage.getItem('accentColor') ?? '';
+  }
+
+  setAccentColor(color: string): void {
+    document.documentElement.style.setProperty('--accent', color);
+  }
 }

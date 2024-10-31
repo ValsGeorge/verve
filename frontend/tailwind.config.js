@@ -1,16 +1,15 @@
 /** @type {import('tailwindcss').Config} */
-const { createThemes } = require("tw-colors");
+import { createThemes } from "tw-colors";
 
 module.exports = {
-  darkMode: "class",
   content: ["./src/**/*.{html,ts}"],
   theme: {
     extend: {
       fontSize: {
-        xxs: ["0.625rem", { lineHeight: "1rem" }],
+        "extra-small": ["0.625rem", { lineHeight: "1rem" }],
       },
       fontFamily: {
-        disc: ["Fragment Mono"],
+        "font-disc": ["Fragment Mono"],
       },
       letterSpacing: {
         extraTight: "-0.05em",
@@ -27,6 +26,9 @@ module.exports = {
         "3/8": "37.5%",
         "5/8": "62.5%",
       },
+      colors: {
+        "color-accent": "var(--accent)",
+      },
     },
   },
   plugins: [
@@ -38,13 +40,7 @@ module.exports = {
         neutral: "#6c757d", // grey (neutral)
         text: "#212529", // black (text)
         "text-faded": "#6c757d", // grey (faded text)
-        "accent-blue": "#007bff", // blue
-        "accent-green": "#28a745", // green
-        "accent-red": "#dc3545", // red
-        "accent-yellow": "#ffc107", // yellow
-        "accent-orange": "#fd7e14", // orange
-        "accent-pink": "#e83e8c", // pink
-        "accent-purple": "#6f42c1", // purple
+        "color-accent": "#007bff", // blue (accent)
       },
       dark: {
         primary: "#181818", // dark grey/black
@@ -53,16 +49,11 @@ module.exports = {
         neutral: "#6c757d", // grey (neutral)
         text: "#ffffff", // white (text)
         "text-faded": "#adb5bd", // light grey (faded text)
-        "accent-blue": "#0940e3", // blue
-        "accent-green": "#198754", // green
-        "accent-red": "#dc3545", // red
-        "accent-yellow": "#ffc107", // yellow
-        "accent-orange": "#fd7e14", // orange
-        "accent-pink": "#e83e8c", // pink
-        "accent-purple": "#6f42c1", // purple
+        "color-accent": "var(--accent)", // get the color from styles.css
       },
     }),
     require("tailwind-scrollbar"),
+    require("@tailwindcss/typography"),
   ],
   variants: {
     scrollbar: ["rounded"],

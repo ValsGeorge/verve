@@ -11,7 +11,7 @@
   height: 400px;
   left: -10%;
   top: 20%;
-  background-color: theme("colors.accent-blue");
+  background-color: theme("colors.color-accent");
   filter: blur(200px);
   pointer-events: none;
 }
@@ -26,9 +26,9 @@
   border-image: linear-gradient(
       var(--rotate),
       theme("colors.primary"),
-      theme("colors.accent-blue") 43%,
+      theme("colors.color-accent") 43%,
       theme("colors.primary"),
-      theme("colors.accent-blue") 43%,
+      theme("colors.color-accent") 43%,
       theme("colors.primary")
     )
     1;

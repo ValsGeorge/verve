@@ -19,4 +19,31 @@ body {
     -webkit-appearance: none;
     margin: 0;
   }
+
+  :root {
+    --accent: #007bff;
+  }
+  .blue {
+    --accent: #007bff;
+  }
+
+  .red {
+    --accent: #dc3545;
+  }
+
+  .green {
+    --accent: #28a745;
+  }
+
+  .yellow {
+    --accent: #ffc107;
+  }
+
+  .purple {
+    --accent: #6f42c1;
+  }
+
+  .pink {
+    --accent: #e83e8c;
+  }
 }
