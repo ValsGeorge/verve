@@ -37,6 +37,16 @@
 
                 <input [(ngModel)]="boardName" class="w-full bg-transparent" placeholder="Name your board" />
             </div>
+            <button (click)="toggleTheme()" class="p-2 rounded-lg bg-secondary hover:bg-secondary-light">
+                Toggle Theme
+            </button>
+
+            <!-- Color picker for accent colors -->
+            <div class="ml-4">
+                <label for="accentColorPicker" class="mr-2">Accent Color:</label>
+                <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
+                    (change)="changeAccentColorFromEvent($event)" />
+            </div>
             <a routerLink="/boards"
                 class="text-black ml-auto mr-4 bg-white p-1 px-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
                 Verve

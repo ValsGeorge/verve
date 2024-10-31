@@ -10,16 +10,4 @@ export class HomeComponent {
   constructor(private titleService: Title) {
     this.titleService.setTitle('Biscord');
   }
-
-  currentAccentColor: string = '#1DA1F2'; // Default accent color
-
-  changeAccentColor(color: string) {
-    this.currentAccentColor = color;
-    this.updateAccentColor();
-  }
-
-  updateAccentColor() {
-    const root = document.documentElement;
-    root.style.setProperty('--color-accent', this.currentAccentColor);
-  }
 }

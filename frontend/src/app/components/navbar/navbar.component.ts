@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
+import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
 
 @Component({
   selector: 'app-navbar',
@@ -59,11 +60,13 @@ export class NavbarComponent {
   focusedLink: string | null = null;
 
   boardName = '';
+  accentColor: string = localStorage.getItem('accentColor') || '#007bff'; // Default blue
 
   constructor(
     private authService: AuthService,
     private boardNameService: BoardNameService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private lightdarkService: LightdarkService
   ) {}
 
   ngOnInit(): void {
@@ -128,5 +131,19 @@ export class NavbarComponent {
 
   handleMouseLeave(): void {
     this.opacity = 0;
+  }
+
+  toggleTheme(): void {
+    const currentTheme =
+      localStorage.getItem('themeColor') === 'light' ? 'dark' : 'light';
+    localStorage.setItem('themeColor', currentTheme);
+    this.lightdarkService.toggleTheme(currentTheme);
+  }
+
+  changeAccentColorFromEvent(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    if (target && target.value) {
+      this.lightdarkService.setAccentColor(target.value);
+    }
   }
 }

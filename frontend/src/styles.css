@@ -46,4 +46,8 @@ body {
   .pink {
     --accent: #e83e8c;
   }
+
+  .test {
+    --accent: #25c4c4;
+  }
 }

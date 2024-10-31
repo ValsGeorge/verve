@@ -40,7 +40,6 @@ module.exports = {
         neutral: "#6c757d", // grey (neutral)
         text: "#212529", // black (text)
         "text-faded": "#6c757d", // grey (faded text)
-        "color-accent": "#007bff", // blue (accent)
       },
       dark: {
         primary: "#181818", // dark grey/black
@@ -49,7 +48,6 @@ module.exports = {
         neutral: "#6c757d", // grey (neutral)
         text: "#ffffff", // white (text)
         "text-faded": "#adb5bd", // light grey (faded text)
-        "color-accent": "var(--accent)", // get the color from styles.css
       },
     }),
     require("tailwind-scrollbar"),
