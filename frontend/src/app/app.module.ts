@@ -38,6 +38,7 @@ import { AuthInterceptor } from './interceptor/auth/auth.interceptor';
 import { AuthService } from './services/auth/auth.service';
 import { BoardComponent } from './components/board/board.component';
 import { CreateBoardComponent } from './components/pop-ups/create-board/create-board.component';
+import { SettingsComponent } from './components/settings/settings.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -70,6 +71,7 @@ export function initializeAuthFactory(
     MessageOptionsComponent,
     BoardComponent,
     CreateBoardComponent,
+    SettingsComponent,
   ],
   imports: [
     BrowserModule,
