@@ -13,7 +13,15 @@
                     cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropBoard($event)">
                     <!-- Create New Board -->
                     <div class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                        (mousemove)="handleMouseMove($event, '0')" (mouseenter)="handleMouseEnter('0')"
+                        (mouseleave)="handleMouseLeave()" (focus)="handleFocus('0')" (blur)="handleBlur()" tabindex="0"
                         (click)="createBoard()">
+                        <!-- Shine effect element, only applied to the hovered board -->
+                        <div *ngIf="focusedBoardID === '0'"
+                            [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                            class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
+                        </div>
+
                         <div class="text-lg font-semibold cursor-pointer">Create New Board</div>
                     </div>
 
@@ -40,3 +48,4 @@
         </div>
     </div>
 </div>
+<app-create-board [visible]="showCreateBoard" (modalClosed)="closeModal()"></app-create-board>

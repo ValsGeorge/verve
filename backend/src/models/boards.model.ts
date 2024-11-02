@@ -23,6 +23,10 @@ const boardSchema: Schema = new Schema(
                 ref: "User",
             },
         ],
+        order: {
+            type: Number,
+            required: true,
+        },
     },
     { timestamps: true }
 );
