@@ -1,3 +1,4 @@
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
@@ -88,6 +89,12 @@ export class BoardComponent {
 
   hideOptions() {
     this.showBoardOptions = null;
+  }
+
+  // * Drag and drop section
+  dropBoard(event: CdkDragDrop<any[]>): void {
+    moveItemInArray(this.boards, event.previousIndex, event.currentIndex);
+    // Optionally, update the backend with the new order of boards
   }
 
   //* Spotlight effect section
