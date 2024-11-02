@@ -73,7 +73,28 @@ export class NavbarComponent {
     this.getUser();
     this.authService.user$.subscribe((user) => {
       this.user = user;
+      this.navLinks = [
+        { label: 'Home', routerLink: '/', show: true },
+        {
+          label: 'Register',
+          routerLink: '/register',
+          show: !this.user.username,
+        },
+        { label: 'Login', routerLink: '/login', show: !this.user.username },
+        {
+          label: `Profile ${this.user.username}`,
+          routerLink: '/profile',
+          show: !!this.user.username,
+        },
+        {
+          label: 'Logout',
+          routerLink: '',
+          show: !!this.user.username,
+          action: 'logout',
+        },
+      ];
     });
+    console.log('user', this.user);
     const boardId = this.route.snapshot.paramMap.get('boardId') as string;
     if (boardId) {
       this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
@@ -89,6 +110,26 @@ export class NavbarComponent {
     this.authService.user$.subscribe({
       next: (user) => {
         this.user = user;
+        this.navLinks = [
+          { label: 'Home', routerLink: '/', show: true },
+          {
+            label: 'Register',
+            routerLink: '/register',
+            show: !this.user.username,
+          },
+          { label: 'Login', routerLink: '/login', show: !this.user.username },
+          {
+            label: `Profile ${this.user.username}`,
+            routerLink: '/profile',
+            show: !!this.user.username,
+          },
+          {
+            label: 'Logout',
+            routerLink: '',
+            show: !!this.user.username,
+            action: 'logout',
+          },
+        ];
       },
       error: (error) => {
         console.log('error', error);
