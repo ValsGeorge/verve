@@ -19,5 +19,6 @@ export class LightdarkService {
 
   setAccentColor(color: string): void {
     document.documentElement.style.setProperty('--accent', color);
+    localStorage.setItem('accentColor', color);
   }
 }
