@@ -29,7 +29,13 @@
                     <div *ngFor="let board of boards; let i = index" cdkDrag
                         class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
                         (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
-                        (click)="navigateToBoard(board.id)">
+                        (mousemove)="handleMouseMove($event, board.id)" (mouseenter)="handleMouseEnter(board.id)"
+                        (mouseleave)="handleMouseLeave()" (click)="navigateToBoard(board.id)">
+                        <!-- Shine effect element, only applied to the hovered board -->
+                        <div *ngIf="focusedBoardID === board.id"
+                            [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                            class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
+                        </div>
                         <div class="text-lg font-semibold">{{ board.name }}</div>
                         <div class="text-text-faded">{{ board.description }}</div>
                         <div *ngIf="showBoardOptions === board.id" class="absolute right-0 flex mt-1 mr-1 -top-3">
