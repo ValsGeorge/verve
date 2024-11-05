@@ -41,7 +41,12 @@ export class NavbarComponent {
   };
 
   navLinks = [
-    { label: 'Home', routerLink: '/', show: true },
+    { label: 'Verve', routerLink: '/', show: !this.user.username },
+    {
+      label: 'Verve',
+      routerLink: '/boards',
+      show: !!this.user.username,
+    },
     { label: 'Register', routerLink: '/register', show: !this.user.username },
     { label: 'Login', routerLink: '/login', show: !this.user.username },
     {
@@ -74,24 +79,18 @@ export class NavbarComponent {
     this.authService.user$.subscribe((user) => {
       this.user = user;
       this.navLinks = [
-        { label: 'Home', routerLink: '/', show: true },
+        { label: 'Verve', routerLink: '/', show: !this.user.username },
+        {
+          label: 'Verve',
+          routerLink: '/boards',
+          show: !!this.user.username,
+        },
         {
           label: 'Register',
           routerLink: '/register',
           show: !this.user.username,
         },
         { label: 'Login', routerLink: '/login', show: !this.user.username },
-        {
-          label: `Profile ${this.user.username}`,
-          routerLink: '/profile',
-          show: !!this.user.username,
-        },
-        {
-          label: 'Logout',
-          routerLink: '',
-          show: !!this.user.username,
-          action: 'logout',
-        },
       ];
     });
     console.log('user', this.user);
@@ -111,7 +110,12 @@ export class NavbarComponent {
       next: (user) => {
         this.user = user;
         this.navLinks = [
-          { label: 'Home', routerLink: '/', show: true },
+          { label: 'Verve', routerLink: '/', show: !this.user.username },
+          {
+            label: 'Verve',
+            routerLink: '/boards',
+            show: !!this.user.username,
+          },
           {
             label: 'Register',
             routerLink: '/register',

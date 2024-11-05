@@ -8,49 +8,57 @@
 
 
         <!-- Navigation links for larger screens (medium and above) -->
-        <div class="flex-row justify-between hidden w-full md:flex">
+        <div class="flex-row justify-start hidden w-full md:flex">
             <ng-container *ngFor="let link of navLinks">
                 <div *ngIf="link.show"
-                    class="relative flex flex-col justify-around p-1 mx-2 -mt-1 rounded-lg cursor-pointer bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                    class="relative flex flex-col justify-around p-1 mx-2 -mt-1 rounded-lg cursor-pointer bg-secondary bg-opacity-20 board-card backdrop-filter backdrop-blur-lg "
                     (mousemove)="handleMouseMove($event, link.label)" (mouseenter)="handleMouseEnter(link.label)"
                     (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
                     <!-- Shine effect element -->
                     <div *ngIf="focusedLink === link.label"
-                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
-                        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-b-2 rounded-md pointer-events-none border-accent-orange">
+                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 50%, transparent 80%)'}"
+                        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
                     </div>
 
                     <!-- Conditional action or router link -->
                     <div *ngIf="!link.action" [routerLink]="link.routerLink">{{ link.label }}</div>
-                    <div *ngIf="link.action === 'logout'" (click)="logout()">{{ link.label }}</div>
                 </div>
             </ng-container>
-            <div class="relative flex flex-col justify-around h-8 p-2 mx-2 -mt-1 rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
-                (mousemove)="handleMouseMove($event, boardName)" (mouseenter)="handleMouseEnter(boardName)"
-                (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
-                *ngIf="boardName">
-                <!-- Shine effect element, only applied to the hovered board -->
-                <div *ngIf="focusedLink === boardName"
-                    [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
-                    class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-accent-orange">
-                </div>
+            <div class="flex items-center justify-center w-full">
+                <div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                    (mousemove)="handleMouseMove($event, boardName)" (mouseenter)="handleMouseEnter(boardName)"
+                    (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
+                    *ngIf="boardName">
+                    <!-- Shine effect element, only applied to the hovered board -->
+                    <div *ngIf="focusedLink === boardName"
+                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 50%, transparent 80%)'}"
+                        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
+                    </div>
 
-                <input [(ngModel)]="boardName" class="w-full bg-transparent" placeholder="Name your board" />
+                    <input [(ngModel)]="boardName" class="w-full bg-transparent" placeholder="Name your board" />
+                </div>
             </div>
-            <button (click)="toggleTheme()" class="p-2 rounded-lg bg-secondary hover:bg-secondary-light">
+            <!-- <button (click)="toggleTheme()" class="p-2 rounded-lg bg-secondary hover:bg-secondary-light">
                 Toggle Theme
             </button>
 
-            <!-- Color picker for accent colors -->
             <div class="ml-4">
                 <label for="accentColorPicker" class="mr-2">Accent Color:</label>
                 <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
                     (change)="changeAccentColorFromEvent($event)" />
+            </div> -->
+            <div *ngIf="user.username" routerLink="/profile"
+                class="relative flex flex-col justify-around h-8 p-2 mx-2 ml-auto -mt-1 rounded-lg cursor-pointer bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                (mousemove)="handleMouseMove($event, 'Profile')" (mouseenter)="handleMouseEnter('Profile')"
+                (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
+
+                <!-- Shine effect element -->
+                <div *ngIf="focusedLink === 'Profile'"
+                    [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
+                    class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
+                </div>
+                <p class="w-20">Profile {{ user.username }}</p>
             </div>
-            <a routerLink="/boards"
-                class="text-black ml-auto mr-4 bg-white p-1 px-2 rounded-lg hover:shadow-[0_10px_20px_10px_rgba(0,0,0,0.2)] shadow-black hover:text-blue-600">Open
-                Verve
-            </a>
         </div>
     </div>
 
