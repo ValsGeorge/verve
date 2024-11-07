@@ -39,6 +39,7 @@ import { AuthService } from './services/auth/auth.service';
 import { BoardComponent } from './components/board/board.component';
 import { CreateBoardComponent } from './components/pop-ups/create-board/create-board.component';
 import { SettingsComponent } from './components/settings/settings.component';
+import { UserInfoComponent } from './components/pop-ups/user-info/user-info.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -72,6 +73,7 @@ export function initializeAuthFactory(
     BoardComponent,
     CreateBoardComponent,
     SettingsComponent,
+    UserInfoComponent,
   ],
   imports: [
     BrowserModule,

@@ -47,18 +47,10 @@
                 <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
                     (change)="changeAccentColorFromEvent($event)" />
             </div> -->
-            <div *ngIf="user.username" routerLink="/profile"
-                class="relative flex flex-col justify-around h-8 p-2 mx-2 ml-auto -mt-1 rounded-lg cursor-pointer bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+            <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer"
                 (mousemove)="handleMouseMove($event, 'Profile')" (mouseenter)="handleMouseEnter('Profile')"
                 (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
-
-                <!-- Shine effect element -->
-                <div *ngIf="focusedLink === 'Profile'"
-                    [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
-                    class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
-                </div>
-                <p class="w-20">Profile {{ user.username }}</p>
-            </div>
+            </app-user-info>
         </div>
     </div>
 

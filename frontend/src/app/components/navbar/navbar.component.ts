@@ -4,6 +4,7 @@ import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
+import { UserInfoComponent } from '../pop-ups/user-info/user-info.component';
 
 @Component({
   selector: 'app-navbar',
@@ -61,6 +62,12 @@ export class NavbarComponent {
       action: 'logout',
     },
   ];
+
+  @ViewChild(UserInfoComponent)
+  userInfoComponent!: UserInfoComponent;
+
+  bannerPosition: any = { top: 0, left: 0, right: 0 };
+  showBanner = false;
 
   focusedLink: string | null = null;
 

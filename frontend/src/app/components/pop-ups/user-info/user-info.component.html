@@ -1,0 +1,18 @@
+<div class="absolute top-0 right-0 mr-[20px]">
+    <div class="flex justify-center items-center w-[32px] h-[32px] mt-1 bg-accent-2 rounded" (click)="openInfo()">
+        <!-- <img class="object-cover transition-colors duration-500 rounded-full hover:border-2 hover:border-color-accent"
+            [src]="user.profilePicture" alt="User Profile" /> -->
+        <img class="object-cover transition-colors duration-500 rounded-full hover:border-2 hover:border-color-accent"
+            [src]="user.profilePicture" alt="User Profile" />
+    </div>
+</div>
+
+<p-dialog [(visible)]="infoVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="false"
+    [position]="'topright'" [style]="{width: '400px', height: '448px', 'backdrop-filter': 'blur(0.5rem)', top:'36px'}"
+    [resizable]="false">
+    <ng-template pTemplate="headless">
+        <div class="flex flex-col w-full h-full">
+            <p class="text-lg text-text"> {{ user.username }} </p>
+        </div>
+    </ng-template>
+</p-dialog>
