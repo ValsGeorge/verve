@@ -32,7 +32,7 @@
                 <button class="w-full p-1 text-left rounded hover:bg-color-accent">Settings</button>
                 <div (click)="themeVisibility()" class="w-full p-1 text-left rounded"
                     [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
-                    <app-theme>
+                    <app-theme [themeVisible]="themeVisible">
                         Theme
                     </app-theme>
                 </div>

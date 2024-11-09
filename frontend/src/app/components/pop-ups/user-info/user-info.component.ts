@@ -47,13 +47,13 @@ export class UserInfoComponent {
   }
 
   openInfo() {
-    console.log('open');
     this.infoVisible = true;
+    this.themeVisible = false;
   }
 
   closeInfo() {
-    console.log('close');
     this.infoVisible = false;
+    this.themeVisible = false;
   }
 
   logout() {
@@ -63,7 +63,6 @@ export class UserInfoComponent {
   }
 
   themeVisibility() {
-    console.log('themeVisibility', this.themeVisible);
     this.themeVisible = !this.themeVisible;
   }
 }
