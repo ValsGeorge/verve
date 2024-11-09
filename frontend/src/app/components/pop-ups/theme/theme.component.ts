@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
+import { Input } from '@angular/core';
 
 @Component({
   selector: 'app-theme',
@@ -7,19 +8,13 @@ import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
   styleUrls: ['./theme.component.css'],
 })
 export class ThemeComponent {
-  themeVisible = false;
+  @Input() themeVisible = false;
   accentColor: string = localStorage.getItem('accentColor') || '#007bff'; // Default blue
 
   constructor(private themeService: LightdarkService) {}
 
-  openTheme() {
-    console.log('open');
-    this.themeVisible = true;
-  }
-
-  closeTheme() {
-    console.log('close');
-    this.themeVisible = false;
+  toggleThemeVisibility(): void {
+    this.themeVisible = !this.themeVisible;
   }
 
   toggleTheme(): void {

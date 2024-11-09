@@ -63,6 +63,7 @@ export class UserInfoComponent {
   }
 
   themeVisibility() {
+    console.log('themeVisibility', this.themeVisible);
     this.themeVisible = !this.themeVisible;
   }
 }

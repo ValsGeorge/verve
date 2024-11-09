@@ -5,37 +5,39 @@
     </div>
 </div>
 
-<p-dialog [(visible)]="infoVisible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
-    [position]="'topright'" [style]="{width: '360px', height: '448px', top:'36px', 'backdrop-filter':'blur(0.5rem)'}"
-    [resizable]="false">
-    <ng-template pTemplate="headless">
+<app-dialog [visible]="infoVisible" [modal]="true" [closable]="false" [position]="'top-right'"
+    [style]="{width: '360px', height: '448px', top:'36px', 'background-color':'bg-secondary'}" [resizable]="false"
+    [header]="false" [footer]="false" (onClose)="closeInfo()">
+    <div class="flex flex-col text-text">
         <div class="flex flex-col text-text">
-            <div class="flex flex-col text-text">
-                <div class="mt-4 mb-1 text-xs font-bold uppercase">Account</div>
-                <div class="flex flex-row justify-start">
-                    <img class="object-cover w-8 h-8 transition-colors duration-500 rounded-full hover:border-2 hover:border-color-accent"
-                        [src]="user.profilePicture" alt="User Profile" />
-                    <div class="items-start justify-start ml-2 flex-flex-col">
-                        <div>{{ user.username }}</div>
-                        <div>{{ user.email }}</div>
-                    </div>
-                </div>
-                <div class="w-full">
-                    <button class="w-full p-1 text-left rounded hover:bg-color-accent"
-                        (click)="logout()">Logout</button>
-                    <button class="w-full p-1 text-left rounded hover:bg-color-accent">Manage Accounts</button>
+            <div class="mt-4 mb-1 text-xs font-bold uppercase">Account</div>
+            <div class="flex flex-row justify-start">
+                <img class="object-cover w-8 h-8 transition-colors duration-500 rounded-full hover:border-2 hover:border-color-accent"
+                    [src]="user.profilePicture" alt="User Profile" />
+                <div class="items-start justify-start ml-2 flex-flex-col">
+                    <div>{{ user.username }}</div>
+                    <div>{{ user.email }}</div>
                 </div>
             </div>
-            <div class="w-full my-2 -mx-2 border-t border-neutral"></div>
-            <div class="flex flex-col text-text">
-                <div class="mt-4 mb-1 text-xs font-bold uppercase">Verve</div>
-                <div class="w-full">
-                    <button class="w-full p-1 text-left rounded hover:bg-color-accent">Profile</button>
-                    <button class="w-full p-1 text-left rounded hover:bg-color-accent">Settings</button>
-                    <app-theme (click)="themeVisibility()">Theme</app-theme>
-                    <button class="w-full p-1 text-left rounded hover:bg-color-accent">Help</button>
-                </div>
+            <div class="w-full">
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" (click)="logout()">Logout</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Manage Accounts</button>
             </div>
         </div>
-    </ng-template>
-</p-dialog>
+        <div class="w-full my-2 -mx-2 border-t border-neutral"></div>
+        <div class="flex flex-col text-text">
+            <div class="mt-4 mb-1 text-xs font-bold uppercase">Verve</div>
+            <div class="w-full">
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Profile</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Settings</button>
+                <div (click)="themeVisibility()" class="w-full p-1 text-left rounded"
+                    [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
+                    <app-theme>
+                        Theme
+                    </app-theme>
+                </div>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Help</button>
+            </div>
+        </div>
+    </div>
+</app-dialog>

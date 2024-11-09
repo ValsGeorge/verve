@@ -41,6 +41,7 @@ import { CreateBoardComponent } from './components/pop-ups/create-board/create-b
 import { SettingsComponent } from './components/settings/settings.component';
 import { UserInfoComponent } from './components/pop-ups/user-info/user-info.component';
 import { ThemeComponent } from './components/pop-ups/theme/theme.component';
+import { DialogComponent } from './components/pop-ups/dialog/dialog.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -76,6 +77,7 @@ export function initializeAuthFactory(
     SettingsComponent,
     UserInfoComponent,
     ThemeComponent,
+    DialogComponent,
   ],
   imports: [
     BrowserModule,

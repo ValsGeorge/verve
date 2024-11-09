@@ -1,13 +1,11 @@
-<!-- app-theme.component.html -->
-<div class="w-full p-1 text-left rounded cursor-pointer hover:bg-color-accent" (click)="toggleTheme()">Theme</div>
+<button (click)="toggleThemeVisibility()" class="w-full text-left">Theme</button>
 
-<div class="absolute left-[-200px] top-[50px] w-[200px] p-4 rounded-lg shadow-lg backdrop-blur">
+<div *ngIf="themeVisible" class="absolute left-[-200px] top-[100px] w-[200px] p-4 rounded-lg">
     <!-- Theme Options and Color Picker -->
     <div class="mb-2 text-sm font-semibold">Select Theme:</div>
-    <div class="p-1 rounded cursor-pointer hover:bg-gray-200">Light Theme</div>
-    <div class="p-1 rounded cursor-pointer hover:bg-gray-200">Dark Theme</div>
-    <div class="p-1 rounded cursor-pointer hover:bg-gray-200">System Default</div>
-
+    <div class="p-1 rounded cursor-pointer hover:bg-color-accent">Light Theme</div>
+    <div class="p-1 rounded cursor-pointer hover:bg-color-accent">Dark Theme</div>
+    <div class="p-1 rounded cursor-pointer hover:bg-color-accent">System Default</div>
     <div class="mt-2">
         <label for="accentColorPicker" class="block mb-1 text-sm font-semibold">Accent Color:</label>
         <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
