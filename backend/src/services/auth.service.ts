@@ -150,7 +150,7 @@ class AuthService {
     }
 
     public createRefreshCookie(tokenData: TokenData): string {
-        return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=Lax;`;
+        return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
     }
 
     // Add a model for Refresh Tokens if not already present
@@ -203,6 +203,7 @@ class AuthService {
         refreshToken: string,
         userId: string
     ): Promise<void> {
+        console.log("Invalidating refresh token");
         await refreshTokenModel.updateOne(
             { token: refreshToken, userId },
             { isValid: false }
