@@ -11,6 +11,7 @@ import { MessagesService } from 'src/app/services/messages/messages.service';
 })
 export class UserInfoComponent {
   infoVisible = false;
+  themeVisible = false;
 
   user: User = {
     id: '',
@@ -53,5 +54,15 @@ export class UserInfoComponent {
   closeInfo() {
     console.log('close');
     this.infoVisible = false;
+  }
+
+  logout() {
+    this.authService.logOut().subscribe(() => {
+      console.log('Logged out');
+    });
+  }
+
+  themeVisibility() {
+    this.themeVisible = !this.themeVisible;
   }
 }

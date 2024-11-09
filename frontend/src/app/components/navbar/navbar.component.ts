@@ -72,13 +72,11 @@ export class NavbarComponent {
   focusedLink: string | null = null;
 
   boardName = '';
-  accentColor: string = localStorage.getItem('accentColor') || '#007bff'; // Default blue
 
   constructor(
     private authService: AuthService,
     private boardNameService: BoardNameService,
-    private route: ActivatedRoute,
-    private lightdarkService: LightdarkService
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -148,12 +146,6 @@ export class NavbarComponent {
     });
   }
 
-  logout() {
-    this.authService.logOut().subscribe(() => {
-      console.log('Logged out');
-    });
-  }
-
   position = { x: 0, y: 0 };
   opacity = 0;
 
@@ -183,19 +175,5 @@ export class NavbarComponent {
 
   handleMouseLeave(): void {
     this.opacity = 0;
-  }
-
-  toggleTheme(): void {
-    const currentTheme =
-      localStorage.getItem('themeColor') === 'light' ? 'dark' : 'light';
-    localStorage.setItem('themeColor', currentTheme);
-    this.lightdarkService.toggleTheme(currentTheme);
-  }
-
-  changeAccentColorFromEvent(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    if (target && target.value) {
-      this.lightdarkService.setAccentColor(target.value);
-    }
   }
 }

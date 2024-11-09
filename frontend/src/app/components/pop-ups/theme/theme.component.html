@@ -1,0 +1,12 @@
+<div class="w-full p-1 text-left rounded hover:bg-color-accent" (click)="openTheme()">Theme</div>
+<p-dialog [(visible)]="themeVisible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
+    [style]="{width: '400px', height: '448px', 'backdrop-filter': 'blur(0.5rem)', top:'36px', right: '200px'}"
+    [resizable]="false">
+    <ng-template pTemplate="headless">
+        <div class="flex flex-col text-text">
+            <label for="accentColorPicker" class="mr-2">Accent Color:</label>
+            <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
+                (change)="changeAccentColorFromEvent($event)" />
+        </div>
+    </ng-template>
+</p-dialog>
