@@ -6,10 +6,10 @@
 </div>
 
 <app-dialog [visible]="infoVisible" [modal]="true" [closable]="false" [position]="'top-right'"
-    [style]="{width: '360px', height: '448px', top:'36px', 'background-color':'bg-secondary'}" [resizable]="false"
-    [header]="false" [footer]="false" (onClose)="closeInfo()">
-    <div class="flex flex-col text-text">
-        <div class="flex flex-col text-text">
+    [style]="{width: '360px', height: '448px', top:'36px', right:'24px', 'background-color':'bg-secondary'}"
+    [resizable]="false" [header]="false" [footer]="false" (onClose)="closeInfo()">
+    <div class="flex flex-col text-text" (mousedown)="themeVisible=false">
+        <div class="flex flex-col">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Account</div>
             <div class="flex flex-row justify-start">
                 <img class="object-cover w-8 h-8 transition-colors duration-500 rounded-full hover:border-2 hover:border-color-accent"
@@ -20,23 +20,25 @@
                 </div>
             </div>
             <div class="w-full">
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" (click)="logout()">Logout</button>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Manage Accounts</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" (click)="logout()"
+                    appTextAccent>Logout</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Manage
+                    Accounts</button>
             </div>
         </div>
         <div class="w-full my-2 -mx-2 border-t border-neutral"></div>
-        <div class="flex flex-col text-text">
+        <div class="flex flex-col ">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Verve</div>
             <div class="w-full">
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Profile</button>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Settings</button>
-                <div (click)="themeVisibility()" class="w-full p-1 text-left rounded"
-                    [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
-                    <app-theme [themeVisible]="themeVisible">
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Profile</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Settings</button>
+                <div (click)="themeVisibility()" class="w-full p-1 text-left rounded hover:bg-color-accent"
+                    appTextAccent [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
+                    <app-theme [themeVisible]="themeVisible" class="text-text" appTextAccent>
                         Theme
                     </app-theme>
                 </div>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent">Help</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Help</button>
             </div>
         </div>
     </div>

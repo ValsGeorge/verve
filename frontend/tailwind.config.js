@@ -28,6 +28,7 @@ module.exports = {
       },
       colors: {
         "color-accent": "var(--accent)",
+        "text-accent": "var(--text-accent)",
       },
     },
   },

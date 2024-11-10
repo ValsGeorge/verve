@@ -12,7 +12,8 @@
      }" (click)="close()">
 
     <!-- Dialog Box -->
-    <div #dialog class="relative p-6 transition-all rounded-lg shadow-lg w-96" (click)="$event.stopPropagation()">
+    <div #dialog class="relative p-6 transition-all rounded-lg shadow-lg" [ngStyle]="style"
+        (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">

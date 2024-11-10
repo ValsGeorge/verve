@@ -29,6 +29,8 @@ export class DialogComponent {
   @Input() modal: boolean = true; // Modal behavior (disable background interaction)
   @Input() closable: boolean = true; // Enable close button
   @Input() resizable: boolean = false; // Enable resizing
+  @Input() style: any = {}; // Custom style
+
   @Output() onClose = new EventEmitter<void>(); // Event emitted when dialog closes
 
   @ViewChild('dialog', { static: true }) dialog!: ElementRef;
