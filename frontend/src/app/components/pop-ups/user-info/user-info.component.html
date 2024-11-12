@@ -30,15 +30,18 @@
         <div class="flex flex-col ">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Verve</div>
             <div class="w-full">
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Profile</button>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Settings</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/profile'"
+                    appTextAccent>Profile</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/settings'"
+                    appTextAccent>Settings</button>
                 <div (click)="themeVisibility()" class="w-full p-1 text-left rounded hover:bg-color-accent"
                     appTextAccent [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
                     <app-theme [themeVisible]="themeVisible" class="text-text" appTextAccent>
                         Theme
                     </app-theme>
                 </div>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent>Help</button>
+                <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/help'"
+                    appTextAccent>Help</button>
             </div>
         </div>
     </div>

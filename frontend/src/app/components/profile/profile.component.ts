@@ -18,6 +18,7 @@ import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
 import { Session } from 'src/app/models/session.model';
 import { callback } from 'chart.js/dist/helpers/helpers.core';
+import { Tab } from 'src/app/models/tabs.model';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
@@ -63,14 +64,23 @@ export class ProfileComponent implements OnInit {
   };
   accountForm: FormGroup;
 
-  tabs: any = [
+  tabs: Tab[] = [
     {
       name: 'Account',
       subTabs: [],
     },
     {
       name: 'Statistics',
-      subTabs: ['To do', 'Session'],
+      subTabs: [
+        {
+          name: 'To do',
+          subTabs: [],
+        },
+        {
+          name: 'Session',
+          subTabs: [],
+        },
+      ],
     },
     {
       name: 'Option 3',
@@ -78,8 +88,8 @@ export class ProfileComponent implements OnInit {
     },
   ];
 
-  selectedTab: any = this.tabs[0];
-  selectedSubTab: string = this.tabs[0].subTabs[0];
+  selectedTab: Tab = this.tabs[0];
+  selectedSubTab: Tab = this.tabs[0].subTabs[0];
 
   hovered: boolean = false;
   selectedFile: File | null = null;
@@ -171,12 +181,12 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  selectTab(tab: string) {
+  selectTab(tab: Tab) {
     this.selectedTab = tab;
     this.selectSubTab(this.selectedTab.subTabs[0]);
   }
 
-  selectSubTab(selectedSubTab: string) {
+  selectSubTab(selectedSubTab: Tab) {
     this.selectedSubTab = selectedSubTab;
   }
 
