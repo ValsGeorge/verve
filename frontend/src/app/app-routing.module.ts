@@ -8,6 +8,7 @@ import { ProfileComponent } from './components/profile/profile.component';
 import { BoardComponent } from './components/board/board.component';
 import { AuthGuard } from './guard/auth.guard';
 import { SettingsComponent } from './components/settings/settings.component';
+import { StatisticComponent } from './components/statistic/statistic.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -31,6 +32,10 @@ const routes: Routes = [
       {
         path: 'profile',
         component: ProfileComponent,
+      },
+      {
+        path: 'statistics',
+        component: StatisticComponent,
       },
     ],
   },

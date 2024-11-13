@@ -1,7 +1,7 @@
 <div class="flex flex-row z-[1]">
     <app-toast class="z-[100]"></app-toast>
     <div class="flex flex-col items-start justify-center w-4/5 h-full p-4 pl-8 panel">
-        <ng-container *ngIf="selectedTab.name === 'Account'">
+        <ng-container>
             <form [formGroup]="accountForm" (ngSubmit)="updateAccount()">
                 <div class="container flex flex-col items-center mx-auto">
                     <div class="relative flex flex-col px-2 py-4" (mouseenter)="hovered = true"
@@ -45,40 +45,6 @@
                     </div>
                 </div>
             </form>
-        </ng-container>
-
-        <ng-container *ngIf="selectedTab.name === 'Statistics'">
-            <div class="container flex flex-col items-center mx-auto">
-                <!-- Statistics Section -->
-                <div class="mt-2">
-                    <ng-container *ngIf="selectedSubTab.name === 'To do'">
-                        <div class="grid grid-cols-1 gap-6 text-text sm:grid-cols-2 lg:grid-cols-3">
-                            <!-- Number of Categories -->
-                            <div
-                                class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                                <h3 class="mb-2 text-lg font-semibold">Number of Categories</h3>
-                                <p class="text-text">{{ categories.length }}</p>
-                            </div>
-                            <!-- Number of Tasks -->
-                            <div
-                                class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                                <h3 class="mb-2 text-lg font-semibold">Number of Tasks</h3>
-                                <p class="text-text">{{ tasks.length }}</p>
-                            </div>
-                            <!-- Most Used Category -->
-                            <div
-                                class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                                <h3 class="mb-2 text-lg font-semibold">Most Used Category</h3>
-                                <p class="text-text">{{ mostUsedCategory?.name }} ({{ mostUsedCategory?.count }}
-                                    times)</p>
-                            </div>
-                        </div>
-                    </ng-container>
-                </div>
-                <ng-container *ngIf="selectedSubTab.name === 'Session'">
-                    <app-graph class="w-full"></app-graph>
-                </ng-container>
-            </div>
         </ng-container>
     </div>
 </div>

@@ -20,6 +20,8 @@ import { Session } from 'src/app/models/session.model';
 import { callback } from 'chart.js/dist/helpers/helpers.core';
 import { Tab } from 'src/app/models/tabs.model';
 import { Router } from '@angular/router';
+import { TabService } from 'src/app/services/tab/tab.service';
+
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
@@ -66,51 +68,12 @@ export class SettingsComponent {
   accountForm: FormGroup;
 
   tabs: Tab[] = [
-    {
-      name: 'Account',
-      subTabs: [
-        {
-          name: 'Profile',
-          subTabs: [
-            {
-              name: 'Account',
-              subTabs: [],
-            },
-            {
-              name: 'Statistics',
-              subTabs: [
-                {
-                  name: 'To do',
-                  subTabs: [],
-                },
-                {
-                  name: 'Session',
-                  subTabs: [],
-                },
-              ],
-            },
-          ],
-          route: '/profile',
-        },
-        {
-          name: 'Security',
-          subTabs: [],
-          route: '/security',
-        },
-      ],
-    },
-    {
-      name: 'General',
-      subTabs: [],
-    },
-    {
-      name: 'Option 3',
-      subTabs: [],
-    },
+    { name: 'Profile', route: '/profile' },
+    { name: 'Statistics', route: '/statistics' },
+    { name: 'Security', route: '/security' },
   ];
 
   selectedTab: Tab = this.tabs[0];
-  selectedSubTab: Tab = this.tabs[0].subTabs[0];
 
   hovered: boolean = false;
   selectedFile: File | null = null;
@@ -133,7 +96,8 @@ export class SettingsComponent {
     private categoryService: CategoryService,
     private taskService: TaskService,
     private sessionService: SessionService,
-    private router: Router
+    private router: Router,
+    private tabService: TabService
   ) {
     this.accountForm = this.fb.group({
       id: '',
@@ -159,7 +123,6 @@ export class SettingsComponent {
 
   ngOnInit(): void {
     this.selectTab(this.tabs[0]);
-    this.selectSubTab(this.tabs[0].subTabs[0]);
 
     if (this.user) {
       this.originalUser = { ...this.user };
@@ -183,14 +146,9 @@ export class SettingsComponent {
 
   selectTab(tab: Tab) {
     this.selectedTab = tab;
-    this.selectSubTab(this.selectedTab.subTabs[0]);
-  }
-
-  selectSubTab(selectedSubTab: Tab) {
-    this.selectedSubTab = selectedSubTab;
-    if (selectedSubTab.route) {
-      // Remove the leading slash from the route
-      const routePath = selectedSubTab.route.replace('/', '');
+    this.tabService.setSelectedTab(tab);
+    if (tab.route) {
+      const routePath = tab.route.replace('/', '');
       this.router.navigate(['settings', routePath]);
     }
   }

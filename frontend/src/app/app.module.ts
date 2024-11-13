@@ -43,6 +43,7 @@ import { UserInfoComponent } from './components/pop-ups/user-info/user-info.comp
 import { ThemeComponent } from './components/pop-ups/theme/theme.component';
 import { DialogComponent } from './components/pop-ups/dialog/dialog.component';
 import { TextAccentDirective } from './directives/textAccent/text-accent.directive';
+import { StatisticComponent } from './components/statistic/statistic.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -80,6 +81,7 @@ export function initializeAuthFactory(
     ThemeComponent,
     DialogComponent,
     TextAccentDirective,
+    StatisticComponent,
   ],
   imports: [
     BrowserModule,
