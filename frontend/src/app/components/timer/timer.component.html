@@ -5,7 +5,7 @@
         <!-- Personal Timer -->
         <div class="flex flex-col items-center w-[240px]">
             <div class="flex flex-col items-center">
-                <p class="text-xl text-white">Personal Timer</p>
+                <p class="text-xl text-text">Personal Timer</p>
             </div>
             <ng-container *ngIf="isRoomTimerRunning == true; else personalNormalPart">
                 <div [class.hidden]="!isIndividualTimer">
@@ -15,34 +15,38 @@
                         seconds.toString().padStart(2, '0') }}
                     </p>
                 </div>
-                <p class="text-3xl text-white">
+                <p class="text-3xl text-text">
                     {{ individualTimer.workHours.toString().padStart(2, '0') }}:{{
                     individualTimer.workMinutes.toString().padStart(2, '0') }}:{{
                     individualTimer.workSeconds.toString().padStart(2, '0') }}
                 </p>
             </ng-container>
             <ng-template #personalNormalPart>
-                <p class="text-3xl text-white">
+                <p class="text-3xl text-text">
                     {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                     seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-template>
             <div class="flex flex-row">
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
+                <button
+                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
                     (click)="startTimer()" [class.hidden]="isIndividualTimerRunning">
-                    <app-svg iconName="play" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="play" [size]="20" otherClasses="text-green-500"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
+                <button
+                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
                     (click)="pauseTimer()" [class.hidden]="!isIndividualTimerRunning">
-                    <app-svg iconName="pause" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
-                    (click)="resetTimer()">
-                    <app-svg iconName="stop" [size]="20" otherClasses="text-white"></app-svg>
+                <button
+                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                    (click)="resetTimer()" [class.hidden]="!isIndividualTimerRunning">
+                    <app-svg iconName="stop" [size]="20" otherClasses="text-red-500"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
+                <button
+                    class="px-3 py-2 m-1 mr-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
                     (click)="openTimerSettings()">
-                    <app-svg iconName="gear" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
             </div>
         </div>
@@ -50,7 +54,7 @@
         <!-- Room Timer -->
         <div class="flex flex-col items-center w-[240px]">
             <div class="flex flex-col items-center">
-                <p class="text-xl text-white">Room Timer</p>
+                <p class="text-xl text-text">Room Timer</p>
             </div>
             <ng-container *ngIf="isIndividualTimerRunning == true; else roomNormalPart">
                 <div [class.hidden]="isIndividualTimer">
@@ -60,38 +64,38 @@
                         seconds.toString().padStart(2, '0') }}
                     </p>
                 </div>
-                <p class="text-3xl text-white">
+                <p class="text-3xl text-text">
                     {{ roomTimer.workHours.toString().padStart(2, '0') }}:{{
                     roomTimer.workMinutes.toString().padStart(2, '0') }}:{{
                     roomTimer.workSeconds.toString().padStart(2, '0') }}
                 </p>
             </ng-container>
             <ng-template #roomNormalPart>
-                <p class="text-3xl text-white">
+                <p class="text-3xl text-text">
                     {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                     seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-template>
             <div class="flex flex-row">
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
+                <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
                     (click)="startTimer()" [class.hidden]="isRoomTimerRunning" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <app-svg iconName="play" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="play" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
+                <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
                     (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <app-svg iconName="pause" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg"
+                <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
                     (click)="resetTimer()" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <app-svg iconName="stop" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="stop" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
-                <button class="bg-accent-2 text-white px-3 py-2 m-1 rounded-lg border-2 border-secondary text-lg mr-2"
+                <button class="px-3 py-2 m-1 mr-2 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
                     (click)="openTimerSettings()" [disabled]="room.host !== user.id"
                     [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
-                    <app-svg iconName="gear" [size]="20" otherClasses="text-white"></app-svg>
+                    <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
             </div>
         </div>
@@ -99,9 +103,9 @@
 
     <!-- Switch Timer Indicator -->
     <div class="flex justify-center items-start mt-4 w-[240px]">
-        <button (click)="switchTimerType('individual')" class="w-4 h-4 bg-accent-2 rounded-full mr-2"
+        <button (click)="switchTimerType('individual')" class="w-4 h-4 mr-2 rounded-full bg-secondary"
             [class.bg-secondary]="isIndividualTimer"></button>
-        <button (click)="switchTimerType('room')" class="w-4 h-4 bg-accent-2 rounded-full"
+        <button (click)="switchTimerType('room')" class="w-4 h-4 rounded-full bg-secondary"
             [class.bg-secondary]="!isIndividualTimer"></button>
     </div>
 </div>

@@ -3,7 +3,7 @@
         <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="h-full p-2 m-1 bg-opacity-50 rounded-lg shadow w-72 backdrop-filter bg-primary text-text shadow-accent border-accent"
+            <div class="h-full p-2 m-1 bg-opacity-50 border rounded-lg shadow w-72 backdrop-filter bg-secondary text-text border-neutral"
                 [ngClass]="{ 'backdrop-blur-sm': !(taskBeingEdited || showTaskPopUp) }"
                 *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->

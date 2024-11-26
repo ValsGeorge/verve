@@ -47,7 +47,7 @@ module.exports = {
         secondary: "#171717", // slightly lighter dark
         hover: "#1f1f1f", // even lighter dark
         accent: "#212121", // dark grey (accent)
-        neutral: "#444444", // grey (neutral)
+        neutral: "#303030", // grey (neutral)
         text: "#ffffff", // white (text)
         "text-faded": "#adb5bd", // light grey (faded text)
       },
