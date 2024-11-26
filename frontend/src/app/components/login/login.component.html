@@ -1,26 +1,27 @@
-<div class="flex flex-col items-center justify-center min-h-screen bg-primary">
+<div class="flex flex-col items-center justify-center min-h-screen bg-primary text-text">
     <div class="fixed top-0 left-0 z-10 w-full">
         <app-navbar></app-navbar>
     </div>
-    <div class="max-w-md mx-auto p-6 rounded-md shadow-md shadow-accent z-[1] mt-16 bg-secondary">
+    <div
+        class="max-w-md mx-auto p-6 rounded-md shadow-md shadow-accent z-[1] mt-16 bg-secondary border-2 border-neutral">
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
             <div class="form-lab">
-                <label for="username" class="block text-base font-medium text-text">Username</label>
+                <label for="username" class="block text-base font-medium ">Username</label>
                 <input type="text" formControlName="username" id="username" placeholder="Username"
-                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary focus:border-accent ">
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-neutral focus:border-accent bg-secondary text-text">
             </div>
 
             <div class="form-lab">
-                <label for="password" class="block text-base font-medium text-text">Password</label>
+                <label for="password" class="block text-base font-medium ">Password</label>
                 <input type="password" formControlName="password" id="password" placeholder="Password"
-                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-secondary"
+                    class="block w-full p-1 mt-1 text-base border rounded-md shadow-sm border-neutral bg-secondary text-text"
                     autocomplete="on">
             </div>
             <div class="form-lab">
                 <button type="submit"
-                    class="flex justify-center w-full px-4 py-2 text-base font-medium border-2 rounded-md shadow-sm text-text bg-secondary border-accent hover:bg-accent-blue hover:border-accent-blue hover:shadow-md hover:shadow-accent-blue">Login</button>
-                <p class="pt-2 text-base text-center text-text">No account? <a routerLink="/register"
-                        class="font-medium text-accent-blue hover:text-accent-purple">Sign In</a></p>
+                    class="flex justify-center w-full px-4 py-2 text-base font-medium border-2 rounded-md shadow-sm bg-secondary border-accent hover:bg-color-accent hover:border-color-accent hover:shadow-sm hover:shadow-color-accent">Login</button>
+                <p class="pt-2 text-base text-center ">No account? <a routerLink="/register"
+                        class="font-medium text-color-accent hover:text-accent-purple">Sign In</a></p>
             </div>
         </form>
     </div>

@@ -12,7 +12,7 @@
                 <div class="flex flex-row items-center p-2 space-x-2 overflow-x-auto whitespace-nowrap" cdkDropList
                     cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropBoard($event)">
                     <!-- Create New Board -->
-                    <div class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                    <div class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 border rounded-lg board-card bg-secondary border-accent"
                         (mousemove)="handleMouseMove($event, '0')" (mouseenter)="handleMouseEnter('0')"
                         (mouseleave)="handleMouseLeave()" (focus)="handleFocus('0')" (blur)="handleBlur()" tabindex="0"
                         (click)="createBoard()">
@@ -27,7 +27,7 @@
 
                     <!-- Board cards with drag and drop functionality -->
                     <div *ngFor="let board of boards; let i = index" cdkDrag
-                        class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 rounded-lg bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                        class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 border rounded-lg board-card bg-secondary border-accent"
                         (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
                         (mousemove)="handleMouseMove($event, board.id)" (mouseenter)="handleMouseEnter(board.id)"
                         (mouseleave)="handleMouseLeave()" (click)="navigateToBoard(board.id)">
