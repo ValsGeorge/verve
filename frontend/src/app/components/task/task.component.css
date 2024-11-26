@@ -4,6 +4,7 @@
 
 .cdk-drag-preview {
   box-sizing: border-box;
+  background-color: theme("colors.secondary");
 }
 
 .cdk-drag-placeholder {
