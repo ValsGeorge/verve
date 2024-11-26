@@ -1,4 +1,10 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild,
+  OnDestroy,
+} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
@@ -18,6 +24,10 @@ import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
 import { Session } from 'src/app/models/session.model';
 import { callback } from 'chart.js/dist/helpers/helpers.core';
+import { Tab } from 'src/app/models/tabs.model';
+import { TabService } from 'src/app/services/tab/tab.service';
+import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
@@ -43,7 +53,7 @@ import { callback } from 'chart.js/dist/helpers/helpers.core';
     ]),
   ],
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   user: User = {
     id: '',
     username: '',
@@ -63,23 +73,15 @@ export class ProfileComponent implements OnInit {
   };
   accountForm: FormGroup;
 
-  tabs: any = [
-    {
-      name: 'Account',
-      subTabs: [],
-    },
-    {
-      name: 'Statistics',
-      subTabs: ['To do', 'Session'],
-    },
-    {
-      name: 'Option 3',
-      subTabs: [],
-    },
+  tabs: Tab[] = [
+    { name: 'Account', route: '/account' },
+    { name: 'Statistics', route: '/statistics' },
+    { name: 'To do', route: '/todo' },
+    { name: 'Session', route: '/session' },
+    { name: 'Option 3', route: '/option3' },
   ];
 
-  selectedTab: any = this.tabs[0];
-  selectedSubTab: string = this.tabs[0].subTabs[0];
+  selectedTab: Tab = this.tabs[0];
 
   hovered: boolean = false;
   selectedFile: File | null = null;
@@ -95,13 +97,16 @@ export class ProfileComponent implements OnInit {
   sessions: Session[] = [];
   mostUsedCategory: any = null;
 
+  private subscriptions: Subscription[] = [];
+
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
     private toastService: ToastService,
     private categoryService: CategoryService,
     private taskService: TaskService,
-    private sessionService: SessionService
+    private sessionService: SessionService,
+    private tabService: TabService
   ) {
     this.accountForm = this.fb.group({
       id: '',
@@ -127,7 +132,6 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.selectTab(this.tabs[0]);
-    this.selectSubTab(this.tabs[0].subTabs[0]);
 
     this.accountForm.statusChanges.subscribe((status) => {
       this.showSavePopup = this.accountForm.dirty;
@@ -144,8 +148,6 @@ export class ProfileComponent implements OnInit {
         confirmPassword: this.user.confirmPassword,
         profilePicture: this.user.profilePicture,
       });
-
-      this.getStatistics();
     }
 
     this.accountForm.valueChanges.subscribe((value) => {
@@ -162,6 +164,19 @@ export class ProfileComponent implements OnInit {
         !isEmailSame ||
         (isOldPasswordChanged && isPasswordChanged && isConfirmPasswordChanged);
     });
+
+    // Subscribe to tab changes
+    this.subscriptions.push(
+      this.tabService.selectedTab$.subscribe((tab) => {
+        if (tab) {
+          this.selectedTab = tab;
+        }
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   getUser() {
@@ -171,13 +186,8 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  selectTab(tab: string) {
+  selectTab(tab: Tab) {
     this.selectedTab = tab;
-    this.selectSubTab(this.selectedTab.subTabs[0]);
-  }
-
-  selectSubTab(selectedSubTab: string) {
-    this.selectedSubTab = selectedSubTab;
   }
 
   resetForm() {
@@ -270,93 +280,4 @@ export class ProfileComponent implements OnInit {
   uploadImage() {
     this.fileInput.nativeElement.click();
   }
-
-  // ? Statistics
-
-  getStatistics() {
-    // ! EDIT LATER
-    this.categoryService.getCategories('0').subscribe((categories: any) => {
-      this.categories = categories;
-      this.calculateMostUsedCategory();
-    });
-    this.taskService.getTasks().subscribe((tasks: any) => {
-      this.tasks = tasks;
-    });
-  }
-
-  calculateMostUsedCategory() {
-    if (this.categories.length === 0) {
-      return;
-    }
-
-    const categoryUsage = this.categories.map((category) => {
-      const count = this.tasks.filter(
-        (task) => task.category === category.id
-      ).length;
-      return { name: category.name, count: count };
-    });
-
-    this.mostUsedCategory = categoryUsage.reduce(
-      (max, category) => (category.count > max.count ? category : max),
-      categoryUsage[0]
-    );
-  }
-
-  async generateDummyData() {
-    const dummySessions: Session[] = [];
-    const sessionTypes = ['Work', 'Break'];
-
-    // Define a function to wait for a specified time
-    const wait = (ms: number) =>
-      new Promise((resolve) => setTimeout(resolve, ms));
-
-    let lastSessionTypeIndex = -1; // Initialize to -1 to start with 'Work'
-
-    for (let i = 0; i < 30; i++) {
-      const currentDate = new Date();
-      currentDate.setDate(currentDate.getDate() - i);
-
-      const numberOfSessions = Math.floor(Math.random() * 2) + 3; // 3-4 sessions per day
-
-      for (let j = 0; j < numberOfSessions; j++) {
-        // Alternate between 'Work' and 'Break'
-        lastSessionTypeIndex = (lastSessionTypeIndex + 1) % 2;
-        const sessionType = sessionTypes[lastSessionTypeIndex];
-
-        const sessionMinutes =
-          sessionType === 'Work'
-            ? Math.floor(Math.random() * 91) + 30 // Work sessions: 30-120 mins
-            : Math.floor(Math.random() * 16) + 5; // Break sessions: 5-20 mins
-
-        const sessionStart = new Date(currentDate);
-        sessionStart.setHours(
-          Math.floor(Math.random() * 24),
-          Math.floor(Math.random() * 60)
-        );
-        sessionStart.setSeconds(0);
-
-        const sessionEnd = new Date(sessionStart);
-        sessionEnd.setMinutes(sessionStart.getMinutes() + sessionMinutes);
-        sessionEnd.setSeconds(0);
-
-        // Save the session after a delay of 100 milliseconds
-        this.sessionService
-          .saveSession({
-            id: '',
-            session_type: sessionType,
-            session_start: sessionStart,
-            session_end: sessionEnd,
-            session_hours: Math.floor(sessionMinutes / 60),
-            session_minutes: sessionMinutes % 60,
-            session_seconds: 0,
-          })
-          .subscribe(); // Use subscribe to trigger the HTTP call
-
-        // Await a small delay between session saves
-        await wait(100);
-      }
-    }
-  }
-
-  // ? Option 3
 }

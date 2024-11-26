@@ -79,6 +79,22 @@ class BoardsController {
         }
     };
 
+    public updateBoardOrders = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const boardData: Boards = req.body;
+            const updateBoardOrdersData: Boards[] =
+                await this.boardService.updateBoardOrders(boardData);
+
+            res.status(200).json(updateBoardOrdersData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     public deleteBoard = async (
         req: Request,
         res: Response,

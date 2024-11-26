@@ -1,0 +1,40 @@
+<!-- dialog.component.html -->
+<div *ngIf="visible"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 bg-primary backdrop-filter backdrop-blur"
+    [ngClass]="{
+        'justify-start items-start': position === 'top-left', 
+        'justify-center items-center': position === 'center', 
+        'justify-end items-end': position === 'bottom-right',
+        'justify-end items-start': position === 'top-right',
+        'justify-start items-end': position === 'bottom-left',
+        'justify-center items-start': position === 'top-center',
+        'justify-center items-end': position === 'bottom-center'
+     }" (click)="close()">
+
+    <!-- Dialog Box -->
+    <div #dialog class="relative p-6 transition-all rounded-lg shadow-lg" [ngStyle]="style"
+        (click)="$event.stopPropagation()">
+
+        <!-- Header with Close Button -->
+        <div *ngIf="header" class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold">{{ title }}</h2>
+            <button *ngIf="closable" class="font-bold text-red-500" (click)="close()">X</button>
+        </div>
+
+        <!-- Dialog Content -->
+        <div class="mt-4">
+            <ng-content></ng-content>
+        </div>
+
+        <!-- Footer with Action Buttons -->
+        <div *ngIf="footer" class="flex justify-end mt-6 space-x-4">
+            <button class="px-4 py-2 text-black bg-gray-300 rounded hover:bg-gray-400" (click)="close()">Cancel</button>
+            <button class="px-4 py-2 text-white bg-blue-500 rounded hover:bg-blue-600"
+                (click)="confirm()">Confirm</button>
+        </div>
+
+        <!-- Resizing Handle -->
+        <div *ngIf="resizable" class="absolute bottom-0 right-0 w-6 h-6 bg-gray-300 cursor-se-resize"
+            (mousedown)="onMouseDown($event)"></div>
+    </div>
+</div>

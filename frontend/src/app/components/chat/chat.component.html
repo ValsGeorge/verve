@@ -97,11 +97,11 @@
                         <div class="absolute right-0 flex mt-1 mr-1 -top-3"
                             *ngIf="showOptionsForMessage === message.id && !message.isEditing">
                             <button (click)="handleEditClick(message)"
-                                class="p-2 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                class="p-2 rounded bg-accent-2 text-text hover:bg-color-accent">
                                 <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
                             <button (click)="deleteMessage(message)"
-                                class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-accent-blue">
+                                class="p-2 ml-1 rounded bg-accent-2 text-text hover:bg-color-accent">
                                 <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
                         </div>

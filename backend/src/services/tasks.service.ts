@@ -42,7 +42,12 @@ class TaskService {
             await new categoryService().findCategoryById(taskData.categoryID);
         if (!category) throw new HttpException(409, "Category not found");
 
-        const order = await this.tasks.find({ category: category }).count();
+        let order;
+        try {
+            order = await this.tasks.find({ category: category }).count();
+        } catch (error) {
+            order = 0;
+        }
 
         const creationValues = {
             title: taskData.title,

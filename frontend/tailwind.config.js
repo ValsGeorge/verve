@@ -28,6 +28,7 @@ module.exports = {
       },
       colors: {
         "color-accent": "var(--accent)",
+        "text-accent": "var(--text-accent)",
       },
     },
   },
@@ -42,10 +43,11 @@ module.exports = {
         "text-faded": "#6c757d", // grey (faded text)
       },
       dark: {
-        primary: "#181818", // dark grey/black
-        secondary: "#1a1a1a", // slightly lighter dark
-        accent: "#222929", // dark grey (accent)
-        neutral: "#6c757d", // grey (neutral)
+        primary: "#121212", // dark grey/black
+        secondary: "#171717", // slightly lighter dark
+        hover: "#1f1f1f", // even lighter dark
+        accent: "#212121", // dark grey (accent)
+        neutral: "#444444", // grey (neutral)
         text: "#ffffff", // white (text)
         "text-faded": "#adb5bd", // light grey (faded text)
       },

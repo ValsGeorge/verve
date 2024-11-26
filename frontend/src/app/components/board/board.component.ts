@@ -1,3 +1,4 @@
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
@@ -53,6 +54,10 @@ export class BoardComponent {
   getBoards() {
     this.boardService.getBoards().subscribe((response: any) => {
       this.boards = response;
+      console.log('Boards:', this.boards);
+
+      // * Sort boards by order
+      this.boards.sort((a, b) => a.order - b.order);
     });
   }
 
@@ -88,6 +93,23 @@ export class BoardComponent {
 
   hideOptions() {
     this.showBoardOptions = null;
+  }
+
+  // * Drag and drop section
+  dropBoard(event: CdkDragDrop<any[]>): void {
+    moveItemInArray(this.boards, event.previousIndex, event.currentIndex);
+    // update the backend with the new order of boards
+
+    this.updateBoardOrders(this.boards[event.currentIndex]);
+  }
+
+  updateBoardOrders(board: Board) {
+    this.boards.forEach((board, index) => {
+      board.order = index;
+    });
+    this.boardService.updateBoardOrders(board).subscribe((response) => {
+      console.log('Response:', response);
+    });
   }
 
   //* Spotlight effect section

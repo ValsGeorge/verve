@@ -59,10 +59,18 @@ class BoardService {
         const findUser: User = await new userService().findUserById(ownerId);
         if (!findUser) throw new HttpException(404, "User not found");
 
+        // check how many boards the user has
+        const userBoards: Boards[] = await this.boards.find({
+            owner: findUser,
+        });
+
+        const boardOrder = userBoards.length;
+
         const boardWithOwnerId = {
             ...boardData,
             owner: findUser,
             members: [findUser],
+            order: boardOrder,
         };
 
         const createBoardData: Boards = await this.boards.create({
@@ -87,6 +95,50 @@ class BoardService {
         if (!updateBoardById) throw new HttpException(404, "Boards not found");
 
         return updateBoardById;
+    }
+
+    public async updateBoardOrders(board: Boards): Promise<Boards[]> {
+        const findUser: User = await new userService().findUserById(
+            board.owner.id
+        );
+
+        if (!findUser) throw new HttpException(404, "User not found");
+
+        const boards: Boards[] = await this.boards.find({
+            owner: board.owner.id,
+        });
+        const findBoard: Boards = await this.boards.findById(board.id);
+
+        if (!findBoard) throw new HttpException(404, "Board not found");
+
+        // update the order of the boards
+        if (findBoard.order < board.order) {
+            const boardsToUpdateOrder = await this.boards.find({
+                owner: board.owner.id,
+                order: { $gt: findBoard.order, $lte: board.order },
+            });
+            boardsToUpdateOrder.forEach(async (b) => {
+                await this.boards.findByIdAndUpdate(b.id, {
+                    order: b.order - 1,
+                });
+            });
+        } else if (findBoard.order > board.order) {
+            const boardsToUpdateOrder = await this.boards.find({
+                order: { $gte: board.order, $lt: findBoard.order },
+            });
+            boardsToUpdateOrder.forEach(async (b) => {
+                await this.boards.findByIdAndUpdate(b.id, {
+                    order: b.order + 1,
+                });
+            });
+        }
+
+        // update the order of the board
+        await this.boards.findByIdAndUpdate(board.id, {
+            order: board.order,
+        });
+
+        return boards;
     }
 
     public async deleteBoard(boardId: string): Promise<Boards> {

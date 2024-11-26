@@ -32,11 +32,16 @@ class BoardsRoute implements Routes {
             this.boardsController.createBoard
         );
         this.router.put(
+            `${this.path}/update-order`,
+            authMiddleware,
+            this.boardsController.updateBoardOrders
+        );
+        this.router.put(
             `${this.path}/:id`,
             authMiddleware,
-            validationMiddleware(CreateBoardDto, "body", true),
             this.boardsController.updateBoard
         );
+
         this.router.delete(
             `${this.path}/:id`,
             authMiddleware,
