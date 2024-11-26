@@ -63,16 +63,8 @@ class TaskService {
             ...creationValues,
         });
 
-        // update the category with the new task
+        // Update the tasks list of the category with the new task
         category.tasks.push(createTaskData);
-        const categoryDto = {
-            ...category,
-            board: category.board.toString(),
-        };
-        await new this.categoryService().updateCategory(
-            category.id,
-            categoryDto
-        );
 
         return createTaskData;
     }
@@ -104,6 +96,8 @@ class TaskService {
 
     public async updateTaskOrder(task: Task): Promise<Task[]> {
         if (isEmpty(task)) throw new HttpException(400, "Task data is empty");
+
+        console.log("task: ", task);
 
         const taskInDB: Task = await this.tasks.findById(task.id);
 

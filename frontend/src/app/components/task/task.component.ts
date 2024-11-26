@@ -200,6 +200,7 @@ export class TaskComponent implements OnDestroy {
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
+        console.log('categories: ', this.categories);
         // this.getTasks();
 
         // Get all tasks for each category
