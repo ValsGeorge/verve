@@ -63,9 +63,6 @@ class TaskService {
             ...creationValues,
         });
 
-        // Update the tasks list of the category with the new task
-        category.tasks.push(createTaskData);
-
         return createTaskData;
     }
 

@@ -86,22 +86,12 @@ export class TaskComponent implements OnDestroy {
   getTasks() {
     this.taskService.getTasks().subscribe(
       (res: any) => {
-        res.forEach((task: Task) => {
-          const category = this.categories.find(
-            (category) => category.id === task.category
+        // Populate categories with tasks using the category field, and sort them by order
+        this.categories.forEach((category) => {
+          category.tasks = res.filter(
+            (task: Task) => task.category === category.id
           );
-
-          if (category) {
-            // Ensure category.task is initialized as an array
-            if (!category.tasks) {
-              category.tasks = [];
-            }
-            category.tasks.push(task);
-          }
-
-          this.categories.forEach((category) => {
-            category.tasks.sort((a, b) => a.order - b.order);
-          });
+          category.tasks.sort((a, b) => a.order - b.order);
         });
       },
       (err) => {
@@ -147,37 +137,6 @@ export class TaskComponent implements OnDestroy {
     this.closeContextMenu();
   }
 
-  fetchAllTasks(): void {}
-
-  populateCategoryTasks(tasks: any[]): void {
-    // Remove all tasks from each category
-    this.categories.forEach((category) => (category.tasks = []));
-    // Iterate through tasks and add them to their respective categories and order them by positionID
-    tasks.forEach((task) => {
-      const categoryIndex = this.categories.findIndex(
-        (category) => category.name === task.category
-      );
-
-      if (categoryIndex !== -1) {
-        this.categories[categoryIndex].tasks.push({
-          id: task.id,
-          title: task.title,
-          description: task.description,
-          createdAt: task.createdAt,
-          updatedAt: task.updatedAt,
-          dueDate: task.dueDate,
-          category: task.category,
-          order: task.positionID,
-          user: task.user_id,
-        });
-      }
-    });
-    // Sort tasks by their order
-    this.categories.forEach((category) => {
-      category.tasks.sort((a, b) => a.order - b.order);
-    });
-  }
-
   dropCategory(event: CdkDragDrop<Category[]>): void {
     if (event.previousContainer === event.container) {
       // If a category was reordered within the same list
@@ -200,13 +159,10 @@ export class TaskComponent implements OnDestroy {
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
-        console.log('categories: ', this.categories);
         // this.getTasks();
 
         // Get all tasks for each category
-        this.categories.forEach((category) => {
-          this.tasks.push(...category.tasks);
-        });
+        this.getTasks();
       },
       (err) => {
         console.error('err: ', err);

@@ -27,16 +27,6 @@ const categorySchema: Schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "Board",
     },
-    tasks: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: "Task",
-        },
-    ],
-    category: {
-        type: Schema.Types.ObjectId,
-        ref: "Category",
-    },
 });
 
 categorySchema.virtual("id").get(function (this: Document) {
@@ -55,12 +45,6 @@ categorySchema.virtual("boardDetails", {
     localField: "board",
     foreignField: "_id",
     justOne: true,
-});
-
-categorySchema.virtual("tasksDetails", {
-    ref: "Task",
-    localField: "tasks",
-    foreignField: "_id",
 });
 
 // Ensure virtual fields are serialised.

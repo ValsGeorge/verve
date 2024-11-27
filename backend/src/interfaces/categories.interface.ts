@@ -7,7 +7,6 @@ export interface Categories {
     name: string;
     user: User;
     board: Boards;
-    tasks: Task[];
     order: number;
     createdAt: Date;
     updatedAt: Date;
