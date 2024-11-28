@@ -25,7 +25,7 @@
                 </div>
             </ng-container>
             <div class="flex items-center justify-center w-full">
-                <div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary"
+                <div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 border rounded-lg w-80 bg-opacity-20 board-card backdrop-filter backdrop-blur-lg bg-secondary border-neutral"
                     (mousemove)="handleMouseMove($event, boardName)" (mouseenter)="handleMouseEnter(boardName)"
                     (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
                     *ngIf="boardName">
@@ -35,7 +35,9 @@
                         class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
                     </div>
 
-                    <input [(ngModel)]="boardName" class="w-full bg-transparent" placeholder="Name your board" />
+                    <input [(ngModel)]="boardName"
+                        class="w-full bg-transparent border-none placeholder:text-gray-500 focus:outline-none focus:border-transparent focus:ring-0"
+                        placeholder="Name your board" />
                 </div>
             </div>
             <!-- <button (click)="toggleTheme()" class="p-2 rounded-lg bg-secondary hover:bg-secondary-light">
