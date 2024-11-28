@@ -26,14 +26,16 @@
                         </form>
                     </ng-container>
                 </div>
-                <div class="min-h-[30px] rounded-lg block">
-                    <div cdkDropList [cdkDropListData]="category.tasks" class="example-list text-text"
-                        (cdkDropListDropped)="drop($event)">
+                <div class="block rounded-lg">
+                    <div cdkDropList [cdkDropListData]="category.tasks"
+                        class="min-h-[60px] text-text py-1 transition-all duration-500"
+                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto rounded-lg cursor-move bg-opacity-30 backdrop-filter bg-accent align-items-start text-text"
+                        <div class="flex flex-col justify-between w-11/12 h-auto p-2 mt-2 mb-2 ml-auto mr-auto border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral"
                             [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
-                            *ngFor="let task of category.tasks; let i = index" cdkDrag
-                            (contextmenu)="openContextMenu($event, task)" (mousedown)="closeContextMenu()">
+                            *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
+                            (cdkDragEnded)="dragTask(false)" (contextmenu)="openContextMenu($event, task)"
+                            (mousedown)="closeContextMenu()">
                             <div class="text-text">
                                 {{ task.title }}
                             </div>

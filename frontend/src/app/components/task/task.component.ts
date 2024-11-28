@@ -33,6 +33,8 @@ export class TaskComponent implements OnDestroy {
 
   boardId: string = '';
 
+  taskDragged: boolean = false;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -259,5 +261,15 @@ export class TaskComponent implements OnDestroy {
   ngOnDestroy() {
     // Clear board name on component destruction
     this.boardNameService.updateBoardName('');
+  }
+
+  dragTask(value: boolean) {
+    if (value) {
+      this.taskDragged = true;
+      // Remove the flash effect after 1 second
+      setTimeout(() => {
+        this.taskDragged = false;
+      }, 500); // 1 second
+    }
   }
 }
