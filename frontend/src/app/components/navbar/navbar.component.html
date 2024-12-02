@@ -10,25 +10,20 @@
         <!-- Navigation links for larger screens (medium and above) -->
         <div class="flex-row justify-start hidden w-full md:flex">
             <ng-container *ngFor="let link of navLinks">
-                <div *ngIf="link.show"
-                    class="relative flex flex-col justify-around p-1 mx-2 -mt-1 rounded-lg cursor-pointer bg-secondary board-card"
+                <div *ngIf="link.show" [routerLink]="link.routerLink"
+                    class="relative flex flex-col justify-around p-1 mx-2 -mt-1 transition-colors duration-300 rounded-lg cursor-pointer board-card hover:bg-accent"
                     (mousemove)="handleMouseMove($event, link.label)" tabindex="0">
-                    <!-- Shine effect element -->
-                    <div *ngIf="focusedLink === link.label"
-                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 50%, transparent 80%)'}"
-                        class="absolute inset-0 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
-                    </div>
-
                     <!-- Conditional action or router link -->
-                    <div *ngIf="!link.action" [routerLink]="link.routerLink">{{ link.label }}</div>
+                    <div *ngIf="!link.action">{{ link.label }}</div>
                 </div>
             </ng-container>
             <div class="flex items-center justify-center w-full">
                 <div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 border rounded-lg w-80 board-card bg-secondary border-neutral"
-                    (mousemove)="handleMouseMove($event, boardName)" tabindex="0" *ngIf="boardName">
-                    <!-- Shine effect element, only applied to the hovered board -->
+                    (mousemove)="handleMouseMove($event, boardName)" (mouseenter)="handleMouseEnter(boardName)"
+                    (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
+                    *ngIf="boardName">
                     <div *ngIf="focusedLink === boardName"
-                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 50%, transparent 80%)'}"
+                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 80%)'}"
                         class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
                     </div>
 
@@ -37,15 +32,6 @@
                         placeholder="Name your board" />
                 </div>
             </div>
-            <!-- <button (click)="toggleTheme()" class="p-2 rounded-lg bg-secondary hover:bg-secondary-light">
-                Toggle Theme
-            </button>
-
-            <div class="ml-4">
-                <label for="accentColorPicker" class="mr-2">Accent Color:</label>
-                <input type="color" id="accentColorPicker" [(ngModel)]="accentColor"
-                    (change)="changeAccentColorFromEvent($event)" />
-            </div> -->
             <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer"
                 (mousemove)="handleMouseMove($event, 'Profile')" tabindex="0">
             </app-user-info>
