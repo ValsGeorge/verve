@@ -1,7 +1,5 @@
 <!-- dialog.component.html -->
-<div *ngIf="visible"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 bg-primary backdrop-filter backdrop-blur"
-    [ngClass]="{
+<div *ngIf="visible" class="fixed inset-0 z-50 flex items-center justify-center cursor-auto" [ngClass]="{
         'justify-start items-start': position === 'top-left', 
         'justify-center items-center': position === 'center', 
         'justify-end items-end': position === 'bottom-right',
@@ -12,8 +10,8 @@
      }" (click)="close()">
 
     <!-- Dialog Box -->
-    <div #dialog class="relative p-6 transition-all rounded-lg shadow-lg" [ngStyle]="style"
-        (click)="$event.stopPropagation()">
+    <div #dialog class="relative p-6 transition-all border-2 rounded-lg shadow-lg border-accent bg-primary"
+        [ngStyle]="style" (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">

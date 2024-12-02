@@ -30,6 +30,7 @@ export class DialogComponent {
   @Input() closable: boolean = true; // Enable close button
   @Input() resizable: boolean = false; // Enable resizing
   @Input() style: any = {}; // Custom style
+  @Input() closeOnClickOutside: boolean = true; // Close dialog on click outside
 
   @Output() onClose = new EventEmitter<void>(); // Event emitted when dialog closes
 

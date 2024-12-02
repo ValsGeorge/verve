@@ -3,7 +3,7 @@
         <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="h-full p-2 m-1 bg-opacity-50 border rounded-lg shadow w-72 backdrop-filter bg-secondary text-text border-neutral"
+            <div class="h-full p-2 m-1 border rounded-lg shadow w-72 bg-primary text-text border-neutral"
                 [ngClass]="{ 'backdrop-blur-sm': !(taskBeingEdited || showTaskPopUp) }"
                 *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
@@ -11,7 +11,7 @@
                     <ng-container *ngIf="!category.isEditing">
                         <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                         <button
-                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-accent-red "
+                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-red-500 "
                             (click)="deleteCategory(category)">
                             <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
@@ -74,7 +74,7 @@
                 <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
                     (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
-            <div class="inline-block h-full p-2 m-1 bg-opacity-50 rounded-lg shadow bg-primary backdrop-filter text-text w-72 shadow-accent"
+            <div class="inline-block h-full p-2 m-1 rounded-lg shadow bg-primary text-text w-72 shadow-accent"
                 [ngClass]="{ 'backdrop-blur-sm': !taskBeingEdited }">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"

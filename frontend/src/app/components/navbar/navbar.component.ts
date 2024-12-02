@@ -159,21 +159,4 @@ export class NavbarComponent {
       };
     }
   }
-
-  handleFocus(): void {
-    this.opacity = 1;
-  }
-
-  handleBlur(): void {
-    this.opacity = 0;
-  }
-
-  handleMouseEnter(focusedLink: string): void {
-    this.focusedLink = focusedLink;
-    this.opacity = 1;
-  }
-
-  handleMouseLeave(): void {
-    this.opacity = 0;
-  }
 }
