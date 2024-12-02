@@ -1,5 +1,6 @@
 <div class="flex cursor-auto card justify-content-center" appClickStopPropagation>
-    <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
+    <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false" [showHeader]="false"
+        [closeOnEscape]="true" (onHide)="closeDialog()"
         [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary', 'backdrop-filter': 'blur(0.5rem)'}"
         [resizable]="false" [baseZIndex]="9999">
         <ng-template pTemplate="headless">
@@ -8,7 +9,7 @@
 
                 <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
                     <span
-                        class="bg-accent hover:bg-accent-red transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
                         <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                     </span>
                 </div>
@@ -34,10 +35,10 @@
                         </div>
                         <div class="flex justify-end">
                             <button
-                                class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green"
+                                class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
                                 (click)="saveTask()">Save</button>
                             <button
-                                class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-red"
+                                class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
                                 (click)="closeDialog()">Close</button>
                         </div>
                     </div>

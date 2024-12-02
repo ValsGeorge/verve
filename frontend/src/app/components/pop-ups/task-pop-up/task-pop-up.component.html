@@ -1,37 +1,40 @@
-<div class="card flex justify-content-center">
+<div class="flex card justify-content-center">
     <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
+        [closeOnEscape]="true" (onHide)="closeDialog()"
         [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
         [resizable]="false" [baseZIndex]="9999">
         <ng-template pTemplate="headless">
-            <div class="flex justify-center items-center h-full w-full rounded-lg text-text">
+            <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
 
-                <div class="absolute top-0 right-0 mt-2 mr-2 cursor-pointer text-3xl" (click)="closeDialog()">
+                <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
                     <span
-                        class="bg-red-500 w-[30px] h-[30px] flex justify-center items-center rounded-md">&times;</span>
+                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                        <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                    </span>
                 </div>
 
-                <div class="max-w-md p-8 relative w-full">
-                    <h1 class="text-3xl font-bold mb-4">Task</h1>
+                <div class="relative w-full max-w-md p-8">
+                    <h1 class="mb-4 text-3xl font-bold">Task</h1>
                     <div class="space-y-4">
                         <div>
                             <label for="name" class="block py-2">Name:</label>
                             <input type="text" id="name" name="name" [(ngModel)]="task.title"
-                                class="w-full h-8 py-2 rounded-md shadow-sm bg-primary">
+                                class="w-full h-8 py-2 rounded-md shadow-sm bg-secondary">
                         </div>
                         <div class="">
                             <label for="description">Description</label>
                             <textarea id="description" name="description" [(ngModel)]="task.description"
-                                class="w-full py-2 rounded-md shadow-sm bg-primary resize-none">
+                                class="w-full py-2 rounded-md shadow-sm resize-none bg-secondary">
                             </textarea>
                         </div>
                         <div>
                             <label for="date" class="block py-2">Date:</label>
                             <input type="date" id="date" name="date" [(ngModel)]="task.dueDate"
-                                class="w-full h-8 py-2 rounded-md shadow-sm bg-primary">
+                                class="w-full h-8 py-2 rounded-md shadow-sm bg-secondary">
                         </div>
                         <div class="flex justify-end">
-                            <button class="bg-accent text-text py-2 px-4 rounded-md" (click)="saveTask()">Save</button>
-                            <button class="bg-primary text-text py-2 px-4 rounded-md ml-2"
+                            <button class="px-4 py-2 rounded-md bg-accent text-text" (click)="saveTask()">Save</button>
+                            <button class="px-4 py-2 ml-2 rounded-md bg-secondary text-text"
                                 (click)="closeDialog()">Close</button>
                         </div>
                     </div>

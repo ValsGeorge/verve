@@ -17,7 +17,7 @@
                     <!-- Shine effect element -->
                     <div *ngIf="focusedLink === link.label"
                         [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 50%, transparent 80%)'}"
-                        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
+                        class="absolute inset-0 w-full h-full transition-opacity duration-500 border-b-2 pointer-events-none border-color-accent">
                     </div>
 
                     <!-- Conditional action or router link -->
