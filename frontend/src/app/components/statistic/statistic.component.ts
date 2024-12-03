@@ -97,12 +97,12 @@ export class StatisticComponent {
         this.sessionService
           .saveSession({
             id: '',
-            session_type: sessionType,
-            session_start: sessionStart,
-            session_end: sessionEnd,
-            session_hours: Math.floor(sessionMinutes / 60),
-            session_minutes: sessionMinutes % 60,
-            session_seconds: 0,
+            sessionType: sessionType,
+            sessionStart: sessionStart,
+            sessionEnd: sessionEnd,
+            sessionHours: Math.floor(sessionMinutes / 60),
+            sessionMinutes: sessionMinutes % 60,
+            sessionSeconds: 0,
           })
           .subscribe(); // Use subscribe to trigger the HTTP call
 

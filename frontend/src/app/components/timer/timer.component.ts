@@ -57,12 +57,12 @@ export class TimerComponent implements OnInit {
 
   sessionData: Session = {
     id: '',
-    session_type: '',
-    session_start: new Date(),
-    session_end: new Date(),
-    session_hours: 0,
-    session_minutes: 0,
-    session_seconds: 0,
+    sessionType: '',
+    sessionStart: new Date(),
+    sessionEnd: new Date(),
+    sessionHours: 0,
+    sessionMinutes: 0,
+    sessionSeconds: 0,
   };
 
   room: Room = {
@@ -217,17 +217,17 @@ export class TimerComponent implements OnInit {
       });
       this.sessionData = {
         id: '',
-        session_type: '',
-        session_start: new Date(),
-        session_end: new Date(),
-        session_hours: 0,
-        session_minutes: 0,
-        session_seconds: 0,
+        sessionType: '',
+        sessionStart: new Date(),
+        sessionEnd: new Date(),
+        sessionHours: 0,
+        sessionMinutes: 0,
+        sessionSeconds: 0,
       };
 
-      this.sessionData.session_type = this.isWorkInterval ? 'Work' : 'Break';
+      this.sessionData.sessionType = this.isWorkInterval ? 'Work' : 'Break';
 
-      this.sessionData.session_start = new Date();
+      this.sessionData.sessionStart = new Date();
 
       this.timerInterval = setInterval(() => {
         this.updateTimer();
@@ -242,7 +242,7 @@ export class TimerComponent implements OnInit {
       } else {
         this.isRoomTimerRunning = false;
       }
-      this.sessionData.session_end = new Date();
+      this.sessionData.sessionEnd = new Date();
       this.socketService.socket?.emit('pauseTimer', {
         hours: this.hours,
         minutes: this.minutes,
@@ -258,16 +258,16 @@ export class TimerComponent implements OnInit {
       minutes: this.minutes,
       seconds: this.seconds,
     });
-    this.sessionData.session_end = new Date();
+    this.sessionData.sessionEnd = new Date();
     this.saveSession(this.sessionData);
     this.sessionData = {
       id: '',
-      session_type: '',
-      session_start: new Date(),
-      session_end: new Date(),
-      session_hours: 0,
-      session_minutes: 0,
-      session_seconds: 0,
+      sessionType: '',
+      sessionStart: new Date(),
+      sessionEnd: new Date(),
+      sessionHours: 0,
+      sessionMinutes: 0,
+      sessionSeconds: 0,
     };
     clearInterval(this.timerInterval);
     if (this.isIndividualTimer) {
@@ -320,17 +320,17 @@ export class TimerComponent implements OnInit {
         this.seconds--;
       }
       if (
-        this.sessionData.session_minutes === 59 &&
-        this.sessionData.session_seconds === 59
+        this.sessionData.sessionMinutes === 59 &&
+        this.sessionData.sessionSeconds === 59
       ) {
-        this.sessionData.session_hours++;
-        this.sessionData.session_minutes = 0;
-        this.sessionData.session_seconds = 0;
-      } else if (this.sessionData.session_seconds === 59) {
-        this.sessionData.session_minutes++;
-        this.sessionData.session_seconds = 0;
+        this.sessionData.sessionHours++;
+        this.sessionData.sessionMinutes = 0;
+        this.sessionData.sessionSeconds = 0;
+      } else if (this.sessionData.sessionSeconds === 59) {
+        this.sessionData.sessionMinutes++;
+        this.sessionData.sessionSeconds = 0;
       } else {
-        this.sessionData.session_seconds++;
+        this.sessionData.sessionSeconds++;
       }
     }
     // this.titleService.setTitle(

@@ -7,27 +7,27 @@ const sessionSchema: Schema = new Schema({
         ref: "User",
         required: true,
     },
-    session_type: {
+    sessionType: {
         type: String,
         required: true,
     },
-    session_start: {
+    sessionStart: {
         type: Date,
         required: true,
     },
-    session_end: {
+    sessionEnd: {
         type: Date,
         required: true,
     },
-    session_hours: {
+    sessionHours: {
         type: Number,
         required: true,
     },
-    session_minutes: {
+    sessionMinutes: {
         type: Number,
         required: true,
     },
-    session_seconds: {
+    sessionSeconds: {
         type: Number,
         required: true,
     },

@@ -159,7 +159,7 @@ export class GraphComponent implements OnInit {
       {};
 
     this.sessions.forEach((session) => {
-      const date = new Date(session.session_start).toLocaleDateString('en-US', {
+      const date = new Date(session.sessionStart).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -167,10 +167,10 @@ export class GraphComponent implements OnInit {
       if (!sessionsByDate[date]) {
         sessionsByDate[date] = { work: 0, break: 0 };
       }
-      if (session.session_type.toLowerCase() === 'work') {
-        sessionsByDate[date].work += session.session_minutes;
-      } else if (session.session_type.toLowerCase() === 'break') {
-        sessionsByDate[date].break += session.session_minutes;
+      if (session.sessionType.toLowerCase() === 'work') {
+        sessionsByDate[date].work += session.sessionMinutes;
+      } else if (session.sessionType.toLowerCase() === 'break') {
+        sessionsByDate[date].break += session.sessionMinutes;
       }
     });
 
@@ -232,8 +232,8 @@ export class GraphComponent implements OnInit {
       {};
 
     this.sessions.forEach((session) => {
-      const sessionStart = new Date(session.session_start);
-      const sessionEnd = new Date(session.session_end);
+      const sessionStart = new Date(session.sessionStart);
+      const sessionEnd = new Date(session.sessionEnd);
       if (
         sessionStart >= this.currentDayStart &&
         sessionEnd < this.currentDayEnd
@@ -242,10 +242,10 @@ export class GraphComponent implements OnInit {
         if (!sessionsByHour[hour]) {
           sessionsByHour[hour] = { work: 0, break: 0 };
         }
-        if (session.session_type.toLowerCase() === 'work') {
-          sessionsByHour[hour].work += session.session_minutes;
-        } else if (session.session_type.toLowerCase() === 'break') {
-          sessionsByHour[hour].break += session.session_minutes;
+        if (session.sessionType.toLowerCase() === 'work') {
+          sessionsByHour[hour].work += session.sessionMinutes;
+        } else if (session.sessionType.toLowerCase() === 'break') {
+          sessionsByHour[hour].break += session.sessionMinutes;
         }
       }
     });

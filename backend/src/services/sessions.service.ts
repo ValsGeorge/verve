@@ -43,12 +43,12 @@ class SessionService {
             throw new HttpException(400, "Session data is empty");
 
         const creationValues = {
-            session_start: new Date(sessionData.sessionStart),
-            session_end: new Date(sessionData.sessionEnd),
-            session_type: sessionData.sessionType,
-            session_hours: sessionData.sessionHours,
-            session_minutes: sessionData.sessionMinutes,
-            session_seconds: sessionData.sessionSeconds,
+            sessionStart: new Date(sessionData.sessionStart),
+            sessionEnd: new Date(sessionData.sessionEnd),
+            sessionType: sessionData.sessionType,
+            sessionHours: sessionData.sessionHours,
+            sessionMinutes: sessionData.sessionMinutes,
+            sessionSeconds: sessionData.sessionSeconds,
         };
 
         const createSessionData: Session = await this.sessions.create({

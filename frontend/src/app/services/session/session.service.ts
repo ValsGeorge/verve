@@ -13,24 +13,24 @@ export class SessionService {
 
   sessionData: Session = {
     id: '',
-    session_type: '',
-    session_start: new Date(),
-    session_end: new Date(),
-    session_hours: 0,
-    session_minutes: 0,
-    session_seconds: 0,
+    sessionType: '',
+    sessionStart: new Date(),
+    sessionEnd: new Date(),
+    sessionHours: 0,
+    sessionMinutes: 0,
+    sessionSeconds: 0,
   };
 
   saveSession(data: Session) {
     const url = `${this.baseUrl}/`;
 
     const body = {
-      session_type: data.session_type,
-      session_start: data.session_start.toISOString(),
-      session_end: data.session_end.toISOString(),
-      session_hours: data.session_hours,
-      session_minutes: data.session_minutes,
-      session_seconds: data.session_seconds,
+      sessionType: data.sessionType,
+      sessionStart: data.sessionStart.toISOString(),
+      sessionEnd: data.sessionEnd.toISOString(),
+      sessionHours: data.sessionHours,
+      sessionMinutes: data.sessionMinutes,
+      sessionSeconds: data.sessionSeconds,
     };
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
