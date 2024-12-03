@@ -7,7 +7,9 @@
 
                 <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
                     <span
-                        class="bg-red-500 w-[30px] h-[30px] flex justify-center items-center rounded-md">&times;</span>
+                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                        <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                    </span>
                 </div>
 
                 <div class="relative w-full max-w-md p-8">
