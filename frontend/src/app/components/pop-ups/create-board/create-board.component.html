@@ -1,8 +1,8 @@
 <div class="flex card justify-content-center">
     <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
-        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
-        [resizable]="false" [baseZIndex]="9999">
-        <ng-template pTemplate="headless">
+        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent'}" [resizable]="false"
+        [baseZIndex]="9999">
+        <ng-template #headless>
             <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
 
                 <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
@@ -18,19 +18,19 @@
                         <div>
                             <label for="name" class="block py-2">Name:</label>
                             <input type="text" id="name" name="name" [(ngModel)]="board.name"
-                                class="w-full h-8 py-2 rounded-md shadow-sm bg-primary">
+                                class="w-full h-8 py-2 rounded-md shadow-sm bg-secondary">
                         </div>
                         <div class="">
                             <label for="description">Description</label>
                             <textarea id="description" name="description" [(ngModel)]="board.description"
-                                class="w-full py-2 rounded-md shadow-sm resize-none bg-primary">
+                                class="w-full py-2 rounded-md shadow-sm resize-none bg-secondary">
                             </textarea>
                         </div>
 
                         <div class="flex justify-end">
                             <button class="px-4 py-2 rounded-md bg-accent text-text"
                                 (click)="createBoard()">Create</button>
-                            <button class="px-4 py-2 ml-2 rounded-md bg-primary text-text"
+                            <button class="px-4 py-2 ml-2 rounded-md bg-secondary text-text"
                                 (click)="closeDialog()">Close</button>
                         </div>
                     </div>
