@@ -2,7 +2,7 @@
     <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
         [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent'}" [resizable]="false"
         [baseZIndex]="9999">
-        <ng-template #headless>
+        <ng-template pTemplate="headless">
             <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
 
                 <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
