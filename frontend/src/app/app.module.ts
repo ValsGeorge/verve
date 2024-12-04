@@ -44,6 +44,7 @@ import { ThemeComponent } from './components/pop-ups/theme/theme.component';
 import { DialogComponent } from './components/pop-ups/dialog/dialog.component';
 import { TextAccentDirective } from './directives/textAccent/text-accent.directive';
 import { StatisticComponent } from './components/statistic/statistic.component';
+import { CarouselModule } from 'primeng/carousel';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -94,6 +95,7 @@ export function initializeAuthFactory(
     DialogModule,
     ButtonModule,
     ChartModule,
+    CarouselModule,
   ],
   providers: [
     DatePipe,

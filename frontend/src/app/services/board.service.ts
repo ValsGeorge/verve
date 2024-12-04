@@ -33,4 +33,10 @@ export class BoardService {
 
     return this.http.put(url, board, { withCredentials: true });
   }
+
+  deleteBoard(id: string) {
+    const url = `${this.url}/${id}`;
+
+    return this.http.delete(url, { withCredentials: true });
+  }
 }

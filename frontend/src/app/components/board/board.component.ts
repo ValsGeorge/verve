@@ -50,6 +50,7 @@ export class BoardComponent {
 
   showBoardOptions: string | null = null;
   showCreateBoard: boolean = false;
+  isDragging: boolean = false;
 
   getBoards() {
     this.boardService.getBoards().subscribe((response: any) => {
@@ -85,6 +86,10 @@ export class BoardComponent {
 
   deleteBoard(board: any) {
     console.log('Delete board:', board);
+    this.boardService.deleteBoard(board.id).subscribe((response) => {
+      console.log('Response:', response);
+      this.getBoards();
+    });
   }
 
   showOptions(board: any) {
@@ -101,6 +106,14 @@ export class BoardComponent {
     // update the backend with the new order of boards
 
     this.updateBoardOrders(this.boards[event.currentIndex]);
+  }
+
+  dragStarted() {
+    this.isDragging = true;
+  }
+
+  dragEnded() {
+    this.isDragging = false;
   }
 
   updateBoardOrders(board: Board) {

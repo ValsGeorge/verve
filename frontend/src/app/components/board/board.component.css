@@ -33,3 +33,20 @@
 .example-list.cdk-drop-list-dragging .example-box:not(.cdk-drag-placeholder) {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
+
+.test {
+  overflow-x: auto; /* or overflow-x: scroll; */
+}
+.test::-webkit-scrollbar {
+  height: 12px;
+  background-color: transparent;
+}
+
+.test::-webkit-scrollbar-thumb {
+  background-color: theme("colors.neutral");
+  border-radius: 10px;
+}
+
+.test::-webkit-scrollbar-thumb:hover {
+  background-color: theme("colors.text-faded");
+}
