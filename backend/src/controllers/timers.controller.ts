@@ -68,7 +68,7 @@ class TimersController {
             const timerData: Timer = req.body;
             const updateTimerData: Timer = await this.timerService.updateTimer(
                 timerId,
-                timerData
+                { ...timerData, board: timerData.board.id }
             );
             res.status(200).json(updateTimerData);
         } catch (error) {
