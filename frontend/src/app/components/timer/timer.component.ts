@@ -10,6 +10,7 @@ import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-timer',
@@ -108,7 +109,8 @@ export class TimerComponent implements OnInit {
     private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
-    private authService: AuthService
+    private authService: AuthService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -184,9 +186,10 @@ export class TimerComponent implements OnInit {
     this.minutes = timer.workMinutes;
     this.seconds = timer.workSeconds;
   }
-
   getTimer() {
-    this.timerService.getTimer().subscribe((data) => {
+    const boardId = this.route.snapshot.params['boardId'];
+    this.timerService.getTimer(boardId).subscribe((data) => {
+      console.log('timer', data);
       this.individualTimer = data;
       if (this.isIndividualTimer) {
         this.assignTimerValues(this.individualTimer);

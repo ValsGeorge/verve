@@ -48,6 +48,13 @@ boardSchema.virtual("membersDetails", {
     foreignField: "_id",
 });
 
+boardSchema.virtual("timer", {
+    ref: "Timer",
+    localField: "_id",
+    foreignField: "board",
+    justOne: true,
+});
+
 // Ensure virtual fields are serialised.
 boardSchema.set("toJSON", {
     virtuals: true,

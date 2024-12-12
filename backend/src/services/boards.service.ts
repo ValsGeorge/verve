@@ -6,11 +6,14 @@ import { isEmpty } from "@/utils/util";
 import { Types } from "mongoose";
 import { User } from "@/interfaces/users.interface";
 import userService from "@/services/users.service";
+import timerService from "@/services/timers.service";
 
 class BoardService {
     public boards = boardModel;
 
     public userService = userService;
+
+    public timerService = timerService;
 
     public async findAllBoard(): Promise<Boards[]> {
         const boards: Boards[] = await this.boards.find();
@@ -76,6 +79,21 @@ class BoardService {
         const createBoardData: Boards = await this.boards.create({
             ...boardWithOwnerId,
         });
+
+        // Create default timer for the board
+        await new timerService().createTimer(
+            {
+                workHours: 0,
+                workMinutes: 25,
+                workSeconds: 0,
+                breakHours: 0,
+                breakMinutes: 5,
+                breakSeconds: 0,
+                autoRestart: true,
+                board: createBoardData.id,
+            },
+            findUser.id
+        );
 
         return createBoardData;
     }

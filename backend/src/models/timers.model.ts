@@ -34,6 +34,11 @@ const timerSchema: Schema = new Schema({
         type: Boolean,
         required: true,
     },
+    board: {
+        type: Schema.Types.ObjectId,
+        ref: "Board",
+        required: true,
+    },
 });
 
 timerSchema.virtual("id").get(function (this: Document) {

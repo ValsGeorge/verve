@@ -19,8 +19,8 @@ export class TimerService {
   individualTimerUpdatedSubject = new Subject<boolean>();
   individualTimerUpdated$ = this.individualTimerUpdatedSubject.asObservable();
 
-  getTimer() {
-    const url = `${this.baseUrl}/`;
+  getTimer(boardId: string) {
+    const url = `${this.baseUrl}/${boardId}`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {

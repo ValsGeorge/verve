@@ -1,4 +1,5 @@
 import { User } from "./users.interface";
+import { Boards } from "./boards.interface";
 
 export interface Timer {
     id: string;
@@ -9,5 +10,6 @@ export interface Timer {
     breakMinutes: number;
     breakSeconds: number;
     user: User;
+    board: Boards;
     autoRestart: boolean;
 }

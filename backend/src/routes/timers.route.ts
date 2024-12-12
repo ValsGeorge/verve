@@ -15,11 +15,6 @@ class TimersRoute implements Routes {
     }
 
     private initializeRoutes() {
-        this.router.get(
-            `${this.path}`,
-            authMiddleware,
-            this.timersController.getTimer
-        );
         this.router.post(
             `${this.path}`,
             authMiddleware,
@@ -27,9 +22,9 @@ class TimersRoute implements Routes {
             this.timersController.createTimer
         );
         this.router.get(
-            `${this.path}/:id`,
+            `${this.path}/:boardId`,
             authMiddleware,
-            this.timersController.getTimerById
+            this.timersController.getTimer
         );
         this.router.put(
             `${this.path}/:id`,

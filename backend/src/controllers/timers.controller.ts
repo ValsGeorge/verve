@@ -13,9 +13,13 @@ class TimersController {
         next: NextFunction
     ) => {
         try {
-            const findTimerData: Timer = await this.timerService.findAllTimer(
-                req.user.id
-            );
+            const boardId = req.params.boardId;
+            const userId = req.user.id;
+            const findTimerData: Timer =
+                await this.timerService.findTimerByUserIdAndBoardId(
+                    userId,
+                    boardId
+                );
             res.status(200).json(findTimerData);
         } catch (error) {
             next(error);

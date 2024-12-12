@@ -31,10 +31,19 @@ class TimerService {
         return findTimer;
     }
 
-    public async findTimerByUserId(userId: string): Promise<Timer> {
+    public async findTimerByUserIdAndBoardId(
+        userId: string,
+        boardId: string
+    ): Promise<Timer> {
         if (isEmpty(userId)) throw new HttpException(400, "UserId is empty");
 
-        const findTimer: Timer = await this.timers.findOne({ user: userId });
+        if (isEmpty(boardId)) throw new HttpException(400, "BoardId is empty");
+
+        const findTimer: Timer = await this.timers.findOne({
+            user: userId,
+            board: boardId,
+        });
+
         if (!findTimer) throw new HttpException(409, "Timer not found");
 
         return findTimer;

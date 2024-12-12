@@ -21,6 +21,9 @@ export class CreateTimerDto {
 
     @IsBoolean()
     public autoRestart: boolean;
+
+    @IsString()
+    public board: string;
 }
 
 export class UpdateTimerDto {
