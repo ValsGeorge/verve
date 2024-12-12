@@ -53,4 +53,7 @@ export class UpdateTimerDto {
 
     @IsBoolean()
     public autoRestart: boolean;
+
+    @IsString()
+    public board: string;
 }
