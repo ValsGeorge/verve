@@ -37,6 +37,8 @@ export class EditTaskDialogComponent {
 
   @Output() modalClosed = new EventEmitter<void>();
 
+  public hasChanges: boolean = false;
+
   showDialog() {
     this.visible = true;
   }
@@ -44,5 +46,11 @@ export class EditTaskDialogComponent {
   closeDialog() {
     this.visible = false;
     this.modalClosed.emit();
+  }
+
+  public autoResize(event: any): void {
+    const textarea = event.target;
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
   }
 }

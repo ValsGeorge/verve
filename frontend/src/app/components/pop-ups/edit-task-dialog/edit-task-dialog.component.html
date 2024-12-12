@@ -4,29 +4,37 @@
         [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary', 'backdrop-filter': 'blur(0.5rem)'}"
         [resizable]="false" [baseZIndex]="9999">
         <ng-template pTemplate="headless">
-            <!-- make a simple square modal that have these fields: name, date -->
-            <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
+            <div class="flex flex-col w-full h-full rounded-lg text-text">
+                <!-- Header Section -->
+                <div class="flex items-center justify-between p-4">
+                    <div class="text-xl font-semibold">
+                        <input type="text" [(ngModel)]="task.title"
+                            class="p-2 transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent">
+                    </div>
+                    <div class="cursor-pointer" (click)="closeDialog()">
 
-                <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
-                    <span
-                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
-                        <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-                    </span>
+                        <span
+                            class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                        </span>
+                    </div>
                 </div>
 
-                <div class="relative w-full max-w-md p-8">
-                    <h1 class="mb-4 text-3xl font-bold">Task</h1>
+                <!-- Content Section -->
+                <div class="relative w-full p-8 mx-auto">
                     <div class="space-y-4">
-                        <div>
-                            <label for="name" class="block py-2">Name:</label>
-                            <input type="text" id="name" name="name" [(ngModel)]="task.title"
-                                class="w-full h-8 p-2 transition-all duration-100 rounded-md shadow-sm bg-secondary hover:bg-accent focus:bg-accent">
-                        </div>
                         <div class="">
                             <label for="description">Description</label>
-                            <textarea id="description" name="description" [(ngModel)]="task.description"
-                                class="w-full p-2 transition-all duration-100 rounded-md shadow-sm resize-none bg-secondary hover:bg-accent focus:bg-accent">
-                            </textarea>
+                            <textarea id="description" name="description" [(ngModel)]="task.description" rows="5"
+                                class="w-full p-2 overflow-hidden transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-accent focus:bg-accent"
+                                (input)="autoResize($event); hasChanges=true">
+                                </textarea>
+                            <div *ngIf="hasChanges" class="flex mt-2 space-x-2">
+                                <button (click)="saveTask()"
+                                    class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Save</button>
+                                <button (click)="closeDialog()"
+                                    class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Cancel</button>
+                            </div>
                         </div>
                         <div>
                             <label for="date" class="block py-2">Date:</label>
