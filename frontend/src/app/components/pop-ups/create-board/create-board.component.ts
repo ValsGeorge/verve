@@ -31,6 +31,7 @@ export class CreateBoardComponent {
     this.boardService.createBoard(this.board).subscribe({
       next: (res) => {
         console.log('res: ', res);
+        this.modalClosed.emit();
       },
       error: (err) => {
         console.log('err: ', err);
