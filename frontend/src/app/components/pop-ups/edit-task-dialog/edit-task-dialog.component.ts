@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnChanges, SimpleChanges } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import { EventEmitter, Input, Output } from '@angular/core';
@@ -9,10 +9,10 @@ import { TaskService } from 'src/app/services/task/task.service';
   templateUrl: './edit-task-dialog.component.html',
   styleUrls: ['./edit-task-dialog.component.css'],
 })
-export class EditTaskDialogComponent {
+export class EditTaskDialogComponent implements OnChanges {
   constructor(private taskService: TaskService) {}
   saveTask() {
-    this.taskService.updateTask(this.task).subscribe({
+    this.taskService.updateTask(this.editableTask).subscribe({
       next: (res) => {
         this.closeDialog();
       },
@@ -35,16 +35,26 @@ export class EditTaskDialogComponent {
     category: '',
   };
 
+  editableTask: Task = { ...this.task };
+
   @Output() modalClosed = new EventEmitter<void>();
 
   public hasChanges: boolean = false;
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['task'] && this.task) {
+      this.editableTask = { ...this.task };
+    }
+  }
 
   showDialog() {
     this.visible = true;
   }
 
   closeDialog() {
+    this.editableTask = { ...this.task };
     this.visible = false;
+    this.hasChanges = false;
     this.modalClosed.emit();
   }
 
