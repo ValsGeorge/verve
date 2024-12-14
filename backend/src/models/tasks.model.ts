@@ -34,6 +34,10 @@ const taskSchema: Schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+    completed: {
+        type: Boolean,
+        required: false,
+    },
 });
 
 taskSchema.virtual("id").get(function (this: Document) {

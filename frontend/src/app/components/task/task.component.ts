@@ -272,4 +272,20 @@ export class TaskComponent implements OnDestroy {
       }, 500); // 1 second
     }
   }
+
+  toggleTaskCompletion(task: Task, event: Event) {
+    event.stopPropagation(); // Prevent opening the edit dialog
+    task.completed = !task.completed;
+
+    this.taskService.updateTaskCompletion(task).subscribe(
+      (res) => {
+        // Task completion status updated successfully
+      },
+      (err) => {
+        console.error('Error updating task completion:', err);
+        // Revert the change if there's an error
+        task.completed = !task.completed;
+      }
+    );
+  }
 }

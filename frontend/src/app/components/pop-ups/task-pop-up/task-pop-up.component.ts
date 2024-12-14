@@ -23,6 +23,7 @@ export class TaskPopUpComponent {
     dueDate: null,
     order: 0,
     user: '',
+    completed: false,
     category: '',
   };
 

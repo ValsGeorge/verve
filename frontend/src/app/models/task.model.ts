@@ -7,5 +7,6 @@ export interface Task {
   dueDate: Date | null;
   order: number;
   user: string;
+  completed: boolean;
   category: string;
 }

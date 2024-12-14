@@ -11,4 +11,5 @@ export interface Task {
     order: number;
     user: User;
     category: Categories;
+    completed: boolean;
 }

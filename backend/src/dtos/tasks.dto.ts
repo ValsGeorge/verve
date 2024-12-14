@@ -1,4 +1,4 @@
-import { IsDate, IsOptional, IsString } from "class-validator";
+import { IsDate, IsOptional, IsString, IsBoolean } from "class-validator";
 
 export class CreateTaskDto {
     @IsString()
@@ -14,6 +14,10 @@ export class CreateTaskDto {
 
     @IsString()
     public categoryID: string;
+
+    @IsBoolean()
+    @IsOptional()
+    public completed: boolean;
 }
 
 export class UpdateTaskDto {
@@ -43,4 +47,7 @@ export class UpdateTaskDto {
 
     @IsString()
     public user: string;
+
+    @IsBoolean()
+    public completed: boolean;
 }

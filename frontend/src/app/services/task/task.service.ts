@@ -51,6 +51,7 @@ export class TaskService {
       title: task.title,
       description: task.description,
       dueDate: task.dueDate,
+      completed: task.completed,
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
@@ -84,8 +85,6 @@ export class TaskService {
       id: task.id,
       title: task.title,
       description: task.description,
-      createdAt: task.createdAt,
-      updatedAt: task.updatedAt,
       dueDate: task.dueDate,
       category: task.category,
       order: task.order,
@@ -99,6 +98,28 @@ export class TaskService {
         // this.taskUpdatedSubject.next();
         return res;
       })
+    );
+  }
+
+  updateTaskCompletion(task: Task): Observable<any> {
+    const url = `${this.backUrl}/${task.id}`;
+
+    const body = {
+      title: task.title,
+      description: task.description,
+      dueDate: task.dueDate,
+      completed: task.completed,
+    };
+
+    return this.http.put(url, body, { withCredentials: true }).pipe(
+      map(
+        (res: any) => {
+          return res;
+        },
+        (err: any) => {
+          console.error('err: ', err);
+        }
+      )
     );
   }
 }
