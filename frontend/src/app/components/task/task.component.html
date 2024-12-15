@@ -50,25 +50,31 @@
                                     </div>
                                 </div>
                                 <div class="flex flex-row justify-end mt-1 text-sm text-text" *ngIf="task.dueDate">
-                                    <div class="relative group">
-                                        <div class="flex items-center group-hover:hidden">
+                                    <div class="relative rounded group">
+                                        <div class="flex items-center rounded group-hover:hidden" [ngStyle]="{
+                                            'background-color': task.completed ? 'green' : 
+                                                                (task.dueDate > today ? 'green' : 
+                                                                (task.dueDate === today ? 'yellow' : 'red'))
+                                        }">
                                             <app-svg iconName="clock" [size]="20"
                                                 otherClasses="text-text mr-1"></app-svg>
                                             {{ task.dueDate | customDate:'onlyDate' }}
                                         </div>
-                                        <div class="items-center hidden group-hover:flex"
-                                            (click)="$event.stopPropagation()">
+                                        <div class="items-center hidden rounded group-hover:flex"
+                                            (click)="$event.stopPropagation()" [ngStyle]="{
+                                                'background-color': task.completed ? 'green' : 
+                                                                    (task.dueDate > today ? 'green' : 
+                                                                    (task.dueDate === today ? 'yellow' : 'red'))
+                                            }">
                                             <label class="flex items-center cursor-pointer">
                                                 <input type="checkbox" [checked]="task.completed"
                                                     (change)="toggleTaskCompletion(task, $event)" class="hidden">
                                                 <div class="relative w-5 h-5 mr-1 border rounded border-neutral">
-                                                    <div *ngIf="task.completed"
-                                                        class="absolute inset-0 flex items-center justify-center bg-accent">
-                                                        <svg class="w-3 h-3 text-white" viewBox="0 0 20 20"
-                                                            fill="currentColor">
-                                                            <path
-                                                                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
-                                                        </svg>
+                                                    <div class="absolute inset-0 flex items-center justify-center">
+                                                        <app-svg iconName="check_box_marked" [size]="20"
+                                                            otherClasses="text-text" *ngIf="task.completed"></app-svg>
+                                                        <app-svg iconName="check_box_unmarked" [size]="20"
+                                                            otherClasses="text-text" *ngIf="!task.completed"></app-svg>
                                                     </div>
                                                 </div>
                                                 {{ task.dueDate | customDate:'onlyDate' }}

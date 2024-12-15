@@ -35,6 +35,8 @@ export class TaskComponent implements OnDestroy {
 
   taskDragged: boolean = false;
 
+  today: Date = new Date();
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
