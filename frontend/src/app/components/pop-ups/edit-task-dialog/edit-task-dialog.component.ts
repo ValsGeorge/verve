@@ -42,6 +42,8 @@ export class EditTaskDialogComponent implements OnChanges {
 
   public hasChanges: boolean = false;
 
+  today: Date = new Date();
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };

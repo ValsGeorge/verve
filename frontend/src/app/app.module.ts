@@ -45,6 +45,7 @@ import { DialogComponent } from './components/pop-ups/dialog/dialog.component';
 import { TextAccentDirective } from './directives/textAccent/text-accent.directive';
 import { StatisticComponent } from './components/statistic/statistic.component';
 import { CarouselModule } from 'primeng/carousel';
+import { CalendarComponent } from './components/calendar/calendar.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -83,6 +84,7 @@ export function initializeAuthFactory(
     DialogComponent,
     TextAccentDirective,
     StatisticComponent,
+    CalendarComponent,
   ],
   imports: [
     BrowserModule,

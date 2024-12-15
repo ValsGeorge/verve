@@ -1,0 +1,47 @@
+<div class="relative">
+    <button (click)="showCalendar = true"
+        class="px-4 py-2 transition-all duration-200 rounded-md bg-secondary hover:bg-accent">
+        {{ selectedDate ? (selectedDate | date:'mediumDate') : 'Select Due Date' }}
+    </button>
+
+    <div *ngIf="showCalendar" class="absolute z-50 mt-2 transform -translate-x-1/2 left-1/2">
+        <div class="p-4 rounded-lg shadow-lg calendar-container bg-secondary">
+            <!-- Calendar Header -->
+            <div class="flex items-center justify-between mb-4">
+                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
+                    <app-svg iconName="chevron-left" [size]="20"></app-svg>
+                </button>
+                <span class="text-lg font-semibold">
+                    {{ months[currentMonth] }} {{ currentYear }}
+                </span>
+                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="nextMonth()">
+                    <app-svg iconName="chevron-right" [size]="20"></app-svg>
+                </button>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 gap-1 mb-2">
+                <div *ngFor="let day of weekDays" class="p-2 text-sm font-medium text-center">
+                    {{ day }}
+                </div>
+            </div>
+
+            <!-- Calendar Grid -->
+            <div class="grid grid-cols-7 gap-1">
+                <ng-container *ngFor="let week of weeks; let i = index">
+                    <div *ngFor="let date of week" (click)="selectDate(date)"
+                        class="flex items-center justify-center p-2 transition-colors duration-200 rounded-full cursor-pointer aspect-square"
+                        [ngClass]="{
+                            'bg-accent': isSelected(date),
+                            'text-text-secondary': !isSameMonth(date),
+                            'hover:bg-accent/50': !isSelected(date),
+                            'ring-2 ring-accent': isToday(date),
+                            'invisible': !shouldShowDate(date, week)
+                        }">
+                        {{ date.getDate() }}
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+</div>

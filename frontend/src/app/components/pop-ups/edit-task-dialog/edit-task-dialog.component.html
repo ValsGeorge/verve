@@ -36,10 +36,10 @@
                                     class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Cancel</button>
                             </div>
                         </div>
-                        <div>
+                        <div class="flex flex-col">
                             <label for="date" class="block py-2">Date:</label>
-                            <input type="date" id="date" name="date" [(ngModel)]="editableTask.dueDate"
-                                class="w-full h-8 p-2 transition-all duration-100 rounded-md shadow-sm bg-secondary hover:bg-accent focus:bg-accent">
+                            <app-calendar [(selectedDate)]="editableTask.dueDate" (dateChange)="hasChanges = true">
+                            </app-calendar>
                         </div>
                         <div class="flex justify-end">
                             <button
