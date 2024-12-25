@@ -134,4 +134,12 @@ export class CalendarComponent implements OnInit {
     // Show dates from other months only if the week contains current month dates
     return week.some((d) => this.isSameMonth(d));
   }
+
+  removeDueDate() {
+    this.selectedDate = null;
+    this.tempSelectedDate = null;
+    this.selectedDateChange.emit(null as any);
+    this.dateChange.emit(null as any);
+    this.showCalendar = false;
+  }
 }
