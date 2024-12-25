@@ -13,8 +13,15 @@ export class CalendarComponent implements OnInit {
     } else {
       this._selectedDate = value;
     }
-    // Initialize tempSelectedDate when selectedDate changes
     this.tempSelectedDate = this._selectedDate;
+    if (this._selectedDate) {
+      this.selectedHour = this._selectedDate.getHours();
+      this.selectedMinute = this._selectedDate.getMinutes();
+    } else {
+      this.selectedHour = new Date().getHours();
+      this.selectedMinute = 0;
+    }
+    this.formatTimeDisplay();
   }
   get selectedDate(): Date | null {
     return this._selectedDate;
@@ -46,6 +53,12 @@ export class CalendarComponent implements OnInit {
   ];
 
   showCalendar: boolean = false;
+
+  selectedHour: number = new Date().getHours();
+  selectedMinute: number = 0;
+
+  displayHour: string = '00';
+  displayMinute: string = '00';
 
   ngOnInit() {
     this.generateCalendar();
@@ -99,6 +112,7 @@ export class CalendarComponent implements OnInit {
 
   saveDate() {
     if (this.tempSelectedDate) {
+      this.tempSelectedDate.setHours(this.selectedHour, this.selectedMinute);
       this.selectedDate = this.tempSelectedDate;
       this.selectedDateChange.emit(this.tempSelectedDate);
       this.dateChange.emit(this.tempSelectedDate);
@@ -141,5 +155,40 @@ export class CalendarComponent implements OnInit {
     this.selectedDateChange.emit(null as any);
     this.dateChange.emit(null as any);
     this.showCalendar = false;
+  }
+
+  validateHour() {
+    if (this.selectedHour < 0) this.selectedHour = 0;
+    if (this.selectedHour > 23) this.selectedHour = 23;
+    this.selectedHour = Math.floor(this.selectedHour);
+  }
+
+  validateMinute() {
+    if (this.selectedMinute < 0) this.selectedMinute = 0;
+    if (this.selectedMinute > 59) this.selectedMinute = 59;
+    this.selectedMinute = Math.floor(this.selectedMinute);
+  }
+
+  formatTimeDisplay() {
+    this.displayHour = this.selectedHour.toString().padStart(2, '0');
+    this.displayMinute = this.selectedMinute.toString().padStart(2, '0');
+  }
+
+  onHourInput(event: any) {
+    const value = parseInt(event.target.value);
+    if (!isNaN(value)) {
+      this.selectedHour = value;
+      this.validateHour();
+    }
+    this.formatTimeDisplay();
+  }
+
+  onMinuteInput(event: any) {
+    const value = parseInt(event.target.value);
+    if (!isNaN(value)) {
+      this.selectedMinute = value;
+      this.validateMinute();
+    }
+    this.formatTimeDisplay();
   }
 }

@@ -4,7 +4,8 @@
         {{ selectedDate ? (selectedDate | date:'mediumDate') : 'Select Due Date' }}
     </button>
 
-    <div *ngIf="showCalendar" class="absolute z-50 mt-2 transform -translate-x-1/2 -bottom-10 left-1/2">
+    <div *ngIf="showCalendar"
+        class="absolute z-50 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 overflow-y-auto h-[410px] w-[300px]">
         <div class="w-full h-full p-4 rounded-lg shadow-lg bg-secondary">
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
@@ -41,6 +42,15 @@
                         {{ date.getDate() }}
                     </div>
                 </ng-container>
+            </div>
+
+            <div class="flex items-center gap-2 mt-4 mb-2">
+                <span class="text-sm">Time:</span>
+                <input type="text" [value]="displayHour" (input)="onHourInput($event)" min="0" max="23"
+                    class="w-16 px-2 py-1 text-sm text-center rounded-md bg-primary">
+                <span>:</span>
+                <input type="text" [value]="displayMinute" (input)="onMinuteInput($event)" min="0" max="59"
+                    class="w-16 px-2 py-1 text-sm text-center rounded-md bg-primary">
             </div>
 
             <div class="flex justify-between gap-2 mt-4">
