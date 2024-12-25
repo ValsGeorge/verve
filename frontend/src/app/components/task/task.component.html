@@ -51,21 +51,15 @@
                                 </div>
                                 <div class="flex flex-row justify-end mt-1 text-sm text-text" *ngIf="task.dueDate">
                                     <div class="relative rounded group">
-                                        <div class="flex items-center rounded group-hover:hidden" [ngStyle]="{
-                                            'background-color': task.completed ? 'green' : 
-                                                                (task.dueDate > today ? 'green' : 
-                                                                (task.dueDate === today ? 'yellow' : 'red'))
-                                        }">
+                                        <div class="flex items-center rounded group-hover:hidden"
+                                            [ngStyle]="{ 'background-color': getTaskColor(task) }">
                                             <app-svg iconName="clock" [size]="20"
                                                 otherClasses="text-text mr-1"></app-svg>
                                             {{ task.dueDate | customDate:'onlyDate' }}
                                         </div>
                                         <div class="items-center hidden rounded group-hover:flex"
                                             (click)="$event.stopPropagation()" [ngStyle]="{
-                                                'background-color': task.completed ? 'green' : 
-                                                                    (task.dueDate > today ? 'green' : 
-                                                                    (task.dueDate === today ? 'yellow' : 'red'))
-                                            }">
+                                                'background-color': getTaskColor(task) }">
                                             <label class="flex items-center cursor-pointer">
                                                 <input type="checkbox" [checked]="task.completed"
                                                     (change)="toggleTaskCompletion(task, $event)" class="hidden">

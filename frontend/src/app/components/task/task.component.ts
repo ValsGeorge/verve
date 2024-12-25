@@ -90,7 +90,6 @@ export class TaskComponent implements OnDestroy {
   getTasks() {
     this.taskService.getTasks().subscribe(
       (res: any) => {
-        // Populate categories with tasks using the category field, and sort them by order
         this.categories.forEach((category) => {
           category.tasks = res.filter(
             (task: Task) => task.category === category.id
@@ -289,5 +288,26 @@ export class TaskComponent implements OnDestroy {
         task.completed = !task.completed;
       }
     );
+  }
+
+  isSameDay(date1: Date, date2: Date): boolean {
+    return (
+      date1.getFullYear() === date2.getFullYear() &&
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate()
+    );
+  }
+
+  getTaskColor(task: Task): string {
+    if (task.completed) return 'green';
+    if (!task.dueDate) return 'green';
+
+    // Create a new Date object instead of modifying the original
+    const dueDate = new Date(task.dueDate);
+
+    if (this.isSameDay(dueDate, this.today)) {
+      return dueDate.getHours() <= this.today.getHours() ? 'red' : 'orange';
+    }
+    return dueDate > this.today ? 'green' : 'red';
   }
 }
