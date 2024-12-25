@@ -1,7 +1,7 @@
 <div class="relative">
     <button (click)="showCalendar = true"
         class="px-4 py-2 transition-all duration-200 rounded-md bg-secondary hover:bg-accent">
-        {{ selectedDate ? (selectedDate | date:'mediumDate') : 'Select Due Date' }}
+        {{ selectedDate ? (selectedDate | customDate) : 'Select Due Date' }}
     </button>
 
     <div *ngIf="showCalendar"
