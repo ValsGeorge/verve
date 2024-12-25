@@ -42,6 +42,17 @@
                     </div>
                 </ng-container>
             </div>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button (click)="saveDate()"
+                    class="px-3 py-1 text-sm text-white transition-colors duration-200 rounded-md bg-accent hover:bg-accent/80">
+                    Save
+                </button>
+                <button (click)="cancelDate()"
+                    class="px-3 py-1 text-sm transition-colors duration-200 rounded-md hover:bg-accent">
+                    Cancel
+                </button>
+            </div>
         </div>
     </div>
 </div>

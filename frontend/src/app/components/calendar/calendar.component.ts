@@ -13,11 +13,14 @@ export class CalendarComponent implements OnInit {
     } else {
       this._selectedDate = value;
     }
+    // Initialize tempSelectedDate when selectedDate changes
+    this.tempSelectedDate = this._selectedDate;
   }
   get selectedDate(): Date | null {
     return this._selectedDate;
   }
   private _selectedDate: Date | null = new Date();
+  private tempSelectedDate: Date | null = new Date(); // Initialize with default date
   @Output() selectedDateChange = new EventEmitter<Date>();
   @Output() dateChange = new EventEmitter<Date>();
 
@@ -54,7 +57,10 @@ export class CalendarComponent implements OnInit {
     const startDate = new Date(firstDay);
     startDate.setDate(startDate.getDate() - firstDay.getDay());
 
-    this.weeks = Array(6)
+    const totalDays =
+      Math.ceil((firstDay.getDay() + lastDay.getDate()) / 7) * 7;
+
+    this.weeks = Array(Math.ceil(totalDays / 7))
       .fill(null)
       .map(() => {
         return Array(7)
@@ -88,16 +94,27 @@ export class CalendarComponent implements OnInit {
   }
 
   selectDate(date: Date) {
-    this.selectedDate = date;
-    this.selectedDateChange.emit(date);
-    this.dateChange.emit(date);
+    this.tempSelectedDate = date;
+  }
+
+  saveDate() {
+    if (this.tempSelectedDate) {
+      this.selectedDate = this.tempSelectedDate;
+      this.selectedDateChange.emit(this.tempSelectedDate);
+      this.dateChange.emit(this.tempSelectedDate);
+    }
+    this.showCalendar = false;
+  }
+
+  cancelDate() {
+    this.tempSelectedDate = this.selectedDate;
     this.showCalendar = false;
   }
 
   isSelected(date: Date): boolean {
-    if (!this.selectedDate || !(this.selectedDate instanceof Date))
+    if (!this.tempSelectedDate || !(this.tempSelectedDate instanceof Date))
       return false;
-    return this.selectedDate.toDateString() === date.toDateString();
+    return this.tempSelectedDate.toDateString() === date.toDateString();
   }
 
   isToday(date: Date): boolean {
