@@ -31,7 +31,7 @@
             <div class="grid grid-cols-7 gap-1">
                 <ng-container *ngFor="let week of weeks; let i = index">
                     <div *ngFor="let date of week" (click)="selectDate(date)"
-                        class="flex items-center justify-center p-2 transition-colors duration-200 rounded-full cursor-pointer aspect-square"
+                        class="w-[36px] h-[36px] flex items-center justify-center p-2 transition-colors duration-200 rounded-full cursor-pointer aspect-square"
                         [ngClass]="{
                             'ring-2 ring-color-accent': isSelected(date),
                             'text-text-secondary': !isSameMonth(date),
