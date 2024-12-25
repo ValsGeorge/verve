@@ -9,13 +9,13 @@
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
                 <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
-                    <app-svg iconName="chevron-left" [size]="20"></app-svg>
+                    <app-svg iconName="previous" [size]="20"></app-svg>
                 </button>
                 <span class="text-lg font-semibold">
                     {{ months[currentMonth] }} {{ currentYear }}
                 </span>
                 <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="nextMonth()">
-                    <app-svg iconName="chevron-right" [size]="20"></app-svg>
+                    <app-svg iconName="next" [size]="20"></app-svg>
                 </button>
             </div>
 
