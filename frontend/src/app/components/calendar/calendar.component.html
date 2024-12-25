@@ -46,10 +46,12 @@
 
             <div class="flex items-center gap-2 mt-4 mb-2">
                 <span class="text-sm">Time:</span>
-                <input type="text" [value]="displayHour" (input)="onHourInput($event)" min="0" max="23"
+                <input type="text" [value]="displayHour" (input)="onHourInput($event)"
+                    (wheel)="onTimeWheel($event, 'hour')" min="0" max="23"
                     class="w-16 px-2 py-1 text-sm text-center rounded-md bg-primary">
                 <span>:</span>
-                <input type="text" [value]="displayMinute" (input)="onMinuteInput($event)" min="0" max="59"
+                <input type="text" [value]="displayMinute" (input)="onMinuteInput($event)"
+                    (wheel)="onTimeWheel($event, 'minute')" min="0" max="59"
                     class="w-16 px-2 py-1 text-sm text-center rounded-md bg-primary">
             </div>
 

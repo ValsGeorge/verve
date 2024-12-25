@@ -191,4 +191,19 @@ export class CalendarComponent implements OnInit {
     }
     this.formatTimeDisplay();
   }
+
+  onTimeWheel(event: WheelEvent, type: 'hour' | 'minute') {
+    event.preventDefault();
+    const delta = event.deltaY < 0 ? 1 : -1;
+
+    if (type === 'hour') {
+      this.selectedHour += delta;
+      this.validateHour();
+    } else {
+      this.selectedMinute += delta;
+      this.validateMinute();
+    }
+
+    this.formatTimeDisplay();
+  }
 }
