@@ -6,7 +6,18 @@ import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
   styleUrls: ['./calendar.component.css'],
 })
 export class CalendarComponent implements OnInit {
-  @Input() selectedDate: Date | null = new Date();
+  @Input()
+  set selectedDate(value: Date | string | null) {
+    if (typeof value === 'string') {
+      this._selectedDate = new Date(value);
+    } else {
+      this._selectedDate = value;
+    }
+  }
+  get selectedDate(): Date | null {
+    return this._selectedDate;
+  }
+  private _selectedDate: Date | null = new Date();
   @Output() selectedDateChange = new EventEmitter<Date>();
   @Output() dateChange = new EventEmitter<Date>();
 
@@ -84,7 +95,9 @@ export class CalendarComponent implements OnInit {
   }
 
   isSelected(date: Date): boolean {
-    return this.selectedDate?.toDateString() === date.toDateString();
+    if (!this.selectedDate || !(this.selectedDate instanceof Date))
+      return false;
+    return this.selectedDate.toDateString() === date.toDateString();
   }
 
   isToday(date: Date): boolean {

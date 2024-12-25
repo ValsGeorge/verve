@@ -4,8 +4,8 @@
         {{ selectedDate ? (selectedDate | date:'mediumDate') : 'Select Due Date' }}
     </button>
 
-    <div *ngIf="showCalendar" class="absolute z-50 mt-2 transform -translate-x-1/2 left-1/2">
-        <div class="p-4 rounded-lg shadow-lg calendar-container bg-secondary">
+    <div *ngIf="showCalendar" class="absolute z-50 mt-2 transform -translate-x-1/2 -bottom-10 left-1/2">
+        <div class="w-full h-full p-4 rounded-lg shadow-lg bg-secondary">
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
                 <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
@@ -32,10 +32,10 @@
                     <div *ngFor="let date of week" (click)="selectDate(date)"
                         class="flex items-center justify-center p-2 transition-colors duration-200 rounded-full cursor-pointer aspect-square"
                         [ngClass]="{
-                            'bg-accent': isSelected(date),
+                            'ring-2 ring-color-accent': isSelected(date),
                             'text-text-secondary': !isSameMonth(date),
-                            'hover:bg-accent/50': !isSelected(date),
-                            'ring-2 ring-accent': isToday(date),
+                            'hover:bg-accent': !isSelected(date),
+                            'bg-accent': isToday(date),
                             'invisible': !shouldShowDate(date, week)
                         }">
                         {{ date.getDate() }}
