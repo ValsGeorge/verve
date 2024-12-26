@@ -227,7 +227,6 @@ stroke-width="${this.strokeWidth}" stroke-linecap="${this.strokeLinecap}" />
       this.otherClasses
     }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
       this.size + 4
-    }
     }" width="${this.size}" height="${this.size}" fill="none">
     <path d="M12 4L8 8L12 12" stroke="currentColor" stroke-width="${
       this.strokeWidth
@@ -239,7 +238,6 @@ stroke-width="${this.strokeWidth}" stroke-linecap="${this.strokeLinecap}" />
       this.otherClasses
     }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
       this.size + 4
-    }
     }" width="${this.size}" height="${this.size}" fill="none">
     <path d="M12 4L16 8L12 12" stroke="currentColor" stroke-width="${
       this.strokeWidth
