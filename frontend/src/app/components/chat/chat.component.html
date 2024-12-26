@@ -10,9 +10,8 @@
 </div>
 
 <p-dialog [(visible)]="chatVisible" [transitionOptions]="'100ms'" [modal]="false" [closable]="false"
-    [position]="'bottomright'"
-    [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary-accent', 'backdrop-filter': 'blur(0.5rem)'}"
-    [resizable]="false">
+    [showHeader]="false" [position]="'bottomright'"
+    [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary'}" [resizable]="false">
     <ng-template pTemplate="headless">
         <div class="flex flex-col w-full h-full">
             <div class="flex flex-col w-full h-full item">
@@ -20,7 +19,8 @@
                     <div class="flex flex-row items-start justify-between">
                         <p class="text-lg text-text"> {{ room.name }} </p>
                         <div class="flex flex-row items-center justify-end">
-                            <button class="flex items-center justify-center ml-1 transition-transform transform rounded"
+                            <button
+                                class="flex items-center justify-center p-1 ml-1 transition-transform transform rounded hover:bg-hover"
                                 (click)="closeChat()">
                                 <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
@@ -32,7 +32,7 @@
                         </div>
                     </div>
                     <div *ngIf="unreadMessages >= 1"
-                        class="absolute h-5 text-sm text-center text-white rounded cursor-pointer top-6 left-6 right-6 "
+                        class="absolute h-5 text-sm text-center rounded cursor-pointer text-text top-6 left-6 right-6 "
                         (click)="scrollToBottom()">
                         <p *ngIf="unreadMessages === 1">{{ unreadMessages }} new message received</p>
                         <p *ngIf="unreadMessages > 1">{{ unreadMessages }} new messages received</p>
@@ -44,11 +44,7 @@
                     <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
                         [attr.data-message-id]="message.id">
-                        <div [ngClass]="{
-                            'bg-secondary': i % 2 === 0,
-                            'bg-secondary-accent': i % 2 !== 0
-                          }"
-                            class="relative flex flex-col justify-start pt-2 pl-2 pr-2 rounded shadow-lg bg-opacity-20">
+                        <div class="relative flex flex-col justify-start pt-2 pl-2 pr-2 rounded shadow-lg bg-secondary">
                             <div class="flex justify-between">
                                 <div class="flex flex-row">
                                     <img [src]="message.user.profilePicture" alt="Profile Picture"

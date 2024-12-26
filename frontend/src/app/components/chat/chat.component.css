@@ -1,16 +1,14 @@
 :host ::ng-deep .p-dialog-header {
-  background-color: rgba(0, 0, 0, 0);
+  background-color: theme("colors.primary");
 }
 
 :host ::ng-deep .p-dialog-content {
-  background-color: rgba(0, 0, 0, 0);
+  background-color: theme("colors.primary");
 }
 :host ::ng-deep .p-dialog-footer {
-  background-color: rgba(0, 0, 0, 0);
+  background-color: theme("colors.primary");
 }
-:host ::ng-deep .p-dialog .p-dialog-header {
-  display: none;
-}
+
 .test {
   overflow-x: auto; /* or overflow-x: scroll; */
 }
