@@ -29,8 +29,7 @@
                         </div>
                         <div>
                             <label for="date" class="block py-2">Date:</label>
-                            <input type="date" id="date" name="date" [(ngModel)]="task.dueDate"
-                                class="w-full h-8 p-2 rounded-md shadow-sm bg-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent">
+                            <app-calendar [(selectedDate)]="task.dueDate"></app-calendar>
                         </div>
                         <div class="flex justify-end">
                             <button class="px-4 py-2 rounded-md bg-accent text-text" (click)="saveTask()">Save</button>
