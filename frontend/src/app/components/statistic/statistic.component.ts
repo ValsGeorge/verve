@@ -33,7 +33,7 @@ export class StatisticComponent {
       this.categories = categories;
       this.calculateMostUsedCategory();
     });
-    this.taskService.getTasks().subscribe((tasks: any) => {
+    this.taskService.getTasks('0').subscribe((tasks: any) => {
       this.tasks = tasks;
     });
   }

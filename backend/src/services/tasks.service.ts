@@ -7,6 +7,8 @@ import { Types } from "mongoose";
 import categoryService from "@/services/categories.service";
 import userService from "@services/users.service";
 import { Categories } from "@/interfaces/categories.interface";
+import { Boards } from "@/interfaces/boards.interface";
+import boardsService from "./boards.service";
 
 class TaskService {
     public tasks = taskModel;
@@ -14,8 +16,29 @@ class TaskService {
     public categoryService = categoryService;
     public userService = userService;
 
-    public async findAllTask(): Promise<Task[]> {
-        const tasks: Task[] = await this.tasks.find();
+    public async findAllTask(boardId: string, userId: string): Promise<Task[]> {
+        // find all tasks based on the board id
+        // check if the user is a member of the board
+        // if the user is a member of the board, find all the tasks of the board
+        // if the user is not a member of the board, find all the tasks of the board that the user is a member of
+        const board: Boards = await new boardsService().findBoardById(boardId);
+
+        console.log("board: ", board);
+        if (!board) throw new HttpException(404, "Board not found");
+
+        const categories: Categories[] =
+            await new categoryService().findAllCategoryByBoardId(
+                boardId,
+                userId
+            );
+        const categoryIds = categories.map((cat) => cat.id);
+
+        const tasks: Task[] = await this.tasks.find({
+            board: new Types.ObjectId(boardId),
+            category: { $in: categoryIds },
+        });
+
+        console.log("tasks: ", tasks);
         return tasks;
     }
 

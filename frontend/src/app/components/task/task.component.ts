@@ -88,7 +88,7 @@ export class TaskComponent implements OnDestroy {
   }
 
   getTasks() {
-    this.taskService.getTasks().subscribe(
+    this.taskService.getTasks(this.boardId).subscribe(
       (res: any) => {
         this.categories.forEach((category) => {
           category.tasks = res.filter(

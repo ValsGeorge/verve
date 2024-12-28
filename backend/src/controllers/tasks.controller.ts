@@ -14,8 +14,12 @@ class TasksController {
         next: NextFunction
     ) => {
         try {
-            const findAllTasksData: Task[] =
-                await this.taskService.findAllTask();
+            const boardId: string = req.params.boardId;
+            const userId: string = req.user.id;
+            const findAllTasksData: Task[] = await this.taskService.findAllTask(
+                boardId,
+                userId
+            );
 
             res.status(200).json(findAllTasksData);
         } catch (error) {

@@ -8,6 +8,7 @@ import userService from "@services/users.service";
 import { User } from "@/interfaces/users.interface";
 import { Boards } from "@/interfaces/boards.interface";
 import BoardService from "./boards.service";
+import boardsService from "./boards.service";
 
 class CategoryService {
     public categories = categoryModel;
@@ -41,11 +42,16 @@ class CategoryService {
         const user: User = await new userService().findUserById(userID);
 
         if (!user) throw new HttpException(404, "User not found");
-        const categories: Categories[] = await this.categories.find({
-            board: new Types.ObjectId(boardId),
-            user: user,
-        });
-        return categories;
+        // search in the board members if the user is a member of the board
+        const board: Boards = await new boardsService().findBoardById(boardId);
+        if (board.members.some((member) => member.id.toString() === userID)) {
+            const categories: Categories[] = await this.categories.find({
+                board: new Types.ObjectId(boardId),
+                members: { $in: [new Types.ObjectId(userID)] },
+            });
+            console.log("categories: ", categories);
+            return categories;
+        }
     }
 
     public async createCategory(

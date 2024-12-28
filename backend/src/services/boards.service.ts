@@ -35,6 +35,7 @@ class BoardService {
             })
             .populate("owner", "-password")
             .populate("members", "-password");
+
         return boards;
     }
 
@@ -103,7 +104,10 @@ class BoardService {
     }
 
     public async findBoardByCode(code: string): Promise<Boards> {
-        const board: Boards = await this.boards.findOne({ code });
+        const board: Boards = await this.boards
+            .findOne({ code })
+            .populate("owner", "-password")
+            .populate("members", "-password");
         if (!board) throw new HttpException(404, "Board not found");
         return board;
     }

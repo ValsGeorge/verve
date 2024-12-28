@@ -16,7 +16,7 @@ class TasksRoute implements Routes {
 
     private initializeRoutes() {
         this.router.get(
-            `${this.path}`,
+            `${this.path}/:boardId`,
             authMiddleware,
             this.tasksController.getTasks
         );
