@@ -117,11 +117,36 @@ class BoardService {
     }
 
     public async joinBoard(boardId: string, userId: string): Promise<Boards> {
-        const board: Boards = await this.boards.findByIdAndUpdate(boardId, {
-            $push: { members: userId },
-        });
+        // Find board and populate members
+        const board: Boards = await this.boards
+            .findById(boardId)
+            .populate("members");
         if (!board) throw new HttpException(404, "Board not found");
-        return board;
+
+        const user: User = await new userService().findUserById(userId);
+        if (!user) throw new HttpException(404, "User not found");
+
+        // Check if user is already a member
+        const isMember = board.members.some(
+            (member) => member.id.toString() === userId.toString()
+        );
+        if (isMember) {
+            throw new HttpException(
+                400,
+                "User is already a member of this board"
+            );
+        }
+
+        // Add member
+        const joinBoard: Boards = await this.boards
+            .findByIdAndUpdate(
+                boardId,
+                { $push: { members: userId } },
+                { new: true } // Return updated document
+            )
+            .populate("members");
+
+        return joinBoard;
     }
 
     public async updateBoard(

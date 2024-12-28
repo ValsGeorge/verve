@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-create-board',
@@ -8,7 +9,10 @@ import { Board } from 'src/app/models/board.model';
   styleUrls: ['./create-board.component.css'],
 })
 export class CreateBoardComponent {
-  constructor(private boardService: BoardService) {}
+  constructor(
+    private boardService: BoardService,
+    private toastService: ToastService
+  ) {}
 
   @Input() visible: boolean = false;
   isJoinMode: boolean = false;
@@ -34,10 +38,20 @@ export class CreateBoardComponent {
   createBoard() {
     this.boardService.createBoard(this.board).subscribe({
       next: (res) => {
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Board created successfully'
+        );
         this.modalClosed.emit();
       },
       error: (err) => {
-        console.log('err: ', err);
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          err.error.message || 'Failed to create board'
+        );
+        this.modalClosed.emit();
       },
     });
   }
@@ -45,10 +59,20 @@ export class CreateBoardComponent {
   joinBoard() {
     this.boardService.joinBoard(this.joinCode).subscribe({
       next: (res) => {
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Successfully joined the board'
+        );
         this.modalClosed.emit();
       },
       error: (err) => {
-        console.log('err: ', err);
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          err.error.message || 'Failed to join the board'
+        );
+        this.modalClosed.emit();
       },
     });
   }
