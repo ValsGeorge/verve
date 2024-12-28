@@ -98,6 +98,20 @@ class BoardService {
         return createBoardData;
     }
 
+    public async findBoardByCode(code: string): Promise<Boards> {
+        const board: Boards = await this.boards.findOne({ code });
+        if (!board) throw new HttpException(404, "Board not found");
+        return board;
+    }
+
+    public async joinBoard(boardId: string, userId: string): Promise<Boards> {
+        const board: Boards = await this.boards.findByIdAndUpdate(boardId, {
+            $push: { members: userId },
+        });
+        if (!board) throw new HttpException(404, "Board not found");
+        return board;
+    }
+
     public async updateBoard(
         boardId: string,
         boardData: CreateBoardDto

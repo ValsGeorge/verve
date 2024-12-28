@@ -13,3 +13,4 @@ backend/uploads/*
 backend/src/logs
 backend/src/utils/logs
 */dist
+/node_modules

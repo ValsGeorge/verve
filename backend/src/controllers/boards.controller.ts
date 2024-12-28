@@ -4,10 +4,11 @@ import { HttpException } from "@exceptions/HttpException";
 import BoardService from "@services/boards.service";
 import { Boards } from "@interfaces/boards.interface";
 import { CreateBoardDto } from "@dtos/boards.dto";
+import UserService from "@/services/users.service";
 
 class BoardsController {
     public boardService = new BoardService();
-
+    public userService = new UserService();
     public getBoards = async (
         req: Request,
         res: Response,
@@ -55,6 +56,35 @@ class BoardsController {
             );
 
             res.status(201).json(createBoardData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public joinBoard = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { code } = req.body;
+
+            if (!code) throw new HttpException(400, "Code is required");
+
+            const user = await this.userService.findUserById(req.user.id);
+
+            if (!user) throw new HttpException(404, "User not found");
+
+            const board: Boards = await this.boardService.findBoardByCode(code);
+
+            if (!board) throw new HttpException(404, "Board not found");
+
+            const updatedBoard: Boards = await this.boardService.joinBoard(
+                board.id,
+                user.id
+            );
+
+            res.status(200).json(updatedBoard);
         } catch (error) {
             next(error);
         }

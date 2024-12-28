@@ -31,6 +31,11 @@ class BoardsRoute implements Routes {
             validationMiddleware(CreateBoardDto, "body"),
             this.boardsController.createBoard
         );
+        this.router.post(
+            `${this.path}/join`,
+            authMiddleware,
+            this.boardsController.joinBoard
+        );
         this.router.put(
             `${this.path}/update-order`,
             authMiddleware,
