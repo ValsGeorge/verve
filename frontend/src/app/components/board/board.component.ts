@@ -3,6 +3,7 @@ import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-board',
@@ -10,7 +11,11 @@ import { BoardService } from 'src/app/services/board.service';
   styleUrls: ['./board.component.css'],
 })
 export class BoardComponent {
-  constructor(private boardService: BoardService, private router: Router) {
+  constructor(
+    private boardService: BoardService,
+    private router: Router,
+    private toastService: ToastService
+  ) {
     this.getBoards();
   }
 
@@ -51,6 +56,10 @@ export class BoardComponent {
   showBoardOptions: string | null = null;
   showCreateBoard: boolean = false;
   isDragging: boolean = false;
+
+  contextMenuBoard: Board | null = null;
+  contextMenuX = 0;
+  contextMenuY = 0;
 
   getBoards() {
     this.boardService.getBoards().subscribe((response: any) => {
@@ -163,8 +172,43 @@ export class BoardComponent {
     this.opacity = 0;
   }
 
+  getBoardCode(board: Board) {
+    navigator.clipboard.writeText(board.code).then(
+      () => {
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Room code copied to clipboard'
+        );
+      },
+      (err) => {
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          'Error copying room code to clipboard'
+        );
+      }
+    );
+  }
+
   //* Create board section
   closeModal() {
     this.showCreateBoard = false;
+  }
+
+  setContextMenuPosition(event: MouseEvent): void {
+    this.contextMenuX = event.clientX;
+    this.contextMenuY = event.clientY + window.scrollY;
+  }
+
+  openContextMenu(event: MouseEvent, board: Board): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.contextMenuBoard = board;
+    this.setContextMenuPosition(event);
+  }
+
+  closeContextMenu(): void {
+    this.contextMenuBoard = null;
   }
 }

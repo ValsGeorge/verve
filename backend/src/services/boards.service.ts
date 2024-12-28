@@ -76,9 +76,13 @@ class BoardService {
             order: boardOrder,
         };
 
-        const createBoardData: Boards = await this.boards.create({
-            ...boardWithOwnerId,
-        });
+        const createBoardData: Boards = await this.boards.create(
+            boardWithOwnerId
+        );
+
+        // Generate code after board creation
+        const code = await this.generateBoardCode(createBoardData.id);
+        await this.boards.findByIdAndUpdate(createBoardData.id, { code });
 
         // Create default timer for the board
         await new timerService().createTimer(
@@ -102,6 +106,14 @@ class BoardService {
         const board: Boards = await this.boards.findOne({ code });
         if (!board) throw new HttpException(404, "Board not found");
         return board;
+    }
+
+    public async generateBoardCode(boardId: string): Promise<string> {
+        const code =
+            Math.random().toString(36).substring(2, 15) +
+            Math.random().toString(36).substring(2, 15);
+        await this.boards.findByIdAndUpdate(boardId, { code });
+        return code;
     }
 
     public async joinBoard(boardId: string, userId: string): Promise<Boards> {

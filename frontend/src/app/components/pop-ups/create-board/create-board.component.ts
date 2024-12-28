@@ -24,6 +24,7 @@ export class CreateBoardComponent {
       confirmPassword: '',
       profilePicture: '',
     },
+    code: '',
     order: 0,
   };
 

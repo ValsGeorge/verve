@@ -5,5 +5,6 @@ export interface Board {
   name: string;
   description: string;
   user: User;
+  code: string;
   order: number;
 }

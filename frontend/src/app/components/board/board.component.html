@@ -32,7 +32,8 @@
                             (cdkDragStarted)="dragStarted()" (cdkDragEnded)="dragEnded()"
                             (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
                             (mousemove)="handleMouseMove($event, board.id)" (mouseenter)="handleMouseEnter(board.id)"
-                            (mouseleave)="handleMouseLeave()" (click)="navigateToBoard(board.id)">
+                            (mouseleave)="handleMouseLeave()" (click)="navigateToBoard(board.id)"
+                            (contextmenu)="openContextMenu($event, board)" (mousedown)="closeContextMenu()">
                             <!-- Shine effect element, only applied to the hovered board -->
                             <div *ngIf="focusedBoardID === board.id"
                                 [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 50%)'}"
@@ -59,3 +60,20 @@
     </div>
 </div>
 <app-create-board [visible]="showCreateBoard" (modalClosed)="closeModal()"></app-create-board>
+
+<!-- Add context menu at the bottom of the template -->
+<div *ngIf="contextMenuBoard" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
+    [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+        (click)="editBoard(contextMenuBoard); closeContextMenu()">
+        Edit
+    </div>
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+        (click)="deleteBoard(contextMenuBoard); closeContextMenu()">
+        Delete
+    </div>
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+        (click)="getBoardCode(contextMenuBoard); closeContextMenu()">
+        Share
+    </div>
+</div>
