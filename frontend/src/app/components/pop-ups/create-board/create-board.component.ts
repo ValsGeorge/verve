@@ -11,6 +11,9 @@ export class CreateBoardComponent {
   constructor(private boardService: BoardService) {}
 
   @Input() visible: boolean = false;
+  isJoinMode: boolean = false;
+  joinCode: string = '';
+  previewBoard?: Board;
 
   @Input() board: Board = {
     id: '',
@@ -31,7 +34,6 @@ export class CreateBoardComponent {
   createBoard() {
     this.boardService.createBoard(this.board).subscribe({
       next: (res) => {
-        console.log('res: ', res);
         this.modalClosed.emit();
       },
       error: (err) => {
@@ -39,16 +41,44 @@ export class CreateBoardComponent {
       },
     });
   }
+
+  joinBoard() {
+    this.boardService.joinBoard(this.joinCode).subscribe({
+      next: (res) => {
+        this.modalClosed.emit();
+      },
+      error: (err) => {
+        console.log('err: ', err);
+      },
+    });
+  }
+
+  previewBoardByCode() {
+    if (this.joinCode.length > 0) {
+      this.boardService.getBoardByCode(this.joinCode).subscribe({
+        next: (board) => {
+          this.previewBoard = board;
+        },
+        error: () => {
+          this.previewBoard = undefined;
+        },
+      });
+    }
+  }
+
   @Output() modalClosed = new EventEmitter<void>();
 
-  // create a variable that updates the task.ts that a new task has been created
-
-  showDialog() {
-    this.visible = true;
+  toggleMode() {
+    this.isJoinMode = !this.isJoinMode;
+    this.previewBoard = undefined;
+    this.joinCode = '';
   }
 
   closeDialog() {
     this.visible = false;
     this.modalClosed.emit();
+    this.isJoinMode = false;
+    this.previewBoard = undefined;
+    this.joinCode = '';
   }
 }

@@ -39,4 +39,18 @@ export class BoardService {
 
     return this.http.delete(url, { withCredentials: true });
   }
+
+  joinBoard(code: string) {
+    return this.http.post<Board>(
+      `${this.url}/join`,
+      { code },
+      { withCredentials: true }
+    );
+  }
+
+  getBoardByCode(code: string) {
+    return this.http.get<Board>(`${this.url}/code/${code}`, {
+      withCredentials: true,
+    });
+  }
 }

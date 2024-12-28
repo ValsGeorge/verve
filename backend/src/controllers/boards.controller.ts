@@ -141,6 +141,24 @@ class BoardsController {
             next(error);
         }
     };
+
+    public getBoardByCode = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const code: string = req.params.code;
+
+            if (!code) throw new HttpException(400, "Code is required");
+
+            const board: Boards = await this.boardService.findBoardByCode(code);
+
+            res.status(200).json(board);
+        } catch (error) {
+            next(error);
+        }
+    };
 }
 
 export default BoardsController;

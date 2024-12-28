@@ -4,7 +4,6 @@
         [baseZIndex]="9999">
         <ng-template pTemplate="headless">
             <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
-
                 <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
                     <span
                         class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
@@ -13,25 +12,51 @@
                 </div>
 
                 <div class="relative w-full max-w-md p-8">
-                    <h1 class="mb-4 text-3xl font-bold">Create New Board</h1>
-                    <div class="space-y-4">
+                    <div class="flex items-center justify-between mb-6">
+                        <h1 class="text-3xl font-bold">{{ isJoinMode ? 'Join Board' : 'Create New Board' }}</h1>
+                        <button (click)="toggleMode()"
+                            class="px-4 py-2 text-sm rounded-md bg-accent text-text hover:opacity-90">
+                            {{ isJoinMode ? 'Create Instead' : 'Join Instead' }}
+                        </button>
+                    </div>
+
+                    <!-- Create Board Form -->
+                    <div *ngIf="!isJoinMode" class="space-y-4">
                         <div>
                             <label for="name" class="block py-2">Name:</label>
                             <input type="text" id="name" name="name" [(ngModel)]="board.name"
                                 class="w-full h-8 py-2 rounded-md shadow-sm bg-secondary">
                         </div>
-                        <div class="">
+                        <div>
                             <label for="description">Description</label>
                             <textarea id="description" name="description" [(ngModel)]="board.description"
                                 class="w-full py-2 rounded-md shadow-sm resize-none bg-secondary">
                             </textarea>
                         </div>
+                        <div class="flex justify-end">
+                            <button class="px-4 py-2 rounded-md bg-accent text-text hover:opacity-90"
+                                (click)="createBoard()">Create</button>
+                        </div>
+                    </div>
+
+                    <!-- Join Board Form -->
+                    <div *ngIf="isJoinMode" class="space-y-4">
+                        <div>
+                            <label for="code" class="block py-2">Board Code:</label>
+                            <input type="text" id="code" [(ngModel)]="joinCode" (ngModelChange)="previewBoardByCode()"
+                                class="w-full h-8 py-2 rounded-md shadow-sm bg-secondary"
+                                placeholder="Enter board code">
+                        </div>
+
+                        <!-- Board Preview -->
+                        <div *ngIf="previewBoard" class="p-4 rounded-md bg-secondary">
+                            <p class="mt-2">Name: {{ previewBoard.name }}</p>
+                            <p class="mt-1">Description: {{ previewBoard.description }}</p>
+                        </div>
 
                         <div class="flex justify-end">
-                            <button class="px-4 py-2 rounded-md bg-accent text-text"
-                                (click)="createBoard()">Create</button>
-                            <button class="px-4 py-2 ml-2 rounded-md bg-secondary text-text"
-                                (click)="closeDialog()">Close</button>
+                            <button class="px-4 py-2 rounded-md bg-accent text-text hover:opacity-90"
+                                [disabled]="!previewBoard" (click)="joinBoard()">Join Board</button>
                         </div>
                     </div>
                 </div>

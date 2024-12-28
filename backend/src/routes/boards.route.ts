@@ -52,6 +52,12 @@ class BoardsRoute implements Routes {
             authMiddleware,
             this.boardsController.deleteBoard
         );
+
+        this.router.get(
+            `${this.path}/code/:code`,
+            authMiddleware,
+            this.boardsController.getBoardByCode
+        );
     }
 }
 
