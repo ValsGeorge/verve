@@ -6,7 +6,7 @@ import { isEmpty } from "../utils/util";
 import { Types } from "mongoose";
 import { User } from "../interfaces/users.interface";
 import userService from "./users.service";
-import { Rooms } from "../interfaces/rooms.interface";
+import { Boards } from "../interfaces/boards.interface";
 
 class MessageService {
     public messages = messageModel;
@@ -28,14 +28,14 @@ class MessageService {
         return findMessage;
     }
 
-    public async findAllMessagesByRoomId(
-        roomId: string,
+    public async findAllMessagesByboardId(
+        boardId: string,
         skip: number = 0
     ): Promise<Messages[]> {
-        if (isEmpty(roomId)) throw new HttpException(400, "Room Id is empty");
+        if (isEmpty(boardId)) throw new HttpException(400, "Board Id is empty");
         // Return last 50 messages
         const messages: Messages[] = await this.messages
-            .find({ room: roomId })
+            .find({ board: boardId })
             .sort({ createdAt: -1 }) // Sort by latest first
             .skip(skip)
             .limit(50)
@@ -55,7 +55,7 @@ class MessageService {
 
         const createMessageData: Messages = await this.messages.create({
             ...messageData,
-            room: new Types.ObjectId(messageData.roomId),
+            board: new Types.ObjectId(messageData.boardId),
             createdAt: new Date(),
             updatedAt: new Date(),
         });

@@ -5,12 +5,10 @@ import { HttpException } from "@exceptions/HttpException";
 import MessageService from "@services/messages.service";
 import { CreateMessageDto } from "@dtos/messages.dto";
 import UserService from "@services/users.service";
-import RoomService from "@services/rooms.service";
 
 class MessagesController {
     public messageService = new MessageService();
     public userService = new UserService();
-    public roomService = new RoomService();
 
     public getMessages = async (
         req: Request,
@@ -18,11 +16,14 @@ class MessagesController {
         next: NextFunction
     ) => {
         try {
-            const roomId: string = req.params.roomId;
+            const boardId: string = req.params.boardId;
             const skip: number = Number(req.params.skip);
 
             const findAllMessagesData: Messages[] =
-                await this.messageService.findAllMessagesByRoomId(roomId, skip);
+                await this.messageService.findAllMessagesByboardId(
+                    boardId,
+                    skip
+                );
 
             res.status(200).json(findAllMessagesData);
         } catch (error) {

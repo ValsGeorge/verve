@@ -23,7 +23,6 @@ class TaskService {
         // if the user is not a member of the board, find all the tasks of the board that the user is a member of
         const board: Boards = await new boardsService().findBoardById(boardId);
 
-        console.log("board: ", board);
         if (!board) throw new HttpException(404, "Board not found");
 
         const categories: Categories[] =
@@ -38,7 +37,6 @@ class TaskService {
             category: { $in: categoryIds },
         });
 
-        console.log("tasks: ", tasks);
         return tasks;
     }
 

@@ -93,6 +93,12 @@ class TimerService {
 
         return findTimer;
     }
+
+    public async findTimerByBoardId(boardId: string): Promise<Timer> {
+        const timer = await this.timers.findOne({ board: boardId });
+        if (!timer) throw new HttpException(404, "Timer not found");
+        return timer;
+    }
 }
 
 export default TimerService;

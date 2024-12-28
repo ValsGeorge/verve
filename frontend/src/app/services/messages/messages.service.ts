@@ -55,10 +55,10 @@ export class MessagesService {
   }
 
   fetchMessages(skip: number): Promise<Message[]> {
-    const roomId = localStorage.getItem('roomId')!;
+    const boardId = localStorage.getItem('boardId')!;
 
     return this.http
-      .get<Message[]>(`${this.baseUrl}/${roomId}/${skip}`, {
+      .get<Message[]>(`${this.baseUrl}/${boardId}/${skip}`, {
         withCredentials: true,
       })
       .toPromise()
@@ -89,7 +89,7 @@ export class MessagesService {
     }
   }
 
-  sendMessage(content: string, roomId: string): void {
+  sendMessage(content: string, boardId: string): void {
     if (this.socketService.socket) {
       this.authService.getUser().subscribe(
         (response) => {},
@@ -100,7 +100,7 @@ export class MessagesService {
 
       this.socketService.socket.emit(
         'sendMessage',
-        { content, roomId },
+        { content, boardId },
         (response: any) => {
           if (!response.success) {
             console.error('Failed to send message');

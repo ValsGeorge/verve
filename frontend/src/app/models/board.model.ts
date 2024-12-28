@@ -4,7 +4,10 @@ export interface Board {
   id: string;
   name: string;
   description: string;
-  user: User;
+  owner: User;
   code: string;
   order: number;
+  members: User[];
+  createdAt: Date;
+  updatedAt: Date;
 }

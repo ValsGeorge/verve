@@ -178,14 +178,14 @@ export class BoardComponent {
         this.toastService.showToast(
           'success-toast',
           'Success',
-          'Room code copied to clipboard'
+          'Board code copied to clipboard'
         );
       },
       (err) => {
         this.toastService.showToast(
           'error-toast',
           'Error',
-          'Error copying room code to clipboard'
+          'Error copying board code to clipboard'
         );
       }
     );

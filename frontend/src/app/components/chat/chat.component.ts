@@ -8,10 +8,9 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
-import { RoomService } from 'src/app/services/room/room.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
-import { Room } from 'src/app/models/room.model';
+import { Board } from 'src/app/models/board.model';
 import { User } from 'src/app/models/user.model';
 import { OnInit } from '@angular/core';
 import { Message } from 'src/app/models/message.model';
@@ -23,11 +22,20 @@ import { FormBuilder, FormGroup } from '@angular/forms';
   styleUrls: ['./chat.component.css'],
 })
 export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
-  room: Room = {
+  board: Board = {
     id: '',
     name: '',
+    description: '',
+    owner: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
     code: '',
-    host: '',
+    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -81,7 +89,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('messageContainer') messageContainer!: ElementRef;
 
   constructor(
-    private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
     private authService: AuthService,
@@ -94,29 +101,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.roomService
-      .getRoom()
-      .pipe()
-      .subscribe({
-        next: (res) => {
-          const roomData = res as Room;
-          this.room = res as Room;
-          if (this.room.host === roomData.host) {
-            this.isHost = true;
-          }
-        },
-        error: (error) => {
-          this.toastService.showToast(
-            'error-toast',
-            'Error',
-            error.error.message
-          );
-        },
-      });
-    this.roomService.roomUpdated$.subscribe(() => {
-      this.roomService.getRoom();
-    });
-
     // Get user data
 
     this.authService.user$.subscribe((user) => {
@@ -124,7 +108,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     // Listen for timer events
-    this.socketService.room$.subscribe((data) => {
+    this.socketService.board$.subscribe((data) => {
       console.log('Timer event:', data);
     });
 
@@ -318,7 +302,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   sendMessage() {
     if (this.msg) {
-      this.messagesService.sendMessage(this.msg, this.room.id);
+      this.messagesService.sendMessage(this.msg, this.board.id);
       this.msg = '';
     }
   }

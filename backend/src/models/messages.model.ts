@@ -1,7 +1,7 @@
 import { model, Schema, Document } from "mongoose";
 import { Messages } from "@/interfaces/messages.interface";
 import userModel from "./users.model";
-import roomModel from "./rooms.model";
+import boardModel from "./boards.model";
 
 const messageSchema: Schema = new Schema(
     {
@@ -13,9 +13,9 @@ const messageSchema: Schema = new Schema(
             type: Schema.Types.ObjectId,
             ref: "User",
         },
-        room: {
+        board: {
             type: Schema.Types.ObjectId,
-            ref: "Room",
+            ref: "Board",
         },
         seenBy: [
             {
@@ -38,9 +38,9 @@ messageSchema.virtual("userDetails", {
     justOne: true,
 });
 
-messageSchema.virtual("roomDetails", {
-    ref: "Room",
-    localField: "room",
+messageSchema.virtual("boardDetails", {
+    ref: "Board",
+    localField: "board",
     foreignField: "_id",
     justOne: true,
 });

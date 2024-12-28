@@ -4,13 +4,13 @@ import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
-import { RoomService } from 'src/app/services/room/room.service';
-import { Room } from 'src/app/models/room.model';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
 import { ActivatedRoute } from '@angular/router';
+import { Board } from 'src/app/models/board.model';
+import { BoardService } from 'src/app/services/board.service';
 
 @Component({
   selector: 'app-timer',
@@ -44,7 +44,7 @@ export class TimerComponent implements OnInit {
     autoRestart: false,
   };
 
-  roomTimer: Timer = {
+  boardTimer: Timer = {
     id: '',
     workHours: 0,
     workMinutes: 0,
@@ -66,11 +66,20 @@ export class TimerComponent implements OnInit {
     sessionSeconds: 0,
   };
 
-  room: Room = {
+  board: Board = {
     id: '',
     name: '',
     code: '',
-    host: '',
+    owner: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
+    description: '',
+    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -99,18 +108,18 @@ export class TimerComponent implements OnInit {
   autoRestart: boolean = true;
 
   isIndividualTimerRunning: boolean = false;
-  isRoomTimerRunning: boolean = false;
+  isBoardTimerRunning: boolean = false;
 
   isIndividualTimer: boolean = true;
 
   constructor(
     private timerService: TimerService,
     private sessionService: SessionService,
-    private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
     private authService: AuthService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private boardService: BoardService
   ) {}
 
   ngOnInit(): void {
@@ -122,30 +131,6 @@ export class TimerComponent implements OnInit {
 
     this.socketGetTimer('getTimer', this.timer);
 
-    // Get room data
-    this.roomService
-      .getRoom()
-      .pipe()
-      .subscribe({
-        next: (res) => {
-          const roomData = res as Room;
-          this.room = res as Room;
-          if (this.room.host === roomData.host) {
-            this.isHost = true;
-          }
-        },
-        error: (error) => {
-          this.toastService.showToast(
-            'error-toast',
-            'Error',
-            error.error.message
-          );
-        },
-      });
-    this.roomService.roomUpdated$.subscribe(() => {
-      this.roomService.getRoom();
-    });
-
     // Get user data
     this.authService.getUser().subscribe((user) => {
       this.user = user;
@@ -155,7 +140,7 @@ export class TimerComponent implements OnInit {
     });
 
     // Listen for timer events
-    this.socketService.room$.subscribe((data) => {
+    this.socketService.board$.subscribe((data) => {
       if (data.message === 'start') {
         this.startTimer();
       } else if (data.message === 'pause') {
@@ -163,9 +148,9 @@ export class TimerComponent implements OnInit {
       } else if (data.message === 'reset') {
         this.resetTimer();
       } else if (data.message === 'get') {
-        this.roomTimer = data.timerData;
+        this.boardTimer = data.timerData;
         if (!this.isIndividualTimer) {
-          this.assignTimerValues(this.roomTimer);
+          this.assignTimerValues(this.boardTimer);
         }
       }
     });
@@ -206,11 +191,11 @@ export class TimerComponent implements OnInit {
   }
 
   startTimer(): void {
-    if (!this.isIndividualTimer || !this.isRoomTimerRunning) {
+    if (!this.isIndividualTimer || !this.isBoardTimerRunning) {
       if (this.isIndividualTimer) {
         this.isIndividualTimerRunning = true;
       } else {
-        this.isRoomTimerRunning = true;
+        this.isBoardTimerRunning = true;
       }
 
       this.socketService.socket?.emit('startTimer', {
@@ -239,11 +224,11 @@ export class TimerComponent implements OnInit {
   }
 
   pauseTimer(): void {
-    if (this.isIndividualTimer || this.isRoomTimerRunning) {
+    if (this.isIndividualTimer || this.isBoardTimerRunning) {
       if (this.isIndividualTimer) {
         this.isIndividualTimerRunning = false;
       } else {
-        this.isRoomTimerRunning = false;
+        this.isBoardTimerRunning = false;
       }
       this.sessionData.sessionEnd = new Date();
       this.socketService.socket?.emit('pauseTimer', {
@@ -276,7 +261,7 @@ export class TimerComponent implements OnInit {
     if (this.isIndividualTimer) {
       this.isIndividualTimerRunning = false;
     } else {
-      this.isRoomTimerRunning = false;
+      this.isBoardTimerRunning = false;
     }
 
     if (this.isWorkInterval) {
@@ -348,14 +333,14 @@ export class TimerComponent implements OnInit {
     if (this.isIndividualTimer) {
       this.timer = this.individualTimer;
       setTimeout(() => {
-        if (!this.isRoomTimerRunning && !this.isIndividualTimerRunning)
+        if (!this.isBoardTimerRunning && !this.isIndividualTimerRunning)
           this.assignTimerValues(this.individualTimer);
       }, 250);
     } else {
-      this.timer = this.roomTimer;
+      this.timer = this.boardTimer;
       setTimeout(() => {
-        if (!this.isIndividualTimerRunning && !this.isRoomTimerRunning)
-          this.assignTimerValues(this.roomTimer);
+        if (!this.isIndividualTimerRunning && !this.isBoardTimerRunning)
+          this.assignTimerValues(this.boardTimer);
       }, 250);
     }
   }

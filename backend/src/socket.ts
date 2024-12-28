@@ -2,7 +2,7 @@ import { Socket, Server } from "socket.io";
 import authMiddlewareSocket from "./middlewares/socket.middleware";
 import { User } from "./interfaces/users.interface";
 import UserService from "./services/users.service";
-import RoomService from "./services/rooms.service";
+import BoardService from "./services/boards.service";
 import TimerService from "./services/timers.service";
 import MessageService from "./services/messages.service";
 
@@ -44,30 +44,34 @@ const initSocketIO = () => {
         onlineUsers[userId] = user;
         connectedUsers[userId] = socket.id;
 
-        // check in what room the user is connected
-        // if the user is connected to a room, add the user to the room's user list
-        // if the user is not connected to any room, add the user to the general channel
+        // check in what board the user is connected
+        // if the user is connected to a board, add the user to the board's user list
+        // if the user is not connected to any board, add the user to the general channel
 
         try {
-            const roomMember = await new RoomService().findRoomByUserId(userId);
+            const boardMember = await new BoardService().findBoardByUserId(
+                userId
+            );
 
-            if (roomMember) {
-                members[userId] = roomMember.id;
+            if (boardMember) {
+                members[userId] = boardMember.id;
             }
         } catch (error) {
-            console.error("Error fetching room by user ID:", error.message);
+            console.error("Error fetching board by user ID:", error.message);
         }
 
         try {
-            const roomHost = await new RoomService().findRoomByHostId(userId);
-            if (roomHost) {
-                hosts[userId] = roomHost.id;
+            const boardHost = await new BoardService().findBoardByHostId(
+                userId
+            );
+            if (boardHost) {
+                hosts[userId] = boardHost.id;
             }
         } catch (error) {
-            console.error("Error fetching room by host ID:", error.message);
+            console.error("Error fetching board by host ID:", error.message);
         }
 
-        // add room to the online user
+        // add board to the online user
 
         // Broadcast the updated online user list to all clients
         io.emit("updateOnlineUsers", Object.values(onlineUsers));
@@ -77,26 +81,26 @@ const initSocketIO = () => {
                 status: "ok",
             });
 
-            // find in what room the user is connected
-            // if the user is connected to a room, get the timer data from the host timer and emit getTimer only to the user
-            // if the user is not connected to any room, do nothing
+            // find in what board the user is connected
+            // if the user is connected to a board, get the timer data from the host timer and emit getTimer only to the user
+            // if the user is not connected to any board, do nothing
 
-            // if the user is connected to a room,
+            // if the user is connected to a board,
             if (members[userId]) {
-                const roomId = members[userId];
+                const boardId = members[userId];
 
-                // check who is the host of the room
-                const roomHost = Object.keys(hosts).find(
-                    (hostId) => hosts[hostId] === roomId
+                // check who is the host of the board
+                const boardHost = Object.keys(hosts).find(
+                    (hostId) => hosts[hostId] === boardId
                 );
-                const timerData = await new TimerService().findTimerByUserId(
-                    roomHost
+                const timerData = await new TimerService().findTimerByBoardId(
+                    boardId
                 );
 
                 data = {
                     message: "get",
                     timerData,
-                    roomId,
+                    boardId,
                 };
 
                 socket.emit("getTimer", data);
@@ -104,27 +108,27 @@ const initSocketIO = () => {
         });
 
         socket.on("startTimer", (data) => {
-            // check if user is host of the room
-            // if user is host, emit startTimer to all users in the room
+            // check if user is host of the board
+            // if user is host, emit startTimer to all users in the board
             // if user is not host, do nothing
 
             if (hosts[userId]) {
                 console.log("startTimer", data);
-                // find in what room the user is host
-                const roomId = hosts[userId];
+                // find in what board the user is host
+                const boardId = hosts[userId];
 
-                // find all members in the room except the host
-                const roomMembers = Object.keys(members).filter(
-                    (memberId) => members[memberId] === roomId
+                // find all members in the board except the host
+                const boardMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === boardId
                 );
 
                 data = {
                     message: "start",
                     ...data,
-                    roomId,
+                    boardId,
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     socket
                         .to(connectedUsers[memberId])
                         .emit("startTimer", data);
@@ -136,19 +140,19 @@ const initSocketIO = () => {
             console.log("pauseTimer", data);
 
             if (hosts[userId]) {
-                const roomId = hosts[userId];
-                const roomMembers = Object.keys(members).filter(
+                const boardId = hosts[userId];
+                const boardMembers = Object.keys(members).filter(
                     (memberId) =>
-                        members[memberId] === roomId && memberId !== userId
+                        members[memberId] === boardId && memberId !== userId
                 );
 
                 data = {
                     message: "pause",
                     ...data,
-                    roomId,
+                    boardId,
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit("pauseTimer", data);
                 });
             }
@@ -158,33 +162,33 @@ const initSocketIO = () => {
             console.log("resetTimer", data);
 
             if (hosts[userId]) {
-                const roomId = hosts[userId];
-                const roomMembers = Object.keys(members).filter(
+                const boardId = hosts[userId];
+                const boardMembers = Object.keys(members).filter(
                     (memberId) =>
-                        members[memberId] === roomId && memberId !== userId
+                        members[memberId] === boardId && memberId !== userId
                 );
 
                 data = {
                     message: "reset",
                     ...data,
-                    roomId,
+                    boardId,
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit("resetTimer", data);
                 });
             }
         });
 
         socket.on("sendMessage", async (data) => {
-            // check if user is in a room
-            // if user is in a room, emit sendMessage to all users in the room
-            // if user is not in a room, emit sendMessage to all users in the general channel
+            // check if user is in a board
+            // if user is in a board, emit sendMessage to all users in the board
+            // if user is not in a board, emit sendMessage to all users in the general channel
             console.log("sendMessage", data);
             if (members[userId]) {
-                const roomId = members[userId];
-                const roomMembers = Object.keys(members).filter(
-                    (memberId) => members[memberId] === roomId
+                const boardId = members[userId];
+                const boardMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === boardId
                 );
 
                 // insert the user id to the data and create the message
@@ -203,7 +207,7 @@ const initSocketIO = () => {
                     updatedAt: createMessageData.updatedAt,
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack
@@ -213,16 +217,16 @@ const initSocketIO = () => {
         });
 
         socket.on("editMessage", async (message) => {
-            // check if user is in a room
-            // if user is in a room, emit editMessage to all users in the room
-            // if user is not in a room, emit editMessage to all users in the general channel, except the sender
+            // check if user is in a board
+            // if user is in a board, emit editMessage to all users in the board
+            // if user is not in a board, emit editMessage to all users in the general channel, except the sender
 
             if (members[userId]) {
-                const roomId = members[userId];
-                // find all members in the room, except the sender
-                const roomMembers = Object.keys(members).filter(
+                const boardId = members[userId];
+                // find all members in the board, except the sender
+                const boardMembers = Object.keys(members).filter(
                     (memberId) =>
-                        members[memberId] === roomId && memberId !== userId
+                        members[memberId] === boardId && memberId !== userId
                 );
 
                 // update the message
@@ -242,7 +246,7 @@ const initSocketIO = () => {
                     updatedAt: updateMessageData.updatedAt,
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack
@@ -252,14 +256,14 @@ const initSocketIO = () => {
         });
 
         socket.on("deleteMessage", async (messageId) => {
-            // check if user is in a room
-            // if user is in a room, emit deleteMessage to all users in the room
-            // if user is not in a room, emit deleteMessage to all users in the general channel
+            // check if user is in a board
+            // if user is in a board, emit deleteMessage to all users in the board
+            // if user is not in a board, emit deleteMessage to all users in the general channel
 
             if (members[userId]) {
-                const roomId = members[userId];
-                const roomMembers = Object.keys(members).filter(
-                    (memberId) => members[memberId] === roomId
+                const boardId = members[userId];
+                const boardMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === boardId
                 );
 
                 // delete the message
@@ -274,7 +278,7 @@ const initSocketIO = () => {
                     action: "delete",
                 };
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit(
                         "receiveMessage",
                         messageBack
@@ -284,14 +288,14 @@ const initSocketIO = () => {
         });
 
         socket.on("markMessageAsSeen", async (messageId) => {
-            // check if user is in a room
-            // if user is in a room, emit markMessageAsSeen to all users in the room
-            // if user is not in a room, emit markMessageAsSeen to all users in the general channel
+            // check if user is in a board
+            // if user is in a board, emit markMessageAsSeen to all users in the board
+            // if user is not in a board, emit markMessageAsSeen to all users in the general channel
             console.log("markMessageAsSeen", messageId);
             if (members[userId]) {
-                const roomId = members[userId];
-                const roomMembers = Object.keys(members).filter(
-                    (memberId) => members[memberId] === roomId
+                const boardId = members[userId];
+                const boardMembers = Object.keys(members).filter(
+                    (memberId) => members[memberId] === boardId
                 );
 
                 // mark the message as seen, then populate the message user and seenBy fields to be returned
@@ -305,7 +309,7 @@ const initSocketIO = () => {
                     messageId
                 );
 
-                roomMembers.forEach((memberId) => {
+                boardMembers.forEach((memberId) => {
                     io.to(connectedUsers[memberId]).emit(
                         "markMessageAsSeen",
                         messageBack

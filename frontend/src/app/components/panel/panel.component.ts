@@ -8,7 +8,7 @@ import { TimerService } from 'src/app/services/timer/timer.service';
 })
 export class PanelComponent {
   // create a new variable called activeTimer that takes one of the values from the array
-  // ['individual', 'room']
+  // ['individual', 'board']
 
   activeTimer: string = 'individual';
 

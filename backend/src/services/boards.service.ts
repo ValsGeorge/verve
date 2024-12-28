@@ -39,6 +39,35 @@ class BoardService {
         return boards;
     }
 
+    public async findBoardByUserId(userId: string): Promise<Boards> {
+        if (isEmpty(userId)) throw new HttpException(400, "User Id is empty");
+
+        const findUser: User = await new userService().findUserById(userId);
+        if (!findUser) throw new HttpException(404, "User not found");
+
+        const board: Boards = await this.boards
+            .findOne({
+                $or: [
+                    { owner: new Types.ObjectId(userId) },
+                    { members: new Types.ObjectId(userId) },
+                ],
+            })
+            .populate("owner", "-password")
+            .populate("members", "-password");
+
+        return board;
+    }
+
+    public async findBoardByHostId(userId: string): Promise<Boards> {
+        if (isEmpty(userId)) throw new HttpException(400, "User Id is empty");
+
+        const findUser: User = await new userService().findUserById(userId);
+        if (!findUser) throw new HttpException(404, "User not found");
+
+        const board: Boards = await this.boards.findOne({ owner: findUser });
+        return board;
+    }
+
     public async findBoardById(boardId: string): Promise<Boards> {
         if (isEmpty(boardId))
             throw new HttpException(400, "Boards Id is empty");

@@ -23,7 +23,7 @@ export class CreateBoardComponent {
     id: '',
     name: '',
     description: '',
-    user: {
+    owner: {
       id: '',
       username: '',
       email: '',
@@ -33,6 +33,9 @@ export class CreateBoardComponent {
     },
     code: '',
     order: 0,
+    members: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
 
   createBoard() {

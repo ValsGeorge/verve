@@ -1,11 +1,11 @@
 import { User } from "./users.interface";
-import { Rooms } from "./rooms.interface";
+import { Boards } from "./boards.interface";
 
 export interface Messages {
     id: string;
     content: string;
     user: User;
-    room: Rooms;
+    board: Boards;
     createdAt: Date;
     updatedAt: Date;
     seenBy: User[];

@@ -28,8 +28,8 @@ export class SocketService implements OnDestroy {
   private seenMessageSubject = new Subject<Message>();
   seenMessage$ = this.seenMessageSubject.asObservable();
 
-  private roomSubject = new Subject<any>();
-  room$ = this.roomSubject.asObservable();
+  private boardSubject = new Subject<any>();
+  board$ = this.boardSubject.asObservable();
 
   private socketConnectionSubject = new Subject<boolean>();
   socketConnection$ = this.socketConnectionSubject.asObservable();
@@ -67,21 +67,21 @@ export class SocketService implements OnDestroy {
 
     this.socket.on('getTimer', (data: any) => {
       console.log('socket getTimer', data);
-      this.roomSubject.next(data);
+      this.boardSubject.next(data);
     });
 
     this.socket.on('startTimer', (data: any) => {
       console.log('startTimer', data);
-      this.roomSubject.next(data);
+      this.boardSubject.next(data);
     });
 
     this.socket.on('pauseTimer', (data: any) => {
       console.log('pauseTimer', data);
-      this.roomSubject.next(data);
+      this.boardSubject.next(data);
     });
     this.socket.on('resetTimer', (data: any) => {
       console.log('resetTimer', data);
-      this.roomSubject.next(data);
+      this.boardSubject.next(data);
     });
     this.socket.on('receiveMessage', (data: any) => {
       console.log('receiveMessage', data);

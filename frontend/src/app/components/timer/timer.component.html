@@ -7,7 +7,7 @@
             <div class="flex flex-col items-center">
                 <p class="text-xl text-text">Personal Timer</p>
             </div>
-            <ng-container *ngIf="isRoomTimerRunning == true; else personalNormalPart">
+            <ng-container *ngIf="isBoardTimerRunning == true; else personalNormalPart">
                 <div [class.hidden]="!isIndividualTimer">
                     <p class="text-xl text-red-500"> Your timer is still running</p>
                     <p class="text-xl text-red-500">
@@ -51,12 +51,12 @@
             </div>
         </div>
 
-        <!-- Room Timer -->
+        <!-- Board Timer -->
         <div class="flex flex-col items-center w-[240px]">
             <div class="flex flex-col items-center">
-                <p class="text-xl text-text">Room Timer</p>
+                <p class="text-xl text-text">Board Timer</p>
             </div>
-            <ng-container *ngIf="isIndividualTimerRunning == true; else roomNormalPart">
+            <ng-container *ngIf="isBoardTimerRunning == true; else boardNormalPart">
                 <div [class.hidden]="isIndividualTimer">
                     <p class="text-sm text-red-500"> Your timer is still running</p>
                     <p class="text-sm text-red-500">
@@ -65,12 +65,12 @@
                     </p>
                 </div>
                 <p class="text-3xl text-text">
-                    {{ roomTimer.workHours.toString().padStart(2, '0') }}:{{
-                    roomTimer.workMinutes.toString().padStart(2, '0') }}:{{
-                    roomTimer.workSeconds.toString().padStart(2, '0') }}
+                    {{ boardTimer.workHours.toString().padStart(2, '0') }}:{{
+                    boardTimer.workMinutes.toString().padStart(2, '0') }}:{{
+                    boardTimer.workSeconds.toString().padStart(2, '0') }}
                 </p>
             </ng-container>
-            <ng-template #roomNormalPart>
+            <ng-template #boardNormalPart>
                 <p class="text-3xl text-text">
                     {{ hours.toString().padStart(2, '0') }}:{{ minutes.toString().padStart(2, '0') }}:{{
                     seconds.toString().padStart(2, '0') }}
@@ -78,23 +78,23 @@
             </ng-template>
             <div class="flex flex-row">
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="startTimer()" [class.hidden]="isRoomTimerRunning" [disabled]="room.host !== user.id"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
+                    (click)="startTimer()" [class.hidden]="isBoardTimerRunning" [disabled]="board.owner !== user"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
                     <app-svg iconName="play" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="pauseTimer()" [class.hidden]="!isRoomTimerRunning" [disabled]="room.host !== user.id"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
+                    (click)="pauseTimer()" [class.hidden]="!isBoardTimerRunning" [disabled]="board.owner !== user"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
                     <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="resetTimer()" [disabled]="room.host !== user.id"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
+                    (click)="resetTimer()" [disabled]="board.owner !== user"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
                     <app-svg iconName="stop" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 mr-2 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="openTimerSettings()" [disabled]="room.host !== user.id"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': room.host !== user.id}">
+                    (click)="openTimerSettings()" [disabled]="board.owner !== user"
+                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
                     <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
             </div>
@@ -105,7 +105,7 @@
     <div class="flex justify-center items-start mt-4 w-[240px]">
         <button (click)="switchTimerType('individual')" class="w-4 h-4 mr-2 rounded-full bg-secondary"
             [class.bg-secondary]="isIndividualTimer"></button>
-        <button (click)="switchTimerType('room')" class="w-4 h-4 rounded-full bg-secondary"
+        <button (click)="switchTimerType('board')" class="w-4 h-4 rounded-full bg-secondary"
             [class.bg-secondary]="!isIndividualTimer"></button>
     </div>
 </div>
