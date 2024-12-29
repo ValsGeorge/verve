@@ -166,6 +166,36 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     socket.on("error", (error) => {
         console.error("Socket error for user", userId, ":", error);
     });
+
+    // Seen message event
+    socket.on("markMessageAsSeen", async (data) => {
+        try {
+            const messageService = new MessageService();
+            const userService = new UserService();
+            const user = await userService.findUserById(userId);
+            const message = await messageService.findMessageById(
+                data.messageId
+            );
+
+            // Check if user has already seen the message
+            if (message.seenBy.some((user) => user.id === userId)) {
+                return;
+            }
+
+            const updatedMessage = await messageService.markMessageAsSeen(
+                data.messageId,
+                user
+            );
+
+            io.to(`board:${message.board}`).emit("updateSeenMessage", {
+                messageId: updatedMessage.id,
+                seenBy: updatedMessage.seenBy,
+                userId: userId,
+            });
+        } catch (error) {
+            console.error("Error marking message as seen:", error);
+        }
+    });
 };
 
 const handleDisconnect = (socket: ISocket, io: Server, userId: string) => {

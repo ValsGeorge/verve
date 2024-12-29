@@ -134,7 +134,7 @@ export class MessagesService {
       if (this.socketService.socket) {
         this.socketService.socket.emit(
           'markMessageAsSeen',
-          message.id,
+          { messageId: message.id, userId: this.authService.getUserId() },
           (response: any) => {
             if (response.success) {
               resolve();

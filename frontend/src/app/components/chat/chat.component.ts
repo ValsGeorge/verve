@@ -187,6 +187,16 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         threshold: 0.5, // Adjust based on when you consider a message as "seen"
       }
     );
+
+    // Subscribe to seen message updates
+    this.socketService.seenMessage$.subscribe((data: any) => {
+      const messageToUpdate = this.messages.find(
+        (m) => m.id === data.messageId
+      );
+      if (messageToUpdate) {
+        messageToUpdate.seenBy = data.seenBy;
+      }
+    });
   }
   @ViewChildren('messageItem')
   messageItems!: QueryList<ElementRef>;
@@ -256,32 +266,19 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   markMessageAsSeen(message: Message) {
-    // Check if the message has already been marked as seen
-    if (this.seenMessages.has(message.id)) {
-      return; // Already marked as seen, do nothing
+    // Check if message already marked as seen
+    if (
+      this.seenMessages.has(message.id) ||
+      message.seenBy?.some((user) => user.id === this.user.id)
+    ) {
+      return;
     }
 
-    // Check if the current user has not seen the message yet
-    if (!message.seenBy?.some((user) => user.id === this.user.id)) {
-      // **Immediately add to the Set to prevent duplicate processing**
-      this.seenMessages.add(message.id);
+    this.seenMessages.add(message.id);
+    this.unreadMessages = Math.max(this.unreadMessages - 1, 0);
 
-      // Decrement unread messages count safely
-      this.unreadMessages = Math.max(this.unreadMessages - 1, 0);
-
-      // Mark the message as seen via the service
-      this.messagesService
-        .markMessageAsSeen(message)
-        .then(() => {
-          // Update the local message's seenBy array
-          message.seenBy.push(this.user);
-        })
-        .catch((err) => {
-          console.error('Failed to mark message as seen', err);
-          // Optionally, remove the message ID from the Set if marking as seen failed
-          this.seenMessages.delete(message.id);
-        });
-    }
+    // Use socket service directly
+    this.socketService.markMessageAsSeen(message.id);
   }
 
   shouldScroll = true;

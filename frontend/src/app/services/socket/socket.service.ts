@@ -113,6 +113,18 @@ export class SocketService implements OnDestroy {
         console.log('receiveMessage', data);
         this.messagesSubject.next(data);
       });
+      this.socket.on('updateSeenMessage', (data: any) => {
+        console.log('updateSeenMessage received:', data);
+        this.seenMessageSubject.next({
+          id: data.messageId,
+          content: '',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          isEditing: false,
+          seenBy: data.seenBy,
+          user: data.userId,
+        });
+      });
     } catch (error) {
       console.error('Error setting up socket connection:', error);
       this.socketConnectionSubject.next(false);
@@ -132,5 +144,12 @@ export class SocketService implements OnDestroy {
       this.authSubscription.unsubscribe();
     }
     this.disconnectSocket();
+  }
+
+  markMessageAsSeen(messageId: string): void {
+    if (this.socket?.connected) {
+      console.log('Emitting markMessageAsSeen:', messageId);
+      this.socket.emit('markMessageAsSeen', { messageId });
+    }
   }
 }
