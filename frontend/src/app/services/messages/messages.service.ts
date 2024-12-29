@@ -54,9 +54,7 @@ export class MessagesService {
     });
   }
 
-  fetchMessages(skip: number): Promise<Message[]> {
-    const boardId = localStorage.getItem('boardId')!;
-
+  fetchMessages(boardId: string, skip: number): Promise<Message[]> {
     return this.http
       .get<Message[]>(`${this.baseUrl}/${boardId}/${skip}`, {
         withCredentials: true,
@@ -67,10 +65,6 @@ export class MessagesService {
           this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
         }
         return this.messages;
-      })
-      .catch((err) => {
-        console.error(err);
-        throw err;
       });
   }
 
@@ -91,13 +85,6 @@ export class MessagesService {
 
   sendMessage(content: string, boardId: string): void {
     if (this.socketService.socket) {
-      this.authService.getUser().subscribe(
-        (response) => {},
-        (error) => {
-          console.error('Error getting username:', error);
-        }
-      );
-
       this.socketService.socket.emit(
         'sendMessage',
         { content, boardId },

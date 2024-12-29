@@ -16,6 +16,7 @@ import { OnInit } from '@angular/core';
 import { Message } from 'src/app/models/message.model';
 import { MessagesService } from 'src/app/services/messages/messages.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
@@ -93,7 +94,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     private toastService: ToastService,
     private authService: AuthService,
     private messagesService: MessagesService,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private route: ActivatedRoute
   ) {
     this.editMessageForm = this.formBuilder.group({
       editedContent: [''], // Add a form control for edited content
@@ -113,8 +115,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     // Get messages
+    const boardId = this.route.snapshot.params['boardId'];
     this.messagesService
-      .fetchMessages(this.skip)
+      .fetchMessages(boardId, this.skip)
       .then((messages) => {
         this.messages = messages;
         if (this.chatVisible) {
@@ -209,27 +212,29 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   onScroll(): void {
     const scrollTop = this.messageContainer.nativeElement.scrollTop;
     if (scrollTop === 0 && !this.noMoreMessages) {
-      this.messagesService.fetchMessages(this.skip + 50).then((messages) => {
-        if (messages.length > 0) {
-          this.skip += 50;
-          this.messages = messages.concat(this.messages);
+      this.messagesService
+        .fetchMessages(this.route.snapshot.params['boardId'], this.skip + 50)
+        .then((messages) => {
+          if (messages.length > 0) {
+            this.skip += 50;
+            this.messages = messages.concat(this.messages);
 
-          // Calculate the new scroll position
-          const currentScrollHeight =
-            this.messageContainer.nativeElement.scrollHeight;
-          setTimeout(() => {
-            const newScrollHeight =
+            // Calculate the new scroll position
+            const currentScrollHeight =
               this.messageContainer.nativeElement.scrollHeight;
-            const scrollDifference = newScrollHeight - currentScrollHeight;
-            this.messageContainer.nativeElement.scrollTop = scrollDifference;
-          }, 0);
+            setTimeout(() => {
+              const newScrollHeight =
+                this.messageContainer.nativeElement.scrollHeight;
+              const scrollDifference = newScrollHeight - currentScrollHeight;
+              this.messageContainer.nativeElement.scrollTop = scrollDifference;
+            }, 0);
 
-          // Check if there are no more messages
-          if (messages.length < 50) {
-            this.noMoreMessages = true;
+            // Check if there are no more messages
+            if (messages.length < 50) {
+              this.noMoreMessages = true;
+            }
           }
-        }
-      });
+        });
     }
   }
 

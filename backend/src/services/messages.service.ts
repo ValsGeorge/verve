@@ -33,16 +33,16 @@ class MessageService {
         skip: number = 0
     ): Promise<Messages[]> {
         if (isEmpty(boardId)) throw new HttpException(400, "Board Id is empty");
-        // Return last 50 messages
+        if (!Types.ObjectId.isValid(boardId))
+            throw new HttpException(400, "Invalid board ID");
+
         const messages: Messages[] = await this.messages
             .find({ board: boardId })
-            .sort({ createdAt: -1 }) // Sort by latest first
+            .sort({ createdAt: -1 })
             .skip(skip)
             .limit(50)
             .populate("user", "-password")
             .populate("seenBy", "-password");
-
-        // console.log("messages: ", messages);
 
         return messages.reverse();
     }

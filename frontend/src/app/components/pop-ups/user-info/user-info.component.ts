@@ -35,15 +35,6 @@ export class UserInfoComponent {
     this.authService.user$.subscribe((user) => {
       this.user = user;
     });
-
-    this.messagesService
-      .fetchMessages(0)
-      .then((messages) => {
-        this.messages = messages;
-      })
-      .catch((err) => {
-        console.error('Error fetching messages:', err);
-      });
   }
 
   openInfo() {
