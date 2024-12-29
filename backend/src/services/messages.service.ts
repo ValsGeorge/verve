@@ -53,12 +53,14 @@ class MessageService {
         if (isEmpty(messageData))
             throw new HttpException(400, "Message data is empty");
 
-        const createMessageData: Messages = await this.messages.create({
-            ...messageData,
-            board: new Types.ObjectId(messageData.boardId),
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        });
+        const createMessageData: Messages = await (
+            await this.messages.create({
+                ...messageData,
+                board: new Types.ObjectId(messageData.boardId),
+                createdAt: new Date(),
+                updatedAt: new Date(),
+            })
+        ).populate("user", "-password");
 
         return createMessageData;
     }

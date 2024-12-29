@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { io, Socket } from 'socket.io-client';
 import { User } from 'src/app/models/user.model';
-import { filter, Subject, Subscription } from 'rxjs';
+import { filter, Subject, Subscription, take } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { OnDestroy } from '@angular/core';
 @Injectable({
@@ -39,62 +39,84 @@ export class SocketService implements OnDestroy {
   private authSubscription: Subscription | undefined;
 
   setupSocketConnection(): void {
+    console.log('setupSocketConnection');
+    // Unsubscribe from any existing subscription
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
+
+    // Disconnect existing socket if any
+    if (this.socket) {
+      console.log('Disconnecting existing socket');
+      this.disconnectSocket();
+    }
+
     // Subscribe to accessToken$ and wait until a valid token is emitted
     this.authSubscription = this.authService.accessToken$
-      .pipe(filter((token) => !!token)) // Only proceed if token is not null
+      .pipe(
+        filter((token) => !!token),
+        // Take only the first emission to prevent multiple connections
+        take(1)
+      )
       .subscribe((token) => {
+        console.log('token received, connecting socket');
         this.connectSocket(token!);
       });
   }
 
   connectSocket(token: string): void {
-    this.socket = io(this.socketUrl, {
-      withCredentials: true,
-      auth: {
-        token: token, // Pass the access token here
-      },
-    });
-
-    this.socket.on('connect', () => {
-      console.log('Connected to socket.io server');
-
-      if (this.socket) {
-        this.connectedUser[this.authService.getUserId()] = this.socket.id;
+    try {
+      if (this.socket?.connected) {
+        console.log('Socket already connected');
+        return;
       }
-      this.connectedSubject.next(true);
-      this.socketConnectionSubject.next(true);
-    });
 
-    this.socket.on('getTimer', (data: any) => {
-      console.log('socket getTimer', data);
-      this.boardSubject.next(data);
-    });
+      this.socket = io(this.socketUrl, {
+        withCredentials: true,
+        auth: {
+          token: token,
+        },
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000,
+      });
 
-    this.socket.on('startTimer', (data: any) => {
-      console.log('startTimer', data);
-      this.boardSubject.next(data);
-    });
+      this.socket.on('connect_error', (error) => {
+        console.error('Socket connection error:', error);
+        this.socketConnectionSubject.next(false);
+      });
 
-    this.socket.on('pauseTimer', (data: any) => {
-      console.log('pauseTimer', data);
-      this.boardSubject.next(data);
-    });
-    this.socket.on('resetTimer', (data: any) => {
-      console.log('resetTimer', data);
-      this.boardSubject.next(data);
-    });
-    this.socket.on('receiveMessage', (data: any) => {
-      console.log('receiveMessage', data);
-      this.messagesSubject.next(data);
-    });
-    this.socket.on('markMessageAsSeen', (data: any) => {
-      console.log('markMessageAsSeen', data);
-      this.seenMessageSubject.next(data);
-    });
+      this.socket.on('connect', () => {
+        try {
+          console.log('Connected to socket.io server');
+          if (this.socket) {
+            this.connectedUser[this.authService.getUserId()] = this.socket.id;
+          }
+          this.connectedSubject.next(true);
+          this.socketConnectionSubject.next(true);
+        } catch (error) {
+          console.error('Error in connect handler:', error);
+        }
+      });
 
-    this.socket.on('disconnect', () => {
-      console.log('Disconnected from socket.io server');
-    });
+      // Add error handling to other event listeners
+      this.socket.on('error', (error) => {
+        console.error('Socket error:', error);
+      });
+
+      this.socket.on('disconnect', (reason) => {
+        console.log('Disconnected from socket.io server:', reason);
+        this.socketConnectionSubject.next(false);
+      });
+
+      this.socket.on('receiveMessage', (data: any) => {
+        console.log('receiveMessage', data);
+        this.messagesSubject.next(data);
+      });
+    } catch (error) {
+      console.error('Error setting up socket connection:', error);
+      this.socketConnectionSubject.next(false);
+    }
   }
 
   disconnectSocket(): void {

@@ -84,7 +84,9 @@ export class MessagesService {
   }
 
   sendMessage(content: string, boardId: string): void {
+    console.log('sendMessage', content, boardId);
     if (this.socketService.socket) {
+      console.log('socketService.socket', this.socketService.socket);
       this.socketService.socket.emit(
         'sendMessage',
         { content, boardId },
@@ -94,6 +96,8 @@ export class MessagesService {
           }
         }
       );
+    } else {
+      console.error('Socket not connected');
     }
   }
 

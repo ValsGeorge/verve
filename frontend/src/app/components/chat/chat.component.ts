@@ -307,7 +307,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   sendMessage() {
     if (this.msg) {
-      this.messagesService.sendMessage(this.msg, this.board.id);
+      this.messagesService.sendMessage(
+        this.msg,
+        this.route.snapshot.params['boardId']
+      );
       this.msg = '';
     }
   }
