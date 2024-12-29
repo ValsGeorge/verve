@@ -3,6 +3,7 @@ import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import { EventEmitter, Input, Output } from '@angular/core';
 import { TaskService } from 'src/app/services/task/task.service';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -65,5 +66,16 @@ export class EditTaskDialogComponent implements OnChanges {
     const textarea = event.target;
     textarea.style.height = 'auto';
     textarea.style.height = textarea.scrollHeight + 'px';
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent) {
+    // Prevent enter from triggering if focus is on textarea
+    if (event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+    if (this.visible && this.hasChanges) {
+      this.saveTask();
+    }
   }
 }

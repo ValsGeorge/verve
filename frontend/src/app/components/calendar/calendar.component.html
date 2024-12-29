@@ -1,11 +1,12 @@
-<div class="relative">
+<div class="relative" (keydown)="$event.stopPropagation()">
     <button (click)="showCalendar = true"
         class="px-4 py-2 transition-all duration-200 rounded-md bg-secondary hover:bg-accent">
         {{ selectedDate ? (selectedDate | customDate) : 'Select Due Date' }}
     </button>
 
     <div *ngIf="showCalendar"
-        class="absolute z-50 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 overflow-y-auto h-[410px] w-[300px]">
+        class="absolute z-50 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 overflow-y-auto h-[410px] w-[300px]"
+        tabindex="0" [attr.tabindex]="showCalendar ? 0 : -1" (keydown.enter)="saveDate(); $event.stopPropagation()">
         <div class="w-full h-full p-4 rounded-lg shadow-lg bg-secondary">
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
