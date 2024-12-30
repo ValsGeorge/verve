@@ -122,7 +122,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     const boardId = this.route.snapshot.params['boardId'];
 
     // Subscribe to unread counts for this board
-    this.boardService.unreadMessages$.subscribe((counts) => {
+    this.messagesService.unreadMessages$.subscribe((counts) => {
       this.unreadMessages = counts[boardId] || 0;
     });
 
@@ -134,7 +134,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.chatVisible) {
           this.scrollToBottom();
           // Reset unread count when chat is opened
-          this.boardService.resetUnreadCount(boardId);
+          this.messagesService.resetUnreadCount(boardId);
         }
       })
       .catch((err) => {
@@ -144,7 +144,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     // Listen for new messages
     this.socketService.messages$.subscribe((message) => {
       if (message?.board === boardId && !this.chatVisible) {
-        this.boardService.incrementUnreadCount(boardId);
+        this.messagesService.incrementUnreadCount(boardId);
       }
     });
 
@@ -158,11 +158,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       // Add new message to the messages array
       this.messages = [...this.messages, message];
 
-      // Check if the chat is visible
-      if (!this.chatVisible) {
-        this.unreadMessages += 1;
-      } else {
-        // Check if user is at the bottom of the chat
+      // Check if the chat is visible and user is not at bottom
+      if (this.chatVisible) {
         const container = this.messageContainer.nativeElement;
         const isAtBottom =
           container.scrollHeight -
@@ -174,8 +171,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           setTimeout(() => {
             this.scrollToBottom();
           }, 10);
-        } else {
-          this.unreadMessages += 1;
         }
       }
     });
@@ -338,7 +333,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   openChat() {
     this.chatVisible = true;
     const boardId = this.route.snapshot.params['boardId'];
-    this.boardService.resetUnreadCount(boardId);
+    this.messagesService.resetUnreadCount(boardId);
     setTimeout(() => {
       this.scrollToBottom('instant', 'end', 'end');
     }, 100);

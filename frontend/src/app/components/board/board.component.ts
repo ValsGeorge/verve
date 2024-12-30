@@ -5,6 +5,7 @@ import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
+import { MessagesService } from 'src/app/services/messages/messages.service';
 
 @Component({
   selector: 'app-board',
@@ -18,7 +19,8 @@ export class BoardComponent implements OnInit {
     private boardService: BoardService,
     private router: Router,
     private toastService: ToastService,
-    private socketService: SocketService
+    private socketService: SocketService,
+    private messagesService: MessagesService
   ) {}
 
   ngOnInit() {
@@ -27,21 +29,21 @@ export class BoardComponent implements OnInit {
       this.boards = boards.sort((a, b) => a.order - b.order);
     });
 
-    // Subscribe to unread counts
-    this.boardService.unreadMessages$.subscribe((counts) => {
+    // Update this subscription to use messagesService instead
+    this.messagesService.unreadMessages$.subscribe((counts) => {
       this.boards = this.boards.map((board) => ({
         ...board,
         unreadCount: counts[board.id] || 0,
       }));
     });
 
-    // Listen for new messages
+    // Update the socket message listener
     this.socketService.messages$.subscribe((message) => {
       if (
         message?.board &&
         (!this.isCurrentBoard(message.board) || !this.isChatOpen)
       ) {
-        this.boardService.incrementUnreadCount(message.board);
+        this.messagesService.incrementUnreadCount(message.board);
       }
     });
   }

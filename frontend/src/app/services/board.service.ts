@@ -10,12 +10,6 @@ import { AuthService } from '../services/auth/auth.service';
   providedIn: 'root',
 })
 export class BoardService {
-  private unreadMessagesCount: { [boardId: string]: number } = {};
-  private unreadMessagesSubject = new BehaviorSubject<{
-    [boardId: string]: number;
-  }>({});
-  unreadMessages$ = this.unreadMessagesSubject.asObservable();
-
   private boardsSubject = new BehaviorSubject<Board[]>([]);
   boards$ = this.boardsSubject.asObservable();
 
@@ -35,20 +29,11 @@ export class BoardService {
 
       if (boards.length) {
         const userId = this.authService.getUserId();
-        const counts = await this.messagesService.initializeUnreadCounts(
-          boards,
-          userId
-        );
-        this.updateUnreadCounts(counts);
+        await this.messagesService.initializeUnreadCounts(boards, userId);
       }
     } catch (error) {
       console.error('Failed to load boards:', error);
     }
-  }
-
-  private updateUnreadCounts(counts: { [boardId: string]: number }) {
-    this.unreadMessagesCount = { ...this.unreadMessagesCount, ...counts };
-    this.unreadMessagesSubject.next(this.unreadMessagesCount);
   }
 
   url = `${environment.baseUrl}/boards`;
@@ -94,22 +79,5 @@ export class BoardService {
     return this.http.get<Board>(`${this.url}/code/${code}`, {
       withCredentials: true,
     });
-  }
-
-  incrementUnreadCount(boardId: string) {
-    this.unreadMessagesCount[boardId] =
-      (this.unreadMessagesCount[boardId] || 0) + 1;
-    this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
-  }
-
-  resetUnreadCount(boardId: string) {
-    if (this.unreadMessagesCount[boardId]) {
-      this.unreadMessagesCount[boardId] = 0;
-      this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
-    }
-  }
-
-  getUnreadCount(boardId: string): number {
-    return this.unreadMessagesCount[boardId] || 0;
   }
 }

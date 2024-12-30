@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { SocketService } from '../socket/socket.service';
-import { Subject } from 'rxjs';
+import { Subject, BehaviorSubject } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { User } from 'src/app/models/user.model';
 import { Board } from 'src/app/models/board.model';
@@ -31,6 +31,12 @@ export class MessagesService {
   public seenMessage$ = this.seenMessageSubject.asObservable();
 
   private messageCache: { [boardId: string]: Message[] } = {};
+
+  private unreadMessagesCount: { [boardId: string]: number } = {};
+  private unreadMessagesSubject = new BehaviorSubject<{
+    [boardId: string]: number;
+  }>({});
+  public unreadMessages$ = this.unreadMessagesSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -190,13 +196,14 @@ export class MessagesService {
   }
 
   async initializeUnreadCounts(boards: Board[], userId: string) {
-    console.log('initializeUnreadCounts', boards, userId);
     const counts: { [boardId: string]: number } = {};
 
     for (const board of boards) {
       counts[board.id] = await this.getUnreadMessagesCount(board.id, userId);
     }
 
+    this.unreadMessagesCount = counts;
+    this.unreadMessagesSubject.next(counts);
     return counts;
   }
 
@@ -207,5 +214,22 @@ export class MessagesService {
     } else {
       this.messageCache = {};
     }
+  }
+
+  incrementUnreadCount(boardId: string) {
+    this.unreadMessagesCount[boardId] =
+      (this.unreadMessagesCount[boardId] || 0) + 1;
+    this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+  }
+
+  resetUnreadCount(boardId: string) {
+    if (this.unreadMessagesCount[boardId]) {
+      this.unreadMessagesCount[boardId] = 0;
+      this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+    }
+  }
+
+  getUnreadCount(boardId: string): number {
+    return this.unreadMessagesCount[boardId] || 0;
   }
 }
