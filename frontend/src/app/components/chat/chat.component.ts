@@ -388,15 +388,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
           this.firstUnreadMessageIndex !== null &&
           this.firstUnreadMessageIndex !== -1
         ) {
-          // Mark all messages from firstUnreadMessageIndex as seen
-          for (
-            let i = this.firstUnreadMessageIndex;
-            i < this.messages.length;
-            i++
-          ) {
-            this.markMessageAsSeen(this.messages[i]);
-          }
-
           const messageElements = this.messageItems.toArray();
           if (messageElements[this.firstUnreadMessageIndex - 1]) {
             messageElements[
