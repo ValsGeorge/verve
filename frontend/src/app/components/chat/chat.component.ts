@@ -153,42 +153,45 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       console.log('Timer event:', data);
     });
 
-    // Subscribe to the message service
+    // Subscribe to new messages
     this.messagesService.newMessage$.subscribe((message: Message) => {
-      // Check if the chat is visible, if not, show a notification
+      // Add new message to the messages array
+      this.messages = [...this.messages, message];
+
+      // Check if the chat is visible
       if (!this.chatVisible) {
         this.unreadMessages += 1;
       } else {
-        // Check if user is at the bottom of the chat, if so, scroll to the new message
+        // Check if user is at the bottom of the chat
         const container = this.messageContainer.nativeElement;
         const isAtBottom =
           container.scrollHeight -
             container.scrollTop -
             container.clientHeight <
-          200; // If the user is within 200px of the bottom, consider it as "at the bottom"
-        // 200px is about the height of 2 messages
+          200;
+
         if (isAtBottom) {
           setTimeout(() => {
             this.scrollToBottom();
           }, 10);
-          this.lastSeenMessage = message;
         } else {
           this.unreadMessages += 1;
         }
       }
     });
 
-    // Subscribe to the message service
+    // Subscribe to message updates
     this.messagesService.messageUpdate$.subscribe((message: Message) => {
       const index = this.messages.findIndex((m) => m.id === message.id);
       if (index !== -1) {
         this.messages[index] = message;
+        this.messages = [...this.messages]; // Trigger change detection
       }
     });
 
-    // Subscribe to the delete message service
-    this.messagesService.deleteMessage$.subscribe((message: Message) => {
-      this.messages = this.messages.filter((m) => m.id !== message.id);
+    // Subscribe to message deletions
+    this.messagesService.deleteMessage$.subscribe((messageId: any) => {
+      this.messages = this.messages.filter((m) => m.id !== messageId);
     });
     this.intersectionObserver = new IntersectionObserver(
       (entries, observer) => {
