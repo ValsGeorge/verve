@@ -343,39 +343,58 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.chatVisible = true;
     this.chatWasOpened = true;
 
-    // Find and store the first unread message index
-    this.firstUnreadMessageIndex = this.messages.findIndex((message, index) => {
-      if (index === 0) return false;
-      const previousMessage = this.messages[index - 1];
+    // Get current board ID
+    const boardId = this.route.snapshot.params['boardId'];
 
-      const currentMessageSeenByUser = message.seenBy.some(
-        (user) => user.id === this.user.id
-      );
-      const previousMessageSeenByUser = previousMessage.seenBy.some(
-        (user) => user.id === this.user.id
-      );
+    // Fetch fresh messages when opening chat
+    this.messagesService.fetchMessages(boardId, 0).then((messages) => {
+      this.messages = messages;
 
-      return previousMessageSeenByUser && !currentMessageSeenByUser;
-    });
+      // Find and store the first unread message index
+      this.firstUnreadMessageIndex = this.messages.findIndex(
+        (message, index) => {
+          if (index === 0) return false;
+          const previousMessage = this.messages[index - 1];
 
-    setTimeout(() => {
-      if (
-        this.firstUnreadMessageIndex !== null &&
-        this.firstUnreadMessageIndex !== -1
-      ) {
-        const messageElements = this.messageItems.toArray();
-        if (messageElements[this.firstUnreadMessageIndex - 1]) {
-          messageElements[
-            this.firstUnreadMessageIndex - 1
-          ].nativeElement.scrollIntoView({
-            behavior: 'auto',
-            block: 'center',
-          });
+          const currentMessageSeenByUser = message.seenBy.some(
+            (user) => user.id === this.user.id
+          );
+          const previousMessageSeenByUser = previousMessage.seenBy.some(
+            (user) => user.id === this.user.id
+          );
+
+          return previousMessageSeenByUser && !currentMessageSeenByUser;
         }
-      } else {
-        this.scrollToBottom('instant', 'end', 'end');
-      }
-    }, 100);
+      );
+
+      setTimeout(() => {
+        if (
+          this.firstUnreadMessageIndex !== null &&
+          this.firstUnreadMessageIndex !== -1
+        ) {
+          // Mark all messages from firstUnreadMessageIndex as seen
+          for (
+            let i = this.firstUnreadMessageIndex;
+            i < this.messages.length;
+            i++
+          ) {
+            this.markMessageAsSeen(this.messages[i]);
+          }
+
+          const messageElements = this.messageItems.toArray();
+          if (messageElements[this.firstUnreadMessageIndex - 1]) {
+            messageElements[
+              this.firstUnreadMessageIndex - 1
+            ].nativeElement.scrollIntoView({
+              behavior: 'auto',
+              block: 'center',
+            });
+          }
+        } else {
+          this.scrollToBottom('instant', 'end', 'end');
+        }
+      }, 100);
+    });
   }
 
   closeChat() {
