@@ -10,4 +10,5 @@ export interface Board {
   members: User[];
   createdAt: Date;
   updatedAt: Date;
+  unreadCount?: number;
 }

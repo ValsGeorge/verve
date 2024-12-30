@@ -2,11 +2,18 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Board } from '../models/board.model';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BoardService {
+  private unreadMessagesCount: { [boardId: string]: number } = {};
+  private unreadMessagesSubject = new BehaviorSubject<{
+    [boardId: string]: number;
+  }>({});
+  unreadMessages$ = this.unreadMessagesSubject.asObservable();
+
   constructor(private http: HttpClient) {}
 
   url = `${environment.baseUrl}/boards`;
@@ -52,5 +59,20 @@ export class BoardService {
     return this.http.get<Board>(`${this.url}/code/${code}`, {
       withCredentials: true,
     });
+  }
+
+  incrementUnreadCount(boardId: string) {
+    this.unreadMessagesCount[boardId] =
+      (this.unreadMessagesCount[boardId] || 0) + 1;
+    this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+  }
+
+  resetUnreadCount(boardId: string) {
+    this.unreadMessagesCount[boardId] = 0;
+    this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+  }
+
+  getUnreadCount(boardId: string): number {
+    return this.unreadMessagesCount[boardId] || 0;
   }
 }

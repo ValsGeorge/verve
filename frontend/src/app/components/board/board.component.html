@@ -52,6 +52,11 @@
                                     <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
                                 </button>
                             </div>
+                            <!-- Add unread messages indicator -->
+                            <div *ngIf="board?.unreadCount"
+                                class="absolute top-0 right-0 flex items-center justify-center w-6 h-6 text-xs text-white translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                                {{ board?.unreadCount }}
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -7,4 +7,5 @@ export interface Message {
   updatedAt: Date;
   isEditing: boolean;
   seenBy: User[];
+  board: string;
 }

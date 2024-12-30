@@ -79,6 +79,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     updatedAt: new Date(),
     isEditing: false,
     seenBy: [],
+    board: '',
   };
 
   private skip: number = 0;

@@ -1,22 +1,46 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { SocketService } from 'src/app/services/socket/socket.service';
 
 @Component({
   selector: 'app-board',
   templateUrl: './board.component.html',
   styleUrls: ['./board.component.css'],
 })
-export class BoardComponent {
+export class BoardComponent implements OnInit {
+  isChatOpen: boolean = false;
+
   constructor(
     private boardService: BoardService,
     private router: Router,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private socketService: SocketService
   ) {
     this.getBoards();
+  }
+
+  ngOnInit() {
+    // Subscribe to unread message counts
+    this.boardService.unreadMessages$.subscribe((counts) => {
+      this.boards = this.boards.map((board) => ({
+        ...board,
+        unreadCount: counts[board.id] || 0,
+      }));
+    });
+
+    // Listen for new messages
+    this.socketService.messages$.subscribe((message) => {
+      if (
+        message?.board &&
+        (!this.isCurrentBoard(message.board) || !this.isChatOpen)
+      ) {
+        this.boardService.incrementUnreadCount(message.board);
+      }
+    });
   }
 
   tabs = [
@@ -76,6 +100,7 @@ export class BoardComponent {
   }
 
   navigateToBoard(boardId: string) {
+    this.boardService.resetUnreadCount(boardId);
     this.router.navigate([`/core/${boardId}`]);
   }
 
@@ -210,5 +235,9 @@ export class BoardComponent {
 
   closeContextMenu(): void {
     this.contextMenuBoard = null;
+  }
+
+  private isCurrentBoard(boardId: string | undefined): boolean {
+    return boardId ? this.router.url.includes(`/core/${boardId}`) : false;
   }
 }

@@ -123,6 +123,7 @@ export class SocketService implements OnDestroy {
           isEditing: false,
           seenBy: data.seenBy,
           user: data.userId,
+          board: data.board,
         });
       });
     } catch (error) {
