@@ -44,6 +44,11 @@
                     <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
                         [attr.data-message-id]="message.id">
+                        <div *ngIf="getIsFirstUnreadMessage(i)" class="flex items-center gap-2 my-2">
+                            <div class="h-[1px] flex-grow bg-red-500"></div>
+                            <span class="text-xs text-red-500 px-2">Unread Messages</span>
+                            <div class="h-[1px] flex-grow bg-red-500"></div>
+                        </div>
                         <div class="relative flex flex-col justify-start pt-2 pl-2 pr-2 rounded shadow-lg bg-secondary">
                             <div class="flex justify-between">
                                 <div class="flex flex-row">

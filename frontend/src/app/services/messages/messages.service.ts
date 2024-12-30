@@ -232,4 +232,14 @@ export class MessagesService {
   getUnreadCount(boardId: string): number {
     return this.unreadMessagesCount[boardId] || 0;
   }
+
+  decrementUnreadCount(boardId: string) {
+    if (this.unreadMessagesCount[boardId]) {
+      this.unreadMessagesCount[boardId] = Math.max(
+        this.unreadMessagesCount[boardId] - 1,
+        0
+      );
+      this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+    }
+  }
 }

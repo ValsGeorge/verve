@@ -98,6 +98,9 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() chatClosed = new EventEmitter<void>();
   @Input() boardId: string = '';
 
+  firstUnreadMessageIndex: number | null = null;
+  chatWasOpened: boolean = false;
+
   constructor(
     private socketService: SocketService,
     private toastService: ToastService,
@@ -295,10 +298,13 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.seenMessages.add(message.id);
-    this.unreadMessages = Math.max(this.unreadMessages - 1, 0);
 
     // Use socket service directly
     this.socketService.markMessageAsSeen(message.id);
+
+    // Update unread count in messages service
+    const boardId = this.route.snapshot.params['boardId'];
+    this.messagesService.decrementUnreadCount(boardId);
   }
 
   shouldScroll = true;
@@ -334,6 +340,23 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openChat() {
     this.chatVisible = true;
+    this.chatWasOpened = true;
+
+    // Find and store the first unread message index
+    this.firstUnreadMessageIndex = this.messages.findIndex((message, index) => {
+      if (index === 0) return false;
+      const previousMessage = this.messages[index - 1];
+
+      const currentMessageSeenByUser = message.seenBy.some(
+        (user) => user.id === this.user.id
+      );
+      const previousMessageSeenByUser = previousMessage.seenBy.some(
+        (user) => user.id === this.user.id
+      );
+
+      return previousMessageSeenByUser && !currentMessageSeenByUser;
+    });
+
     const boardId = this.route.snapshot.params['boardId'];
     this.messagesService.resetUnreadCount(boardId);
     setTimeout(() => {
@@ -343,6 +366,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   closeChat() {
     this.chatVisible = false;
+    this.chatWasOpened = false;
+    this.firstUnreadMessageIndex = null;
     this.chatClosed.emit();
   }
 
@@ -379,5 +404,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   deleteMessage(message: Message): void {
     this.messagesService.deleteMessage(message);
+  }
+
+  getIsFirstUnreadMessage(index: number): boolean {
+    if (!this.chatWasOpened) return false;
+    return index === this.firstUnreadMessageIndex;
   }
 }
