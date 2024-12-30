@@ -21,6 +21,7 @@ import { MessagesService } from 'src/app/services/messages/messages.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { BoardService } from 'src/app/services/board.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-chat',
@@ -101,6 +102,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   firstUnreadMessageIndex: number | null = null;
   chatWasOpened: boolean = false;
 
+  private subscriptions: Subscription[] = [];
+
   constructor(
     private socketService: SocketService,
     private toastService: ToastService,
@@ -117,18 +120,87 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     // Get user data
-    this.authService.user$.subscribe((user) => {
-      this.user = user;
-    });
+    this.subscriptions.push(
+      this.authService.user$.subscribe((user) => {
+        this.user = user;
+      })
+    );
 
-    // Get current board ID
     const boardId = this.route.snapshot.params['boardId'];
 
     // Subscribe to unread counts for this board
-    this.messagesService.unreadMessages$.subscribe((counts) => {
-      this.unreadMessages = counts[boardId] || 0;
-      console.log('Unread messages:', this.unreadMessages);
-    });
+    this.subscriptions.push(
+      this.messagesService.unreadMessages$.subscribe((counts) => {
+        this.unreadMessages = counts[boardId] || 0;
+        console.log('Unread messages:', this.unreadMessages);
+      })
+    );
+
+    // Listen for new messages
+    this.subscriptions.push(
+      this.socketService.messages$.subscribe((message) => {
+        if (message?.board === boardId && !this.chatVisible) {
+          console.log('chat.component.ts incrementUnreadCount', message.board);
+          this.messagesService.incrementUnreadCount(boardId);
+        }
+      })
+    );
+
+    // Listen for timer events
+    this.subscriptions.push(
+      this.socketService.board$.subscribe((data) => {
+        console.log('Timer event:', data);
+      })
+    );
+
+    // Subscribe to new messages
+    this.subscriptions.push(
+      this.messagesService.newMessage$.subscribe((message: Message) => {
+        this.messages = [...this.messages, message];
+        if (this.chatVisible) {
+          const container = this.messageContainer.nativeElement;
+          const isAtBottom =
+            container.scrollHeight -
+              container.scrollTop -
+              container.clientHeight <
+            200;
+          if (isAtBottom) {
+            setTimeout(() => this.scrollToBottom(), 10);
+          }
+        }
+      })
+    );
+
+    // Subscribe to message updates
+    this.subscriptions.push(
+      this.messagesService.messageUpdate$.subscribe((message: Message) => {
+        const index = this.messages.findIndex((m) => m.id === message.id);
+        if (index !== -1) {
+          this.messages[index] = message;
+          this.messages = [...this.messages];
+        }
+      })
+    );
+
+    // Subscribe to message deletions
+    this.subscriptions.push(
+      this.messagesService.deleteMessage$.subscribe((messageId: any) => {
+        this.messages = this.messages.filter((m) => m.id !== messageId);
+      })
+    );
+
+    // Subscribe to seen message updates
+    this.subscriptions.push(
+      this.messagesService.seenMessage$.subscribe((seenMessage: Message) => {
+        const messageToUpdate = this.messages.find(
+          (m) => m.id === seenMessage.id
+        );
+        if (messageToUpdate) {
+          messageToUpdate.seenBy = seenMessage.seenBy;
+          this.messages = [...this.messages];
+        }
+      })
+    );
 
     // Get messages
     this.messagesService
@@ -137,7 +209,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         this.messages = messages;
         if (this.chatVisible) {
           this.scrollToBottom();
-          // Reset unread count when chat is opened
           this.messagesService.resetUnreadCount(boardId);
         }
       })
@@ -145,53 +216,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         console.error('Error fetching messages:', err);
       });
 
-    // Listen for new messages
-    this.socketService.messages$.subscribe((message) => {
-      if (message?.board === boardId && !this.chatVisible) {
-        this.messagesService.incrementUnreadCount(boardId);
-      }
-    });
-
-    // Listen for timer events
-    this.socketService.board$.subscribe((data) => {
-      console.log('Timer event:', data);
-    });
-
-    // Subscribe to new messages
-    this.messagesService.newMessage$.subscribe((message: Message) => {
-      // Add new message to the messages array
-      this.messages = [...this.messages, message];
-
-      // Check if the chat is visible and user is not at bottom
-      if (this.chatVisible) {
-        const container = this.messageContainer.nativeElement;
-        const isAtBottom =
-          container.scrollHeight -
-            container.scrollTop -
-            container.clientHeight <
-          200;
-
-        if (isAtBottom) {
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10);
-        }
-      }
-    });
-
-    // Subscribe to message updates
-    this.messagesService.messageUpdate$.subscribe((message: Message) => {
-      const index = this.messages.findIndex((m) => m.id === message.id);
-      if (index !== -1) {
-        this.messages[index] = message;
-        this.messages = [...this.messages]; // Trigger change detection
-      }
-    });
-
-    // Subscribe to message deletions
-    this.messagesService.deleteMessage$.subscribe((messageId: any) => {
-      this.messages = this.messages.filter((m) => m.id !== messageId);
-    });
     this.intersectionObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
@@ -209,18 +233,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         threshold: 0.5, // Adjust based on when you consider a message as "seen"
       }
     );
-
-    // Subscribe to seen message updates
-    this.messagesService.seenMessage$.subscribe((seenMessage: Message) => {
-      const messageToUpdate = this.messages.find(
-        (m) => m.id === seenMessage.id
-      );
-      if (messageToUpdate) {
-        messageToUpdate.seenBy = seenMessage.seenBy;
-        // Force change detection by creating a new array reference
-        this.messages = [...this.messages];
-      }
-    });
   }
   @ViewChildren('messageItem')
   messageItems!: QueryList<ElementRef>;
@@ -238,6 +250,10 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
   ngOnDestroy(): void {
+    console.log('chat.component.ts ngOnDestroy');
+    // Clean up all subscriptions
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+    // Clean up intersection observer
     if (this.intersectionObserver) {
       this.intersectionObserver.disconnect();
     }

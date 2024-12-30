@@ -38,20 +38,30 @@ export class MessagesService {
   }>({});
   public unreadMessages$ = this.unreadMessagesSubject.asObservable();
 
+  // Add a Set to track processed message IDs
+  private processedMessageIds = new Set<string>();
+
   constructor(
     private http: HttpClient,
     private authService: AuthService,
     private socketService: SocketService
   ) {
-    // Listen for message events from Socket.IO
+    // Modify the socket message subscription
     this.socketService.messages$.subscribe((message: any) => {
       if (message.action === 'delete') {
         this.messages = this.messages.filter((m) => m.id !== message.id);
         this.deleteMessageSubject.next(message.id);
-      } else {
+      } else if (!this.processedMessageIds.has(message.id)) {
+        // Only process the message if we haven't seen it before
+        this.processedMessageIds.add(message.id);
         this.processIncomingMessage(message);
       }
     });
+
+    // Clean up processed IDs periodically (optional)
+    setInterval(() => {
+      this.processedMessageIds.clear();
+    }, 1000 * 60 * 60); // Clear every hour
 
     // Listen for seen message events
     this.socketService.seenMessage$.subscribe((message: any) => {
@@ -217,8 +227,10 @@ export class MessagesService {
   }
 
   incrementUnreadCount(boardId: string) {
+    console.log('incrementUnreadCount', boardId);
     this.unreadMessagesCount[boardId] =
       (this.unreadMessagesCount[boardId] || 0) + 1;
+    console.log('unreadMessagesCount', this.unreadMessagesCount);
     this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
   }
 

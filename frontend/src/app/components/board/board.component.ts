@@ -1,19 +1,27 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, ElementRef, ViewChild, OnInit } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { MessagesService } from 'src/app/services/messages/messages.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-board',
   templateUrl: './board.component.html',
   styleUrls: ['./board.component.css'],
 })
-export class BoardComponent implements OnInit {
+export class BoardComponent implements OnInit, OnDestroy {
   isChatOpen: boolean = false;
+  private subscriptions: Subscription[] = [];
 
   constructor(
     private boardService: BoardService,
@@ -25,27 +33,40 @@ export class BoardComponent implements OnInit {
 
   ngOnInit() {
     // Subscribe to boards
-    this.boardService.boards$.subscribe((boards) => {
-      this.boards = boards.sort((a, b) => a.order - b.order);
-    });
+    this.subscriptions.push(
+      this.boardService.boards$.subscribe((boards) => {
+        this.boards = boards.sort((a, b) => a.order - b.order);
+      })
+    );
 
     // Update this subscription to use messagesService instead
-    this.messagesService.unreadMessages$.subscribe((counts) => {
-      this.boards = this.boards.map((board) => ({
-        ...board,
-        unreadCount: counts[board.id] || 0,
-      }));
-    });
+    this.subscriptions.push(
+      this.messagesService.unreadMessages$.subscribe((counts) => {
+        this.boards = this.boards.map((board) => ({
+          ...board,
+          unreadCount: counts[board.id] || 0,
+        }));
+      })
+    );
 
-    // Update the socket message listener
-    this.socketService.messages$.subscribe((message) => {
-      if (
-        message?.board &&
-        (!this.isCurrentBoard(message.board) || !this.isChatOpen)
-      ) {
-        this.messagesService.incrementUnreadCount(message.board);
-      }
-    });
+    // Only subscribe to socket messages if we're in the board view
+    this.subscriptions.push(
+      this.socketService.messages$.subscribe((message) => {
+        if (
+          message?.board &&
+          (!this.isCurrentBoard(message.board) || !this.isChatOpen)
+        ) {
+          console.log('board.component.ts incrementUnreadCount', message.board);
+          this.messagesService.incrementUnreadCount(message.board);
+        }
+      })
+    );
+  }
+
+  ngOnDestroy() {
+    // Clean up all subscriptions when leaving the component
+    console.log('board.component.ts ngOnDestroy');
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   tabs = [
