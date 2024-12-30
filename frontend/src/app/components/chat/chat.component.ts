@@ -127,6 +127,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to unread counts for this board
     this.messagesService.unreadMessages$.subscribe((counts) => {
       this.unreadMessages = counts[boardId] || 0;
+      console.log('Unread messages:', this.unreadMessages);
     });
 
     // Get messages
@@ -357,8 +358,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       return previousMessageSeenByUser && !currentMessageSeenByUser;
     });
 
-    const boardId = this.route.snapshot.params['boardId'];
-    this.messagesService.resetUnreadCount(boardId);
     setTimeout(() => {
       this.scrollToBottom('instant', 'end', 'end');
     }, 100);
