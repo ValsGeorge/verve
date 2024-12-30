@@ -93,7 +93,6 @@ export class BoardComponent implements OnInit {
   }
 
   navigateToBoard(boardId: string) {
-    this.boardService.resetUnreadCount(boardId);
     this.router.navigate([`/core/${boardId}`]);
   }
 

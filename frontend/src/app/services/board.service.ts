@@ -39,12 +39,16 @@ export class BoardService {
           boards,
           userId
         );
-        this.unreadMessagesCount = counts;
-        this.unreadMessagesSubject.next(this.unreadMessagesCount);
+        this.updateUnreadCounts(counts);
       }
     } catch (error) {
       console.error('Failed to load boards:', error);
     }
+  }
+
+  private updateUnreadCounts(counts: { [boardId: string]: number }) {
+    this.unreadMessagesCount = { ...this.unreadMessagesCount, ...counts };
+    this.unreadMessagesSubject.next(this.unreadMessagesCount);
   }
 
   url = `${environment.baseUrl}/boards`;
@@ -99,8 +103,10 @@ export class BoardService {
   }
 
   resetUnreadCount(boardId: string) {
-    this.unreadMessagesCount[boardId] = 0;
-    this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+    if (this.unreadMessagesCount[boardId]) {
+      this.unreadMessagesCount[boardId] = 0;
+      this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
+    }
   }
 
   getUnreadCount(boardId: string): number {

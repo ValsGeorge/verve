@@ -6,6 +6,9 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  Output,
+  EventEmitter,
+  Input,
 } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
@@ -17,6 +20,8 @@ import { Message } from 'src/app/models/message.model';
 import { MessagesService } from 'src/app/services/messages/messages.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { BoardService } from 'src/app/services/board.service';
+
 @Component({
   selector: 'app-chat',
   templateUrl: './chat.component.html',
@@ -90,49 +95,63 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('messageContainer') messageContainer!: ElementRef;
 
+  @Output() chatClosed = new EventEmitter<void>();
+  @Input() boardId: string = '';
+
   constructor(
     private socketService: SocketService,
     private toastService: ToastService,
     private authService: AuthService,
     private messagesService: MessagesService,
     private formBuilder: FormBuilder,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private boardService: BoardService
   ) {
     this.editMessageForm = this.formBuilder.group({
-      editedContent: [''], // Add a form control for edited content
+      editedContent: [''],
     });
   }
 
   ngOnInit(): void {
     // Get user data
-
     this.authService.user$.subscribe((user) => {
       this.user = user;
     });
 
-    // Listen for timer events
-    this.socketService.board$.subscribe((data) => {
-      console.log('Timer event:', data);
+    // Get current board ID
+    const boardId = this.route.snapshot.params['boardId'];
+
+    // Subscribe to unread counts for this board
+    this.boardService.unreadMessages$.subscribe((counts) => {
+      this.unreadMessages = counts[boardId] || 0;
     });
 
     // Get messages
-    const boardId = this.route.snapshot.params['boardId'];
     this.messagesService
       .fetchMessages(boardId, this.skip)
       .then((messages) => {
         this.messages = messages;
         if (this.chatVisible) {
           this.scrollToBottom();
+          // Reset unread count when chat is opened
+          this.boardService.resetUnreadCount(boardId);
         }
-        this.lastSeenMessage = this.messages[this.messages.length - 1];
       })
       .catch((err) => {
         console.error('Error fetching messages:', err);
       });
 
-    if (this.chatVisible) {
-      this.scrollToBottom();
-    }
+    // Listen for new messages
+    this.socketService.messages$.subscribe((message) => {
+      if (message?.board === boardId && !this.chatVisible) {
+        this.boardService.incrementUnreadCount(boardId);
+      }
+    });
+
+    // Listen for timer events
+    this.socketService.board$.subscribe((data) => {
+      console.log('Timer event:', data);
+    });
 
     // Subscribe to the message service
     this.messagesService.newMessage$.subscribe((message: Message) => {
@@ -315,6 +334,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openChat() {
     this.chatVisible = true;
+    const boardId = this.route.snapshot.params['boardId'];
+    this.boardService.resetUnreadCount(boardId);
     setTimeout(() => {
       this.scrollToBottom('instant', 'end', 'end');
     }, 100);
@@ -322,6 +343,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   closeChat() {
     this.chatVisible = false;
+    this.chatClosed.emit();
   }
 
   showOptions(message: Message): void {
