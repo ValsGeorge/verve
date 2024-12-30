@@ -33,7 +33,7 @@
                         </div>
                     </div>
                     <div class="h-5 text-sm text-center rounded cursor-pointer text-text top-6 left-6 right-6 "
-                        (click)="scrollToBottom()">
+                        (click)="scrollToNewMessages()">
                         <p *ngIf="unreadMessages === 1">{{ unreadMessages }} new message received</p>
                         <p *ngIf="unreadMessages > 1">{{ unreadMessages }} new messages received</p>
                     </div>

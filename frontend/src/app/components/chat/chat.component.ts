@@ -359,7 +359,22 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     setTimeout(() => {
-      this.scrollToBottom('instant', 'end', 'end');
+      if (
+        this.firstUnreadMessageIndex !== null &&
+        this.firstUnreadMessageIndex !== -1
+      ) {
+        const messageElements = this.messageItems.toArray();
+        if (messageElements[this.firstUnreadMessageIndex - 1]) {
+          messageElements[
+            this.firstUnreadMessageIndex - 1
+          ].nativeElement.scrollIntoView({
+            behavior: 'auto',
+            block: 'center',
+          });
+        }
+      } else {
+        this.scrollToBottom('instant', 'end', 'end');
+      }
     }, 100);
   }
 
@@ -408,5 +423,22 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   getIsFirstUnreadMessage(index: number): boolean {
     if (!this.chatWasOpened) return false;
     return index === this.firstUnreadMessageIndex;
+  }
+
+  scrollToNewMessages() {
+    if (
+      this.firstUnreadMessageIndex !== null &&
+      this.firstUnreadMessageIndex !== -1
+    ) {
+      const messageElements = this.messageItems.toArray();
+      if (messageElements[this.firstUnreadMessageIndex]) {
+        messageElements[
+          this.firstUnreadMessageIndex
+        ].nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }
   }
 }
