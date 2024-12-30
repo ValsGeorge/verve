@@ -5,6 +5,7 @@ import { SocketService } from '../socket/socket.service';
 import { Subject } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { User } from 'src/app/models/user.model';
+import { Board } from 'src/app/models/board.model';
 
 @Injectable({
   providedIn: 'root',
@@ -64,6 +65,7 @@ export class MessagesService {
         if (res) {
           this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
         }
+        console.log('messages', this.messages);
         return this.messages;
       });
   }
@@ -148,5 +150,40 @@ export class MessagesService {
         reject('Socket not connected');
       }
     });
+  }
+
+  async getUnreadMessagesCount(
+    boardId: string,
+    userId: string
+  ): Promise<number> {
+    try {
+      const messages = await this.fetchMessages(boardId, 0);
+      console.log('messages verification', messages);
+      let count = 0;
+
+      // Count messages from newest to oldest until we find one that's been read
+      for (const message of messages) {
+        if (message.seenBy.some((user) => user.id === userId)) {
+          break;
+        }
+        count++;
+      }
+
+      return count;
+    } catch (error) {
+      console.error('Error getting unread count:', error);
+      return 0;
+    }
+  }
+
+  async initializeUnreadCounts(boards: Board[], userId: string) {
+    console.log('initializeUnreadCounts', boards, userId);
+    const counts: { [boardId: string]: number } = {};
+
+    for (const board of boards) {
+      counts[board.id] = await this.getUnreadMessagesCount(board.id, userId);
+    }
+
+    return counts;
   }
 }

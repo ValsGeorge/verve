@@ -3,6 +3,8 @@ import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Board } from '../models/board.model';
 import { BehaviorSubject } from 'rxjs';
+import { MessagesService } from '../services/messages/messages.service';
+import { AuthService } from '../services/auth/auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +16,26 @@ export class BoardService {
   }>({});
   unreadMessages$ = this.unreadMessagesSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private messagesService: MessagesService,
+    private authService: AuthService
+  ) {
+    this.initializeUnreadCounts();
+  }
+
+  private async initializeUnreadCounts() {
+    const userId = this.authService.getUserId();
+    const response = await this.getBoards().toPromise();
+    const boards = response as Board[];
+    const counts = await this.messagesService.initializeUnreadCounts(
+      boards,
+      userId
+    );
+    console.log('counts', counts);
+    this.unreadMessagesCount = counts;
+    this.unreadMessagesSubject.next(this.unreadMessagesCount);
+  }
 
   url = `${environment.baseUrl}/boards`;
 
