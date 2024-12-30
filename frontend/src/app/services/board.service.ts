@@ -16,25 +16,35 @@ export class BoardService {
   }>({});
   unreadMessages$ = this.unreadMessagesSubject.asObservable();
 
+  private boardsSubject = new BehaviorSubject<Board[]>([]);
+  boards$ = this.boardsSubject.asObservable();
+
   constructor(
     private http: HttpClient,
     private messagesService: MessagesService,
     private authService: AuthService
   ) {
-    this.initializeUnreadCounts();
+    this.loadBoards();
   }
 
-  private async initializeUnreadCounts() {
-    const userId = this.authService.getUserId();
-    const response = await this.getBoards().toPromise();
-    const boards = response as Board[];
-    const counts = await this.messagesService.initializeUnreadCounts(
-      boards,
-      userId
-    );
-    console.log('counts', counts);
-    this.unreadMessagesCount = counts;
-    this.unreadMessagesSubject.next(this.unreadMessagesCount);
+  private async loadBoards() {
+    try {
+      const response = await this.getBoards().toPromise();
+      const boards = response as Board[];
+      this.boardsSubject.next(boards);
+
+      if (boards.length) {
+        const userId = this.authService.getUserId();
+        const counts = await this.messagesService.initializeUnreadCounts(
+          boards,
+          userId
+        );
+        this.unreadMessagesCount = counts;
+        this.unreadMessagesSubject.next(this.unreadMessagesCount);
+      }
+    } catch (error) {
+      console.error('Failed to load boards:', error);
+    }
   }
 
   url = `${environment.baseUrl}/boards`;

@@ -19,12 +19,15 @@ export class BoardComponent implements OnInit {
     private router: Router,
     private toastService: ToastService,
     private socketService: SocketService
-  ) {
-    this.getBoards();
-  }
+  ) {}
 
   ngOnInit() {
-    // Subscribe to unread message counts
+    // Subscribe to boards
+    this.boardService.boards$.subscribe((boards) => {
+      this.boards = boards.sort((a, b) => a.order - b.order);
+    });
+
+    // Subscribe to unread counts
     this.boardService.unreadMessages$.subscribe((counts) => {
       this.boards = this.boards.map((board) => ({
         ...board,
@@ -85,16 +88,6 @@ export class BoardComponent implements OnInit {
   contextMenuX = 0;
   contextMenuY = 0;
 
-  getBoards() {
-    this.boardService.getBoards().subscribe((response: any) => {
-      this.boards = response;
-      console.log('Boards:', this.boards);
-
-      // * Sort boards by order
-      this.boards.sort((a, b) => a.order - b.order);
-    });
-  }
-
   createBoard() {
     this.showCreateBoard = true;
   }
@@ -122,7 +115,6 @@ export class BoardComponent implements OnInit {
     console.log('Delete board:', board);
     this.boardService.deleteBoard(board.id).subscribe((response) => {
       console.log('Response:', response);
-      this.getBoards();
     });
   }
 

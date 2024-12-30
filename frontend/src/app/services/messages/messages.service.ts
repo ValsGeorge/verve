@@ -30,6 +30,8 @@ export class MessagesService {
   private seenMessageSubject = new Subject<Message>();
   public seenMessage$ = this.seenMessageSubject.asObservable();
 
+  private messageCache: { [boardId: string]: Message[] } = {};
+
   constructor(
     private http: HttpClient,
     private authService: AuthService,
@@ -55,7 +57,12 @@ export class MessagesService {
     });
   }
 
-  fetchMessages(boardId: string, skip: number): Promise<Message[]> {
+  async fetchMessages(boardId: string, skip: number): Promise<Message[]> {
+    // Return cached messages if available and not requesting more (skip === 0)
+    if (skip === 0 && this.messageCache[boardId]) {
+      return this.messageCache[boardId];
+    }
+
     return this.http
       .get<Message[]>(`${this.baseUrl}/${boardId}/${skip}`, {
         withCredentials: true,
@@ -63,15 +70,24 @@ export class MessagesService {
       .toPromise()
       .then((res) => {
         if (res) {
-          this.messages = res.sort((a, b) => +a.updatedAt - +b.updatedAt);
+          const sortedMessages = res.sort(
+            (a, b) => +a.updatedAt - +b.updatedAt
+          );
+          if (skip === 0) {
+            // Only cache initial message load
+            this.messageCache[boardId] = sortedMessages;
+          }
+          console.log('sortedMessages', sortedMessages);
+          return sortedMessages;
         }
-        console.log('messages', this.messages);
-        return this.messages;
+        return [];
       });
   }
 
   // Process incoming messages
   private processIncomingMessage(updatedMessage: Message) {
+    // Clear cache for the affected board
+    this.clearMessageCache(updatedMessage.board);
     const existingIndex = this.messages.findIndex(
       (message) => message.id === updatedMessage.id
     );
@@ -158,18 +174,15 @@ export class MessagesService {
   ): Promise<number> {
     try {
       const messages = await this.fetchMessages(boardId, 0);
-      console.log('messages verification', messages);
-      let count = 0;
+      if (!messages.length) return 0;
 
       // Count messages from newest to oldest until we find one that's been read
-      for (const message of messages) {
-        if (message.seenBy.some((user) => user.id === userId)) {
-          break;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i].seenBy.some((user) => user.id === userId)) {
+          return messages.length - 1 - i;
         }
-        count++;
       }
-
-      return count;
+      return messages.length; // All messages unread
     } catch (error) {
       console.error('Error getting unread count:', error);
       return 0;
@@ -185,5 +198,14 @@ export class MessagesService {
     }
 
     return counts;
+  }
+
+  // Clear cache when needed
+  clearMessageCache(boardId?: string) {
+    if (boardId) {
+      delete this.messageCache[boardId];
+    } else {
+      this.messageCache = {};
+    }
   }
 }
