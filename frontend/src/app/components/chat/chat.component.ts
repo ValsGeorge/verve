@@ -207,12 +207,14 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     // Subscribe to seen message updates
-    this.socketService.seenMessage$.subscribe((data: any) => {
+    this.messagesService.seenMessage$.subscribe((seenMessage: Message) => {
       const messageToUpdate = this.messages.find(
-        (m) => m.id === data.messageId
+        (m) => m.id === seenMessage.id
       );
       if (messageToUpdate) {
-        messageToUpdate.seenBy = data.seenBy;
+        messageToUpdate.seenBy = seenMessage.seenBy;
+        // Force change detection by creating a new array reference
+        this.messages = [...this.messages];
       }
     });
   }
