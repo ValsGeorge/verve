@@ -162,6 +162,14 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
         }
     });
 
+    socket.on("getBoardTimer", (data) => {
+        console.log("getBoardTimer: ", data);
+        const boardId = state.userBoards[userId]?.[0];
+        if (boardId && state.boardHosts[boardId] === userId) {
+            io.to(`board:${boardId}`).emit("updateBoardTimer", data);
+        }
+    });
+
     // Error handling
     socket.on("error", (error) => {
         console.error("Socket error for user", userId, ":", error);

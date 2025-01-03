@@ -129,25 +129,33 @@ export class TimerComponent implements OnInit {
       this.getTimers();
     });
 
-    this.socketGetTimer('getTimer', this.timer);
-
     // Get user data
     this.authService.getUser().subscribe((user) => {
       this.user = user;
+      console.log('user', this.user);
     });
     this.authService.user$.subscribe((user) => {
       this.user = user;
+      console.log('user', this.user);
+    });
+
+    // Get Board
+    const boardId = this.route.snapshot.params['boardId'];
+    this.boardService.getBoard(boardId).subscribe((board: Board) => {
+      this.board = board;
+      console.log('board', this.board);
     });
 
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
-      if (data.message === 'start') {
+      console.log('data', data);
+      if (data.message === 'startTimer') {
         this.startTimer();
-      } else if (data.message === 'pause') {
+      } else if (data.message === 'pauseTimer') {
         this.pauseTimer();
-      } else if (data.message === 'reset') {
+      } else if (data.message === 'resetTimer') {
         this.resetTimer();
-      } else if (data.message === 'get') {
+      } else if (data.message === 'getBoardTimer') {
         this.boardTimer = data.timerData;
         if (!this.isIndividualTimer) {
           this.assignTimerValues(this.boardTimer);
@@ -156,13 +164,6 @@ export class TimerComponent implements OnInit {
     });
   }
 
-  socketGetTimer(event: string, data?: any) {
-    this.socketService.socket
-      ?.timeout(1000)
-      .emit('getBoardTimer', this.boardTimer, (err: any, response: any) => {
-        if (err) this.socketGetTimer(event, data);
-      });
-  }
   isHost: boolean = false;
 
   assignTimerValues(timer: Timer): void {
@@ -354,5 +355,9 @@ export class TimerComponent implements OnInit {
           this.assignTimerValues(this.boardTimer);
       }, 250);
     }
+  }
+
+  isOwner(): boolean {
+    return this.board?.owner?.id === this.user?.id;
   }
 }

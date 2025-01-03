@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Board } from '../models/board.model';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { MessagesService } from '../services/messages/messages.service';
 import { AuthService } from '../services/auth/auth.service';
 
@@ -42,6 +42,12 @@ export class BoardService {
     const url = `${this.url}/`;
 
     return this.http.get(url, { withCredentials: true });
+  }
+
+  getBoard(id: string): Observable<Board> {
+    const url = `${this.url}/${id}`;
+
+    return this.http.get<Board>(url, { withCredentials: true });
   }
 
   createBoard(data: any) {

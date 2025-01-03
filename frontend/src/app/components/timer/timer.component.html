@@ -78,23 +78,31 @@
             </ng-template>
             <div class="flex flex-row">
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="startTimer()" [class.hidden]="isBoardTimerRunning" [disabled]="board.owner !== user"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
+                    (click)="startTimer()" [class.hidden]="isBoardTimerRunning" [disabled]="!isOwner()" [ngClass]="{
+                        'hover:bg-hover duration-[100ms] ease-linear': isOwner(),
+                        'hover:bg-red-500 duration-[100ms] ease-linear': !isOwner()
+                    }">
                     <app-svg iconName="play" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="pauseTimer()" [class.hidden]="!isBoardTimerRunning" [disabled]="board.owner !== user"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
+                    (click)="pauseTimer()" [class.hidden]="!isBoardTimerRunning" [disabled]="!isOwner()" [ngClass]="{
+                        'hover:bg-hover duration-[100ms] ease-linear': isOwner(),
+                        'hover:bg-red-500 duration-[100ms] ease-linear': !isOwner()
+                    }">
                     <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="resetTimer()" [disabled]="board.owner !== user"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
+                    (click)="resetTimer()" [disabled]="!isOwner()" [ngClass]="{
+                        'hover:bg-hover duration-[100ms] ease-linear': isOwner(),
+                        'hover:bg-red-500 duration-[100ms] ease-linear': !isOwner()
+                    }">
                     <app-svg iconName="stop" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
                 <button class="px-3 py-2 m-1 mr-2 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
-                    (click)="openTimerSettings()" [disabled]="board.owner !== user"
-                    [ngClass]="{'hover:bg-red-500 duration-[100ms] ease-linear': board.owner !== user}">
+                    (click)="openTimerSettings()" [disabled]="!isOwner()" [ngClass]="{
+                        'hover:bg-hover duration-[100ms] ease-linear': isOwner(),
+                        'hover:bg-red-500 duration-[100ms] ease-linear': !isOwner()
+                    }">
                     <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
                 </button>
             </div>
@@ -103,10 +111,18 @@
 
     <!-- Switch Timer Indicator -->
     <div class="flex justify-center items-start mt-4 w-[240px]">
-        <button (click)="switchTimerType('individual')" class="w-4 h-4 mr-2 rounded-full bg-secondary"
-            [class.bg-secondary]="isIndividualTimer"></button>
-        <button (click)="switchTimerType('board')" class="w-4 h-4 rounded-full bg-secondary"
-            [class.bg-secondary]="!isIndividualTimer"></button>
+        <button (click)="switchTimerType('individual')"
+            class="w-4 h-4 mr-2 transition-all duration-200 border-2 rounded-full" [ngClass]="{
+                'bg-hover border-hover': isIndividualTimer,
+                'bg-secondary border-neutral': !isIndividualTimer
+            }">
+        </button>
+        <button (click)="switchTimerType('board')" class="w-4 h-4 transition-all duration-200 border-2 rounded-full"
+            [ngClass]="{
+                'bg-hover border-hover': !isIndividualTimer,
+                'bg-secondary border-neutral': isIndividualTimer
+            }">
+        </button>
     </div>
 </div>
 
