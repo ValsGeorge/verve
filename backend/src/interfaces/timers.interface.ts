@@ -13,13 +13,13 @@ interface BaseTimer {
 }
 
 export interface PersonalTimer extends BaseTimer {
-    user: string;
+    user: User;
     type: "personal";
 }
 
 export interface BoardTimer extends BaseTimer {
-    user: string;
-    board: string;
+    user: User;
+    board: Boards;
     type: "board";
 }
 

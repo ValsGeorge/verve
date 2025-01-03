@@ -40,6 +40,13 @@ const baseTimerSchema = {
         ref: "User",
         required: true,
     },
+    board: {
+        type: Schema.Types.ObjectId,
+        ref: "Board",
+        required: function (this: Timer) {
+            return this.type === "board";
+        },
+    },
 };
 
 const timerSchema: Schema = new Schema({

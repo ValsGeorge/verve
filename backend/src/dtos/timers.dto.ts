@@ -36,4 +36,26 @@ export class CreateBoardTimerDto extends BaseTimerDto {
     board: string;
 }
 
+export class UpdatePersonalTimerDto extends BaseTimerDto {
+    @IsString()
+    id: string;
+
+    @IsString()
+    user: string;
+
+    @IsEnum(["personal"])
+    type: "personal";
+}
+
+export class UpdateBoardTimerDto extends BaseTimerDto {
+    @IsString()
+    id: string;
+
+    @IsString()
+    boardId: string;
+
+    @IsEnum(["board"])
+    type: "board";
+}
+
 export type CreateTimerDto = CreatePersonalTimerDto | CreateBoardTimerDto;

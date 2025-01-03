@@ -123,10 +123,10 @@ export class TimerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.getTimer();
+    this.getTimers();
 
     this.timerService.timerUpdated$.subscribe(() => {
-      this.getTimer();
+      this.getTimers();
     });
 
     this.socketGetTimer('getTimer', this.timer);
@@ -159,7 +159,7 @@ export class TimerComponent implements OnInit {
   socketGetTimer(event: string, data?: any) {
     this.socketService.socket
       ?.timeout(1000)
-      .emit('getTimer', this.timer, (err: any, response: any) => {
+      .emit('getBoardTimer', this.boardTimer, (err: any, response: any) => {
         if (err) this.socketGetTimer(event, data);
       });
   }
@@ -171,13 +171,24 @@ export class TimerComponent implements OnInit {
     this.minutes = timer.workMinutes;
     this.seconds = timer.workSeconds;
   }
-  getTimer() {
-    const boardId = this.route.snapshot.params['boardId'];
-    this.timerService.getTimer(boardId).subscribe((data) => {
+
+  getTimers() {
+    // Get personal timer
+    this.timerService.getPersonalTimer().subscribe((data) => {
       console.log('timer', data);
       this.individualTimer = data;
       if (this.isIndividualTimer) {
         this.assignTimerValues(this.individualTimer);
+      }
+    });
+
+    // Get board timer
+    const boardId = this.route.snapshot.params['boardId'];
+    this.timerService.getBoardTimer(boardId).subscribe((data) => {
+      console.log('timer', data);
+      this.boardTimer = data;
+      if (!this.isIndividualTimer) {
+        this.assignTimerValues(this.boardTimer);
       }
     });
   }

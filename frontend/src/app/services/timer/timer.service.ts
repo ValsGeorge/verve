@@ -18,8 +18,19 @@ export class TimerService {
   individualTimerUpdatedSubject = new Subject<boolean>();
   individualTimerUpdated$ = this.individualTimerUpdatedSubject.asObservable();
 
-  getTimer(boardId: string) {
-    const url = `${this.baseUrl}/${boardId}`;
+  getBoardTimer(boardId: string) {
+    const url = `${this.baseUrl}/board/${boardId}`;
+
+    return this.http.get(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  getPersonalTimer() {
+    const url = `${this.baseUrl}/personal`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
@@ -49,12 +60,22 @@ export class TimerService {
     );
   }
 
-  updateTimer(data: Timer) {
-    const url = `${this.baseUrl}/${data.id}`;
+  updatePersonalTimer(data: Timer) {
+    const url = `${this.baseUrl}/personal/${data.id}`;
 
     return this.http.put(url, data, { withCredentials: true }).pipe(
       map((res: any) => {
         this.timerUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
+
+  updateBoardTimer(data: Timer) {
+    const url = `${this.baseUrl}/board/${data.id}`;
+
+    return this.http.put(url, data, { withCredentials: true }).pipe(
+      map((res: any) => {
         return res;
       })
     );

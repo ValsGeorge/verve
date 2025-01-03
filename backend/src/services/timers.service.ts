@@ -1,4 +1,9 @@
-import { CreateTimerDto } from "@/dtos/timers.dto";
+import {
+    CreatePersonalTimerDto,
+    CreateBoardTimerDto,
+    UpdatePersonalTimerDto,
+    UpdateBoardTimerDto,
+} from "@/dtos/timers.dto";
 import { HttpException } from "@/exceptions/HttpException";
 import { Timer } from "@/interfaces/timers.interface";
 import timerModel from "@/models/timers.model";
@@ -60,8 +65,31 @@ class TimerService {
         return findTimer;
     }
 
+    public async findPersonalTimerByUserId(userId: string): Promise<Timer> {
+        const user = await new userService().findUserById(userId);
+        if (!user) throw new HttpException(409, "User not found");
+
+        const findTimer: Timer = await this.timers.findOne({
+            user: user,
+        });
+        console.log("findTimer: ", findTimer);
+        if (!findTimer) throw new HttpException(409, "Timer not found");
+
+        return findTimer;
+    }
+
+    public async findBoardTimerByBoardId(boardId: string): Promise<Timer> {
+        const board = await new boardsService().findBoardById(boardId);
+        if (!board) throw new HttpException(409, "Board not found");
+
+        const findTimer: Timer = await this.timers.findOne({ board: board });
+        if (!findTimer) throw new HttpException(409, "Timer not found");
+
+        return findTimer;
+    }
+
     public async createTimer(
-        timerData: CreateTimerDto,
+        timerData: CreatePersonalTimerDto | CreateBoardTimerDto,
         userID: string
     ): Promise<Timer> {
         try {
@@ -95,9 +123,24 @@ class TimerService {
         }
     }
 
-    public async updateTimer(
+    public async updatePersonalTimer(
         timerId: string,
-        timerData: CreateTimerDto
+        timerData: UpdatePersonalTimerDto
+    ): Promise<Timer> {
+        if (isEmpty(timerData))
+            throw new HttpException(400, "Timer data is empty");
+
+        const findTimer: Timer = await this.timers.findOne({ _id: timerId });
+        if (!findTimer) throw new HttpException(409, "Timer not found");
+
+        await this.timers.findByIdAndUpdate(timerId, timerData);
+
+        return findTimer;
+    }
+
+    public async updateBoardTimer(
+        timerId: string,
+        timerData: UpdateBoardTimerDto
     ): Promise<Timer> {
         if (isEmpty(timerData))
             throw new HttpException(400, "Timer data is empty");
