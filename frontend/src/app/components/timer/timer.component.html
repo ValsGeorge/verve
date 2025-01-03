@@ -56,7 +56,7 @@
             <div class="flex flex-col items-center">
                 <p class="text-xl text-text">Board Timer</p>
             </div>
-            <ng-container *ngIf="isBoardTimerRunning == true; else boardNormalPart">
+            <ng-container *ngIf="isIndividualTimerRunning == true; else boardNormalPart">
                 <div [class.hidden]="isIndividualTimer">
                     <p class="text-sm text-red-500"> Your timer is still running</p>
                     <p class="text-sm text-red-500">
