@@ -1,7 +1,7 @@
 import { User } from "./users.interface";
 import { Boards } from "./boards.interface";
 
-export interface Timer {
+interface BaseTimer {
     id: string;
     workHours: number;
     workMinutes: number;
@@ -9,7 +9,18 @@ export interface Timer {
     breakHours: number;
     breakMinutes: number;
     breakSeconds: number;
-    user: User;
-    board: Boards;
     autoRestart: boolean;
 }
+
+export interface PersonalTimer extends BaseTimer {
+    user: string;
+    type: "personal";
+}
+
+export interface BoardTimer extends BaseTimer {
+    user: string;
+    board: string;
+    type: "board";
+}
+
+export type Timer = PersonalTimer | BoardTimer;

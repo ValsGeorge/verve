@@ -29,74 +29,89 @@ class UserService {
         userId: string,
         userData: UpdateUserDto
     ): Promise<User> {
-        if (isEmpty(userData))
-            throw new HttpException(400, "userData is empty");
+        try {
+            if (isEmpty(userData)) {
+                throw new HttpException(400, "userData is empty");
+            }
 
-        if (userData.email) {
-            const findUser: User = await this.users.findOne({
-                email: userData.email,
-            });
-            if (findUser && findUser.id != userId)
-                throw new HttpException(
-                    409,
-                    `This email ${userData.email} already exists`
+            if (userData.email) {
+                const findUser: User = await this.users.findOne({
+                    email: userData.email,
+                });
+                if (findUser && findUser.id != userId) {
+                    throw new HttpException(
+                        409,
+                        `This email ${userData.email} already exists`
+                    );
+                }
+            }
+
+            if (userData.username) {
+                const findUser: User = await this.users.findOne({
+                    username: userData.username,
+                });
+                if (findUser && findUser.id != userId) {
+                    throw new HttpException(
+                        409,
+                        `This username ${userData.username} already exists`
+                    );
+                }
+            }
+
+            if (
+                userData.currentPassword &&
+                userData.password &&
+                userData.confirmPassword
+            ) {
+                const existingUser: User = await this.users.findOne({
+                    _id: userId,
+                });
+                const isMatch = await compare(
+                    userData.currentPassword,
+                    existingUser.password
                 );
-        }
+                if (!isMatch) {
+                    throw new HttpException(400, "Old password is incorrect");
+                }
 
-        if (userData.username) {
-            const findUser: User = await this.users.findOne({
-                username: userData.username,
-            });
-            if (findUser && findUser.id != userId)
-                throw new HttpException(
-                    409,
-                    `This username ${userData.username} already exists`
-                );
-        }
+                if (userData.password !== userData.confirmPassword) {
+                    throw new HttpException(
+                        400,
+                        "New password and confirm new password do not match"
+                    );
+                }
 
-        if (
-            userData.currentPassword &&
-            userData.password &&
-            userData.confirmPassword
-        ) {
-            const existingUser: User = await this.users.findOne({
+                const hashedPassword = await hash(userData.password, 10);
+                userData.password = hashedPassword;
+            } else {
+                delete userData.password;
+            }
+
+            const updateUserById: User = await this.users.findOne({
                 _id: userId,
             });
-            const isMatch = await compare(
-                userData.currentPassword,
-                existingUser.password
+            if (!updateUserById) {
+                throw new HttpException(409, "User doesn't exist");
+            }
+
+            await this.users.updateOne({ _id: userId }, { $set: userData });
+
+            const updatedUser: User = await this.users
+                .findOne({
+                    _id: userId,
+                })
+                .select("-password");
+
+            return updatedUser;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while updating user"
             );
-            if (!isMatch) {
-                throw new HttpException(400, "Old password is incorrect");
-            }
-
-            if (userData.password !== userData.confirmPassword) {
-                throw new HttpException(
-                    400,
-                    "New password and confirm new password do not match"
-                );
-            }
-
-            const hashedPassword = await hash(userData.password, 10);
-            userData.password = hashedPassword;
-        } else {
-            delete userData.password;
         }
-
-        const updateUserById: User = await this.users.findOne({
-            _id: userId,
-        });
-        if (!updateUserById) throw new HttpException(409, "User doesn't exist");
-
-        await this.users.updateOne({ _id: userId }, { $set: userData });
-
-        const updatedUser: User = await this.users
-            .findOne({
-                _id: userId,
-            })
-            .select("-password");
-
-        return updatedUser;
     }
 
     public async updateUserProfilePicture(

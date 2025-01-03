@@ -38,9 +38,12 @@ export class CreateBoardComponent {
     updatedAt: new Date(),
   };
 
+  @Output() boardCreated = new EventEmitter<Board>();
+
   createBoard() {
     this.boardService.createBoard(this.board).subscribe({
-      next: (res) => {
+      next: (board) => {
+        this.boardCreated.emit(board as Board);
         this.toastService.showToast(
           'success-toast',
           'Success',

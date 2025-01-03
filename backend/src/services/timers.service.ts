@@ -5,6 +5,7 @@ import timerModel from "@/models/timers.model";
 import { isEmpty } from "@/utils/util";
 import userService from "@services/users.service";
 import { User } from "@/interfaces/users.interface";
+import boardsService from "./boards.service";
 
 class TimerService {
     public timers = timerModel;
@@ -39,9 +40,19 @@ class TimerService {
 
         if (isEmpty(boardId)) throw new HttpException(400, "BoardId is empty");
 
+        const user = await new userService().findUserById(userId);
+        if (!user) throw new HttpException(409, "User not found");
+
+        const board = await new boardsService().findBoardById(boardId);
+        if (!board) throw new HttpException(409, "Board not found");
+
+        if (!board.members.some((member) => member.id.toString() === userId)) {
+            throw new HttpException(409, "User is not a member of the board");
+        }
+
         const findTimer: Timer = await this.timers.findOne({
-            user: userId,
-            board: boardId,
+            user: user,
+            board: board,
         });
 
         if (!findTimer) throw new HttpException(409, "Timer not found");
@@ -53,21 +64,35 @@ class TimerService {
         timerData: CreateTimerDto,
         userID: string
     ): Promise<Timer> {
-        if (isEmpty(timerData))
-            throw new HttpException(400, "Timer data is empty");
+        try {
+            if (isEmpty(timerData)) {
+                throw new HttpException(400, "Timer data is empty");
+            }
 
-        const user: User = await new userService().findUserById(userID);
-        if (!user) throw new HttpException(409, "User not found");
+            const user: User = await new userService().findUserById(userID);
+            if (!user) {
+                throw new HttpException(409, "User not found");
+            }
 
-        const creationValues = {
-            ...timerData,
-            user: user,
-        };
-        const createTimerData: Timer = await this.timers.create({
-            ...creationValues,
-        });
+            const creationValues = {
+                ...timerData,
+                user: user,
+            };
 
-        return createTimerData;
+            const createTimerData: Timer = await this.timers.create({
+                ...creationValues,
+            });
+
+            return createTimerData;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while creating timer"
+            );
+        }
     }
 
     public async updateTimer(
@@ -98,6 +123,18 @@ class TimerService {
         const timer = await this.timers.findOne({ board: boardId });
         if (!timer) throw new HttpException(404, "Timer not found");
         return timer;
+    }
+
+    public async findPersonalTimer(userId: string): Promise<Timer> {
+        const user = await new userService().findUserById(userId);
+        if (!user) throw new HttpException(409, "User not found");
+
+        const findTimer: Timer = await this.timers.findOne({
+            user: user,
+            board: null,
+        });
+
+        return findTimer;
     }
 }
 

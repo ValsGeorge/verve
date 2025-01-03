@@ -16,63 +16,79 @@ class AuthService {
     public users = userModel;
 
     public async signup(userData: CreateUserDto): Promise<User> {
-        if (isEmpty(userData))
-            throw new HttpException(400, "userData is empty");
+        try {
+            // Validation checks
+            if (isEmpty(userData)) {
+                throw new HttpException(400, "userData is empty");
+            }
 
-        const findUserByUsername = await this.users.findOne({
-            username: userData.username,
-        });
-        if (findUserByUsername)
-            throw new HttpException(
-                409,
-                `This username ${userData.username} already exists`
+            const findUserByUsername = await this.users.findOne({
+                username: userData.username,
+            });
+            if (findUserByUsername) {
+                throw new HttpException(
+                    409,
+                    `This username ${userData.username} already exists`
+                );
+            }
+
+            const findUserByEmail = await this.users.findOne({
+                email: userData.email,
+            });
+            if (findUserByEmail) {
+                throw new HttpException(
+                    409,
+                    `This email ${userData.email} already exists`
+                );
+            }
+
+            if (!userData.password || !userData.confirmPassword) {
+                throw new HttpException(
+                    400,
+                    "Password and confirm password are required"
+                );
+            }
+
+            if (userData.password !== userData.confirmPassword) {
+                throw new HttpException(400, "Passwords do not match");
+            }
+
+            // If all validations pass, proceed with user creation
+            const hashedPassword = await hash(userData.password, 10);
+            const generatedUUID = uuidv4();
+
+            const createUserData: User = await this.users.create({
+                ...userData,
+                id: generatedUUID,
+                password: hashedPassword,
+                profilePicture: `default-profile-picture.jpg`,
+            });
+
+            // Create default timer settings
+            const timerService = new TimerService();
+            await timerService.createTimer(
+                {
+                    type: "personal",
+                    workHours: 0,
+                    workMinutes: 25,
+                    workSeconds: 0,
+                    breakHours: 0,
+                    breakMinutes: 5,
+                    breakSeconds: 0,
+                    autoRestart: true,
+                },
+                createUserData.id
             );
 
-        const findUserByEmail = await this.users.findOne({
-            email: userData.email,
-        });
-        if (findUserByEmail)
-            throw new HttpException(
-                409,
-                `This email ${userData.email} already exists`
-            );
-
-        if (!userData.password || !userData.confirmPassword)
-            throw new HttpException(
-                400,
-                "Password and confirm password are required"
-            );
-
-        if (userData.password !== userData.confirmPassword)
-            throw new HttpException(400, "Passwords do not match");
-
-        const hashedPassword = await hash(userData.password, 10);
-
-        const generatedUUID = uuidv4();
-
-        const createUserData: User = await this.users.create({
-            ...userData,
-            id: generatedUUID,
-            password: hashedPassword,
-            profilePicture: `default-profile-picture.jpg`,
-        });
-
-        // create default timer settings for user
-        const timerService = new TimerService();
-        await timerService.createTimer(
-            {
-                workHours: 0,
-                workMinutes: 25,
-                workSeconds: 0,
-                breakHours: 0,
-                breakMinutes: 5,
-                breakSeconds: 0,
-                autoRestart: true,
-            },
-            createUserData.id
-        );
-
-        return createUserData;
+            return createUserData;
+        } catch (error) {
+            // Re-throw HttpExceptions as-is
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            // Convert unknown errors to HttpException
+            throw new HttpException(500, "An error occurred during signup");
+        }
     }
 
     public async login(

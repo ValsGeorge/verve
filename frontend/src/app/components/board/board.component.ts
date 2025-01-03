@@ -132,9 +132,23 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   deleteBoard(board: any) {
-    console.log('Delete board:', board);
-    this.boardService.deleteBoard(board.id).subscribe((response) => {
-      console.log('Response:', response);
+    this.boardService.deleteBoard(board.id).subscribe({
+      next: (response) => {
+        // Remove the board from local array
+        this.boards = this.boards.filter((b) => b.id !== board.id);
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Board deleted successfully'
+        );
+      },
+      error: (error) => {
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          'Failed to delete board'
+        );
+      },
     });
   }
 
@@ -251,5 +265,10 @@ export class BoardComponent implements OnInit, OnDestroy {
 
   private isCurrentBoard(boardId: string | undefined): boolean {
     return boardId ? this.router.url.includes(`/core/${boardId}`) : false;
+  }
+
+  onBoardCreated(board: Board) {
+    this.boards = [...this.boards, board];
+    this.showCreateBoard = false;
   }
 }
