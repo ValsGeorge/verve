@@ -115,8 +115,6 @@ class TaskService {
     public async updateTaskOrder(task: Task): Promise<Task[]> {
         if (isEmpty(task)) throw new HttpException(400, "Task data is empty");
 
-        console.log("task: ", task);
-
         const taskInDB: Task = await this.tasks.findById(task.id);
 
         if (!taskInDB) throw new HttpException(409, "Task not found");

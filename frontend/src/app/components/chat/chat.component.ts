@@ -132,7 +132,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.messagesService.unreadMessages$.subscribe((counts) => {
         this.unreadMessages = counts[boardId] || 0;
-        console.log('Unread messages:', this.unreadMessages);
       })
     );
 
@@ -140,7 +139,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.socketService.messages$.subscribe((message) => {
         if (message?.board === boardId && !this.chatVisible) {
-          console.log('chat.component.ts incrementUnreadCount', message.board);
           this.messagesService.incrementUnreadCount(boardId);
         }
       })
@@ -250,7 +248,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
   ngOnDestroy(): void {
-    console.log('chat.component.ts ngOnDestroy');
     // Clean up all subscriptions
     this.subscriptions.forEach((sub) => sub.unsubscribe());
     // Clean up intersection observer

@@ -94,7 +94,6 @@ export class TaskComponent implements OnDestroy {
           category.tasks = res.filter(
             (task: Task) => task.category === category.id
           );
-          console.log('category.tasks: ', category.tasks);
 
           category.tasks.sort((a, b) => a.order - b.order);
         });

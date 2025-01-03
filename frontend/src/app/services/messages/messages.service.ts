@@ -93,7 +93,6 @@ export class MessagesService {
             // Only cache initial message load
             this.messageCache[boardId] = sortedMessages;
           }
-          console.log('sortedMessages', sortedMessages);
           return sortedMessages;
         }
         return [];
@@ -118,9 +117,7 @@ export class MessagesService {
   }
 
   sendMessage(content: string, boardId: string): void {
-    console.log('sendMessage', content, boardId);
     if (this.socketService.socket) {
-      console.log('socketService.socket', this.socketService.socket);
       this.socketService.socket.emit(
         'sendMessage',
         { content, boardId },
@@ -227,10 +224,8 @@ export class MessagesService {
   }
 
   incrementUnreadCount(boardId: string) {
-    console.log('incrementUnreadCount', boardId);
     this.unreadMessagesCount[boardId] =
       (this.unreadMessagesCount[boardId] || 0) + 1;
-    console.log('unreadMessagesCount', this.unreadMessagesCount);
     this.unreadMessagesSubject.next({ ...this.unreadMessagesCount });
   }
 

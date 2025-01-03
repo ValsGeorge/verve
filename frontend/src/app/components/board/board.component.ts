@@ -56,7 +56,6 @@ export class BoardComponent implements OnInit, OnDestroy {
           message?.board &&
           (!this.isCurrentBoard(message.board) || !this.isChatOpen)
         ) {
-          console.log('board.component.ts incrementUnreadCount', message.board);
           this.messagesService.incrementUnreadCount(message.board);
         }
       })
@@ -65,7 +64,6 @@ export class BoardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     // Clean up all subscriptions when leaving the component
-    console.log('board.component.ts ngOnDestroy');
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 

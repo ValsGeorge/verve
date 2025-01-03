@@ -49,7 +49,6 @@ class CategoryService {
                 board: new Types.ObjectId(boardId),
                 members: { $in: [new Types.ObjectId(userID)] },
             });
-            console.log("categories: ", categories);
             return categories;
         }
     }
