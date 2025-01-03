@@ -112,6 +112,8 @@ export class TimerComponent implements OnInit {
 
   isIndividualTimer: boolean = true;
 
+  private isResetting: boolean = false;
+
   constructor(
     private timerService: TimerService,
     private sessionService: SessionService,
@@ -149,7 +151,7 @@ export class TimerComponent implements OnInit {
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
       console.log('Board timer event:', data);
-
+      // Handle board timer events at all times
       switch (data.message) {
         case 'start':
           if (!this.isBoardTimerRunning) {
@@ -167,9 +169,10 @@ export class TimerComponent implements OnInit {
           }
           break;
         case 'reset':
-          this.isBoardTimerRunning = false;
-          if (this.timerInterval) clearInterval(this.timerInterval);
-          this.resetTimer();
+          if (!this.isResetting) {
+            // Only handle reset if we didn't initiate it
+            this.resetTimer();
+          }
           break;
       }
 
@@ -223,6 +226,7 @@ export class TimerComponent implements OnInit {
     if (this.isIndividualTimer) {
       if (!this.isIndividualTimerRunning) {
         this.isIndividualTimerRunning = true;
+        if (this.timerInterval) clearInterval(this.timerInterval);
         this.timerInterval = setInterval(() => {
           this.updateTimer();
         }, 1000);
@@ -270,29 +274,26 @@ export class TimerComponent implements OnInit {
   }
 
   resetTimer(): void {
-    this.socketService.socket?.emit('resetTimer', {
-      hours: this.hours,
-      minutes: this.minutes,
-      seconds: this.seconds,
-    });
-    this.sessionData.sessionEnd = new Date();
-    this.saveSession(this.sessionData);
-    this.sessionData = {
-      id: '',
-      sessionType: '',
-      sessionStart: new Date(),
-      sessionEnd: new Date(),
-      sessionHours: 0,
-      sessionMinutes: 0,
-      sessionSeconds: 0,
-    };
-    clearInterval(this.timerInterval);
-    if (this.isIndividualTimer) {
-      this.isIndividualTimerRunning = false;
-    } else {
-      this.isBoardTimerRunning = false;
+    // Only emit reset event if we're in board timer mode and not already resetting
+    if (!this.isIndividualTimer && !this.isResetting) {
+      this.isResetting = true; // Add this flag as a class property
+      this.socketService.socket?.emit('resetTimer', {
+        hours: this.timer.workHours,
+        minutes: this.timer.workMinutes,
+        seconds: this.timer.workSeconds,
+      });
     }
 
+    // Clear existing interval and reset states
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+
+    this.isIndividualTimerRunning = false;
+    this.isBoardTimerRunning = false;
+
+    // Reset timer values
     if (this.isWorkInterval) {
       this.hours = this.timer.workHours;
       this.minutes = this.timer.workMinutes;
@@ -302,6 +303,27 @@ export class TimerComponent implements OnInit {
       this.minutes = this.timer.breakMinutes;
       this.seconds = this.timer.breakSeconds;
     }
+
+    // Handle session data
+    if (this.sessionData.sessionStart) {
+      this.sessionData.sessionEnd = new Date();
+      this.saveSession(this.sessionData);
+    }
+
+    this.sessionData = {
+      id: '',
+      sessionType: '',
+      sessionStart: new Date(),
+      sessionEnd: new Date(),
+      sessionHours: 0,
+      sessionMinutes: 0,
+      sessionSeconds: 0,
+    };
+
+    // Clear the resetting flag after a short delay
+    setTimeout(() => {
+      this.isResetting = false;
+    }, 100);
   }
 
   saveSession(session: Session): void {
