@@ -141,24 +141,36 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     });
 
     // Timer events
-    socket.on("startTimer", (data) => {
+    socket.on("startTimer", async (data) => {
+        console.log("startTimer: ", data);
         const boardId = state.userBoards[userId]?.[0];
         if (boardId && state.boardHosts[boardId] === userId) {
-            io.to(`board:${boardId}`).emit("startTimer", data);
+            io.to(`board:${boardId}`).emit("board", {
+                message: "start",
+                timerData: data,
+            });
         }
     });
 
-    socket.on("pauseTimer", (data) => {
+    socket.on("pauseTimer", async (data) => {
+        console.log("pauseTimer: ", data);
         const boardId = state.userBoards[userId]?.[0];
         if (boardId && state.boardHosts[boardId] === userId) {
-            io.to(`board:${boardId}`).emit("pauseTimer", data);
+            io.to(`board:${boardId}`).emit("board", {
+                message: "pause",
+                timerData: data,
+            });
         }
     });
 
-    socket.on("resetTimer", (data) => {
+    socket.on("resetTimer", async (data) => {
+        console.log("resetTimer: ", data);
         const boardId = state.userBoards[userId]?.[0];
         if (boardId && state.boardHosts[boardId] === userId) {
-            io.to(`board:${boardId}`).emit("resetTimer", data);
+            io.to(`board:${boardId}`).emit("board", {
+                message: "reset",
+                timerData: data,
+            });
         }
     });
 

@@ -148,18 +148,35 @@ export class TimerComponent implements OnInit {
 
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
-      console.log('data', data);
-      if (data.message === 'startTimer') {
-        this.startTimer();
-      } else if (data.message === 'pauseTimer') {
-        this.pauseTimer();
-      } else if (data.message === 'resetTimer') {
-        this.resetTimer();
-      } else if (data.message === 'getBoardTimer') {
-        this.boardTimer = data.timerData;
-        if (!this.isIndividualTimer) {
-          this.assignTimerValues(this.boardTimer);
-        }
+      console.log('Board timer event:', data);
+
+      switch (data.message) {
+        case 'start':
+          if (!this.isBoardTimerRunning) {
+            this.isBoardTimerRunning = true;
+            if (this.timerInterval) clearInterval(this.timerInterval);
+            this.timerInterval = setInterval(() => {
+              this.updateTimer();
+            }, 1000);
+          }
+          break;
+        case 'pause':
+          if (this.isBoardTimerRunning) {
+            this.isBoardTimerRunning = false;
+            if (this.timerInterval) clearInterval(this.timerInterval);
+          }
+          break;
+        case 'reset':
+          this.isBoardTimerRunning = false;
+          if (this.timerInterval) clearInterval(this.timerInterval);
+          this.resetTimer();
+          break;
+      }
+
+      if (data.timerData) {
+        this.hours = data.timerData.hours;
+        this.minutes = data.timerData.minutes;
+        this.seconds = data.timerData.seconds;
       }
     });
   }
@@ -203,36 +220,36 @@ export class TimerComponent implements OnInit {
   }
 
   startTimer(): void {
-    if (!this.isIndividualTimer || !this.isBoardTimerRunning) {
-      if (this.isIndividualTimer) {
+    if (this.isIndividualTimer) {
+      if (!this.isIndividualTimerRunning) {
         this.isIndividualTimerRunning = true;
-      } else {
-        this.isBoardTimerRunning = true;
+        this.timerInterval = setInterval(() => {
+          this.updateTimer();
+        }, 1000);
       }
-
-      this.socketService.socket?.emit('startTimer', {
-        hours: this.hours,
-        minutes: this.minutes,
-        seconds: this.seconds,
-      });
-      this.sessionData = {
-        id: '',
-        sessionType: '',
-        sessionStart: new Date(),
-        sessionEnd: new Date(),
-        sessionHours: 0,
-        sessionMinutes: 0,
-        sessionSeconds: 0,
-      };
-
-      this.sessionData.sessionType = this.isWorkInterval ? 'Work' : 'Break';
-
-      this.sessionData.sessionStart = new Date();
-
-      this.timerInterval = setInterval(() => {
-        this.updateTimer();
-      }, 1000);
+    } else {
+      // Board timer
+      if (!this.isBoardTimerRunning) {
+        this.socketService.socket?.emit('startTimer', {
+          hours: this.hours,
+          minutes: this.minutes,
+          seconds: this.seconds,
+        });
+      }
     }
+
+    this.sessionData = {
+      id: '',
+      sessionType: '',
+      sessionStart: new Date(),
+      sessionEnd: new Date(),
+      sessionHours: 0,
+      sessionMinutes: 0,
+      sessionSeconds: 0,
+    };
+
+    this.sessionData.sessionType = this.isWorkInterval ? 'Work' : 'Break';
+    this.sessionData.sessionStart = new Date();
   }
 
   pauseTimer(): void {

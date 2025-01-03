@@ -130,6 +130,10 @@ export class SocketService implements OnDestroy {
         console.log('updateBoardTimer received:', data);
         this.boardSubject.next(data);
       });
+      this.socket.on('board', (data: any) => {
+        console.log('Board event received:', data);
+        this.boardSubject.next(data);
+      });
     } catch (error) {
       console.error('Error setting up socket connection:', error);
       this.socketConnectionSubject.next(false);
