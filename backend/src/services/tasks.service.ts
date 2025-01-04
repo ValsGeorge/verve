@@ -156,6 +156,15 @@ class TaskService {
             await this.tasks.findByIdAndUpdate(task.id, {
                 order: task.order,
             });
+
+            // return the updated tasks
+            const updatedTasks = await this.tasks
+                .find({ category: task.category })
+                .sort({ order: 1 })
+                .populate("user")
+                .exec();
+
+            return updatedTasks;
         } else {
             // update the order of all the tasks from the old category to -1
             const tasksToUpdateOrderOldCategory = await this.tasks.find({
@@ -196,10 +205,16 @@ class TaskService {
                 order: task.order,
                 category: task.category,
             });
-        }
 
-        const tasks: Task[] = [];
-        return tasks;
+            // return the updated tasks
+            const updatedTasks = await this.tasks
+                .find({ category: task.category })
+                .sort({ order: 1 })
+                .populate("user")
+                .exec();
+
+            return updatedTasks;
+        }
     }
 
     public async deleteTask(taskId: string): Promise<Task> {

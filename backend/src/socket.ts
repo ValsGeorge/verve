@@ -242,6 +242,19 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
             console.error("Error handling category update:", error);
         }
     });
+
+    // Add task reorder handler
+    socket.on("taskReorder", async (data) => {
+        try {
+            console.log("taskReorder: ", data);
+            io.to(`board:${data.boardId}`).emit("taskReorder", {
+                categoryId: data.categoryId,
+                tasks: data.tasks,
+            });
+        } catch (error) {
+            console.error("Error handling task reorder:", error);
+        }
+    });
 };
 
 const handleDisconnect = (socket: ISocket, io: Server, userId: string) => {

@@ -91,7 +91,7 @@ export class TaskService {
     );
   }
 
-  updateTaskOrder(task: Task): Observable<any> {
+  updateTaskOrder(task: Task, boardId: string): Observable<any> {
     const url = `${this.backUrl}/update-order`;
 
     const body = {
@@ -106,7 +106,11 @@ export class TaskService {
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        // this.taskUpdatedSubject.next();
+        this.socketService.emitTaskReorder({
+          boardId: boardId,
+          categoryId: task.category,
+          tasks: res,
+        });
         return res;
       })
     );

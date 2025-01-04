@@ -105,6 +105,71 @@ export class TaskComponent implements OnInit, OnDestroy {
               (t) => t.id !== data.task.id
             );
           });
+        } else if (data.action === 'reorder') {
+          // Find the task in all categories and update its order
+          this.categories.forEach((category) => {
+            // First update the specific task that was moved
+            const taskIndex = category.tasks.findIndex(
+              (t) => t.id === data.task.id
+            );
+            if (taskIndex !== -1) {
+              // Update task order and category
+              category.tasks[taskIndex].order = data.task.order;
+              category.tasks[taskIndex].category = data.task.category;
+            }
+
+            // Update the order of all tasks in the category
+            if (category.id === data.task.category) {
+              // Re-order all tasks in the target category
+              category.tasks.forEach((task, index) => {
+                if (task.id !== data.task.id) {
+                  // Shift tasks down if they're after the insertion point
+                  if (task.order >= data.task.order) {
+                    task.order = task.order + 1;
+                  }
+                }
+              });
+            }
+
+            // Sort tasks by order
+            category.tasks.sort((a, b) => a.order - b.order);
+          });
+
+          // Handle moving task between categories
+          const sourceCategory = this.categories.find((c) =>
+            c.tasks.some((t) => t.id === data.task.id)
+          );
+          const targetCategory = this.categories.find(
+            (c) => c.id === data.task.category
+          );
+
+          if (
+            sourceCategory &&
+            targetCategory &&
+            sourceCategory.id !== targetCategory.id
+          ) {
+            // Move task to new category
+            const taskToMove = sourceCategory.tasks.find(
+              (t) => t.id === data.task.id
+            );
+            if (taskToMove) {
+              // Remove from source category
+              sourceCategory.tasks = sourceCategory.tasks.filter(
+                (t) => t.id !== data.task.id
+              );
+
+              // Update orders in source category
+              sourceCategory.tasks.forEach((task, index) => {
+                task.order = index;
+              });
+
+              // Add to target category
+              targetCategory.tasks.push(taskToMove);
+
+              // Sort target category tasks
+              targetCategory.tasks.sort((a, b) => a.order - b.order);
+            }
+          }
         }
       })
     );
@@ -125,6 +190,28 @@ export class TaskComponent implements OnInit, OnDestroy {
           this.categories = this.categories.filter(
             (c) => c.id !== data.category.id
           );
+        }
+      })
+    );
+
+    // Subscribe to task reorder updates
+    this.subscriptions.push(
+      this.socketService.taskReorder$.subscribe((data) => {
+        console.log('Task reorder received:', data);
+        // Find the category and update its tasks
+        const category = this.categories.find((c) => c.id === data.categoryId);
+        if (category && data.tasks && Array.isArray(data.tasks)) {
+          // Update tasks with new order
+          category.tasks = data.tasks.map((task: any) => ({
+            ...task,
+            dueDate: task.dueDate ? new Date(task.dueDate) : null,
+            createdAt: new Date(task.createdAt),
+            updatedAt: new Date(task.updatedAt),
+          }));
+          // Sort tasks by order
+          category.tasks.sort((a, b) => a.order - b.order);
+        } else {
+          console.error('Invalid task reorder data:', data);
         }
       })
     );
@@ -192,7 +279,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   private updateTaskOrders(): void {
-    // re-order the tasks in each category
+    // Update the order of tasks in each category
     this.categories.forEach((category) => {
       category.tasks.forEach((task, index) => {
         task.order = index;
@@ -207,8 +294,23 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     if (categoryContainingTask) {
       task.category = categoryContainingTask.id;
+      // Get all tasks in the category with their updated orders
+      const categoryTasks = categoryContainingTask.tasks.map((t) => ({
+        ...t,
+        order: t.order,
+      }));
+
+      this.taskService.updateTaskOrder(task, this.boardId).subscribe(
+        (res) => {
+          console.log('Task order updated:', res);
+        },
+        (err) => {
+          console.error('Error updating task order:', err);
+          // Revert the changes on error
+          this.fetchCategories();
+        }
+      );
     }
-    this.taskService.updateTaskOrder(task).subscribe();
   }
 
   deleteTask(task: Task) {
