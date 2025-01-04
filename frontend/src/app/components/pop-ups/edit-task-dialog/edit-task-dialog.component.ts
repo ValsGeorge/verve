@@ -13,7 +13,7 @@ import { HostListener } from '@angular/core';
 export class EditTaskDialogComponent implements OnChanges {
   constructor(private taskService: TaskService) {}
   saveTask() {
-    this.taskService.updateTask(this.editableTask).subscribe({
+    this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
       next: (res) => {
         this.closeDialog();
       },
@@ -36,6 +36,8 @@ export class EditTaskDialogComponent implements OnChanges {
     completed: false,
     category: '',
   };
+
+  @Input() boardId: string = '';
 
   editableTask: Task = { ...this.task };
 

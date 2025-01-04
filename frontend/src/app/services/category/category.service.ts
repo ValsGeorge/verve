@@ -1,12 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Category } from 'src/app/models/category.model';
+import { SocketService } from '../socket/socket.service';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private socketService: SocketService) {}
 
   backUrl = 'http://localhost:8000/categories';
 
@@ -24,17 +26,35 @@ export class CategoryService {
       board: boardId,
     };
 
-    return this.http.post(url, body, { withCredentials: true });
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'create',
+          category: res,
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 
-  updateCategory(category: Category) {
+  updateCategory(category: Category, boardId: string) {
     const url = `${this.backUrl}/${category.id}/`;
 
     const body = {
       name: category.name,
     };
 
-    return this.http.put(url, body, { withCredentials: true });
+    return this.http.put(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'update',
+          category: res,
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 
   updateCategoryOrders(categories: Category[]) {
@@ -45,9 +65,18 @@ export class CategoryService {
     return this.http.post(url, body, { withCredentials: true });
   }
 
-  deleteCategory(category: Category) {
+  deleteCategory(category: Category, boardId: string) {
     const url = `${this.backUrl}/${category.id}/`;
 
-    return this.http.delete(url, { withCredentials: true });
+    return this.http.delete(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'delete',
+          category: category,
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 }

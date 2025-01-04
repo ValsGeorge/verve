@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import {
@@ -10,13 +10,14 @@ import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { ActivatedRoute } from '@angular/router';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
+import { SocketService } from '../../services/socket/socket.service';
 
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
   styleUrls: ['./task.component.css'],
 })
-export class TaskComponent implements OnDestroy {
+export class TaskComponent implements OnInit, OnDestroy {
   showTaskPopUp: string | null = null;
   isCreatingTask: boolean = false;
   taskBeingEdited: Task | null = null;
@@ -37,14 +38,96 @@ export class TaskComponent implements OnDestroy {
 
   today: Date = new Date();
 
+  private subscriptions: any[] = [];
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
     private route: ActivatedRoute,
-    private boardNameService: BoardNameService
+    private boardNameService: BoardNameService,
+    private socketService: SocketService
   ) {
     if (this.route.snapshot.paramMap.get('boardId'))
       this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
+
+    // Subscribe to task updates
+    this.subscriptions.push(
+      this.socketService.taskUpdate$.subscribe((data) => {
+        console.log('Task update received:', data);
+        if (data.action === 'create') {
+          // Add new task to the appropriate category
+          const category = this.categories.find(
+            (c) => c.id === data.task.category.id
+          );
+          console.log('category:', category);
+          if (category) {
+            // Create a new Task object with all required properties
+            const newTask: Task = {
+              id: data.task.id,
+              title: data.task.title,
+              description: data.task.description,
+              dueDate: data.task.dueDate ? new Date(data.task.dueDate) : null,
+              category: data.task.category,
+              order: data.task.order,
+              completed: data.task.completed || false,
+              user: data.task.user,
+              createdAt: new Date(data.task.createdAt),
+              updatedAt: new Date(data.task.updatedAt),
+            };
+            console.log('newTask:', newTask);
+            category.tasks.push(newTask);
+            // Sort tasks by order after adding new task
+            console.log('category.tasks:', category.tasks);
+            category.tasks.sort((a, b) => a.order - b.order);
+            console.log('category.tasks after sorting:', category.tasks);
+          }
+        } else if (data.action === 'update') {
+          // Update existing task
+          this.categories.forEach((category) => {
+            const taskIndex = category.tasks.findIndex(
+              (t) => t.id === data.task.id
+            );
+            if (taskIndex !== -1) {
+              // Update task with new data while preserving the Task interface
+              category.tasks[taskIndex] = {
+                ...category.tasks[taskIndex],
+                ...data.task,
+                dueDate: data.task.dueDate ? new Date(data.task.dueDate) : null,
+                createdAt: new Date(data.task.createdAt),
+                updatedAt: new Date(data.task.updatedAt),
+              };
+            }
+          });
+        } else if (data.action === 'delete') {
+          // Remove task from all categories
+          this.categories.forEach((category) => {
+            category.tasks = category.tasks.filter(
+              (t) => t.id !== data.task.id
+            );
+          });
+        }
+      })
+    );
+
+    // Subscribe to category updates
+    this.subscriptions.push(
+      this.socketService.categoryUpdate$.subscribe((data) => {
+        if (data.action === 'create') {
+          this.categories.push(data.category);
+        } else if (data.action === 'update') {
+          const index = this.categories.findIndex(
+            (c) => c.id === data.category.id
+          );
+          if (index !== -1) {
+            this.categories[index] = data.category;
+          }
+        } else if (data.action === 'delete') {
+          this.categories = this.categories.filter(
+            (c) => c.id !== data.category.id
+          );
+        }
+      })
+    );
   }
 
   ngOnInit() {
@@ -129,7 +212,7 @@ export class TaskComponent implements OnDestroy {
   }
 
   deleteTask(task: Task) {
-    this.taskService.deleteTask(task).subscribe(
+    this.taskService.deleteTask(task, this.boardId).subscribe(
       (res: any) => {
         this.fetchCategories();
       },
@@ -213,7 +296,7 @@ export class TaskComponent implements OnDestroy {
       return;
     }
     category.name = newName;
-    this.categoryService.updateCategory(category).subscribe(
+    this.categoryService.updateCategory(category, this.boardId).subscribe(
       (res: any) => {
         this.fetchCategories();
       },
@@ -224,7 +307,7 @@ export class TaskComponent implements OnDestroy {
   }
 
   deleteCategory(category: Category) {
-    this.categoryService.deleteCategory(category).subscribe(
+    this.categoryService.deleteCategory(category, this.boardId).subscribe(
       (res: any) => {
         this.fetchCategories();
       },

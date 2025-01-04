@@ -216,6 +216,32 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
             console.error("Error marking message as seen:", error);
         }
     });
+
+    // Add task update handler
+    socket.on("taskUpdate", async (data) => {
+        try {
+            console.log("taskUpdate: ", data);
+            io.to(`board:${data.board}`).emit("taskUpdate", {
+                action: data.action,
+                task: data.task,
+            });
+        } catch (error) {
+            console.error("Error handling task update:", error);
+        }
+    });
+
+    // Add category update handler
+    socket.on("categoryUpdate", async (data) => {
+        try {
+            console.log("categoryUpdate: ", data);
+            io.to(`board:${data.board}`).emit("categoryUpdate", {
+                action: data.action,
+                category: data.category,
+            });
+        } catch (error) {
+            console.error("Error handling category update:", error);
+        }
+    });
 };
 
 const handleDisconnect = (socket: ISocket, io: Server, userId: string) => {

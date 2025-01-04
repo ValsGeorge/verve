@@ -38,6 +38,12 @@ export class SocketService implements OnDestroy {
 
   private authSubscription: Subscription | undefined;
 
+  private taskUpdateSubject = new Subject<any>();
+  taskUpdate$ = this.taskUpdateSubject.asObservable();
+
+  private categoryUpdateSubject = new Subject<any>();
+  categoryUpdate$ = this.categoryUpdateSubject.asObservable();
+
   setupSocketConnection(): void {
     console.log('setupSocketConnection');
     // Unsubscribe from any existing subscription
@@ -134,6 +140,16 @@ export class SocketService implements OnDestroy {
         console.log('Board event received:', data);
         this.boardSubject.next(data);
       });
+
+      this.socket.on('taskUpdate', (data: any) => {
+        console.log('taskUpdate received:', data);
+        this.taskUpdateSubject.next(data);
+      });
+
+      this.socket.on('categoryUpdate', (data: any) => {
+        console.log('categoryUpdate received:', data);
+        this.categoryUpdateSubject.next(data);
+      });
     } catch (error) {
       console.error('Error setting up socket connection:', error);
       this.socketConnectionSubject.next(false);
@@ -159,6 +175,19 @@ export class SocketService implements OnDestroy {
     if (this.socket?.connected) {
       console.log('Emitting markMessageAsSeen:', messageId);
       this.socket.emit('markMessageAsSeen', { messageId });
+    }
+  }
+
+  emitTaskUpdate(data: any) {
+    if (this.socket) {
+      console.log('emitTaskUpdate:', data);
+      this.socket.emit('taskUpdate', data);
+    }
+  }
+
+  emitCategoryUpdate(data: any) {
+    if (this.socket) {
+      this.socket.emit('categoryUpdate', data);
     }
   }
 }

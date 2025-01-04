@@ -41,6 +41,8 @@ export class TaskPopUpComponent {
     isEditing: false,
   };
 
+  @Input() boardId: string = '';
+
   @Output() modalClosed = new EventEmitter<void>();
 
   // create a variable that updates the task.ts that a new task has been created
@@ -51,7 +53,7 @@ export class TaskPopUpComponent {
 
   saveTask() {
     this.taskService
-      .createTask(this.task, this.category)
+      .createTask(this.task, this.category, this.boardId)
       .subscribe((res) => {});
     this.closeDialog();
   }

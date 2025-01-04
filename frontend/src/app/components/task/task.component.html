@@ -82,7 +82,7 @@
                                 </div>
                             </div>
                             <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
-                                [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
+                                [task]="task" [boardId]="boardId" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
                     <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10 "
@@ -92,7 +92,7 @@
                     </button>
 
                 </div>
-                <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
+                <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category" [boardId]="boardId"
                     (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
             <div class="inline-block h-full p-2 m-1 rounded-lg shadow bg-primary text-text w-72 shadow-accent"
