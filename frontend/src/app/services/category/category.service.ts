@@ -64,10 +64,15 @@ export class CategoryService {
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        this.socketService.emitCategoryReorder({
-          categories: res,
+        // data should contain the boardId and the categories, which contains the id and the order
+        const data = {
           boardId: boardId,
-        });
+          categories: categories.map((category) => ({
+            id: category.id,
+            order: category.order,
+          })),
+        };
+        this.socketService.emitCategoryReorder(data);
         return res;
       })
     );

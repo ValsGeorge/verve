@@ -227,10 +227,20 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
+    // Subscribe to category reorder updates
+    // Data received should be categoryId and order | use this to update the order of the categories
     this.subscriptions.push(
       this.socketService.categoryReorder$.subscribe((data) => {
         console.log('Category reorder received:', data);
-        this.categories = data.categories;
+        // Check the new order of the categories and update the order of the categories
+        this.categories.forEach((category) => {
+          const newOrder = data.categories.find(
+            (c: any) => c.id === category.id
+          )?.order;
+          category.order = newOrder;
+          // force the categories to be sorted by order
+          this.categories.sort((a, b) => a.order - b.order);
+        });
       })
     );
   }
