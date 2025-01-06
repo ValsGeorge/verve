@@ -518,6 +518,12 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.taskService.updateTaskCompletion(task).subscribe(
       (res) => {
         // Task completion status updated successfully
+        console.log('res:', res);
+        this.socketService.emitTaskUpdate({
+          action: 'update',
+          task: res,
+          board: this.boardId,
+        });
       },
       (err) => {
         console.error('Error updating task completion:', err);
