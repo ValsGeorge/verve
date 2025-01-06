@@ -49,7 +49,10 @@ export class CategoryService {
       map((res: any) => {
         this.socketService.emitCategoryUpdate({
           action: 'update',
-          category: res,
+          category: {
+            id: category.id,
+            name: category.name,
+          },
           board: boardId,
         });
         return res;

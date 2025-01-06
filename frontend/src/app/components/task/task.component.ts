@@ -185,10 +185,8 @@ export class TaskComponent implements OnInit, OnDestroy {
             (c) => c.id === data.category.id
           );
           if (category) {
-            console.log('category:', category);
             category.name = data.category.name;
           }
-          console.log('category:', category);
         } else if (data.action === 'delete') {
           this.categories = this.categories.filter(
             (c) => c.id !== data.category.id
