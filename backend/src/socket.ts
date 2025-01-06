@@ -235,6 +235,7 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
         try {
             console.log("categoryUpdate: ", data);
             io.to(`board:${data.board}`).emit("categoryUpdate", {
+                // action can be create, update or delete
                 action: data.action,
                 category: data.category,
             });
