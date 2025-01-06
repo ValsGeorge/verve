@@ -57,12 +57,20 @@ export class CategoryService {
     );
   }
 
-  updateCategoryOrders(categories: Category[]) {
+  updateCategoryOrders(categories: Category[], boardId: string) {
     const url = `${this.backUrl}/update-order`;
 
     const body = categories;
 
-    return this.http.post(url, body, { withCredentials: true });
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryReorder({
+          categories: res,
+          boardId: boardId,
+        });
+        return res;
+      })
+    );
   }
 
   deleteCategory(category: Category, boardId: string) {

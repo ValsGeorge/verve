@@ -226,6 +226,13 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       })
     );
+
+    this.subscriptions.push(
+      this.socketService.categoryReorder$.subscribe((data) => {
+        console.log('Category reorder received:', data);
+        this.categories = data.categories;
+      })
+    );
   }
 
   ngOnInit() {
@@ -391,7 +398,16 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   private saveCategoryOrders(categories: Category[]): void {
-    this.categoryService.updateCategoryOrders(categories).subscribe();
+    this.categoryService
+      .updateCategoryOrders(categories, this.boardId)
+      .subscribe(
+        (res) => {
+          console.log('Category orders updated:', res);
+        },
+        (err) => {
+          console.error('Error updating category orders:', err);
+        }
+      );
   }
 
   startEditingCategory(category: Category) {
