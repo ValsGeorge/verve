@@ -67,7 +67,11 @@ export class TaskService {
         this.taskUpdatedSubject.next();
         this.socketService.emitTaskUpdate({
           action: 'update',
-          task: res,
+          task: {
+            id: task.id,
+            category: task.category,
+            order: task.order,
+          },
           board: boardId,
         });
         return res;

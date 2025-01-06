@@ -197,8 +197,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Subscribe to task reorder updates
     this.subscriptions.push(
       this.socketService.taskReorder$.subscribe((data) => {
-        console.log('Task reorder received:', data);
-        // Find the source and target categories
         const sourceCategory = this.categories.find(
           (c) => c.id === data.sourceCategory
         );
@@ -212,33 +210,19 @@ export class TaskComponent implements OnInit, OnDestroy {
           data.sourceTasks &&
           data.targetTasks
         ) {
-          // Update source category tasks if they're different
-          if (sourceCategory !== targetCategory) {
-            sourceCategory.tasks = data.sourceTasks.map((task: any) => ({
-              ...task,
-              dueDate: task.dueDate ? new Date(task.dueDate) : null,
-              createdAt: new Date(task.createdAt),
-              updatedAt: new Date(task.updatedAt),
-            }));
-          }
-
-          // Update target category tasks
-          targetCategory.tasks = data.targetTasks.map((task: any) => ({
-            ...task,
-            dueDate: task.dueDate ? new Date(task.dueDate) : null,
-            createdAt: new Date(task.createdAt),
-            updatedAt: new Date(task.updatedAt),
-          }));
+          // Update only the order of existing tasks
+          data.sourceTasks.forEach(({ id, order }) => {
+            const task = sourceCategory.tasks.find((t) => t.id === id);
+            if (task) task.order = order;
+          });
+          data.targetTasks.forEach(({ id, order }) => {
+            const task = targetCategory.tasks.find((t) => t.id === id);
+            if (task) task.order = order;
+          });
 
           // Sort both categories
           sourceCategory.tasks.sort((a, b) => a.order - b.order);
           targetCategory.tasks.sort((a, b) => a.order - b.order);
-        } else {
-          console.error('Invalid task reorder data or categories not found:', {
-            data,
-            sourceCategory,
-            targetCategory,
-          });
         }
       })
     );

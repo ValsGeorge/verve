@@ -127,11 +127,12 @@ class TaskService {
                     sourceCategory
                 );
 
-                // Return tasks from the same category
+                // Return minimal task data
                 const updatedTasks = await this.tasks
                     .find({ category: targetCategory })
+                    .select("id order")
                     .sort({ order: 1 })
-                    .populate("user")
+                    .lean()
                     .exec();
 
                 return { sourceTasks: updatedTasks, targetTasks: updatedTasks };
@@ -139,17 +140,19 @@ class TaskService {
                 // Different category reorder
                 await this.handleCategoryChange(task, order, targetCategory);
 
-                // Return tasks from both categories
+                // Return minimal task data
                 const [sourceTasks, targetTasks] = await Promise.all([
                     this.tasks
                         .find({ category: sourceCategory })
+                        .select("id order")
                         .sort({ order: 1 })
-                        .populate("user")
+                        .lean()
                         .exec(),
                     this.tasks
                         .find({ category: targetCategory })
+                        .select("id order")
                         .sort({ order: 1 })
-                        .populate("user")
+                        .lean()
                         .exec(),
                 ]);
 

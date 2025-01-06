@@ -11,8 +11,8 @@ interface TaskReorderData {
   boardId: string;
   sourceCategory: string;
   targetCategory: string;
-  sourceTasks: any[];
-  targetTasks: any[];
+  sourceTasks: { id: string; order: number }[];
+  targetTasks: { id: string; order: number }[];
 }
 
 @Injectable({
