@@ -5,6 +5,16 @@ import { User } from 'src/app/models/user.model';
 import { filter, Subject, Subscription, take } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { OnDestroy } from '@angular/core';
+
+// Add type for task reorder data
+interface TaskReorderData {
+  boardId: string;
+  sourceCategory: string;
+  targetCategory: string;
+  sourceTasks: any[];
+  targetTasks: any[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -44,7 +54,7 @@ export class SocketService implements OnDestroy {
   private categoryUpdateSubject = new Subject<any>();
   categoryUpdate$ = this.categoryUpdateSubject.asObservable();
 
-  private taskReorderSubject = new Subject<any>();
+  private taskReorderSubject = new Subject<TaskReorderData>();
   taskReorder$ = this.taskReorderSubject.asObservable();
 
   private categoryReorderSubject = new Subject<any>();
@@ -157,9 +167,13 @@ export class SocketService implements OnDestroy {
         this.categoryUpdateSubject.next(data);
       });
 
-      this.socket.on('taskReorder', (data: any) => {
-        console.log('taskReorder received:', data);
-        this.taskReorderSubject.next(data);
+      this.socket.on('taskReorder', (data: TaskReorderData) => {
+        console.log('Socket: Task reorder received:', data);
+        if (data && data.sourceTasks && data.targetTasks) {
+          this.taskReorderSubject.next(data);
+        } else {
+          console.error('Invalid task reorder data received:', data);
+        }
       });
 
       this.socket.on('categoryReorder', (data: any) => {
@@ -207,9 +221,9 @@ export class SocketService implements OnDestroy {
     }
   }
 
-  emitTaskReorder(data: any) {
+  emitTaskReorder(data: TaskReorderData) {
     if (this.socket) {
-      console.log('emitTaskReorder:', data);
+      console.log('Socket: Emitting task reorder:', data);
       this.socket.emit('taskReorder', data);
     }
   }

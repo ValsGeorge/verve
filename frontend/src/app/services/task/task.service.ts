@@ -99,32 +99,23 @@ export class TaskService {
   ): Observable<any> {
     const url = `${this.backUrl}/update-order`;
 
-    console.log(
-      'updateTaskOrder:',
-      task,
-      boardId,
-      sourceCategory,
-      targetCategory
-    );
-
     const body = {
-      id: task.id,
-      title: task.title,
-      description: task.description,
-      dueDate: task.dueDate,
-      category: task.category,
+      taskId: task.id,
       order: task.order,
-      user: task.user,
+      sourceCategory: sourceCategory,
+      targetCategory: targetCategory,
+      boardId: boardId,
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        // this.socketService.emitTaskReorder({
-        //   boardId: boardId,
-        //   sourceCategory: sourceCategory,
-        //   targetCategory: targetCategory,
-        //   tasks: res,
-        // });
+        this.socketService.emitTaskReorder({
+          boardId: boardId,
+          sourceCategory: sourceCategory,
+          targetCategory: targetCategory,
+          sourceTasks: res.sourceTasks,
+          targetTasks: res.targetTasks,
+        });
         return res;
       })
     );

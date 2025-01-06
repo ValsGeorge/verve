@@ -198,31 +198,47 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.socketService.taskReorder$.subscribe((data) => {
         console.log('Task reorder received:', data);
-        // Find the category and update its tasks
+        // Find the source and target categories
         const sourceCategory = this.categories.find(
           (c) => c.id === data.sourceCategory
         );
         const targetCategory = this.categories.find(
           (c) => c.id === data.targetCategory
         );
+
         if (
           sourceCategory &&
           targetCategory &&
-          data.tasks &&
-          Array.isArray(data.tasks)
+          data.sourceTasks &&
+          data.targetTasks
         ) {
-          // Update tasks with new order
-          sourceCategory.tasks = data.tasks.map((task: any) => ({
+          // Update source category tasks if they're different
+          if (sourceCategory !== targetCategory) {
+            sourceCategory.tasks = data.sourceTasks.map((task: any) => ({
+              ...task,
+              dueDate: task.dueDate ? new Date(task.dueDate) : null,
+              createdAt: new Date(task.createdAt),
+              updatedAt: new Date(task.updatedAt),
+            }));
+          }
+
+          // Update target category tasks
+          targetCategory.tasks = data.targetTasks.map((task: any) => ({
             ...task,
             dueDate: task.dueDate ? new Date(task.dueDate) : null,
             createdAt: new Date(task.createdAt),
             updatedAt: new Date(task.updatedAt),
           }));
-          // Sort tasks by order
+
+          // Sort both categories
           sourceCategory.tasks.sort((a, b) => a.order - b.order);
           targetCategory.tasks.sort((a, b) => a.order - b.order);
         } else {
-          console.error('Invalid task reorder data:', data);
+          console.error('Invalid task reorder data or categories not found:', {
+            data,
+            sourceCategory,
+            targetCategory,
+          });
         }
       })
     );
@@ -263,26 +279,74 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
+    const sourceCategory = this.categories.find(
+      (cat) => cat.tasks === event.previousContainer.data
+    );
+    const targetCategory = this.categories.find(
+      (cat) => cat.tasks === event.container.data
+    );
+
+    if (!sourceCategory || !targetCategory) return;
+
     if (event.previousContainer === event.container) {
-      const movedTask = event.container.data[event.previousIndex];
+      // Same category reorder
       moveItemInArray(
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrders();
-      this.saveTaskOrder(movedTask);
     } else {
-      const movedTask = event.previousContainer.data[event.previousIndex];
+      // Moving between categories
       transferArrayItem(
         event.previousContainer.data,
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      this.updateTaskOrders();
-      this.saveTaskOrder(movedTask);
+
+      // Update the task's category reference
+      const movedTask = event.container.data[event.currentIndex];
+      movedTask.category = targetCategory.id;
     }
+
+    // Update orders in both affected categories
+    this.updateTaskOrders(sourceCategory);
+    if (sourceCategory !== targetCategory) {
+      this.updateTaskOrders(targetCategory);
+    }
+
+    // Save changes to backend
+    const movedTask = event.container.data[event.currentIndex];
+    this.saveTaskOrder(movedTask, sourceCategory.id, targetCategory.id);
+  }
+
+  private updateTaskOrders(category: Category): void {
+    category.tasks.forEach((task, index) => {
+      task.order = index;
+    });
+  }
+
+  private saveTaskOrder(
+    task: Task,
+    sourceCategory: string,
+    targetCategory: string
+  ): void {
+    this.taskService
+      .updateTaskOrder(task, this.boardId, sourceCategory, targetCategory)
+      .subscribe(
+        (res) => {
+          // Emit socket event for real-time updates
+          this.socketService.emitTaskUpdate({
+            action: 'reorder',
+            task: task,
+            board: this.boardId,
+          });
+        },
+        (err) => {
+          console.error('Error updating task order:', err);
+          this.fetchCategories(); // Rollback on error
+        }
+      );
   }
 
   getTasks() {
@@ -304,40 +368,6 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   createTask(category: Category) {
     this.showTaskPopUp = category.id;
-  }
-
-  private updateTaskOrders(): void {
-    // Update the order of tasks in each category
-    this.categories.forEach((category) => {
-      category.tasks.forEach((task, index) => {
-        task.order = index;
-      });
-    });
-  }
-
-  private saveTaskOrder(task: Task): void {
-    const categoryContainingTask = this.categories.find((category) =>
-      category.tasks.some((t) => t === task)
-    );
-
-    if (categoryContainingTask) {
-      const sourceCategory = task.category; // Original category
-      const targetCategory = categoryContainingTask.id; // New category
-
-      task.category = targetCategory;
-
-      this.taskService
-        .updateTaskOrder(task, this.boardId, sourceCategory, targetCategory)
-        .subscribe(
-          (res) => {
-            console.log('Task order updated:', res);
-          },
-          (err) => {
-            console.error('Error updating task order:', err);
-            this.fetchCategories();
-          }
-        );
-    }
   }
 
   deleteTask(task: Task) {

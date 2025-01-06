@@ -247,11 +247,16 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     socket.on("taskReorder", async (data) => {
         try {
             console.log("taskReorder: ", data);
-            io.to(`board:${data.boardId}`).emit("taskReorder", {
-                sourceCategory: data.sourceCategory,
-                targetCategory: data.targetCategory,
-                tasks: data.tasks,
-            });
+            if (data && data.sourceTasks && data.targetTasks) {
+                io.to(`board:${data.boardId}`).emit("taskReorder", {
+                    sourceCategory: data.sourceCategory,
+                    targetCategory: data.targetCategory,
+                    sourceTasks: data.sourceTasks,
+                    targetTasks: data.targetTasks,
+                });
+            } else {
+                console.error("Invalid task reorder data:", data);
+            }
         } catch (error) {
             console.error("Error handling task reorder:", error);
         }

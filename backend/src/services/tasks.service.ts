@@ -112,109 +112,113 @@ class TaskService {
      * If the category is different, I have to update the order of all the tasks from the old category to -1 and update the order of all the tasks from the new category to +1.
      */
 
-    public async updateTaskOrder(task: Task): Promise<Task[]> {
-        if (isEmpty(task)) throw new HttpException(400, "Task data is empty");
+    public async updateTaskOrder(taskData: any): Promise<any> {
+        const { taskId, order, sourceCategory, targetCategory } = taskData;
 
-        const taskInDB: Task = await this.tasks.findById(task.id);
+        const task = await this.tasks.findById(taskId);
+        if (!task) throw new HttpException(409, "Task not found");
 
-        if (!taskInDB) throw new HttpException(409, "Task not found");
+        try {
+            if (sourceCategory === targetCategory) {
+                // Same category reorder
+                await this.handleSameCategoryReorder(
+                    task,
+                    order,
+                    sourceCategory
+                );
 
-        const category = await new categoryService().findCategoryById(
-            task.category.toString()
+                // Return tasks from the same category
+                const updatedTasks = await this.tasks
+                    .find({ category: targetCategory })
+                    .sort({ order: 1 })
+                    .populate("user")
+                    .exec();
+
+                return { sourceTasks: updatedTasks, targetTasks: updatedTasks };
+            } else {
+                // Different category reorder
+                await this.handleCategoryChange(task, order, targetCategory);
+
+                // Return tasks from both categories
+                const [sourceTasks, targetTasks] = await Promise.all([
+                    this.tasks
+                        .find({ category: sourceCategory })
+                        .sort({ order: 1 })
+                        .populate("user")
+                        .exec(),
+                    this.tasks
+                        .find({ category: targetCategory })
+                        .sort({ order: 1 })
+                        .populate("user")
+                        .exec(),
+                ]);
+
+                return { sourceTasks, targetTasks };
+            }
+        } catch (error) {
+            throw new HttpException(500, "Error updating task order");
+        }
+    }
+
+    private async handleSameCategoryReorder(
+        task: Task,
+        newOrder: number,
+        categoryId: string
+    ) {
+        const oldOrder = task.order;
+
+        if (oldOrder < newOrder) {
+            // Moving down - decrease order of tasks in between
+            await this.tasks.updateMany(
+                {
+                    category: categoryId,
+                    order: { $gt: oldOrder, $lte: newOrder },
+                },
+                { $inc: { order: -1 } }
+            );
+        } else {
+            // Moving up - increase order of tasks in between
+            await this.tasks.updateMany(
+                {
+                    category: categoryId,
+                    order: { $gte: newOrder, $lt: oldOrder },
+                },
+                { $inc: { order: 1 } }
+            );
+        }
+
+        // Update the task's order
+        await this.tasks.findByIdAndUpdate(task.id, { order: newOrder });
+    }
+
+    private async handleCategoryChange(
+        task: Task,
+        newOrder: number,
+        targetCategory: string
+    ) {
+        // Decrease orders in source category
+        await this.tasks.updateMany(
+            {
+                category: task.category,
+                order: { $gt: task.order },
+            },
+            { $inc: { order: -1 } }
         );
 
-        if (!category) throw new HttpException(409, "Category not found");
+        // Increase orders in target category
+        await this.tasks.updateMany(
+            {
+                category: targetCategory,
+                order: { $gte: newOrder },
+            },
+            { $inc: { order: 1 } }
+        );
 
-        if (taskInDB.category.toString() === task.category.toString()) {
-            if (taskInDB.order < task.order) {
-                // update the order of all the tasks that are between the old order and the new one to -1
-                const tasksToUpdateOrder = await this.tasks.find({
-                    category: task.category,
-                    order: { $gt: taskInDB.order, $lte: task.order },
-                });
-
-                tasksToUpdateOrder.forEach(async (taskToUpdateOrder) => {
-                    await this.tasks.findByIdAndUpdate(taskToUpdateOrder.id, {
-                        order: taskToUpdateOrder.order - 1,
-                    });
-                });
-            } else if (taskInDB.order > task.order) {
-                // update the order of all the tasks that are between the new order and the old one to +1
-                const tasksToUpdateOrder = await this.tasks.find({
-                    category: task.category,
-                    order: { $gte: task.order, $lt: taskInDB.order },
-                });
-
-                tasksToUpdateOrder.forEach(async (taskToUpdateOrder) => {
-                    await this.tasks.findByIdAndUpdate(taskToUpdateOrder.id, {
-                        order: taskToUpdateOrder.order + 1,
-                    });
-                });
-            }
-
-            // update the order of the task
-            await this.tasks.findByIdAndUpdate(task.id, {
-                order: task.order,
-            });
-
-            // return the updated tasks
-            const updatedTasks = await this.tasks
-                .find({ category: task.category })
-                .sort({ order: 1 })
-                .populate("user")
-                .exec();
-
-            return updatedTasks;
-        } else {
-            // update the order of all the tasks from the old category to -1
-            const tasksToUpdateOrderOldCategory = await this.tasks.find({
-                category: taskInDB.category,
-                order: { $gt: taskInDB.order },
-            });
-
-            tasksToUpdateOrderOldCategory.forEach(
-                async (taskToUpdateOrderOldCategory) => {
-                    await this.tasks.findByIdAndUpdate(
-                        taskToUpdateOrderOldCategory.id,
-                        {
-                            order: taskToUpdateOrderOldCategory.order - 1,
-                        }
-                    );
-                }
-            );
-
-            // update the order of all the tasks from the new category to +1
-            const tasksToUpdateOrderNewCategory = await this.tasks.find({
-                category: task.category,
-                order: { $gte: task.order },
-            });
-
-            tasksToUpdateOrderNewCategory.forEach(
-                async (taskToUpdateOrderNewCategory) => {
-                    await this.tasks.findByIdAndUpdate(
-                        taskToUpdateOrderNewCategory.id,
-                        {
-                            order: taskToUpdateOrderNewCategory.order + 1,
-                        }
-                    );
-                }
-            );
-
-            // update the order and category of the task
-            await this.tasks.findByIdAndUpdate(task.id, {
-                order: task.order,
-                category: task.category,
-            });
-
-            // return the updated tasks
-            const updatedTasks = await this.tasks
-                .find({ category: task.category })
-                .sort({ order: 1 })
-                .populate("user")
-                .exec();
-
-            return updatedTasks;
-        }
+        // Update task's category and order
+        await this.tasks.findByIdAndUpdate(task.id, {
+            category: targetCategory,
+            order: newOrder,
+        });
     }
 
     public async deleteTask(taskId: string): Promise<Task> {
