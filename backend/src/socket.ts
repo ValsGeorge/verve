@@ -248,7 +248,8 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
         try {
             console.log("taskReorder: ", data);
             io.to(`board:${data.boardId}`).emit("taskReorder", {
-                categoryId: data.categoryId,
+                sourceCategory: data.sourceCategory,
+                targetCategory: data.targetCategory,
                 tasks: data.tasks,
             });
         } catch (error) {

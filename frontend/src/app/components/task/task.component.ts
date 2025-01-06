@@ -199,17 +199,28 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.socketService.taskReorder$.subscribe((data) => {
         console.log('Task reorder received:', data);
         // Find the category and update its tasks
-        const category = this.categories.find((c) => c.id === data.categoryId);
-        if (category && data.tasks && Array.isArray(data.tasks)) {
+        const sourceCategory = this.categories.find(
+          (c) => c.id === data.sourceCategory
+        );
+        const targetCategory = this.categories.find(
+          (c) => c.id === data.targetCategory
+        );
+        if (
+          sourceCategory &&
+          targetCategory &&
+          data.tasks &&
+          Array.isArray(data.tasks)
+        ) {
           // Update tasks with new order
-          category.tasks = data.tasks.map((task: any) => ({
+          sourceCategory.tasks = data.tasks.map((task: any) => ({
             ...task,
             dueDate: task.dueDate ? new Date(task.dueDate) : null,
             createdAt: new Date(task.createdAt),
             updatedAt: new Date(task.updatedAt),
           }));
           // Sort tasks by order
-          category.tasks.sort((a, b) => a.order - b.order);
+          sourceCategory.tasks.sort((a, b) => a.order - b.order);
+          targetCategory.tasks.sort((a, b) => a.order - b.order);
         } else {
           console.error('Invalid task reorder data:', data);
         }
@@ -293,23 +304,22 @@ export class TaskComponent implements OnInit, OnDestroy {
     );
 
     if (categoryContainingTask) {
-      task.category = categoryContainingTask.id;
-      // Get all tasks in the category with their updated orders
-      const categoryTasks = categoryContainingTask.tasks.map((t) => ({
-        ...t,
-        order: t.order,
-      }));
+      const sourceCategory = task.category; // Original category
+      const targetCategory = categoryContainingTask.id; // New category
 
-      this.taskService.updateTaskOrder(task, this.boardId).subscribe(
-        (res) => {
-          console.log('Task order updated:', res);
-        },
-        (err) => {
-          console.error('Error updating task order:', err);
-          // Revert the changes on error
-          this.fetchCategories();
-        }
-      );
+      task.category = targetCategory;
+
+      this.taskService
+        .updateTaskOrder(task, this.boardId, sourceCategory, targetCategory)
+        .subscribe(
+          (res) => {
+            console.log('Task order updated:', res);
+          },
+          (err) => {
+            console.error('Error updating task order:', err);
+            this.fetchCategories();
+          }
+        );
     }
   }
 

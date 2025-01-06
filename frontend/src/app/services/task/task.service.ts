@@ -91,8 +91,21 @@ export class TaskService {
     );
   }
 
-  updateTaskOrder(task: Task, boardId: string): Observable<any> {
+  updateTaskOrder(
+    task: Task,
+    boardId: string,
+    sourceCategory: string,
+    targetCategory: string
+  ): Observable<any> {
     const url = `${this.backUrl}/update-order`;
+
+    console.log(
+      'updateTaskOrder:',
+      task,
+      boardId,
+      sourceCategory,
+      targetCategory
+    );
 
     const body = {
       id: task.id,
@@ -106,11 +119,12 @@ export class TaskService {
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        this.socketService.emitTaskReorder({
-          boardId: boardId,
-          categoryId: task.category,
-          tasks: res,
-        });
+        // this.socketService.emitTaskReorder({
+        //   boardId: boardId,
+        //   sourceCategory: sourceCategory,
+        //   targetCategory: targetCategory,
+        //   tasks: res,
+        // });
         return res;
       })
     );
