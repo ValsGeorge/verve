@@ -7,7 +7,7 @@
     "scripts": {
         "start": "node dist/server.js",
         "dev": "cross-env NODE_ENV=development nodemon",
-        "build": "npx tsc",
+        "build": "tsc --skipLibCheck --noEmitOnError false",
         "build:tsc": "tsc && tsc-alias",
         "test": "jest --forceExit --detectOpenHandles",
         "lint": "eslint --ignore-path .gitignore --ext .ts src/",
@@ -45,7 +45,10 @@
         "@types/node": "^17.0.45",
         "typescript": "^4.9.5",
         "ts-node": "^10.9.1",
-        "tsc-alias": "^1.7.0"
+        "tsc-alias": "^1.7.0",
+        "@types/express": "^4.17.13",
+        "@types/jest": "^28.1.6",
+        "@types/supertest": "^2.0.12"
     },
     "devDependencies": {
         "@swc/core": "^1.2.220",
