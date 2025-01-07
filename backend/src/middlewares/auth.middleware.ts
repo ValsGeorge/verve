@@ -14,8 +14,8 @@ const authMiddleware = async (
     try {
         const accessToken =
             req.cookies["Authorization"] ||
-            (req.header("Authorization")
-                ? req.header("Authorization").split("Bearer ")[1]
+            (req.headers["authorization"]
+                ? req.headers["authorization"].split("Bearer ")[1]
                 : null);
         if (!accessToken) {
             throw new HttpException(401, "Access token is missing");
