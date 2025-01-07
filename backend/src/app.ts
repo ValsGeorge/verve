@@ -99,16 +99,6 @@ class App {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
-
-        // Serve static Angular files in production
-        if (this.env === "production") {
-            this.app.use(express.static(path.join(__dirname, "../public")));
-
-            // Handle Angular routing
-            this.app.get("*", (req, res) => {
-                res.sendFile(path.join(__dirname, "../public/index.html"));
-            });
-        }
     }
 
     private initializeRoutes(routes: Routes[]) {
