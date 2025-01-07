@@ -1,4 +1,7 @@
-import "module-alias/register";
+import path from "path";
+if (process.env.NODE_ENV === "production") {
+    require("module-alias/register");
+}
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -17,7 +20,6 @@ import { logger, stream } from "@utils/logger";
 import { Server } from "socket.io";
 import { createServer } from "http";
 import initSocketIO from "./socket";
-import path from "path";
 
 class App {
     public app: express.Application;
