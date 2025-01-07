@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "npm install && ng build",
-    "build:prod": "ng build --configuration production",
+    "build": "ng build",
+    "build:prod": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -36,8 +36,8 @@
     "tailwind-scrollbar": "^3.0.5",
     "tslib": "^2.3.0",
     "zone.js": "~0.13.0",
-    "@angular-devkit/build-angular": "^17.0.0",
-    "@angular/cli": "^17.0.0"
+    "@angular-devkit/build-angular": "^16.2.8",
+    "@angular/cli": "^16.2.8"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^16.2.8",
