@@ -5,7 +5,7 @@
     "main": "backend/dist/server.js",
     "scripts": {
         "start": "cd backend && npm start",
-        "heroku-postbuild": "cd backend && npm install --legacy-peer-deps && npm run build && cd ../frontend && npm install --legacy-peer-deps && npm run build"
+        "heroku-postbuild": "cd backend && npm install --legacy-peer-deps && npm run build && cd ../frontend && npm install --legacy-peer-deps && npm run build --configuration=production"
     },
     "engines": {
         "node": "18.x",
