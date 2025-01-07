@@ -2,7 +2,7 @@
     "name": "verve",
     "version": "1.0.0",
     "scripts": {
-        "postinstall": "npm install -g @angular/cli && cd backend && npm install && NODE_ENV=production npm run build && cd ../frontend && npm install && npm run build",
+        "postinstall": "cd backend && npm install && NODE_ENV=production npm run build && cd ../frontend && npm install && npm run build:prod",
         "start": "cd backend && npm start"
     },
     "engines": {

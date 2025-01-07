@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "npm install && ng build",
+    "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -34,7 +35,9 @@
     "socket.io-client": "^4.7.2",
     "tailwind-scrollbar": "^3.0.5",
     "tslib": "^2.3.0",
-    "zone.js": "~0.13.0"
+    "zone.js": "~0.13.0",
+    "@angular-devkit/build-angular": "^17.0.0",
+    "@angular/cli": "^17.0.0"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^16.2.8",
