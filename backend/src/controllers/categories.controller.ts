@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { Categories } from "@/interfaces/categories.interface";
 import { HttpException } from "@exceptions/HttpException";
 import CategoryService from "@/services/categories.service";
@@ -11,7 +11,7 @@ class CategoriesController {
     public userService = new UserService();
 
     public getCategories = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -31,7 +31,7 @@ class CategoriesController {
     };
 
     public getCategoryById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -47,7 +47,7 @@ class CategoriesController {
     };
 
     public createCategory = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -67,7 +67,7 @@ class CategoriesController {
     };
 
     public updateCategory = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -87,7 +87,7 @@ class CategoriesController {
     };
 
     public updateCategoryOrders = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -105,7 +105,7 @@ class CategoriesController {
     };
 
     public deleteCategory = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

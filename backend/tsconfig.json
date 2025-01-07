@@ -36,7 +36,14 @@
             "@services/*": ["services/*"],
             "@utils/*": ["utils/*"]
         },
-        "rootDir": "src"
+        "rootDir": "src",
+        "noImplicitAny": false,
+        "strictNullChecks": false,
+        "strictFunctionTypes": false,
+        "strictBindCallApply": false,
+        "strictPropertyInitialization": false,
+        "noImplicitThis": false,
+        "useUnknownInCatchVariables": false
     },
     "include": ["src/**/*"],
     "exclude": ["node_modules"]

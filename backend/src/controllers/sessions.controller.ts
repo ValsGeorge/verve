@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { CreateSessionDto } from "@dtos/sessions.dto";
 import { Session } from "@interfaces/sessions.interface";
 import sessionService from "@services/sessions.service";
@@ -8,7 +8,7 @@ class SessionsController {
     public sessionService = new sessionService();
 
     public getSessions = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -23,7 +23,7 @@ class SessionsController {
     };
 
     public getSessionById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -39,7 +39,7 @@ class SessionsController {
     };
 
     public getSessionsByUserId = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -55,7 +55,7 @@ class SessionsController {
     };
 
     public createSession = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

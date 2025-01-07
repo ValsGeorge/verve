@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { HttpException } from "@exceptions/HttpException";
 import BoardService from "@services/boards.service";
 import { Boards } from "@interfaces/boards.interface";
@@ -10,7 +10,7 @@ class BoardsController {
     public boardService = new BoardService();
     public userService = new UserService();
     public getBoards = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -26,7 +26,7 @@ class BoardsController {
     };
 
     public getBoardById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -41,7 +41,7 @@ class BoardsController {
     };
 
     public createBoard = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -62,7 +62,7 @@ class BoardsController {
     };
 
     public joinBoard = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -91,7 +91,7 @@ class BoardsController {
     };
 
     public updateBoard = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -110,7 +110,7 @@ class BoardsController {
     };
 
     public updateBoardOrders = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -126,7 +126,7 @@ class BoardsController {
     };
 
     public deleteBoard = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -143,7 +143,7 @@ class BoardsController {
     };
 
     public getBoardByCode = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

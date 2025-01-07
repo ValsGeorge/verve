@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@/interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import {
     CreateTimerDto,
     UpdateBoardTimerDto,
@@ -12,7 +12,7 @@ class TimersController {
     public timerService = new timerService();
 
     public getTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -31,7 +31,7 @@ class TimersController {
     };
 
     public getTimerById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -46,7 +46,7 @@ class TimersController {
     };
 
     public getPersonalTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -63,7 +63,7 @@ class TimersController {
     };
 
     public getBoardTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -78,7 +78,7 @@ class TimersController {
     };
 
     public createTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -95,7 +95,7 @@ class TimersController {
     };
 
     public updatePersonalTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -111,7 +111,7 @@ class TimersController {
     };
 
     public updateBoardTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -127,7 +127,7 @@ class TimersController {
     };
 
     public deletePersonalTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -143,7 +143,7 @@ class TimersController {
     };
 
     public deleteBoardTimer = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

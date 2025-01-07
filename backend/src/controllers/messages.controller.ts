@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { Messages } from "@interfaces/messages.interface";
 import { HttpException } from "@exceptions/HttpException";
 import MessageService from "@services/messages.service";
@@ -11,7 +11,7 @@ class MessagesController {
     public userService = new UserService();
 
     public getMessages = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -32,7 +32,7 @@ class MessagesController {
     };
 
     public deleteMessage = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

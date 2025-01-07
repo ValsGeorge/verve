@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@/interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { CreateUserDto, UpdateUserDto } from "@dtos/users.dto";
 import { User } from "@interfaces/users.interface";
 import userService from "@services/users.service";
@@ -30,7 +30,7 @@ class UsersController {
     public userService = new userService();
 
     public getUsers = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -48,7 +48,7 @@ class UsersController {
     };
 
     public getUserById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -64,7 +64,11 @@ class UsersController {
         }
     };
 
-    public getMe = async (req: Request, res: Response, next: NextFunction) => {
+    public getMe = async (
+        req: RequestWithUser,
+        res: Response,
+        next: NextFunction
+    ) => {
         try {
             const userId: string = req.user.id;
             const findOneUserData: User = await this.userService.findUserById(
@@ -77,7 +81,10 @@ class UsersController {
         }
     };
 
-    public getUserProfilePicture = async (req: Request, res: Response) => {
+    public getUserProfilePicture = async (
+        req: RequestWithUser,
+        res: Response
+    ) => {
         try {
             const userId: string = req.params.id;
 
@@ -108,15 +115,19 @@ class UsersController {
     };
 
     getFriendRequests = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {};
 
-    getFriends = async (req: Request, res: Response, next: NextFunction) => {};
+    getFriends = async (
+        req: RequestWithUser,
+        res: Response,
+        next: NextFunction
+    ) => {};
 
     public updateUser = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -136,7 +147,7 @@ class UsersController {
     };
 
     public uploadProfilePicture = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {

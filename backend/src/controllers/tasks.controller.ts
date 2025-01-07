@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { Request } from "@interfaces/req.interface";
+import { RequestWithUser } from "@interfaces/auth.interface";
 import { CreateTaskDto } from "@dtos/tasks.dto";
 import { Task } from "@interfaces/tasks.interface";
 import taskService from "@services/tasks.service";
@@ -9,7 +9,7 @@ class TasksController {
     public taskService = new taskService();
 
     public getTasks = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -28,7 +28,7 @@ class TasksController {
     };
 
     public getTaskById = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -45,7 +45,7 @@ class TasksController {
     };
 
     public createTask = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -63,7 +63,7 @@ class TasksController {
     };
 
     public updateTask = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -82,7 +82,7 @@ class TasksController {
     };
 
     public updateTaskOrder = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
@@ -98,7 +98,7 @@ class TasksController {
     };
 
     public deleteTask = async (
-        req: Request,
+        req: RequestWithUser,
         res: Response,
         next: NextFunction
     ) => {
