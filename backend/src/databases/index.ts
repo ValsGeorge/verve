@@ -13,7 +13,9 @@ import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "@config";
 
 // ? MongoDB Atlas connection string
 export const dbConnection = {
-    url: process.env.MONGODB_URI,
+    url:
+        process.env.MONGODB_URI ||
+        `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`,
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
