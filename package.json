@@ -4,7 +4,7 @@
     "description": "Verve is a project management tool",
     "main": "backend/dist/server.js",
     "scripts": {
-        "start": "cd backend && npm start",
+        "start": "cd backend && node dist/server.js",
         "heroku-postbuild": "cd backend && npm install --legacy-peer-deps && npm run build"
     },
     "engines": {

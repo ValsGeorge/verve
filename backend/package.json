@@ -5,7 +5,7 @@
     "author": "",
     "license": "ISC",
     "scripts": {
-        "start": "node dist/src/server.js",
+        "start": "node dist/server.js",
         "dev": "cross-env NODE_ENV=development nodemon",
         "build": "tsc --skipLibCheck",
         "build:tsc": "tsc && tsc-alias",
