@@ -1,11 +1,24 @@
 {
     "name": "verve",
     "version": "1.0.0",
+    "description": "Verve is a project management tool that allows you to create, manage, and collaborate on projects with your team.",
+    "main": "backend/dist/index.js",
+    "author": "Verve",
+    "license": "MIT",
     "scripts": {
-        "postinstall": "cd backend && npm install && NODE_ENV=production npm run build && cd ../frontend && npm install && npm run build:prod",
-        "start": "cd backend && npm start"
+        "start": "node backend/dist/index.js",
+        "postinstall": "tsc"
     },
     "engines": {
         "node": "18.x"
+    },
+    "dependencies": {
+        "express": "^4.18.2",
+        "mongoose": "^6.10.0",
+        "socket.io": "^4.6.1",
+        "typescript": "^4.9.5"
+    },
+    "devDependencies": {
+        "@types/node": "^18.11.18"
     }
 }

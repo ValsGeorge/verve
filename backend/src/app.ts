@@ -28,7 +28,7 @@ class App {
     constructor() {
         this.app = express();
         this.env = NODE_ENV || "development";
-        this.port = PORT || 8000;
+        this.port = process.env.PORT || 8000;
 
         // Create HTTP server
         this.server = createServer(this.app);
