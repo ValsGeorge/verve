@@ -4,6 +4,7 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 @import "primeicons/primeicons.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
 
 html,
 body {
