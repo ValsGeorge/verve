@@ -46,6 +46,6 @@
         "useUnknownInCatchVariables": false,
         "noEmitOnError": false
     },
-    "include": ["src/**/*.ts"],
+    "include": ["src/**/*"],
     "exclude": ["node_modules"]
 }
