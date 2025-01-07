@@ -2,7 +2,8 @@ import { NextFunction, Response } from "express";
 import { verify } from "jsonwebtoken";
 import { SECRET_KEY } from "@config";
 import { HttpException } from "@exceptions/HttpException";
-import { DataStoredInToken, RequestWithUser } from "@interfaces/auth.interface";
+import { DataStoredInToken } from "@interfaces/auth.interface";
+import { RequestWithUser } from "../types/express";
 import userModel from "@models/users.model";
 
 const authMiddleware = async (

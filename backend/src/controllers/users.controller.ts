@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { RequestWithUser } from "@interfaces/auth.interface";
+import { RequestWithUser } from "../types/express";
 import { CreateUserDto, UpdateUserDto } from "@dtos/users.dto";
 import { User } from "@interfaces/users.interface";
 import userService from "@services/users.service";

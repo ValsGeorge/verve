@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { RequestWithUser } from "@interfaces/auth.interface";
+import { RequestWithUser } from "../types/express";
 import { Messages } from "@interfaces/messages.interface";
 import { HttpException } from "@exceptions/HttpException";
 import MessageService from "@services/messages.service";

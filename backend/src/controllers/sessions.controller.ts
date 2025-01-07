@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { RequestWithUser } from "@interfaces/auth.interface";
+import { RequestWithUser } from "../types/express";
 import { CreateSessionDto } from "@dtos/sessions.dto";
 import { Session } from "@interfaces/sessions.interface";
 import sessionService from "@services/sessions.service";
