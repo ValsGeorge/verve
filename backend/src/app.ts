@@ -102,20 +102,11 @@ class App {
 
         // Serve static Angular files in production
         if (this.env === "production") {
-            this.app.use(
-                express.static(
-                    path.join(__dirname, "../../../frontend/dist/verve")
-                )
-            );
+            this.app.use(express.static(path.join(__dirname, "../public")));
 
-            // Handle Angular routing - must be after API routes
+            // Handle Angular routing
             this.app.get("*", (req, res) => {
-                res.sendFile(
-                    path.join(
-                        __dirname,
-                        "../../../frontend/dist/verve/index.html"
-                    )
-                );
+                res.sendFile(path.join(__dirname, "../public/index.html"));
             });
         }
     }
