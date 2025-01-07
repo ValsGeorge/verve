@@ -27,16 +27,9 @@ const state: SocketRoomState = {
     boardHosts: {},
 };
 
-const initSocketIO = () => {
+const initSocketIO = (io: Server) => {
     try {
         console.log("Setting up socket.io server");
-        const io = new Server(3000, {
-            cors: {
-                origin: "http://localhost:4200",
-                methods: ["GET", "POST"],
-                credentials: true,
-            },
-        });
 
         io.use((socket: ISocket, next) => {
             try {

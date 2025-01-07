@@ -5,6 +5,7 @@ import { User } from 'src/app/models/user.model';
 import { filter, Subject, Subscription, take } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { OnDestroy } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 // Add type for task reorder data
 interface TaskReorderData {
@@ -21,7 +22,7 @@ interface TaskReorderData {
 export class SocketService implements OnDestroy {
   constructor(private authService: AuthService) {}
 
-  socketUrl = 'http://localhost:3000';
+  socketUrl = environment.baseUrl;
 
   socket: Socket | undefined;
   onlineUsers: User[] = [];
