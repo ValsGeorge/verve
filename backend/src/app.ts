@@ -108,6 +108,23 @@ class App {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
+
+        // Serve static files in production
+        if (this.env === "production") {
+            // Serve frontend static files
+            this.app.use(
+                express.static(
+                    path.join(__dirname, "../../frontend/dist/verve")
+                )
+            );
+
+            // Handle Angular routing
+            this.app.get("*", (req, res) => {
+                res.sendFile(
+                    path.join(__dirname, "../../frontend/dist/verve/index.html")
+                );
+            });
+        }
     }
 
     private initializeRoutes(routes: Routes[]) {
