@@ -27,6 +27,7 @@ export const dbConnection = {
 const maskedUrl = dbConnection.url.replace(/:([^@]+)@/, ":****@");
 console.log("MongoDB Connection URL:", maskedUrl);
 console.log("Environment:", process.env.NODE_ENV);
+console.log("MONGODB_URI type:", typeof process.env.MONGODB_URI);
 
 // ? MongoDB local connection string
 // export const dbConnection = {
