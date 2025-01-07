@@ -1,13 +1,13 @@
-import App from "@/app";
+import App from "./app";
 import AuthRoute from "@routes/auth.route";
 import UsersRoute from "@routes/users.route";
 import validateEnv from "@utils/validateEnv";
 import TaskRoute from "@routes/tasks.route";
-import CategoriesRoute from "@/routes/categories.route";
-import TimersRoute from "./routes/timers.route";
-import SessionsRoute from "./routes/sessions.route";
-import BoardsRoute from "./routes/boards.route";
-import MessagesRoute from "./routes/messages.route";
+import CategoriesRoute from "@routes/categories.route";
+import TimersRoute from "@routes/timers.route";
+import SessionsRoute from "@routes/sessions.route";
+import BoardsRoute from "@routes/boards.route";
+import MessagesRoute from "@routes/messages.route";
 
 async function bootstrap() {
     validateEnv();

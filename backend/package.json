@@ -51,7 +51,8 @@
         "@types/supertest": "^2.0.12",
         "@types/express-serve-static-core": "^4.17.13",
         "@angular/cli": "^16.2.8",
-        "@angular-devkit/build-angular": "^16.2.8"
+        "@angular-devkit/build-angular": "^16.2.8",
+        "module-alias": "^2.2.3"
     },
     "devDependencies": {
         "@swc/core": "^1.2.220",

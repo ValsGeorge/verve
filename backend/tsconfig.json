@@ -21,9 +21,9 @@
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "importHelpers": true,
-        "baseUrl": "./src",
+        "baseUrl": "src",
         "paths": {
-            "@/*": ["*"],
+            "@/*": ["./src/*"],
             "@config": ["config"],
             "@controllers/*": ["controllers/*"],
             "@databases": ["databases"],
@@ -46,6 +46,6 @@
         "useUnknownInCatchVariables": false,
         "noEmitOnError": false
     },
-    "include": ["src/**/*"],
+    "include": ["src/**/*.ts"],
     "exclude": ["node_modules"]
 }
