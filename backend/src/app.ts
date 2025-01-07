@@ -90,6 +90,11 @@ class App {
                 logger.error(`=================================`);
                 logger.error(`💔 App failed to connect to the database`);
                 logger.error(`URL: ${dbConnection.url}`);
+                logger.error(`Error details:`, {
+                    name: error.name,
+                    message: error.message,
+                    code: error.code,
+                });
                 logger.error(error);
             });
     }
