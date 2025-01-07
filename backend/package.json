@@ -5,15 +5,16 @@
     "author": "",
     "license": "ISC",
     "scripts": {
-        "start": "npm run build && cross-env NODE_ENV=production tsc && node dist/server.js",
+        "start": "node dist/server.js",
         "dev": "cross-env NODE_ENV=development nodemon",
-        "build": "npm install && tsc",
+        "build": "tsc --skipLibCheck && tsc-alias",
         "build:tsc": "tsc && tsc-alias",
         "test": "jest --forceExit --detectOpenHandles",
         "lint": "eslint --ignore-path .gitignore --ext .ts src/",
         "lint:fix": "npm run lint -- --fix",
         "deploy:prod": "npm run build && pm2 start ecosystem.config.js --only prod",
-        "deploy:dev": "pm2 start ecosystem.config.js --only dev"
+        "deploy:dev": "pm2 start ecosystem.config.js --only dev",
+        "postinstall": "npm run build"
     },
     "dependencies": {
         "@swc/cli": "^0.5.2",
@@ -40,7 +41,17 @@
         "swagger-ui-express": "^4.5.0",
         "uuid": "^9.0.1",
         "winston": "^3.8.1",
-        "winston-daily-rotate-file": "^4.7.1"
+        "winston-daily-rotate-file": "^4.7.1",
+        "module-alias": "^2.2.3",
+        "typescript": "^4.9.5",
+        "ts-node": "^10.9.1",
+        "tsc-alias": "^1.7.0",
+        "nodemon": "^3.1.0",
+        "pm2": "^5.2.0",
+        "prettier": "^2.7.1",
+        "supertest": "^6.2.4",
+        "ts-jest": "^28.0.7",
+        "tsconfig-paths": "^4.2.0"
     },
     "devDependencies": {
         "@swc/core": "^1.2.220",
@@ -74,11 +85,26 @@
         "prettier": "^2.7.1",
         "supertest": "^6.2.4",
         "ts-jest": "^28.0.7",
-        "ts-node": "^10.9.1",
-        "tsc-alias": "^1.7.0",
-        "tsconfig-paths": "^4.0.0",
-        "typescript": "^4.9.5"
+        "tsconfig-paths": "^4.2.0"
     },
     "main": "ecosystem.config.js",
-    "keywords": []
+    "keywords": [],
+    "engines": {
+        "node": "18.x",
+        "npm": "10.x"
+    },
+    "_moduleAliases": {
+        "@": "dist",
+        "@config": "dist/config",
+        "@controllers": "dist/controllers",
+        "@databases": "dist/databases",
+        "@dtos": "dist/dtos",
+        "@exceptions": "dist/exceptions",
+        "@interfaces": "dist/interfaces",
+        "@middlewares": "dist/middlewares",
+        "@models": "dist/models",
+        "@routes": "dist/routes",
+        "@services": "dist/services",
+        "@utils": "dist/utils"
+    }
 }

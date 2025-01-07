@@ -19,9 +19,9 @@
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "importHelpers": true,
-        "baseUrl": "./src",
+        "baseUrl": "src",
         "paths": {
-            "@/*": ["*"],
+            "@/*": ["./*"],
             "@config": ["config"],
             "@controllers/*": ["controllers/*"],
             "@databases": ["databases"],
@@ -35,6 +35,6 @@
             "@utils/*": ["utils/*"]
         }
     },
-    "include": ["src/**/*.ts", "src/**/*.json", ".env"],
+    "include": ["src/**/*.ts", "src/**/*.json"],
     "exclude": ["node_modules", "src/http", "src/logs", "src/tests"]
 }
