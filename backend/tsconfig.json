@@ -15,7 +15,7 @@
         "pretty": true,
         "sourceMap": true,
         "declaration": true,
-        "outDir": "dist",
+        "outDir": "./dist",
         "allowJs": true,
         "noEmit": false,
         "esModuleInterop": true,
@@ -43,8 +43,9 @@
         "strictBindCallApply": false,
         "strictPropertyInitialization": false,
         "noImplicitThis": false,
-        "useUnknownInCatchVariables": false
+        "useUnknownInCatchVariables": false,
+        "noEmitOnError": false
     },
-    "include": ["src/**/*"],
+    "include": ["src/**/*.ts"],
     "exclude": ["node_modules"]
 }

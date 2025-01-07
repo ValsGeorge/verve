@@ -5,9 +5,9 @@
     "author": "",
     "license": "ISC",
     "scripts": {
-        "start": "node dist/server.js",
+        "start": "node dist/src/server.js",
         "dev": "cross-env NODE_ENV=development nodemon",
-        "build": "tsc --skipLibCheck --noEmitOnError",
+        "build": "tsc --skipLibCheck",
         "build:tsc": "tsc && tsc-alias",
         "test": "jest --forceExit --detectOpenHandles",
         "lint": "eslint --ignore-path .gitignore --ext .ts src/",
