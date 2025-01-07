@@ -1,7 +1,7 @@
 import { model, Schema, Document } from "mongoose";
 import { Timer } from "@interfaces/timers.interface";
 
-const timerSchema: Schema = new Schema({
+const baseTimerSchema = {
     workHours: {
         type: Number,
         required: true,
@@ -26,18 +26,37 @@ const timerSchema: Schema = new Schema({
         type: Number,
         required: true,
     },
+    autoRestart: {
+        type: Boolean,
+        required: true,
+    },
+    type: {
+        type: String,
+        enum: ["personal", "board"],
+        required: true,
+    },
     user: {
         type: Schema.Types.ObjectId,
         ref: "User",
-    },
-    autoRestart: {
-        type: Boolean,
         required: true,
     },
     board: {
         type: Schema.Types.ObjectId,
         ref: "Board",
-        required: true,
+        required: function (this: Timer) {
+            return this.type === "board";
+        },
+    },
+};
+
+const timerSchema: Schema = new Schema({
+    ...baseTimerSchema,
+    board: {
+        type: Schema.Types.ObjectId,
+        ref: "Board",
+        required: function (this: Timer) {
+            return this.type === "board";
+        },
     },
 });
 

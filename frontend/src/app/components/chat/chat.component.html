@@ -1,8 +1,9 @@
 <div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
     <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
-        <!-- if there are unread messages, create a small red circle with the unread messages number -->
-        <div *ngIf="unreadMessages > 0" class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full">
-            <p class="text-xs text-center text-white">{{ unreadMessages }}</p>
+        <!-- Unread messages indicator -->
+        <div *ngIf="unreadMessages > 0"
+            class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full flex items-center justify-center">
+            <span class="text-xs text-white">{{ unreadMessages }}</span>
         </div>
         <app-svg iconName="message02" [size]="20" otherClasses="text-text cursor-pointer"
             (click)="openChat()"></app-svg>
@@ -17,7 +18,7 @@
             <div class="flex flex-col w-full h-full item">
                 <div class="flex flex-col items-stretch justify-start">
                     <div class="flex flex-row items-start justify-between">
-                        <p class="text-lg text-text"> {{ room.name }} </p>
+                        <p class="text-lg text-text"> {{ board.name }} </p>
                         <div class="flex flex-row items-center justify-end">
                             <button
                                 class="flex items-center justify-center p-1 ml-1 transition-transform transform rounded hover:bg-hover"
@@ -31,9 +32,8 @@
                             </button>
                         </div>
                     </div>
-                    <div *ngIf="unreadMessages >= 1"
-                        class="absolute h-5 text-sm text-center rounded cursor-pointer text-text top-6 left-6 right-6 "
-                        (click)="scrollToBottom()">
+                    <div class="h-5 text-sm text-center rounded cursor-pointer text-text top-6 left-6 right-6 "
+                        (click)="scrollToNewMessages()">
                         <p *ngIf="unreadMessages === 1">{{ unreadMessages }} new message received</p>
                         <p *ngIf="unreadMessages > 1">{{ unreadMessages }} new messages received</p>
                     </div>
@@ -44,6 +44,11 @@
                     <div class="relative flex flex-col px-2 py-1" *ngFor="let message of messages; let i = index"
                         (mouseenter)="showOptions(message)" (mouseleave)="hideOptions()" #messageItem
                         [attr.data-message-id]="message.id">
+                        <div *ngIf="getIsFirstUnreadMessage(i)" class="flex items-center gap-2 my-2">
+                            <div class="h-[1px] flex-grow bg-red-500"></div>
+                            <span class="text-xs text-red-500 px-2">Unread Messages</span>
+                            <div class="h-[1px] flex-grow bg-red-500"></div>
+                        </div>
                         <div class="relative flex flex-col justify-start pt-2 pl-2 pr-2 rounded shadow-lg bg-secondary">
                             <div class="flex justify-between">
                                 <div class="flex flex-row">

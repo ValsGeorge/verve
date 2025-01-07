@@ -39,6 +39,35 @@ class BoardService {
         return boards;
     }
 
+    public async findBoardByUserId(userId: string): Promise<Boards> {
+        if (isEmpty(userId)) throw new HttpException(400, "User Id is empty");
+
+        const findUser: User = await new userService().findUserById(userId);
+        if (!findUser) throw new HttpException(404, "User not found");
+
+        const board: Boards = await this.boards
+            .findOne({
+                $or: [
+                    { owner: new Types.ObjectId(userId) },
+                    { members: new Types.ObjectId(userId) },
+                ],
+            })
+            .populate("owner", "-password")
+            .populate("members", "-password");
+
+        return board;
+    }
+
+    public async findBoardByHostId(userId: string): Promise<Boards> {
+        if (isEmpty(userId)) throw new HttpException(400, "User Id is empty");
+
+        const findUser: User = await new userService().findUserById(userId);
+        if (!findUser) throw new HttpException(404, "User not found");
+
+        const board: Boards = await this.boards.findOne({ owner: findUser });
+        return board;
+    }
+
     public async findBoardById(boardId: string): Promise<Boards> {
         if (isEmpty(boardId))
             throw new HttpException(400, "Boards Id is empty");
@@ -58,49 +87,66 @@ class BoardService {
         boardData: CreateBoardDto,
         ownerId: string
     ): Promise<Boards> {
-        if (isEmpty(boardData))
-            throw new HttpException(400, "Boards Data is empty");
-        const findUser: User = await new userService().findUserById(ownerId);
-        if (!findUser) throw new HttpException(404, "User not found");
+        try {
+            if (isEmpty(boardData)) {
+                throw new HttpException(400, "Boards Data is empty");
+            }
 
-        // check how many boards the user has
-        const userBoards: Boards[] = await this.boards.find({
-            owner: findUser,
-        });
+            const findUser: User = await new userService().findUserById(
+                ownerId
+            );
+            if (!findUser) {
+                throw new HttpException(404, "User not found");
+            }
 
-        const boardOrder = userBoards.length;
+            // check how many boards the user has
+            const userBoards: Boards[] = await this.boards.find({
+                owner: findUser,
+            });
 
-        const boardWithOwnerId = {
-            ...boardData,
-            owner: findUser,
-            members: [findUser],
-            order: boardOrder,
-        };
+            const boardOrder = userBoards.length;
 
-        const createBoardData: Boards = await this.boards.create(
-            boardWithOwnerId
-        );
+            const boardWithOwnerId = {
+                ...boardData,
+                owner: findUser,
+                members: [findUser],
+                order: boardOrder,
+            };
 
-        // Generate code after board creation
-        const code = await this.generateBoardCode(createBoardData.id);
-        await this.boards.findByIdAndUpdate(createBoardData.id, { code });
+            const createBoardData: Boards = await this.boards.create(
+                boardWithOwnerId
+            );
 
-        // Create default timer for the board
-        await new timerService().createTimer(
-            {
-                workHours: 0,
-                workMinutes: 25,
-                workSeconds: 0,
-                breakHours: 0,
-                breakMinutes: 5,
-                breakSeconds: 0,
-                autoRestart: true,
-                board: createBoardData.id,
-            },
-            findUser.id
-        );
+            // Generate code after board creation
+            const code = await this.generateBoardCode(createBoardData.id);
+            await this.boards.findByIdAndUpdate(createBoardData.id, { code });
 
-        return createBoardData;
+            // Create default timer for the board
+            await new timerService().createTimer(
+                {
+                    type: "board",
+                    workHours: 0,
+                    workMinutes: 25,
+                    workSeconds: 0,
+                    breakHours: 0,
+                    breakMinutes: 5,
+                    breakSeconds: 0,
+                    autoRestart: true,
+                    board: createBoardData.id,
+                },
+                findUser.id
+            );
+
+            return createBoardData;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while creating board"
+            );
+        }
     }
 
     public async findBoardByCode(code: string): Promise<Boards> {
@@ -121,36 +167,57 @@ class BoardService {
     }
 
     public async joinBoard(boardId: string, userId: string): Promise<Boards> {
-        // Find board and populate members
-        const board: Boards = await this.boards
-            .findById(boardId)
-            .populate("members");
-        if (!board) throw new HttpException(404, "Board not found");
+        try {
+            if (isEmpty(boardId)) {
+                throw new HttpException(400, "Board ID is empty");
+            }
+            if (isEmpty(userId)) {
+                throw new HttpException(400, "User ID is empty");
+            }
 
-        const user: User = await new userService().findUserById(userId);
-        if (!user) throw new HttpException(404, "User not found");
+            // Find board and populate members
+            const board: Boards = await this.boards
+                .findById(boardId)
+                .populate("members");
+            if (!board) {
+                throw new HttpException(404, "Board not found");
+            }
 
-        // Check if user is already a member
-        const isMember = board.members.some(
-            (member) => member.id.toString() === userId.toString()
-        );
-        if (isMember) {
+            const user: User = await new userService().findUserById(userId);
+            if (!user) {
+                throw new HttpException(404, "User not found");
+            }
+
+            // Check if user is already a member
+            const isMember = board.members.some(
+                (member) => member.id.toString() === userId.toString()
+            );
+            if (isMember) {
+                throw new HttpException(
+                    400,
+                    "User is already a member of this board"
+                );
+            }
+
+            // Add member
+            const joinBoard: Boards = await this.boards
+                .findByIdAndUpdate(
+                    boardId,
+                    { $push: { members: userId } },
+                    { new: true }
+                )
+                .populate("members");
+
+            return joinBoard;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
             throw new HttpException(
-                400,
-                "User is already a member of this board"
+                500,
+                "An error occurred while joining board"
             );
         }
-
-        // Add member
-        const joinBoard: Boards = await this.boards
-            .findByIdAndUpdate(
-                boardId,
-                { $push: { members: userId } },
-                { new: true } // Return updated document
-            )
-            .populate("members");
-
-        return joinBoard;
     }
 
     public async updateBoard(
@@ -171,57 +238,87 @@ class BoardService {
     }
 
     public async updateBoardOrders(board: Boards): Promise<Boards[]> {
-        const findUser: User = await new userService().findUserById(
-            board.owner.id
-        );
+        try {
+            const findUser: User = await new userService().findUserById(
+                board.owner.id
+            );
 
-        if (!findUser) throw new HttpException(404, "User not found");
+            if (!findUser) {
+                throw new HttpException(404, "User not found");
+            }
 
-        const boards: Boards[] = await this.boards.find({
-            owner: board.owner.id,
-        });
-        const findBoard: Boards = await this.boards.findById(board.id);
-
-        if (!findBoard) throw new HttpException(404, "Board not found");
-
-        // update the order of the boards
-        if (findBoard.order < board.order) {
-            const boardsToUpdateOrder = await this.boards.find({
+            const boards: Boards[] = await this.boards.find({
                 owner: board.owner.id,
-                order: { $gt: findBoard.order, $lte: board.order },
             });
-            boardsToUpdateOrder.forEach(async (b) => {
-                await this.boards.findByIdAndUpdate(b.id, {
-                    order: b.order - 1,
+            const findBoard: Boards = await this.boards.findById(board.id);
+
+            if (!findBoard) {
+                throw new HttpException(404, "Board not found");
+            }
+
+            // update the order of the boards
+            if (findBoard.order < board.order) {
+                const boardsToUpdateOrder = await this.boards.find({
+                    owner: board.owner.id,
+                    order: { $gt: findBoard.order, $lte: board.order },
                 });
-            });
-        } else if (findBoard.order > board.order) {
-            const boardsToUpdateOrder = await this.boards.find({
-                order: { $gte: board.order, $lt: findBoard.order },
-            });
-            boardsToUpdateOrder.forEach(async (b) => {
-                await this.boards.findByIdAndUpdate(b.id, {
-                    order: b.order + 1,
+                boardsToUpdateOrder.forEach(async (b) => {
+                    await this.boards.findByIdAndUpdate(b.id, {
+                        order: b.order - 1,
+                    });
                 });
+            } else if (findBoard.order > board.order) {
+                const boardsToUpdateOrder = await this.boards.find({
+                    order: { $gte: board.order, $lt: findBoard.order },
+                });
+                boardsToUpdateOrder.forEach(async (b) => {
+                    await this.boards.findByIdAndUpdate(b.id, {
+                        order: b.order + 1,
+                    });
+                });
+            }
+
+            // update the order of the board
+            await this.boards.findByIdAndUpdate(board.id, {
+                order: board.order,
             });
+
+            return boards;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while updating board orders"
+            );
         }
-
-        // update the order of the board
-        await this.boards.findByIdAndUpdate(board.id, {
-            order: board.order,
-        });
-
-        return boards;
     }
 
     public async deleteBoard(boardId: string): Promise<Boards> {
-        const deleteBoardById: Boards = await this.boards.findByIdAndDelete(
-            boardId
-        );
+        try {
+            if (isEmpty(boardId)) {
+                throw new HttpException(400, "Board ID is empty");
+            }
 
-        if (!deleteBoardById) throw new HttpException(404, "Boards not found");
+            const deleteBoardById: Boards = await this.boards.findByIdAndDelete(
+                boardId
+            );
 
-        return deleteBoardById;
+            if (!deleteBoardById) {
+                throw new HttpException(404, "Board not found");
+            }
+
+            return deleteBoardById;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while deleting board"
+            );
+        }
     }
 }
 

@@ -23,7 +23,7 @@ export class CreateBoardComponent {
     id: '',
     name: '',
     description: '',
-    user: {
+    owner: {
       id: '',
       username: '',
       email: '',
@@ -33,11 +33,17 @@ export class CreateBoardComponent {
     },
     code: '',
     order: 0,
+    members: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
   };
+
+  @Output() boardCreated = new EventEmitter<Board>();
 
   createBoard() {
     this.boardService.createBoard(this.board).subscribe({
-      next: (res) => {
+      next: (board) => {
+        this.boardCreated.emit(board as Board);
         this.toastService.showToast(
           'success-toast',
           'Success',

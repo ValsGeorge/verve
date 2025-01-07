@@ -2,6 +2,8 @@ import { model, Schema, Document } from "mongoose";
 import { Boards } from "@/interfaces/boards.interface";
 import userModel from "./users.model";
 import categoryModel from "./categories.model";
+import messagesModel from "./messages.model";
+import timerModel from "./timers.model";
 
 const boardSchema: Schema = new Schema(
     {
@@ -76,6 +78,18 @@ boardSchema.pre<Boards & Document>("remove", async function (next) {
 
         categories.forEach(async (category) => {
             await category.remove();
+        });
+
+        // Delete the entries from messagesModel
+        const messages = await messagesModel.find({ board: this.id });
+        messages.forEach(async (message) => {
+            await message.remove();
+        });
+
+        // Delete the entries from timerModel
+        const timer = await timerModel.find({ board: this.id });
+        timer.forEach(async (timer) => {
+            await timer.remove();
         });
 
         return next();

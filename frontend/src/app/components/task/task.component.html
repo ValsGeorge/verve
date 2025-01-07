@@ -28,10 +28,10 @@
                 </div>
                 <div class="block rounded-lg">
                     <div cdkDropList [cdkDropListData]="category.tasks"
-                        class="min-h-[60px] text-text py-1 transition-all duration-500"
+                        class="min-h-[60px] text-text py-1 transition-all duration-500 max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-col justify-between h-auto p-2 mt-2 mb-2 border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral"
+                        <div class="flex flex-col justify-between h-auto p-2 mt-2 mb-2 border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openContextMenu($event, task)"
@@ -82,7 +82,7 @@
                                 </div>
                             </div>
                             <app-edit-task-dialog [visible]="taskBeingEdited === task" (modalClosed)="closeEditDialog()"
-                                [task]="task" class="edit-task-dialog"></app-edit-task-dialog>
+                                [task]="task" [boardId]="boardId" class="edit-task-dialog"></app-edit-task-dialog>
                         </div>
                     </div>
                     <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10 "
@@ -92,7 +92,7 @@
                     </button>
 
                 </div>
-                <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category"
+                <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category" [boardId]="boardId"
                     (modalClosed)="closeModal()"></app-task-pop-up>
             </div>
             <div class="inline-block h-full p-2 m-1 rounded-lg shadow bg-primary text-text w-72 shadow-accent"

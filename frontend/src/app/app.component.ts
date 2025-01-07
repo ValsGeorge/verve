@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
 import { AuthService } from './services/auth/auth.service';
+import { SocketService } from './services/socket/socket.service';
 
 @Component({
   selector: 'app-root',
@@ -13,7 +14,8 @@ export class AppComponent {
   isLoading = true;
   constructor(
     private lightdarkService: LightdarkService,
-    private authService: AuthService
+    private authService: AuthService,
+    private socketService: SocketService
   ) {}
   ngOnInit(): void {
     this.authService.refreshToken().subscribe({
@@ -39,6 +41,8 @@ export class AppComponent {
     this.lightdarkService.setAccentColor(accentColor);
 
     this.isLoading = false;
+
+    this.socketService.setupSocketConnection();
   }
 
   toggleTheme(color: string): void {

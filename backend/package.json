@@ -5,15 +5,16 @@
     "author": "",
     "license": "ISC",
     "scripts": {
-        "start": "npm run build && cross-env NODE_ENV=production tsc && node dist/server.js",
+        "start": "node dist/server.js",
         "dev": "cross-env NODE_ENV=development nodemon",
-        "build": "npm install && tsc",
+        "build": "tsc",
         "build:tsc": "tsc && tsc-alias",
         "test": "jest --forceExit --detectOpenHandles",
         "lint": "eslint --ignore-path .gitignore --ext .ts src/",
         "lint:fix": "npm run lint -- --fix",
         "deploy:prod": "npm run build && pm2 start ecosystem.config.js --only prod",
-        "deploy:dev": "pm2 start ecosystem.config.js --only dev"
+        "deploy:dev": "pm2 start ecosystem.config.js --only dev",
+        "postinstall": "npm run build"
     },
     "dependencies": {
         "@swc/cli": "^0.5.2",
@@ -80,5 +81,8 @@
         "typescript": "^4.9.5"
     },
     "main": "ecosystem.config.js",
-    "keywords": []
+    "keywords": [],
+    "engines": {
+        "node": ">=18.0.0"
+    }
 }

@@ -27,7 +27,7 @@ export class TimerSettingsComponent {
   @Output() modalClosed = new EventEmitter<void>();
 
   save() {
-    this.timerService.updateTimer(this.timer).subscribe((res) => {});
+    this.timerService.updatePersonalTimer(this.timer).subscribe((res) => {});
     this.closeDialog();
   }
 

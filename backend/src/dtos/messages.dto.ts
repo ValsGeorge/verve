@@ -7,7 +7,7 @@ export class CreateMessageDto {
 
     @IsString()
     @IsNotEmpty()
-    public roomId: string;
+    public boardId: string;
 }
 
 export class UpdateMessageDto {

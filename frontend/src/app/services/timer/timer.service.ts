@@ -3,15 +3,14 @@ import { Injectable } from '@angular/core';
 import { Subject, map } from 'rxjs';
 import { Session } from 'src/app/models/session.model';
 import { Timer } from 'src/app/models/timer.model';
-import { RoomService } from '../room/room.service';
-
+import { BoardService } from '../board.service';
 @Injectable({
   providedIn: 'root',
 })
 export class TimerService {
   baseUrl = 'http://localhost:8000/timers';
 
-  constructor(private http: HttpClient, private roomService: RoomService) {}
+  constructor(private http: HttpClient, private boardService: BoardService) {}
 
   timerUpdatedSubject = new Subject<void>();
   timerUpdated$ = this.timerUpdatedSubject.asObservable();
@@ -19,11 +18,23 @@ export class TimerService {
   individualTimerUpdatedSubject = new Subject<boolean>();
   individualTimerUpdated$ = this.individualTimerUpdatedSubject.asObservable();
 
-  getTimer(boardId: string) {
-    const url = `${this.baseUrl}/${boardId}`;
+  getBoardTimer(boardId: string) {
+    const url = `${this.baseUrl}/board/${boardId}`;
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
+        console.log('res: ', res);
+        return res;
+      })
+    );
+  }
+
+  getPersonalTimer() {
+    const url = `${this.baseUrl}/personal`;
+
+    return this.http.get(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        console.log('res: ', res);
         return res;
       })
     );
@@ -49,12 +60,22 @@ export class TimerService {
     );
   }
 
-  updateTimer(data: Timer) {
-    const url = `${this.baseUrl}/${data.id}`;
+  updatePersonalTimer(data: Timer) {
+    const url = `${this.baseUrl}/personal/${data.id}`;
 
     return this.http.put(url, data, { withCredentials: true }).pipe(
       map((res: any) => {
         this.timerUpdatedSubject.next();
+        return res;
+      })
+    );
+  }
+
+  updateBoardTimer(data: Timer) {
+    const url = `${this.baseUrl}/board/${data.id}`;
+
+    return this.http.put(url, data, { withCredentials: true }).pipe(
+      map((res: any) => {
         return res;
       })
     );

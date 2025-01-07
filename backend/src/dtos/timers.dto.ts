@@ -1,6 +1,6 @@
-import { IsBoolean, IsNumber, IsString } from "class-validator";
+import { IsBoolean, IsNumber, IsString, IsEnum } from "class-validator";
 
-export class CreateTimerDto {
+class BaseTimerDto {
     @IsNumber()
     public workHours: number;
 
@@ -21,39 +21,41 @@ export class CreateTimerDto {
 
     @IsBoolean()
     public autoRestart: boolean;
-
-    @IsString()
-    public board: string;
 }
 
-export class UpdateTimerDto {
-    @IsString()
-    public id: string;
-
-    @IsNumber()
-    public workHours: number;
-
-    @IsNumber()
-    public workMinutes: number;
-
-    @IsNumber()
-    public workSeconds: number;
-
-    @IsNumber()
-    public breakHours: number;
-
-    @IsNumber()
-    public breakMinutes: number;
-
-    @IsNumber()
-    public breakSeconds: number;
-
-    @IsString()
-    public user: string;
-
-    @IsBoolean()
-    public autoRestart: boolean;
-
-    @IsString()
-    public board: string;
+export class CreatePersonalTimerDto extends BaseTimerDto {
+    @IsEnum(["personal"])
+    type: "personal";
 }
+
+export class CreateBoardTimerDto extends BaseTimerDto {
+    @IsEnum(["board"])
+    type: "board";
+
+    @IsString()
+    board: string;
+}
+
+export class UpdatePersonalTimerDto extends BaseTimerDto {
+    @IsString()
+    id: string;
+
+    @IsString()
+    user: string;
+
+    @IsEnum(["personal"])
+    type: "personal";
+}
+
+export class UpdateBoardTimerDto extends BaseTimerDto {
+    @IsString()
+    id: string;
+
+    @IsString()
+    boardId: string;
+
+    @IsEnum(["board"])
+    type: "board";
+}
+
+export type CreateTimerDto = CreatePersonalTimerDto | CreateBoardTimerDto;

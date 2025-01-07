@@ -1,12 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Category } from 'src/app/models/category.model';
+import { SocketService } from '../socket/socket.service';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private socketService: SocketService) {}
 
   backUrl = 'http://localhost:8000/categories';
 
@@ -24,30 +26,73 @@ export class CategoryService {
       board: boardId,
     };
 
-    return this.http.post(url, body, { withCredentials: true });
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'create',
+          category: res,
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 
-  updateCategory(category: Category) {
+  updateCategory(category: Category, boardId: string) {
     const url = `${this.backUrl}/${category.id}/`;
 
     const body = {
       name: category.name,
     };
 
-    return this.http.put(url, body, { withCredentials: true });
+    return this.http.put(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'update',
+          category: {
+            id: category.id,
+            name: category.name,
+          },
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 
-  updateCategoryOrders(categories: Category[]) {
+  updateCategoryOrders(categories: Category[], boardId: string) {
     const url = `${this.backUrl}/update-order`;
 
     const body = categories;
 
-    return this.http.post(url, body, { withCredentials: true });
+    return this.http.post(url, body, { withCredentials: true }).pipe(
+      map((res: any) => {
+        // data should contain the boardId and the categories, which contains the id and the order
+        const data = {
+          boardId: boardId,
+          categories: categories.map((category) => ({
+            id: category.id,
+            order: category.order,
+          })),
+        };
+        this.socketService.emitCategoryReorder(data);
+        return res;
+      })
+    );
   }
 
-  deleteCategory(category: Category) {
+  deleteCategory(category: Category, boardId: string) {
     const url = `${this.backUrl}/${category.id}/`;
 
-    return this.http.delete(url, { withCredentials: true });
+    return this.http.delete(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.socketService.emitCategoryUpdate({
+          action: 'delete',
+          category: category,
+          board: boardId,
+        });
+        return res;
+      })
+    );
   }
 }

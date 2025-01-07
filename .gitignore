@@ -14,3 +14,6 @@ backend/src/logs
 backend/src/utils/logs
 */dist
 /node_modules
+/src/environments/environment.ts
+/src/environments/environment.prod.ts
+*/src/environments/environment.*.ts

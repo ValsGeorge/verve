@@ -54,7 +54,6 @@ export class DialogComponent {
 
   // Confirm dialog action
   confirm() {
-    console.log('Confirmed');
     this.close();
   }
 

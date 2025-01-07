@@ -1,22 +1,70 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { SocketService } from 'src/app/services/socket/socket.service';
+import { MessagesService } from 'src/app/services/messages/messages.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-board',
   templateUrl: './board.component.html',
   styleUrls: ['./board.component.css'],
 })
-export class BoardComponent {
+export class BoardComponent implements OnInit, OnDestroy {
+  isChatOpen: boolean = false;
+  private subscriptions: Subscription[] = [];
+
   constructor(
     private boardService: BoardService,
     private router: Router,
-    private toastService: ToastService
-  ) {
-    this.getBoards();
+    private toastService: ToastService,
+    private socketService: SocketService,
+    private messagesService: MessagesService
+  ) {}
+
+  ngOnInit() {
+    // Subscribe to boards
+    this.subscriptions.push(
+      this.boardService.boards$.subscribe((boards) => {
+        this.boards = boards.sort((a, b) => a.order - b.order);
+      })
+    );
+
+    // Update this subscription to use messagesService instead
+    this.subscriptions.push(
+      this.messagesService.unreadMessages$.subscribe((counts) => {
+        this.boards = this.boards.map((board) => ({
+          ...board,
+          unreadCount: counts[board.id] || 0,
+        }));
+      })
+    );
+
+    // Only subscribe to socket messages if we're in the board view
+    this.subscriptions.push(
+      this.socketService.messages$.subscribe((message) => {
+        if (
+          message?.board &&
+          (!this.isCurrentBoard(message.board) || !this.isChatOpen)
+        ) {
+          this.messagesService.incrementUnreadCount(message.board);
+        }
+      })
+    );
+  }
+
+  ngOnDestroy() {
+    // Clean up all subscriptions when leaving the component
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   tabs = [
@@ -61,16 +109,6 @@ export class BoardComponent {
   contextMenuX = 0;
   contextMenuY = 0;
 
-  getBoards() {
-    this.boardService.getBoards().subscribe((response: any) => {
-      this.boards = response;
-      console.log('Boards:', this.boards);
-
-      // * Sort boards by order
-      this.boards.sort((a, b) => a.order - b.order);
-    });
-  }
-
   createBoard() {
     this.showCreateBoard = true;
   }
@@ -94,10 +132,23 @@ export class BoardComponent {
   }
 
   deleteBoard(board: any) {
-    console.log('Delete board:', board);
-    this.boardService.deleteBoard(board.id).subscribe((response) => {
-      console.log('Response:', response);
-      this.getBoards();
+    this.boardService.deleteBoard(board.id).subscribe({
+      next: (response) => {
+        // Remove the board from local array
+        this.boards = this.boards.filter((b) => b.id !== board.id);
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Board deleted successfully'
+        );
+      },
+      error: (error) => {
+        this.toastService.showToast(
+          'error-toast',
+          'Error',
+          'Failed to delete board'
+        );
+      },
     });
   }
 
@@ -178,14 +229,14 @@ export class BoardComponent {
         this.toastService.showToast(
           'success-toast',
           'Success',
-          'Room code copied to clipboard'
+          'Board code copied to clipboard'
         );
       },
       (err) => {
         this.toastService.showToast(
           'error-toast',
           'Error',
-          'Error copying room code to clipboard'
+          'Error copying board code to clipboard'
         );
       }
     );
@@ -210,5 +261,14 @@ export class BoardComponent {
 
   closeContextMenu(): void {
     this.contextMenuBoard = null;
+  }
+
+  private isCurrentBoard(boardId: string | undefined): boolean {
+    return boardId ? this.router.url.includes(`/core/${boardId}`) : false;
+  }
+
+  onBoardCreated(board: Board) {
+    this.boards = [...this.boards, board];
+    this.showCreateBoard = false;
   }
 }

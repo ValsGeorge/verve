@@ -1,6 +1,11 @@
 import { Router } from "express";
 import TimersController from "@controllers/timers.controller";
-import { CreateTimerDto, UpdateTimerDto } from "@dtos/timers.dto";
+import {
+    CreatePersonalTimerDto,
+    CreateBoardTimerDto,
+    UpdatePersonalTimerDto,
+    UpdateBoardTimerDto,
+} from "@dtos/timers.dto";
 import { Routes } from "@interfaces/routes.interface";
 import validationMiddleware from "@middlewares/validation.middleware";
 import authMiddleware from "@/middlewares/auth.middleware";
@@ -18,24 +23,41 @@ class TimersRoute implements Routes {
         this.router.post(
             `${this.path}`,
             authMiddleware,
-            validationMiddleware(CreateTimerDto, "body"),
+            validationMiddleware(CreatePersonalTimerDto, "body"),
             this.timersController.createTimer
         );
         this.router.get(
-            `${this.path}/:boardId`,
+            `${this.path}/personal`,
             authMiddleware,
-            this.timersController.getTimer
+            this.timersController.getPersonalTimer
+        );
+        this.router.get(
+            `${this.path}/board/:boardId`,
+            authMiddleware,
+            this.timersController.getBoardTimer
+        );
+
+        this.router.put(
+            `${this.path}/personal/:id`,
+            authMiddleware,
+            validationMiddleware(UpdatePersonalTimerDto, "body"),
+            this.timersController.updatePersonalTimer
         );
         this.router.put(
-            `${this.path}/:id`,
+            `${this.path}/board/:id`,
             authMiddleware,
-            validationMiddleware(UpdateTimerDto, "body", true),
-            this.timersController.updateTimer
+            validationMiddleware(UpdateBoardTimerDto, "body"),
+            this.timersController.updateBoardTimer
         );
         this.router.delete(
-            `${this.path}/:id`,
+            `${this.path}/personal/:id`,
             authMiddleware,
-            this.timersController.deleteTimer
+            this.timersController.deletePersonalTimer
+        );
+        this.router.delete(
+            `${this.path}/board/:id`,
+            authMiddleware,
+            this.timersController.deleteBoardTimer
         );
     }
 }

@@ -39,23 +39,38 @@ class SessionService {
         sessionData: CreateSessionDto,
         userId: string
     ): Promise<Session> {
-        if (isEmpty(sessionData))
-            throw new HttpException(400, "Session data is empty");
+        try {
+            if (isEmpty(sessionData)) {
+                throw new HttpException(400, "Session data is empty");
+            }
 
-        const creationValues = {
-            sessionStart: new Date(sessionData.sessionStart),
-            sessionEnd: new Date(sessionData.sessionEnd),
-            sessionType: sessionData.sessionType,
-            sessionHours: sessionData.sessionHours,
-            sessionMinutes: sessionData.sessionMinutes,
-            sessionSeconds: sessionData.sessionSeconds,
-        };
+            if (isEmpty(userId)) {
+                throw new HttpException(400, "User ID is empty");
+            }
 
-        const createSessionData: Session = await this.sessions.create({
-            ...creationValues,
-            user: userId,
-        });
-        return createSessionData;
+            const creationValues = {
+                sessionStart: new Date(sessionData.sessionStart),
+                sessionEnd: new Date(sessionData.sessionEnd),
+                sessionType: sessionData.sessionType,
+                sessionHours: sessionData.sessionHours,
+                sessionMinutes: sessionData.sessionMinutes,
+                sessionSeconds: sessionData.sessionSeconds,
+            };
+
+            const createSessionData: Session = await this.sessions.create({
+                ...creationValues,
+                user: userId,
+            });
+            return createSessionData;
+        } catch (error) {
+            if (error instanceof HttpException) {
+                throw error;
+            }
+            throw new HttpException(
+                500,
+                "An error occurred while creating session"
+            );
+        }
     }
 }
 

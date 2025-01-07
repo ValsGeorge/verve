@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  HostListener,
+} from '@angular/core';
 import { Subject } from 'rxjs';
 import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
@@ -35,6 +41,8 @@ export class TaskPopUpComponent {
     isEditing: false,
   };
 
+  @Input() boardId: string = '';
+
   @Output() modalClosed = new EventEmitter<void>();
 
   // create a variable that updates the task.ts that a new task has been created
@@ -45,7 +53,7 @@ export class TaskPopUpComponent {
 
   saveTask() {
     this.taskService
-      .createTask(this.task, this.category)
+      .createTask(this.task, this.category, this.boardId)
       .subscribe((res) => {});
     this.closeDialog();
   }
@@ -53,5 +61,16 @@ export class TaskPopUpComponent {
   closeDialog() {
     this.visible = false;
     this.modalClosed.emit();
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent) {
+    // Prevent enter from triggering if focus is on textarea
+    if (event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+    if (this.visible) {
+      this.saveTask();
+    }
   }
 }

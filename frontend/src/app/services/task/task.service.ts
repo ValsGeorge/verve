@@ -4,12 +4,13 @@ import { Injectable } from '@angular/core';
 import { Observable, Subject, map } from 'rxjs';
 import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
+import { SocketService } from '../socket/socket.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private socketService: SocketService) {}
 
   backUrl = 'http://localhost:8000/tasks';
 
@@ -26,7 +27,7 @@ export class TaskService {
     );
   }
 
-  createTask(task: Task, category: Category): Observable<any> {
+  createTask(task: Task, category: Category, boardId: string): Observable<any> {
     const url = `${this.backUrl}/`;
 
     const body = {
@@ -39,12 +40,17 @@ export class TaskService {
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
         this.taskUpdatedSubject.next();
+        this.socketService.emitTaskUpdate({
+          action: 'create',
+          task: res,
+          board: boardId,
+        });
         return res;
       })
     );
   }
 
-  updateTask(task: Task): Observable<any> {
+  updateTask(task: Task, boardId: string): Observable<any> {
     const url = `${this.backUrl}/${task.id}`;
 
     const body = {
@@ -54,48 +60,62 @@ export class TaskService {
       completed: task.completed,
     };
 
+    console.log('updateTask:', body);
+
     return this.http.put(url, body, { withCredentials: true }).pipe(
-      map(
-        (res: any) => {
-          this.taskUpdatedSubject.next();
-          return res;
-        },
-        (err: any) => {
-          console.error('err: ', err);
-        }
-      )
-    );
-  }
-
-  deleteTask(task: Task): Observable<any> {
-    const url = `${this.backUrl}/${task.id}`;
-
-    return this.http.delete(url, { withCredentials: true }).pipe(
       map((res: any) => {
         this.taskUpdatedSubject.next();
+        this.socketService.emitTaskUpdate({
+          action: 'update',
+          task: res,
+          board: boardId,
+        });
         return res;
       })
     );
   }
 
-  updateTaskOrder(task: Task): Observable<any> {
+  deleteTask(task: Task, boardId: string): Observable<any> {
+    const url = `${this.backUrl}/${task.id}`;
+
+    return this.http.delete(url, { withCredentials: true }).pipe(
+      map((res: any) => {
+        this.taskUpdatedSubject.next();
+        this.socketService.emitTaskUpdate({
+          action: 'delete',
+          task: task,
+          board: boardId,
+        });
+        return res;
+      })
+    );
+  }
+
+  updateTaskOrder(
+    task: Task,
+    boardId: string,
+    sourceCategory: string,
+    targetCategory: string
+  ): Observable<any> {
     const url = `${this.backUrl}/update-order`;
 
     const body = {
-      id: task.id,
-      title: task.title,
-      description: task.description,
-      dueDate: task.dueDate,
-      category: task.category,
+      taskId: task.id,
       order: task.order,
-      user: task.user,
+      sourceCategory: sourceCategory,
+      targetCategory: targetCategory,
+      boardId: boardId,
     };
-
-    console.log('body: ', body);
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        // this.taskUpdatedSubject.next();
+        this.socketService.emitTaskReorder({
+          boardId: boardId,
+          sourceCategory: sourceCategory,
+          targetCategory: targetCategory,
+          sourceTasks: res.sourceTasks,
+          targetTasks: res.targetTasks,
+        });
         return res;
       })
     );

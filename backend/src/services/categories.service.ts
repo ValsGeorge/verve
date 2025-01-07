@@ -49,7 +49,6 @@ class CategoryService {
                 board: new Types.ObjectId(boardId),
                 members: { $in: [new Types.ObjectId(userID)] },
             });
-            console.log("categories: ", categories);
             return categories;
         }
     }
@@ -103,14 +102,17 @@ class CategoryService {
             throw new HttpException(400, "Categories data is empty");
 
         const updateCategoryById: Categories =
-            await this.categories.findByIdAndUpdate(categoryId, {
-                ...categoryData,
-                updatedAt: new Date(),
-            });
+            await this.categories.findByIdAndUpdate(
+                categoryId,
+                {
+                    ...categoryData,
+                    updatedAt: new Date(),
+                },
+                { new: true }
+            );
 
         if (!updateCategoryById)
-            throw new HttpException(404, "Categories not found");
-
+            throw new HttpException(409, "Category not found");
         return updateCategoryById;
     }
 

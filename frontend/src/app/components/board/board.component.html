@@ -52,6 +52,11 @@
                                     <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
                                 </button>
                             </div>
+                            <!-- Add unread messages indicator -->
+                            <div *ngIf="board?.unreadCount"
+                                class="absolute top-0 right-0 flex items-center justify-center w-6 h-6 text-xs text-white translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                                {{ board?.unreadCount }}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -59,7 +64,8 @@
         </div>
     </div>
 </div>
-<app-create-board [visible]="showCreateBoard" (modalClosed)="closeModal()"></app-create-board>
+<app-create-board [visible]="showCreateBoard" (modalClosed)="closeModal()"
+    (boardCreated)="onBoardCreated($event)"></app-create-board>
 
 <!-- Add context menu at the bottom of the template -->
 <div *ngIf="contextMenuBoard" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"

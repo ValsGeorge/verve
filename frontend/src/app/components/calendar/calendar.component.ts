@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  HostListener,
+} from '@angular/core';
 
 @Component({
   selector: 'app-calendar',
@@ -190,5 +197,14 @@ export class CalendarComponent implements OnInit {
       this.validateMinute();
     }
     this.formatTimeDisplay();
+  }
+
+  @HostListener('keydown.enter', ['$event'])
+  handleEnterKey(event: KeyboardEvent) {
+    if (this.showCalendar) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.saveDate();
+    }
   }
 }

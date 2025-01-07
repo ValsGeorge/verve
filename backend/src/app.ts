@@ -14,18 +14,33 @@ import { Routes } from "@interfaces/routes.interface";
 import errorMiddleware from "@middlewares/error.middleware";
 import { logger, stream } from "@utils/logger";
 import { Server } from "socket.io";
+import { createServer } from "http";
 import initSocketIO from "@/socket";
+import path from "path";
 
 class App {
     public app: express.Application;
     public env: string;
     public port: string | number;
-    public server: Server;
+    public server: any;
+    public io: Server;
 
     constructor() {
         this.app = express();
         this.env = NODE_ENV || "development";
         this.port = PORT || 8000;
+
+        // Create HTTP server
+        this.server = createServer(this.app);
+
+        // Initialize Socket.IO with the HTTP server
+        this.io = new Server(this.server, {
+            cors: {
+                origin: process.env.CLIENT_URL || "http://localhost:4200",
+                methods: ["GET", "POST"],
+                credentials: true,
+            },
+        });
     }
 
     public async initialize(routes: Routes[]) {
@@ -40,14 +55,17 @@ class App {
     }
 
     public listen() {
-        this.app.listen(this.port, () => {
+        // Use this.server instead of this.app
+        this.server.listen(this.port, () => {
             logger.info(`======= ENV: ${this.env} ========`);
             logger.info(`🚀 App listening on the port ${this.port}`);
             logger.info(`=================================`);
         });
     }
+
     private initializeSocket() {
-        initSocketIO();
+        // Pass the io instance to the socket initialization
+        initSocketIO(this.io);
     }
 
     public getServer() {
@@ -81,6 +99,25 @@ class App {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
+
+        // Serve static Angular files in production
+        if (this.env === "production") {
+            this.app.use(
+                express.static(
+                    path.join(__dirname, "../../../frontend/dist/verve")
+                )
+            );
+
+            // Handle Angular routing - must be after API routes
+            this.app.get("*", (req, res) => {
+                res.sendFile(
+                    path.join(
+                        __dirname,
+                        "../../../frontend/dist/verve/index.html"
+                    )
+                );
+            });
+        }
     }
 
     private initializeRoutes(routes: Routes[]) {

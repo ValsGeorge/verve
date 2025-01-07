@@ -4,13 +4,13 @@ import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
-import { RoomService } from 'src/app/services/room/room.service';
-import { Room } from 'src/app/models/room.model';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
 import { ActivatedRoute } from '@angular/router';
+import { Board } from 'src/app/models/board.model';
+import { BoardService } from 'src/app/services/board.service';
 
 @Component({
   selector: 'app-timer',
@@ -44,7 +44,7 @@ export class TimerComponent implements OnInit {
     autoRestart: false,
   };
 
-  roomTimer: Timer = {
+  boardTimer: Timer = {
     id: '',
     workHours: 0,
     workMinutes: 0,
@@ -66,11 +66,20 @@ export class TimerComponent implements OnInit {
     sessionSeconds: 0,
   };
 
-  room: Room = {
+  board: Board = {
     id: '',
     name: '',
     code: '',
-    host: '',
+    owner: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
+    description: '',
+    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -99,85 +108,82 @@ export class TimerComponent implements OnInit {
   autoRestart: boolean = true;
 
   isIndividualTimerRunning: boolean = false;
-  isRoomTimerRunning: boolean = false;
+  isBoardTimerRunning: boolean = false;
 
   isIndividualTimer: boolean = true;
+
+  private isResetting: boolean = false;
 
   constructor(
     private timerService: TimerService,
     private sessionService: SessionService,
-    private roomService: RoomService,
     private socketService: SocketService,
     private toastService: ToastService,
     private authService: AuthService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private boardService: BoardService
   ) {}
 
   ngOnInit(): void {
-    this.getTimer();
+    this.getTimers();
 
     this.timerService.timerUpdated$.subscribe(() => {
-      this.getTimer();
-    });
-
-    this.socketGetTimer('getTimer', this.timer);
-
-    // Get room data
-    this.roomService
-      .getRoom()
-      .pipe()
-      .subscribe({
-        next: (res) => {
-          const roomData = res as Room;
-          this.room = res as Room;
-          if (this.room.host === roomData.host) {
-            this.isHost = true;
-          }
-        },
-        error: (error) => {
-          this.toastService.showToast(
-            'error-toast',
-            'Error',
-            error.error.message
-          );
-        },
-      });
-    this.roomService.roomUpdated$.subscribe(() => {
-      this.roomService.getRoom();
+      this.getTimers();
     });
 
     // Get user data
     this.authService.getUser().subscribe((user) => {
       this.user = user;
+      console.log('user', this.user);
     });
     this.authService.user$.subscribe((user) => {
       this.user = user;
+      console.log('user', this.user);
+    });
+
+    // Get Board
+    const boardId = this.route.snapshot.params['boardId'];
+    this.boardService.getBoard(boardId).subscribe((board: Board) => {
+      this.board = board;
+      console.log('board', this.board);
     });
 
     // Listen for timer events
-    this.socketService.room$.subscribe((data) => {
-      if (data.message === 'start') {
-        this.startTimer();
-      } else if (data.message === 'pause') {
-        this.pauseTimer();
-      } else if (data.message === 'reset') {
-        this.resetTimer();
-      } else if (data.message === 'get') {
-        this.roomTimer = data.timerData;
-        if (!this.isIndividualTimer) {
-          this.assignTimerValues(this.roomTimer);
-        }
+    this.socketService.board$.subscribe((data) => {
+      console.log('Board timer event:', data);
+      // Handle board timer events at all times
+      switch (data.message) {
+        case 'start':
+          if (!this.isBoardTimerRunning) {
+            this.isBoardTimerRunning = true;
+            if (this.timerInterval) clearInterval(this.timerInterval);
+            this.timerInterval = setInterval(() => {
+              this.updateTimer();
+            }, 1000);
+          }
+          break;
+        case 'pause':
+          if (this.isBoardTimerRunning) {
+            this.isBoardTimerRunning = false;
+            if (this.timerInterval) clearInterval(this.timerInterval);
+          }
+          break;
+        case 'reset':
+          if (!this.isResetting) {
+            // Only handle reset if we didn't initiate it
+            this.resetTimer();
+          }
+          break;
+      }
+
+      if (data.timerData) {
+        this.hours = data.timerData.hours;
+        this.minutes = data.timerData.minutes;
+        this.seconds = data.timerData.seconds;
       }
     });
   }
 
-  socketGetTimer(event: string, data?: any) {
-    this.socketService.socket
-      ?.timeout(1000)
-      .emit('getTimer', this.timer, (err: any, response: any) => {
-        if (err) this.socketGetTimer(event, data);
-      });
-  }
   isHost: boolean = false;
 
   assignTimerValues(timer: Timer): void {
@@ -186,13 +192,24 @@ export class TimerComponent implements OnInit {
     this.minutes = timer.workMinutes;
     this.seconds = timer.workSeconds;
   }
-  getTimer() {
-    const boardId = this.route.snapshot.params['boardId'];
-    this.timerService.getTimer(boardId).subscribe((data) => {
+
+  getTimers() {
+    // Get personal timer
+    this.timerService.getPersonalTimer().subscribe((data) => {
       console.log('timer', data);
       this.individualTimer = data;
       if (this.isIndividualTimer) {
         this.assignTimerValues(this.individualTimer);
+      }
+    });
+
+    // Get board timer
+    const boardId = this.route.snapshot.params['boardId'];
+    this.timerService.getBoardTimer(boardId).subscribe((data) => {
+      console.log('timer', data);
+      this.boardTimer = data;
+      if (!this.isIndividualTimer) {
+        this.assignTimerValues(this.boardTimer);
       }
     });
   }
@@ -206,44 +223,45 @@ export class TimerComponent implements OnInit {
   }
 
   startTimer(): void {
-    if (!this.isIndividualTimer || !this.isRoomTimerRunning) {
-      if (this.isIndividualTimer) {
+    if (this.isIndividualTimer) {
+      if (!this.isIndividualTimerRunning) {
         this.isIndividualTimerRunning = true;
-      } else {
-        this.isRoomTimerRunning = true;
+        if (this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+          this.updateTimer();
+        }, 1000);
       }
-
-      this.socketService.socket?.emit('startTimer', {
-        hours: this.hours,
-        minutes: this.minutes,
-        seconds: this.seconds,
-      });
-      this.sessionData = {
-        id: '',
-        sessionType: '',
-        sessionStart: new Date(),
-        sessionEnd: new Date(),
-        sessionHours: 0,
-        sessionMinutes: 0,
-        sessionSeconds: 0,
-      };
-
-      this.sessionData.sessionType = this.isWorkInterval ? 'Work' : 'Break';
-
-      this.sessionData.sessionStart = new Date();
-
-      this.timerInterval = setInterval(() => {
-        this.updateTimer();
-      }, 1000);
+    } else {
+      // Board timer
+      if (!this.isBoardTimerRunning) {
+        this.socketService.socket?.emit('startTimer', {
+          hours: this.hours,
+          minutes: this.minutes,
+          seconds: this.seconds,
+        });
+      }
     }
+
+    this.sessionData = {
+      id: '',
+      sessionType: '',
+      sessionStart: new Date(),
+      sessionEnd: new Date(),
+      sessionHours: 0,
+      sessionMinutes: 0,
+      sessionSeconds: 0,
+    };
+
+    this.sessionData.sessionType = this.isWorkInterval ? 'Work' : 'Break';
+    this.sessionData.sessionStart = new Date();
   }
 
   pauseTimer(): void {
-    if (this.isIndividualTimer || this.isRoomTimerRunning) {
+    if (this.isIndividualTimer || this.isBoardTimerRunning) {
       if (this.isIndividualTimer) {
         this.isIndividualTimerRunning = false;
       } else {
-        this.isRoomTimerRunning = false;
+        this.isBoardTimerRunning = false;
       }
       this.sessionData.sessionEnd = new Date();
       this.socketService.socket?.emit('pauseTimer', {
@@ -256,29 +274,26 @@ export class TimerComponent implements OnInit {
   }
 
   resetTimer(): void {
-    this.socketService.socket?.emit('resetTimer', {
-      hours: this.hours,
-      minutes: this.minutes,
-      seconds: this.seconds,
-    });
-    this.sessionData.sessionEnd = new Date();
-    this.saveSession(this.sessionData);
-    this.sessionData = {
-      id: '',
-      sessionType: '',
-      sessionStart: new Date(),
-      sessionEnd: new Date(),
-      sessionHours: 0,
-      sessionMinutes: 0,
-      sessionSeconds: 0,
-    };
-    clearInterval(this.timerInterval);
-    if (this.isIndividualTimer) {
-      this.isIndividualTimerRunning = false;
-    } else {
-      this.isRoomTimerRunning = false;
+    // Only emit reset event if we're in board timer mode and not already resetting
+    if (!this.isIndividualTimer && !this.isResetting) {
+      this.isResetting = true; // Add this flag as a class property
+      this.socketService.socket?.emit('resetTimer', {
+        hours: this.timer.workHours,
+        minutes: this.timer.workMinutes,
+        seconds: this.timer.workSeconds,
+      });
     }
 
+    // Clear existing interval and reset states
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+
+    this.isIndividualTimerRunning = false;
+    this.isBoardTimerRunning = false;
+
+    // Reset timer values
     if (this.isWorkInterval) {
       this.hours = this.timer.workHours;
       this.minutes = this.timer.workMinutes;
@@ -288,6 +303,27 @@ export class TimerComponent implements OnInit {
       this.minutes = this.timer.breakMinutes;
       this.seconds = this.timer.breakSeconds;
     }
+
+    // Handle session data
+    if (this.sessionData.sessionStart) {
+      this.sessionData.sessionEnd = new Date();
+      this.saveSession(this.sessionData);
+    }
+
+    this.sessionData = {
+      id: '',
+      sessionType: '',
+      sessionStart: new Date(),
+      sessionEnd: new Date(),
+      sessionHours: 0,
+      sessionMinutes: 0,
+      sessionSeconds: 0,
+    };
+
+    // Clear the resetting flag after a short delay
+    setTimeout(() => {
+      this.isResetting = false;
+    }, 100);
   }
 
   saveSession(session: Session): void {
@@ -348,15 +384,19 @@ export class TimerComponent implements OnInit {
     if (this.isIndividualTimer) {
       this.timer = this.individualTimer;
       setTimeout(() => {
-        if (!this.isRoomTimerRunning && !this.isIndividualTimerRunning)
+        if (!this.isBoardTimerRunning && !this.isIndividualTimerRunning)
           this.assignTimerValues(this.individualTimer);
       }, 250);
     } else {
-      this.timer = this.roomTimer;
+      this.timer = this.boardTimer;
       setTimeout(() => {
-        if (!this.isIndividualTimerRunning && !this.isRoomTimerRunning)
-          this.assignTimerValues(this.roomTimer);
+        if (!this.isIndividualTimerRunning && !this.isBoardTimerRunning)
+          this.assignTimerValues(this.boardTimer);
       }, 250);
     }
+  }
+
+  isOwner(): boolean {
+    return this.board?.owner?.id === this.user?.id;
   }
 }
