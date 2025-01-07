@@ -23,7 +23,7 @@
         "importHelpers": true,
         "baseUrl": "src",
         "paths": {
-            "@/*": ["./src/*"],
+            "@/*": ["./*"],
             "@config": ["config"],
             "@controllers/*": ["controllers/*"],
             "@databases": ["databases"],
