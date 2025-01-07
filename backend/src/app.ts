@@ -87,6 +87,7 @@ class App {
             .catch((error) => {
                 logger.error(`=================================`);
                 logger.error(`💔 App failed to connect to the database`);
+                logger.error(`URL: ${dbConnection.url}`);
                 logger.error(error);
             });
     }

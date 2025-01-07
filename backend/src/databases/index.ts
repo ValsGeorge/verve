@@ -22,6 +22,10 @@ export const dbConnection = {
     },
 };
 
+// Log the connection URL (make sure to mask sensitive info)
+const maskedUrl = dbConnection.url.replace(/:([^@]+)@/, ":****@");
+console.log("MongoDB Connection URL:", maskedUrl);
+
 // ? MongoDB local connection string
 // export const dbConnection = {
 //     url: `mongodb://127.0.0.1:27017/`,
