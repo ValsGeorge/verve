@@ -75,6 +75,9 @@ export class TaskComponent implements OnInit, OnDestroy {
               updatedAt: new Date(data.task.updatedAt),
             };
             console.log('newTask:', newTask);
+            if (!category.tasks) {
+              category.tasks = [];
+            }
             category.tasks.push(newTask);
             // Sort tasks by order after adding new task
             console.log('category.tasks:', category.tasks);
