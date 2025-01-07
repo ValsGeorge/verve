@@ -14,8 +14,9 @@ import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "@config";
 // ? MongoDB Atlas connection string
 export const dbConnection = {
     url:
-        process.env.MONGODB_URI ||
-        `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`,
+        process.env.NODE_ENV === "production"
+            ? process.env.MONGODB_URI // Use complete URI from Heroku config
+            : `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`, // Use for local development
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
@@ -25,6 +26,7 @@ export const dbConnection = {
 // Log the connection URL (make sure to mask sensitive info)
 const maskedUrl = dbConnection.url.replace(/:([^@]+)@/, ":****@");
 console.log("MongoDB Connection URL:", maskedUrl);
+console.log("Environment:", process.env.NODE_ENV);
 
 // ? MongoDB local connection string
 // export const dbConnection = {
