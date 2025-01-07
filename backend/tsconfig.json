@@ -1,11 +1,9 @@
 {
     "compileOnSave": false,
     "compilerOptions": {
-        "skipLibCheck": true,
-        "strict": false,
         "target": "es2017",
         "lib": ["es2017", "esnext.asynciterable"],
-        "typeRoots": ["node_modules/@types", "src/@types"],
+        "typeRoots": ["node_modules/@types"],
         "allowSyntheticDefaultImports": true,
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,
@@ -21,9 +19,9 @@
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "importHelpers": true,
-        "baseUrl": "src",
+        "baseUrl": "./src",
         "paths": {
-            "@/*": ["./*"],
+            "@/*": ["*"],
             "@config": ["config"],
             "@controllers/*": ["controllers/*"],
             "@databases": ["databases"],
@@ -35,17 +33,8 @@
             "@routes/*": ["routes/*"],
             "@services/*": ["services/*"],
             "@utils/*": ["utils/*"]
-        },
-        "rootDir": "src",
-        "noImplicitAny": false,
-        "strictNullChecks": false,
-        "strictFunctionTypes": false,
-        "strictBindCallApply": false,
-        "strictPropertyInitialization": false,
-        "noImplicitThis": false,
-        "useUnknownInCatchVariables": false,
-        "noEmitOnError": false
+        }
     },
-    "include": ["src/**/*.ts"],
-    "exclude": ["node_modules"]
+    "include": ["src/**/*.ts", "src/**/*.json", ".env"],
+    "exclude": ["node_modules", "src/http", "src/logs", "src/tests"]
 }
