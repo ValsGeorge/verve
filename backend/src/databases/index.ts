@@ -13,10 +13,7 @@ import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "@config";
 
 // ? MongoDB Atlas connection string
 export const dbConnection = {
-    url:
-        process.env.NODE_ENV === "production"
-            ? process.env.MONGODB_URI // Use complete URI from Heroku config
-            : `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`, // Use for local development
+    url: `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}`,
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
