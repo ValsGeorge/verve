@@ -1,6 +1,10 @@
 import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "../config";
 import mongoose from "mongoose";
 import { SocksProxyAgent } from "socks-proxy-agent";
+import dns from "dns";
+import util from "util";
+
+const lookup = util.promisify(dns.lookup);
 
 // Get Fixie SOCKS URL from environment
 const fixieSocksUrl = process.env.FIXIE_SOCKS_HOST;
@@ -13,6 +17,15 @@ if (fixieSocksUrl) {
     );
     const socksUrl = `socks5://${username}:${password}@${host}:${port}`;
     proxyAgent = new SocksProxyAgent(socksUrl);
+
+    // Look up the actual IP
+    lookup(host).then(({ address }) => {
+        console.log("Fixie SOCKS IP:", {
+            host,
+            ip: address,
+            port,
+        });
+    });
 
     console.log("SOCKS Proxy Config:", {
         url: socksUrl.replace(/:([^@]+)@/, ":****@"),
