@@ -138,7 +138,7 @@ class App {
         this.app.use(cookieParser());
 
         // Serve static files in production
-        if (this.env === "production") {
+        if (true) {
             const frontendPath = path.join(
                 __dirname,
                 "../../frontend/dist/frontend"
@@ -149,7 +149,7 @@ class App {
             this.app.use(express.static(frontendPath));
 
             // Handle Angular routing
-            this.app.get("*", (req, res) => {
+            this.app.get("/*", (req, res) => {
                 res.sendFile(path.join(frontendPath, "index.html"));
             });
         }

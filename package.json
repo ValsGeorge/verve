@@ -8,7 +8,8 @@
         "build:frontend": "cd frontend && npm install --legacy-peer-deps && npm run build:prod",
         "build:backend": "cd backend && npm install --legacy-peer-deps && npm run build",
         "heroku-postbuild": "npm run build:backend && npm run build:frontend",
-        "build": "npm install --prefix backend && npm run build --prefix backend && npm install --prefix frontend && npm run build:prod --prefix frontend"
+        "build": "npm install --prefix backend && npm run build --prefix backend && npm install --prefix frontend && npm run build:prod --prefix frontend",
+        "postbuild": "ls -la frontend/dist/frontend"
     },
     "engines": {
         "node": "18.x",
