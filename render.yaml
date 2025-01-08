@@ -2,9 +2,7 @@ services:
     - type: web
       name: verve
       env: node
-      buildCommand: |
-          cd backend && npm install && npm run build && \
-          cd ../frontend && npm install && npm run build:prod
+      buildCommand: cd backend && npm install && npm run build && cd ../frontend && npm install && npm run build:prod
       startCommand: cd backend && node dist/server.js
       envVars:
           - key: NODE_ENV
@@ -14,13 +12,13 @@ services:
           - key: MONGODB_URI
             sync: false
           - key: CLIENT_URL
-            value: https://verve.onrender.com
+            value: https://verve-iie4.onrender.com
           - key: BASE_URL
-            value: https://verve.onrender.com
+            value: https://verve-iie4.onrender.com
           - key: API_URL
-            value: https://verve.onrender.com
+            value: https://verve-iie4.onrender.com
           - key: WS_URL
-            value: wss://verve.onrender.com
+            value: wss://verve-iie4.onrender.com
           - key: JWT_SECRET
             sync: false
           - key: JWT_EXPIRATION
