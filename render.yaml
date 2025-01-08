@@ -2,7 +2,7 @@ services:
     - type: web
       name: verve
       env: node
-      buildCommand: cd backend && npm install && npm run build && cd ../frontend && npm install && npm run build:prod
+      buildCommand: npm install && npm run build
       startCommand: cd backend && node dist/server.js
       envVars:
           - key: NODE_ENV
