@@ -54,6 +54,7 @@ class App {
                 ],
                 methods: ["GET", "POST"],
                 credentials: true,
+                allowedHeaders: ["Authorization", "Content-Type"],
             },
         });
 
