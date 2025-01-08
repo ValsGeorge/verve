@@ -105,7 +105,7 @@ class App {
         this.initializeMiddleware();
         this.initializeRoutes(routes);
 
-        if (process.env.NODE_ENV !== "production") {
+        if (this.env !== "production") {
             this.initializeSwagger();
         }
 
@@ -166,7 +166,8 @@ class App {
         this.app.use(cookieParser());
 
         // Serve static files in production
-        if (process.env.NODE_ENV === "production") {
+        console.log("Environment:", this.env);
+        if (this.env === "production") {
             const frontendPath = path.join(
                 __dirname,
                 "../../frontend/dist/frontend"
