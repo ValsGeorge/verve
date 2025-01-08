@@ -54,7 +54,6 @@ class App {
                 ],
                 methods: ["GET", "POST"],
                 credentials: true,
-                allowedHeaders: ["Authorization", "Content-Type"],
             },
         });
 
@@ -188,8 +187,10 @@ class App {
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
 
+        // API Routes should be initialized BEFORE the static file serving
+        this.initializeRoutes(this.routes);
+
         // Serve static files in production
-        console.log("Environment:", this.env);
         if (this.env === "production") {
             const frontendPath = path.join(
                 __dirname,
@@ -200,15 +201,23 @@ class App {
             // Serve frontend static files
             this.app.use(express.static(frontendPath));
 
-            // Handle Angular routing - this should be the last middleware
-            this.app.get("/*", (req, res) => {
+            // Handle Angular routing - this should be the LAST middleware
+            this.app.get("/*", (req, res, next) => {
+                // Skip API routes
+                if (
+                    req.url.startsWith("/auth") ||
+                    req.url.startsWith("/boards") ||
+                    req.url.startsWith("/users") ||
+                    req.url.startsWith("/socket.io")
+                ) {
+                    return next();
+                }
                 res.sendFile(path.join(frontendPath, "index.html"));
             });
         }
     }
 
     private initializeRoutes(routes: Routes[]) {
-        this.routes = routes;
         routes.forEach((route) => {
             this.app.use("/", route.router);
         });
