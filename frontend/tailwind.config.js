@@ -3,6 +3,7 @@ import { createThemes } from "tw-colors";
 
 module.exports = {
   content: ["./src/**/*.{html,ts}", "./src/**/*.component.{html,ts}"],
+  darkMode: "class",
   theme: {
     extend: {
       fontSize: {
@@ -32,6 +33,7 @@ module.exports = {
       },
     },
   },
+  important: true,
   plugins: [
     createThemes({
       light: {
