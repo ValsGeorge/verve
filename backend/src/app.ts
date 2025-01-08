@@ -190,20 +190,17 @@ class App {
         // API Routes should be initialized BEFORE the static file serving
         this.initializeRoutes(this.routes);
 
-        // Serve static files in production
         if (this.env === "production") {
             const frontendPath = path.join(
                 __dirname,
                 "../../frontend/dist/frontend"
             );
-            console.log("Serving frontend from:", frontendPath);
 
-            // Serve frontend static files
+            // Serve static files
             this.app.use(express.static(frontendPath));
 
-            // Handle Angular routing - this should be the LAST middleware
-            this.app.get("/*", (req, res, next) => {
-                // Skip all API routes
+            // This MUST come after all API routes
+            this.app.get("*", (req, res, next) => {
                 const apiPrefixes = [
                     "/auth",
                     "/boards",
@@ -218,7 +215,6 @@ class App {
                     "/uploads",
                 ];
 
-                // Check if the request URL starts with any API prefix
                 if (apiPrefixes.some((prefix) => req.url.startsWith(prefix))) {
                     return next();
                 }
