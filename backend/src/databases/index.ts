@@ -1,6 +1,15 @@
 import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "../config";
 import mongoose from "mongoose";
 
+// Get Fixie URL from environment
+const fixieUrl = process.env.FIXIE_URL;
+const fixieOpts = fixieUrl
+    ? {
+          proxy: fixieUrl,
+          useNewUrlParser: true,
+      }
+    : {};
+
 console.log("MongoDB Connection Details:", {
     host: DB_HOST,
     database: DB_NAME,
@@ -20,6 +29,7 @@ export const dbConnection = {
         w: "majority",
         ssl: true,
         authSource: "admin",
+        ...fixieOpts,
     },
 };
 
