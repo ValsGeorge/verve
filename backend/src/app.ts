@@ -203,15 +203,26 @@ class App {
 
             // Handle Angular routing - this should be the LAST middleware
             this.app.get("/*", (req, res, next) => {
-                // Skip API routes
-                if (
-                    req.url.startsWith("/auth") ||
-                    req.url.startsWith("/boards") ||
-                    req.url.startsWith("/users") ||
-                    req.url.startsWith("/socket.io")
-                ) {
+                // Skip all API routes
+                const apiPrefixes = [
+                    "/auth",
+                    "/boards",
+                    "/users",
+                    "/socket.io",
+                    "/messages",
+                    "/categories",
+                    "/tasks",
+                    "/timers",
+                    "/sessions",
+                    "/api",
+                    "/uploads",
+                ];
+
+                // Check if the request URL starts with any API prefix
+                if (apiPrefixes.some((prefix) => req.url.startsWith(prefix))) {
                     return next();
                 }
+
                 res.sendFile(path.join(frontendPath, "index.html"));
             });
         }

@@ -27,7 +27,10 @@ userSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });
 
-const PROFILE_PICTURE_URL = "http://localhost:8000/user/uploads/";
+const PROFILE_PICTURE_URL =
+    process.env.NODE_ENV === "production"
+        ? "https://verve-iie4.onrender.com/user/uploads/"
+        : "http://localhost:8000/user/uploads/";
 
 userSchema.virtual("profilePictureURL").get(function () {
     return `${PROFILE_PICTURE_URL}${this.id}`;
