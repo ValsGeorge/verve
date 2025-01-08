@@ -31,7 +31,12 @@ class App {
 
     constructor() {
         this.app = express();
-        this.env = NODE_ENV || "development";
+        console.log("NODE_ENV from process.env:", process.env.NODE_ENV);
+        console.log("NODE_ENV from config:", NODE_ENV);
+
+        this.env = process.env.NODE_ENV || NODE_ENV || "development";
+        console.log("Final environment setting:", this.env);
+
         this.port = process.env.PORT || 8000;
 
         // Create HTTP server
