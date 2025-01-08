@@ -82,12 +82,20 @@ class App {
                         objectSrc: ["'none'"],
                         mediaSrc: ["'self'"],
                         frameSrc: ["'none'"],
-                        imgSrc: ["'self'", "data:", "blob:", "https:"],
+                        imgSrc: [
+                            "'self'",
+                            "data:",
+                            "blob:",
+                            "https:",
+                            "http://localhost:8000",
+                            "http://localhost:*",
+                        ],
                         workerSrc: ["'self'", "blob:"],
                     },
                     reportOnly: false,
                 },
                 crossOriginEmbedderPolicy: false,
+                crossOriginResourcePolicy: { policy: "cross-origin" },
             })
         );
     }
