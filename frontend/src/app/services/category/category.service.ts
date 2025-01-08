@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Category } from 'src/app/models/category.model';
 import { SocketService } from '../socket/socket.service';
 import { map } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { map } from 'rxjs/operators';
 export class CategoryService {
   constructor(private http: HttpClient, private socketService: SocketService) {}
 
-  backUrl = 'http://localhost:8000/categories';
+  backUrl = `${environment.baseUrl}/categories`;
 
   getCategories(boardId: string) {
     const url = `${this.backUrl}/${boardId}`;

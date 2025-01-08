@@ -4,11 +4,13 @@ import { Subject, map } from 'rxjs';
 import { Session } from 'src/app/models/session.model';
 import { Timer } from 'src/app/models/timer.model';
 import { BoardService } from '../board.service';
+import { environment } from 'src/environments/environment';
+
 @Injectable({
   providedIn: 'root',
 })
 export class TimerService {
-  baseUrl = 'http://localhost:8000/timers';
+  baseUrl = `${environment.baseUrl}/timers`;
 
   constructor(private http: HttpClient, private boardService: BoardService) {}
 

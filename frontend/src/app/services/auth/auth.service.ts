@@ -37,7 +37,10 @@ export class AuthService {
   private accessTokenSubject = new BehaviorSubject<string | null>(null);
   accessToken$ = this.accessTokenSubject.asObservable();
 
-  constructor(private httpClient: HttpClient, private router: Router) {}
+  constructor(private httpClient: HttpClient, private router: Router) {
+    console.log('Auth Service - Using API URL:', environment.baseUrl);
+    console.log('Auth Service - Using Socket URL:', environment.socketUrl);
+  }
 
   initializeAuth(): Promise<void> {
     return firstValueFrom(

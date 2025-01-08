@@ -20,7 +20,12 @@ interface TaskReorderData {
   providedIn: 'root',
 })
 export class SocketService implements OnDestroy {
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService) {
+    console.log('Socket Service - Connecting to:', environment.socketUrl);
+    this.socket = io(environment.socketUrl, {
+      withCredentials: true,
+    });
+  }
 
   socketUrl = environment.baseUrl;
 

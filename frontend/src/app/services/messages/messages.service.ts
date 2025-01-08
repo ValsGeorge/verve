@@ -6,12 +6,13 @@ import { Subject, BehaviorSubject } from 'rxjs';
 import { Message } from 'src/app/models/message.model';
 import { User } from 'src/app/models/user.model';
 import { Board } from 'src/app/models/board.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MessagesService {
-  baseUrl = 'http://localhost:8000/messages';
+  baseUrl = `${environment.baseUrl}/messages`;
 
   private messages: Message[] = [];
 

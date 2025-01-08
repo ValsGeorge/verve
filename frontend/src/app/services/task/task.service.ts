@@ -5,6 +5,7 @@ import { Observable, Subject, map } from 'rxjs';
 import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
 import { SocketService } from '../socket/socket.service';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +13,7 @@ import { SocketService } from '../socket/socket.service';
 export class TaskService {
   constructor(private http: HttpClient, private socketService: SocketService) {}
 
-  backUrl = 'http://localhost:8000/tasks';
+  backUrl = `${environment.baseUrl}/tasks`;
 
   private taskUpdatedSubject = new Subject<void>();
   taskUpdated$ = this.taskUpdatedSubject.asObservable();
