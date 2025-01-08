@@ -44,6 +44,34 @@ class App {
                 credentials: true,
             },
         });
+
+        this.app.use(
+            helmet({
+                contentSecurityPolicy: {
+                    directives: {
+                        defaultSrc: ["'self'"],
+                        scriptSrc: [
+                            "'self'",
+                            "'unsafe-inline'",
+                            "'unsafe-eval'",
+                        ],
+                        styleSrc: ["'self'", "'unsafe-inline'"],
+                        imgSrc: ["'self'", "data:", "https:"],
+                        connectSrc: [
+                            "'self'",
+                            "ws:",
+                            "wss:",
+                            "http:",
+                            "https:",
+                        ],
+                        fontSrc: ["'self'", "https:", "data:"],
+                        objectSrc: ["'none'"],
+                        mediaSrc: ["'self'"],
+                        frameSrc: ["'none'"],
+                    },
+                },
+            })
+        );
     }
 
     public async initialize(routes: Routes[]) {
