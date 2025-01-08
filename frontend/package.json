@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "npm run config && ng build",
-    "build:prod": "npx --package @angular/cli ng build --configuration=production",
+    "build": "ng build",
+    "build:prod": "ng build --configuration=production --aot",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "config": "ts-node scripts/set-env.ts"

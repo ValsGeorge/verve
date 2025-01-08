@@ -19,11 +19,12 @@ export class AppComponent {
     private socketService: SocketService
   ) {}
   ngOnInit(): void {
-    console.log('App initialized with environment:', {
-      production: environment.production,
-      baseUrl: environment.baseUrl,
-      socketUrl: environment.socketUrl,
-    });
+    console.log('=== Environment Check ===');
+    console.log('Environment:', environment.environmentName);
+    console.log('Production:', environment.production);
+    console.log('Base URL:', environment.baseUrl);
+    console.log('Socket URL:', environment.socketUrl);
+    console.log('=====================');
 
     this.authService.refreshToken().subscribe({
       next: (res) => {},

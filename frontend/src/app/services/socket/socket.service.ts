@@ -21,6 +21,10 @@ interface TaskReorderData {
 })
 export class SocketService implements OnDestroy {
   constructor(private authService: AuthService) {
+    console.log(
+      'Socket Service - Environment:',
+      environment.production ? 'Production' : 'Development'
+    );
     console.log('Socket Service - Connecting to:', environment.socketUrl);
     this.socket = io(environment.socketUrl, {
       withCredentials: true,
@@ -67,7 +71,10 @@ export class SocketService implements OnDestroy {
   categoryReorder$ = this.categoryReorderSubject.asObservable();
 
   setupSocketConnection(): void {
-    console.log('setupSocketConnection');
+    console.log(
+      'Setting up socket connection with URL:',
+      environment.socketUrl
+    );
     // Unsubscribe from any existing subscription
     if (this.authSubscription) {
       this.authSubscription.unsubscribe();
@@ -99,7 +106,7 @@ export class SocketService implements OnDestroy {
         return;
       }
 
-      this.socket = io(this.socketUrl, {
+      this.socket = io(environment.socketUrl, {
         withCredentials: true,
         auth: {
           token: token,

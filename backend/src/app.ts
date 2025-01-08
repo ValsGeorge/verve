@@ -45,7 +45,13 @@ class App {
         // Initialize Socket.IO with the HTTP server
         this.io = new Server(this.server, {
             cors: {
-                origin: process.env.CLIENT_URL || "http://localhost:4200",
+                origin: [
+                    "http://localhost:4200",
+                    "http://localhost:8080",
+                    "http://192.168.1.2:8080",
+                    "https://verve-iie4.onrender.com",
+                    // Add any other origins you need
+                ],
                 methods: ["GET", "POST"],
                 credentials: true,
             },
@@ -70,12 +76,10 @@ class App {
                         ],
                         connectSrc: [
                             "'self'",
-                            "ws:",
-                            "wss:",
-                            "http:",
-                            "https:",
                             "https://verve-iie4.onrender.com",
                             "wss://verve-iie4.onrender.com",
+                            "ws://verve-iie4.onrender.com",
+                            "http://verve-iie4.onrender.com",
                         ],
                         fontSrc: [
                             "'self'",
@@ -162,7 +166,20 @@ class App {
 
     private initializeMiddleware() {
         this.app.use(morgan(LOG_FORMAT, { stream }));
-        this.app.use(cors({ origin: ORIGIN, credentials: CREDENTIALS }));
+        this.app.use(
+            cors({
+                origin: [
+                    "http://localhost:4200",
+                    "http://localhost:8080",
+                    "http://192.168.1.2:8080",
+                    "https://verve-iie4.onrender.com",
+                    // Add any other origins you need
+                ],
+                credentials: true,
+                methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+                allowedHeaders: ["Content-Type", "Authorization"],
+            })
+        );
         this.app.use(hpp());
         this.app.use(helmet({ crossOriginResourcePolicy: false }));
         this.app.use(compression());
