@@ -114,14 +114,17 @@ class App {
             // Serve frontend static files
             this.app.use(
                 express.static(
-                    path.join(__dirname, "../../frontend/dist/verve")
+                    path.join(__dirname, "../../frontend/dist/frontend")
                 )
             );
 
             // Handle Angular routing
             this.app.get("*", (req, res) => {
                 res.sendFile(
-                    path.join(__dirname, "../../frontend/dist/verve/index.html")
+                    path.join(
+                        __dirname,
+                        "../../frontend/dist/frontend/index.html"
+                    )
                 );
             });
         }
