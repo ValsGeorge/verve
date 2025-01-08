@@ -3,7 +3,7 @@ import { verify } from "jsonwebtoken";
 import { SECRET_KEY } from "@config";
 import { HttpException } from "@exceptions/HttpException";
 import { DataStoredInToken } from "@interfaces/auth.interface";
-import { RequestWithUser } from "../types/express";
+import { RequestWithUser } from "types/express";
 import userModel from "@models/users.model";
 
 const authMiddleware = async (
@@ -14,8 +14,8 @@ const authMiddleware = async (
     try {
         const accessToken =
             req.cookies["Authorization"] ||
-            (req.headers["authorization"]
-                ? req.headers["authorization"].split("Bearer ")[1]
+            (req.header("Authorization")
+                ? req.header("Authorization").split("Bearer ")[1]
                 : null);
         if (!accessToken) {
             throw new HttpException(401, "Access token is missing");

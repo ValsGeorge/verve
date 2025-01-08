@@ -27,6 +27,7 @@ class App {
     public port: string | number;
     public server: any;
     public io: Server;
+    private routes: Routes[] = [];
 
     constructor() {
         this.app = express();
@@ -94,11 +95,11 @@ class App {
     public async initialize(routes: Routes[]) {
         await this.connectToDatabase();
         this.initializeMiddleware();
-        this.initializeRoutes(routes);
-        this.initializeSocket();
-        if (this.env !== "production") {
+        if (process.env.NODE_ENV !== "production") {
+            this.initializeRoutes(routes);
             this.initializeSwagger();
         }
+        this.initializeSocket();
         this.initializeErrorHandling();
     }
 
@@ -155,17 +156,20 @@ class App {
         this.app.use(cookieParser());
 
         // Serve static files in production
-        if (true) {
+        if (process.env.NODE_ENV === "production") {
             const frontendPath = path.join(
                 __dirname,
                 "../../frontend/dist/frontend"
             );
             console.log("Serving frontend from:", frontendPath);
 
+            // Initialize routes before serving static files
+            this.initializeRoutes(this.routes);
+
             // Serve frontend static files
             this.app.use(express.static(frontendPath));
 
-            // Handle Angular routing
+            // Handle Angular routing - this should be the last middleware
             this.app.get("/*", (req, res) => {
                 res.sendFile(path.join(frontendPath, "index.html"));
             });
@@ -173,6 +177,7 @@ class App {
     }
 
     private initializeRoutes(routes: Routes[]) {
+        this.routes = routes;
         routes.forEach((route) => {
             this.app.use("/", route.router);
         });
