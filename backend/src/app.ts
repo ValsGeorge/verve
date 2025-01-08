@@ -139,21 +139,18 @@ class App {
 
         // Serve static files in production
         if (this.env === "production") {
-            // Serve frontend static files
-            this.app.use(
-                express.static(
-                    path.join(__dirname, "../../frontend/dist/frontend")
-                )
+            const frontendPath = path.join(
+                __dirname,
+                "../../frontend/dist/frontend"
             );
+            console.log("Serving frontend from:", frontendPath);
+
+            // Serve frontend static files
+            this.app.use(express.static(frontendPath));
 
             // Handle Angular routing
             this.app.get("*", (req, res) => {
-                res.sendFile(
-                    path.join(
-                        __dirname,
-                        "../../frontend/dist/frontend/index.html"
-                    )
-                );
+                res.sendFile(path.join(frontendPath, "index.html"));
             });
         }
     }
