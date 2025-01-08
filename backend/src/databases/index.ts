@@ -1,39 +1,23 @@
 import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "../config";
 import mongoose from "mongoose";
-import dns from "dns";
-import util from "util";
 
-const lookup = util.promisify(dns.lookup);
-
-// Get Fixie SOCKS URL from environment
-const fixieSocksUrl = process.env.FIXIE_SOCKS_HOST;
+// Get Fixie URL from environment
+const fixieUrl = process.env.FIXIE_URL;
 let proxyConfig = null;
 
-if (fixieSocksUrl) {
-    const [username, password, host, port] = fixieSocksUrl.split(
-        new RegExp("[/(:\\/@/]+")
-    );
-
-    // Look up the actual IP
-    lookup(host).then(({ address }) => {
-        console.log("Fixie SOCKS IP:", {
-            host,
-            ip: address,
-            port,
-        });
-    });
-
+if (fixieUrl) {
+    const fixieData = fixieUrl.split(new RegExp("[/(:\\/@/]+"));
     proxyConfig = {
-        proxyHost: host,
-        proxyPort: parseInt(port),
-        proxyUsername: username,
-        proxyPassword: password,
+        proxyUsername: fixieData[1], // Skip 'http' at index 0
+        proxyPassword: fixieData[2],
+        proxyHost: fixieData[3],
+        proxyPort: parseInt(fixieData[4]),
     };
 
-    console.log("SOCKS Proxy Config:", {
-        host,
-        port,
-        username,
+    console.log("Proxy Config:", {
+        host: proxyConfig.proxyHost,
+        port: proxyConfig.proxyPort,
+        username: proxyConfig.proxyUsername,
     });
 }
 
@@ -45,39 +29,32 @@ console.log("MongoDB Connection Details:", {
     usingProxy: !!proxyConfig,
 });
 
+const mongoUrl =
+    process.env.MONGODB_URI ||
+    `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}?retryWrites=true&w=majority&authSource=admin&ssl=true`;
+
+// Export the connection config
 export const dbConnection = {
-    url:
-        process.env.MONGODB_URI ||
-        `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}?retryWrites=true&w=majority&authSource=admin&ssl=true`,
+    url: mongoUrl,
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
-        serverSelectionTimeoutMS: 30000, // Increased timeout
+        serverSelectionTimeoutMS: 30000,
         retryWrites: true,
         w: "majority",
         ssl: true,
         authSource: "admin",
         ...proxyConfig,
-        family: 4, // Force IPv4
     },
 };
 
-// Add error handlers for better debugging
+// Keep the error handlers
 mongoose.connection.on("error", (err) => {
     console.error("MongoDB connection error:", err);
-    console.error(
-        "Connection URL:",
-        dbConnection.url.replace(/:([^@]+)@/, ":****@")
-    );
+    console.error("Connection URL:", mongoUrl.replace(/:([^@]+)@/, ":****@"));
     console.error("Connection Options:", dbConnection.options);
-    process.exit(1);
 });
 
 mongoose.connection.on("connected", () => {
     console.log("MongoDB connected successfully");
-});
-
-// Add connection timeout handler
-mongoose.connection.on("timeout", () => {
-    console.error("MongoDB connection timeout");
 });
