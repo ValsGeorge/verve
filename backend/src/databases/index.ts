@@ -1,6 +1,5 @@
 import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "../config";
 import mongoose from "mongoose";
-import { SocksProxyAgent } from "socks-proxy-agent";
 import dns from "dns";
 import util from "util";
 
@@ -8,15 +7,12 @@ const lookup = util.promisify(dns.lookup);
 
 // Get Fixie SOCKS URL from environment
 const fixieSocksUrl = process.env.FIXIE_SOCKS_HOST;
-let proxyAgent = null;
+let proxyConfig = null;
 
 if (fixieSocksUrl) {
-    // Convert HTTP format to SOCKS format
     const [username, password, host, port] = fixieSocksUrl.split(
         new RegExp("[/(:\\/@/]+")
     );
-    const socksUrl = `socks5://${username}:${password}@${host}:${port}`;
-    proxyAgent = new SocksProxyAgent(socksUrl);
 
     // Look up the actual IP
     lookup(host).then(({ address }) => {
@@ -27,10 +23,17 @@ if (fixieSocksUrl) {
         });
     });
 
+    proxyConfig = {
+        proxyHost: host,
+        proxyPort: parseInt(port),
+        proxyUsername: username,
+        proxyPassword: password,
+    };
+
     console.log("SOCKS Proxy Config:", {
-        url: socksUrl.replace(/:([^@]+)@/, ":****@"),
         host,
         port,
+        username,
     });
 }
 
@@ -39,7 +42,7 @@ console.log("MongoDB Connection Details:", {
     database: DB_NAME,
     username: DB_USERNAME ? "set" : "missing",
     password: DB_PASS ? "set" : "missing",
-    usingProxy: !!proxyAgent,
+    usingProxy: !!proxyConfig,
 });
 
 export const dbConnection = {
@@ -49,12 +52,13 @@ export const dbConnection = {
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 30000, // Increased timeout
         retryWrites: true,
         w: "majority",
         ssl: true,
         authSource: "admin",
-        ...(proxyAgent ? { httpsAgent: proxyAgent } : {}),
+        ...proxyConfig,
+        family: 4, // Force IPv4
     },
 };
 
