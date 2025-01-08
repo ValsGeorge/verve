@@ -5,7 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "npm run config && ng build",
-    "build:prod": "npx tailwindcss -i src/styles.css -o src/styles.output.css && npx --package @angular/cli ng build --configuration=production",
+    "build:prod": "npx tailwindcss -i src/styles.css -o src/styles.css && NODE_ENV=production npx --package @angular/cli ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "config": "ts-node scripts/set-env.ts"

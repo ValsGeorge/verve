@@ -2,7 +2,7 @@
 import { createThemes } from "tw-colors";
 
 module.exports = {
-  content: ["./src/**/*.{html,ts}"],
+  content: ["./src/**/*.{html,ts}", "./src/**/*.component.{html,ts}"],
   theme: {
     extend: {
       fontSize: {
