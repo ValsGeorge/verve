@@ -11,13 +11,15 @@ console.log("MongoDB Connection Details:", {
 export const dbConnection = {
     url:
         process.env.MONGODB_URI ||
-        `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}?retryWrites=true&w=majority`,
+        `mongodb+srv://${DB_USERNAME}:${DB_PASS}@${DB_HOST}/${DB_NAME}?retryWrites=true&w=majority&authSource=admin&ssl=true`,
     options: {
         useNewUrlParser: true,
         useUnifiedTopology: true,
         serverSelectionTimeoutMS: 5000,
         retryWrites: true,
         w: "majority",
+        ssl: true,
+        authSource: "admin",
     },
 };
 
