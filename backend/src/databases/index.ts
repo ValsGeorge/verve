@@ -1,14 +1,23 @@
 import { DB_HOST, DB_USERNAME, DB_PASS, DB_NAME } from "../config";
 import mongoose from "mongoose";
-import { HttpsProxyAgent } from "https-proxy-agent";
-import { Agent } from "https";
 
-// Get Fixie URL from environment
-const fixieUrl = process.env.FIXIE_URL;
-let proxyAgent: Agent | null = null;
+// Get Fixie SOCKS URL from environment
+const fixieSocksUrl = process.env.FIXIE_SOCKS_HOST;
+let proxyConfig = null;
 
-if (fixieUrl) {
-    proxyAgent = new HttpsProxyAgent(fixieUrl);
+if (fixieSocksUrl) {
+    const fixieData = fixieSocksUrl.split(new RegExp("[/(:\\/@/]+"));
+    console.log("Fixie SOCKS data:", {
+        username: fixieData[0],
+        host: fixieData[2],
+        port: fixieData[3],
+    });
+    proxyConfig = {
+        proxyUsername: fixieData[0],
+        proxyPassword: fixieData[1],
+        proxyHost: fixieData[2],
+        proxyPort: parseInt(fixieData[3]),
+    };
 }
 
 console.log("MongoDB Connection Details:", {
@@ -16,7 +25,9 @@ console.log("MongoDB Connection Details:", {
     database: DB_NAME,
     username: DB_USERNAME ? "set" : "missing",
     password: DB_PASS ? "set" : "missing",
-    usingProxy: !!proxyAgent,
+    usingProxy: !!proxyConfig,
+    proxyHost: proxyConfig?.proxyHost,
+    proxyPort: proxyConfig?.proxyPort,
 });
 
 export const dbConnection = {
@@ -31,11 +42,7 @@ export const dbConnection = {
         w: "majority",
         ssl: true,
         authSource: "admin",
-        ...(proxyAgent
-            ? {
-                  httpsAgent: proxyAgent,
-              }
-            : {}),
+        ...proxyConfig,
     },
 };
 
