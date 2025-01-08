@@ -3,7 +3,7 @@ import { User } from "@interfaces/users.interface";
 
 export interface RequestWithUser extends Request {
     user: User;
-    headers: any;
+    header: any;
     params: any;
     body: any;
     cookies: any;
