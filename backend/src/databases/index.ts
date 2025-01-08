@@ -3,15 +3,21 @@ import mongoose from "mongoose";
 
 // Get Fixie URL from environment
 const fixieUrl = process.env.FIXIE_URL;
+console.log("Environment check:", {
+    FIXIE_URL: process.env.FIXIE_URL ? "set" : "not set",
+    NODE_ENV: process.env.NODE_ENV,
+});
+
 let proxyConfig = null;
 
 if (fixieUrl) {
     const fixieData = fixieUrl.split(new RegExp("[/(:\\/@/]+"));
+    console.log("Fixie data:", fixieData);
     proxyConfig = {
-        proxyUsername: fixieData[1], // Skip 'http' at index 0
+        proxyUsername: fixieData[1],
         proxyPassword: fixieData[2],
         proxyHost: fixieData[3],
-        proxyPort: parseInt(fixieData[4]),
+        proxyPort: parseInt(fixieData[4]) || 80,
     };
 
     console.log("Proxy Config:", {
