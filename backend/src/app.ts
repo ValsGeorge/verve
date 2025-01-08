@@ -103,10 +103,12 @@ class App {
     public async initialize(routes: Routes[]) {
         await this.connectToDatabase();
         this.initializeMiddleware();
+        this.initializeRoutes(routes);
+
         if (process.env.NODE_ENV !== "production") {
-            this.initializeRoutes(routes);
             this.initializeSwagger();
         }
+
         this.initializeSocket();
         this.initializeErrorHandling();
     }
@@ -170,9 +172,6 @@ class App {
                 "../../frontend/dist/frontend"
             );
             console.log("Serving frontend from:", frontendPath);
-
-            // Initialize routes before serving static files
-            this.initializeRoutes(this.routes);
 
             // Serve frontend static files
             this.app.use(express.static(frontendPath));
