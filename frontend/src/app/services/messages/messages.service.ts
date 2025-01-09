@@ -87,6 +87,7 @@ export class MessagesService {
       .toPromise()
       .then((res) => {
         if (res) {
+          console.log('res', res);
           const sortedMessages = res.sort(
             (a, b) => +a.updatedAt - +b.updatedAt
           );

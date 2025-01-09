@@ -34,8 +34,6 @@ userSchema.set("toJSON", {
     versionKey: false,
     transform: function (doc: any, ret: any) {
         delete ret._id;
-        ret.profilePicture = ret.profilePictureURL; // Change the field value
-        delete ret.profilePictureURL; // Remove the virtual from the output
     },
 });
 

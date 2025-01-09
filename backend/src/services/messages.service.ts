@@ -44,6 +44,8 @@ class MessageService {
             .populate("user", "-password")
             .populate("seenBy", "-password");
 
+        console.log("messages", messages);
+
         return messages.reverse();
     }
 

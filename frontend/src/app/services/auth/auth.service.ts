@@ -87,13 +87,11 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
-        console.log('response', response);
         this.accessToken = response.cookie;
         this.accessTokenSubject.next(this.accessToken);
 
         // Make sure we're storing all user data
         const user = response.user;
-        console.log('user', user);
         this.userSubject.next(user);
 
         return response;
