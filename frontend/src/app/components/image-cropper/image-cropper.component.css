@@ -2,20 +2,15 @@
   display: block;
 }
 
-.crop-area {
-  position: absolute;
-  cursor: move;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+/* Custom styles for the cropper */
+::ng-deep .ngx-ic-overlay {
+  background: rgba(0, 0, 0, 0.5) !important;
 }
 
-/* Prevent text selection while dragging */
-.crop-area,
-.crop-area * {
-  user-select: none;
-  -webkit-user-select: none;
+::ng-deep .ngx-ic-cropper {
+  border: 2px solid white !important;
 }
 
-/* Smooth transitions for zoom */
-canvas {
-  transition: width 0.1s ease-out, height 0.1s ease-out;
+::ng-deep .ngx-ic-source-image {
+  max-height: 400px !important;
 }

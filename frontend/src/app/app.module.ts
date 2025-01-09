@@ -46,6 +46,7 @@ import { StatisticComponent } from './components/statistic/statistic.component';
 import { CarouselModule } from 'primeng/carousel';
 import { CalendarComponent } from './components/calendar/calendar.component';
 import { ImageCropperComponent } from './components/image-cropper/image-cropper.component';
+import { ImageCropperModule } from 'ngx-image-cropper';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -98,6 +99,7 @@ export function initializeAuthFactory(
     ButtonModule,
     ChartModule,
     CarouselModule,
+    ImageCropperModule,
   ],
   providers: [
     DatePipe,
