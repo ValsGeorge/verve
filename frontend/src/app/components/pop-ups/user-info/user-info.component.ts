@@ -30,12 +30,10 @@ export class UserInfoComponent {
   ) {
     this.authService.getUser().subscribe((user) => {
       this.user = user;
-      console.log(this.user);
     });
 
     this.authService.user$.subscribe((user) => {
       this.user = user;
-      console.log(this.user);
     });
   }
 

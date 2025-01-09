@@ -171,7 +171,6 @@ export class AuthService {
     const url = `${this.userUrl}/details`;
     // check if user is already stored in the service
     if (this.userSubject.value.id) {
-      console.log('user already stored in service', this.userSubject.value);
       return this.userSubject;
     }
 
@@ -179,7 +178,6 @@ export class AuthService {
       tap((response: any) => {
         this.user$ = response;
         response.profilePicture = this.getProfilePictureUrl(response.id);
-        console.log('response', response);
         return response;
       }),
       catchError((error) => {
