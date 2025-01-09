@@ -153,16 +153,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.accountForm.valueChanges.subscribe((value) => {
       const isUsernameSame = value.username === this.originalUser.username;
       const isEmailSame = value.email === this.originalUser.email;
-      const isOldPasswordChanged =
-        value.currentPassword !== this.originalUser.password;
-      const isPasswordChanged = value.password !== this.originalUser.password;
-      const isConfirmPasswordChanged =
-        value.confirmPassword !== this.originalUser.confirmPassword;
+      const isPasswordsEmpty =
+        !value.currentPassword && !value.password && !value.confirmPassword;
 
       this.isFormEdited =
         !isUsernameSame ||
         !isEmailSame ||
-        (isOldPasswordChanged && isPasswordChanged && isConfirmPasswordChanged);
+        !isPasswordsEmpty ||
+        this.selectedFile !== null;
     });
 
     // Subscribe to tab changes
@@ -191,11 +189,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   resetForm() {
-    this.accountForm.reset();
+    this.accountForm.patchValue({
+      username: this.originalUser.username,
+      email: this.originalUser.email,
+      currentPassword: '',
+      password: '',
+      confirmPassword: '',
+    });
     this.selectedFile = null;
     this.previewImage = null;
-    this.showSavePopup = false;
-
     this.isFormEdited = false;
   }
 
