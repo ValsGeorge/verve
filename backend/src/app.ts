@@ -99,6 +99,7 @@ class App {
                             "https:",
                             "http://localhost:8000",
                             "http://localhost:*",
+                            "https://res.cloudinary.com",
                         ],
                         workerSrc: ["'self'", "blob:"],
                     },
