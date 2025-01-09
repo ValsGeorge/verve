@@ -102,7 +102,7 @@ class App {
                     },
                 },
                 crossOriginEmbedderPolicy: false,
-                crossOriginResourcePolicy: { policy: "same-site" },
+                crossOriginResourcePolicy: false,
             })
         );
     }
