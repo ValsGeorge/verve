@@ -20,7 +20,6 @@ import { logger, stream } from "@utils/logger";
 import { Server } from "socket.io";
 import { createServer } from "http";
 import initSocketIO from "./socket";
-import securityMiddleware from "@middlewares/security.middleware";
 
 class App {
     public app: express.Application;
@@ -81,6 +80,7 @@ class App {
                             "wss://verve-iie4.onrender.com",
                             "ws://verve-iie4.onrender.com",
                             "http://verve-iie4.onrender.com",
+                            "https://res.cloudinary.com",
                         ],
                         fontSrc: [
                             "'self'",
@@ -96,17 +96,13 @@ class App {
                             "'self'",
                             "data:",
                             "blob:",
-                            "https:",
-                            "http://localhost:8000",
-                            "http://localhost:*",
                             "https://res.cloudinary.com",
                         ],
                         workerSrc: ["'self'", "blob:"],
                     },
-                    reportOnly: false,
                 },
                 crossOriginEmbedderPolicy: false,
-                crossOriginResourcePolicy: { policy: "cross-origin" },
+                crossOriginResourcePolicy: { policy: "same-site" },
             })
         );
     }
@@ -188,7 +184,6 @@ class App {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
-        this.app.use(securityMiddleware);
 
         // API Routes should be initialized BEFORE the static file serving
         this.initializeRoutes(this.routes);
