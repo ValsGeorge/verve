@@ -20,6 +20,7 @@ import { logger, stream } from "@utils/logger";
 import { Server } from "socket.io";
 import { createServer } from "http";
 import initSocketIO from "./socket";
+import securityMiddleware from "@middlewares/security.middleware";
 
 class App {
     public app: express.Application;
@@ -186,6 +187,7 @@ class App {
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         this.app.use(cookieParser());
+        this.app.use(securityMiddleware);
 
         // API Routes should be initialized BEFORE the static file serving
         this.initializeRoutes(this.routes);
