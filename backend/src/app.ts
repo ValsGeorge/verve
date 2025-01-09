@@ -199,22 +199,23 @@ class App {
             // Serve static files
             this.app.use(express.static(frontendPath));
 
-            // This MUST come after all API routes
+            // Modify the catch-all route to check for API endpoints more specifically
             this.app.get("*", (req, res, next) => {
                 const apiPrefixes = [
-                    "/auth",
-                    "/boards",
-                    "/users",
-                    "/socket.io",
-                    "/messages",
-                    "/categories",
-                    "/tasks",
-                    "/timers",
-                    "/sessions",
-                    "/api",
-                    "/uploads",
+                    "/auth/",
+                    "/boards/",
+                    "/users/",
+                    "/socket.io/",
+                    "/messages/",
+                    "/categories/",
+                    "/tasks/",
+                    "/timers/",
+                    "/sessions/",
+                    "/api/",
+                    "/uploads/",
                 ];
 
+                // Check for exact API endpoints
                 if (apiPrefixes.some((prefix) => req.url.startsWith(prefix))) {
                     return next();
                 }
