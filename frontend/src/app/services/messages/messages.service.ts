@@ -94,6 +94,7 @@ export class MessagesService {
             // Only cache initial message load
             this.messageCache[boardId] = sortedMessages;
           }
+          console.log('sortedMessages', sortedMessages);
           return sortedMessages;
         }
         return [];
