@@ -99,7 +99,6 @@ class AuthService {
         const findUser: User = await this.users.findOne({
             username: userData.username,
         });
-        console.log("findUser1", findUser);
         if (!findUser)
             throw new HttpException(
                 409,
@@ -129,8 +128,6 @@ class AuthService {
             updatedAt: findUser.updatedAt,
             password: undefined,
         };
-
-        console.log("userWithoutPassword", userWithoutPassword);
 
         return {
             cookie,

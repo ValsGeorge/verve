@@ -27,7 +27,6 @@ class AuthController {
             const userData: CreateUserDto = req.body;
             const { cookie, refreshCookie, findUser } =
                 await this.authService.login(userData);
-            console.log("findUser3", findUser);
 
             // Set the access and refresh tokens as cookies in the response header
             res.setHeader("Set-Cookie", [refreshCookie]);
