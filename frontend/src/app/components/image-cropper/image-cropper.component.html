@@ -1,0 +1,46 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div class="p-4 bg-secondary rounded-lg w-[500px]">
+        <h2 class="mb-4 text-lg font-bold">Crop Profile Picture</h2>
+
+        <div class="relative overflow-hidden">
+            <canvas #canvas class="w-full"></canvas>
+
+            <!-- Crop overlay -->
+            <div class="absolute inset-0 bg-black bg-opacity-50">
+                <!-- Crop window -->
+                <div #cropArea [style.left.px]="cropX" [style.top.px]="cropY" [style.width.px]="cropSize"
+                    [style.height.px]="cropSize" (mousedown)="onMouseDown($event)"
+                    class="absolute bg-transparent border-2 border-white cursor-move">
+                    <!-- Resize handle -->
+                    <div class="absolute bottom-0 right-0 w-4 h-4 bg-white rounded-full cursor-se-resize transform translate-x-1/2 translate-y-1/2"
+                        (mousedown)="onResizeStart($event, 'se')">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-2">
+            <p class="text-sm text-text-faded">
+                Drag to move, scroll to zoom, or drag corner to resize
+            </p>
+            <div class="flex items-center space-x-2">
+                <button (click)="setZoom(zoomLevel - 0.1)" class="px-2 py-1 text-sm rounded hover:bg-accent">
+                    -
+                </button>
+                <span class="text-sm">{{ (zoomLevel * 100).toFixed(0) }}%</span>
+                <button (click)="setZoom(zoomLevel + 0.1)" class="px-2 py-1 text-sm rounded hover:bg-accent">
+                    +
+                </button>
+            </div>
+        </div>
+
+        <div class="flex justify-end mt-4 space-x-2">
+            <button (click)="cancelCropping()" class="px-4 py-2 text-sm rounded-md hover:bg-accent">
+                Cancel
+            </button>
+            <button (click)="saveCroppedImage()" class="px-4 py-2 text-sm bg-green-500 rounded-md hover:bg-green-600">
+                Save
+            </button>
+        </div>
+    </div>
+</div>

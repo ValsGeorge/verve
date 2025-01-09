@@ -99,6 +99,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
 
+  showCropper = false;
+
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
@@ -254,13 +256,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     const file = fileInput.files?.[0];
     if (file) {
       this.selectedFile = file;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.previewImage = reader.result;
-      };
-      reader.readAsDataURL(file);
-      this.isFormEdited = true;
+      this.showCropper = true;
     }
   }
 
@@ -281,5 +277,23 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   uploadImage() {
     this.fileInput.nativeElement.click();
+  }
+
+  handleCroppedImage(croppedImage: File) {
+    this.selectedFile = croppedImage;
+    this.showCropper = false;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.previewImage = reader.result;
+    };
+    reader.readAsDataURL(croppedImage);
+    this.isFormEdited = true;
+  }
+
+  handleCropCancel() {
+    this.selectedFile = null;
+    this.showCropper = false;
+    this.previewImage = null;
   }
 }

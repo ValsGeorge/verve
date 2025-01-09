@@ -45,6 +45,7 @@ import { TextAccentDirective } from './directives/textAccent/text-accent.directi
 import { StatisticComponent } from './components/statistic/statistic.component';
 import { CarouselModule } from 'primeng/carousel';
 import { CalendarComponent } from './components/calendar/calendar.component';
+import { ImageCropperComponent } from './components/image-cropper/image-cropper.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -83,6 +84,7 @@ export function initializeAuthFactory(
     TextAccentDirective,
     StatisticComponent,
     CalendarComponent,
+    ImageCropperComponent,
   ],
   imports: [
     BrowserModule,

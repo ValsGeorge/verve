@@ -63,3 +63,6 @@
         </button>
     </div>
 </div>
+
+<app-image-cropper *ngIf="showCropper" [imageFile]="selectedFile" (croppedImage)="handleCroppedImage($event)"
+    (cancel)="handleCropCancel()"></app-image-cropper>
