@@ -45,12 +45,9 @@ class UsersRoute implements Routes {
         );
 
         this.router.post(
-            `${this.path}/uploads/:id`,
-            this.router.post(
-                `${this.path}/uploads/:id`,
-                this.usersController.upload.single("profilePicture"),
-                this.usersController.uploadProfilePicture
-            )
+            `${this.path}/:id/profile-picture`,
+            this.usersController.upload.single("profilePicture"),
+            this.usersController.uploadProfilePicture
         );
     }
 }

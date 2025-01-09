@@ -3,29 +3,63 @@ import { RequestWithUser } from "../types/express";
 import { CreateUserDto, UpdateUserDto } from "@dtos/users.dto";
 import { User } from "@interfaces/users.interface";
 import userService from "@services/users.service";
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
 import multer from "multer";
 import path from "path";
 
 class UsersController {
-    storage = multer.diskStorage({
-        destination: (req, file, cb) => {
-            cb(null, "uploads/"); // Destination folder for uploaded images
-        },
-        filename: (req, file, cb) => {
-            const uniqueSuffix =
-                Date.now() + "-" + Math.round(Math.random() * 1e9);
-            cb(
-                null,
-                file.fieldname +
-                    "-" +
-                    uniqueSuffix +
-                    "." +
-                    file.originalname.split(".").pop()
-            );
-        },
-    });
+    public upload: multer.Multer;
 
-    upload = multer({ storage: this.storage });
+    constructor() {
+        // Configure Cloudinary
+        cloudinary.config({
+            cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+            api_key: process.env.CLOUDINARY_API_KEY,
+            api_secret: process.env.CLOUDINARY_API_SECRET,
+        });
+
+        // Configure storage
+        const storage = new CloudinaryStorage({
+            cloudinary: cloudinary,
+            params: async (req, file) => ({
+                folder: "profile-pictures",
+                allowedFormats: ["jpg", "png", "jpeg"],
+                transformation: [{ width: 500, height: 500, crop: "limit" }],
+                public_id: Date.now().toString(),
+            }),
+        });
+
+        this.upload = multer({ storage: storage });
+    }
+
+    // Move the upload to an async initialization method
+    async initialize() {
+        const uploadResult = await cloudinary.uploader.upload(
+            `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload/v1/profile-pictures/default-profile-picture.jpg`
+        );
+
+        console.log("uploadResult:", uploadResult);
+
+        if (!uploadResult) return;
+
+        // Optimize delivery by resizing and applying auto-format and auto-quality
+        const optimizeUrl = cloudinary.url(uploadResult.public_id, {
+            fetch_format: "auto",
+            quality: "auto",
+        });
+
+        console.log("optimizeUrl:", optimizeUrl);
+
+        // Transform the image: auto-crop to square aspect_ratio
+        const autoCropUrl = cloudinary.url(uploadResult.public_id, {
+            crop: "auto",
+            gravity: "auto",
+            width: 500,
+            height: 500,
+        });
+        console.log("autoCropUrl:", autoCropUrl);
+    }
 
     public userService = new userService();
 
@@ -153,7 +187,8 @@ class UsersController {
     ) => {
         try {
             const userId: string = req.params.id;
-            const profilePicture = req.file.filename;
+            const profilePicture = req.file.path; // Cloudinary URL
+
             const updateUserData =
                 await this.userService.updateUserProfilePicture(
                     userId,

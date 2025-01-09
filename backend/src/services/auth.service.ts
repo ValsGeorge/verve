@@ -61,7 +61,7 @@ class AuthService {
                 ...userData,
                 id: generatedUUID,
                 password: hashedPassword,
-                profilePicture: `default-profile-picture.jpg`,
+                profilePicture: `https://res.cloudinary.com/db8wjrkpd/image/upload/v1736419463/profile-pictures/default-profile-picture.jpg`,
             });
 
             // Create default timer settings
@@ -99,6 +99,7 @@ class AuthService {
         const findUser: User = await this.users.findOne({
             username: userData.username,
         });
+        console.log("findUser1", findUser);
         if (!findUser)
             throw new HttpException(
                 409,
@@ -118,9 +119,24 @@ class AuthService {
 
         const cookie = this.createCookie(accessToken);
         const refreshCookie = this.createRefreshCookie(await refreshToken);
-        // remove password field from user object
-        findUser.password = undefined;
-        return { cookie, refreshCookie: refreshCookie, findUser };
+
+        const userWithoutPassword = {
+            username: findUser.username,
+            email: findUser.email,
+            profilePicture: findUser.profilePicture,
+            id: findUser.id,
+            createdAt: findUser.createdAt,
+            updatedAt: findUser.updatedAt,
+            password: undefined,
+        };
+
+        console.log("userWithoutPassword", userWithoutPassword);
+
+        return {
+            cookie,
+            refreshCookie: refreshCookie,
+            findUser: userWithoutPassword,
+        };
     }
 
     public async logout(userData: User): Promise<void> {

@@ -19,21 +19,13 @@ const userSchema: Schema = new Schema({
     },
     profilePicture: {
         type: String,
-        default: "/default-profile-picture.jpg",
+        default:
+            "https://res.cloudinary.com/db8wjrkpd/image/upload/v1/profile-pictures/default-profile-picture.jpg",
     },
 });
 
 userSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
-});
-
-const PROFILE_PICTURE_URL =
-    process.env.NODE_ENV === "production"
-        ? "https://verve-iie4.onrender.com/user/uploads/"
-        : "http://localhost:8000/user/uploads/";
-
-userSchema.virtual("profilePictureURL").get(function () {
-    return `${PROFILE_PICTURE_URL}${this.id}`;
 });
 
 // Ensure virtual fields are serialised.

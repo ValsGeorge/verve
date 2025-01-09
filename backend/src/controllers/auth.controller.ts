@@ -27,6 +27,7 @@ class AuthController {
             const userData: CreateUserDto = req.body;
             const { cookie, refreshCookie, findUser } =
                 await this.authService.login(userData);
+            console.log("findUser3", findUser);
 
             // Set the access and refresh tokens as cookies in the response header
             res.setHeader("Set-Cookie", [refreshCookie]);
@@ -62,7 +63,6 @@ class AuthController {
     ) => {
         try {
             const refreshToken = req.cookies["Auth"];
-
             const authService = new AuthService();
             const tokenData = await authService.verifyRefreshToken(
                 refreshToken
@@ -72,11 +72,21 @@ class AuthController {
                 tokenData._id
             );
 
+            // Transform the user object to match the interface
+            const userResponse = {
+                id: findUser.id.toString(),
+                username: findUser.username,
+                email: findUser.email,
+                profilePicture: findUser.profilePicture,
+                createdAt: findUser.createdAt,
+                updatedAt: findUser.updatedAt,
+            };
+
             const newAccessToken = authService.createToken(findUser);
 
             res.status(200).json({
                 accessToken: newAccessToken.token,
-                user: findUser,
+                user: userResponse,
             });
         } catch (error) {
             next(error);

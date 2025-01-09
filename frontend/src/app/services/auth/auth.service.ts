@@ -87,10 +87,15 @@ export class AuthService {
     const url = `${this.authUrl}/login`;
     return this.httpClient.post(url, loginData, { withCredentials: true }).pipe(
       tap((response: any) => {
+        console.log('response', response);
         this.accessToken = response.cookie;
-
         this.accessTokenSubject.next(this.accessToken);
-        this.userSubject.next(response.user);
+
+        // Make sure we're storing all user data
+        const user = response.user;
+        console.log('user', user);
+        this.userSubject.next(user);
+
         return response;
       }),
       catchError((error) => {
@@ -108,6 +113,7 @@ export class AuthService {
       .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
       .pipe(
         tap((response: any) => {
+          console.log('response', response);
           this.accessToken = response.accessToken;
           this.accessTokenSubject.next(this.accessToken);
           this.userSubject.next(response.user);
@@ -167,6 +173,7 @@ export class AuthService {
     const url = `${this.userUrl}/details`;
     // check if user is already stored in the service
     if (this.userSubject.value.id) {
+      console.log('user already stored in service', this.userSubject.value);
       return this.userSubject;
     }
 
@@ -174,6 +181,7 @@ export class AuthService {
       tap((response: any) => {
         this.user$ = response;
         response.profilePicture = this.getProfilePictureUrl(response.id);
+        console.log('response', response);
         return response;
       }),
       catchError((error) => {
@@ -202,7 +210,7 @@ export class AuthService {
     );
   }
   getProfilePictureUrl(userId: string): string {
-    return `${this.userUrl}/uploads/${userId}`;
+    return this.userSubject.value.profilePicture;
   }
   getUserId(): string {
     const user = this.userSubject.value;
@@ -224,10 +232,14 @@ export class AuthService {
       );
   }
 
-  uploadProfilePicture(userID: string, file: File): Observable<any> {
-    const url = `${this.userUrl}/uploads/${userID}`;
+  uploadProfilePicture(userId: string, file: File): Observable<any> {
     const formData = new FormData();
     formData.append('profilePicture', file);
-    return this.httpClient.post(url, formData, { withCredentials: true });
+
+    return this.httpClient.post(
+      `${this.userUrl}/${userId}/profile-picture`,
+      formData,
+      { withCredentials: true }
+    );
   }
 }
