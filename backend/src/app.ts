@@ -60,6 +60,7 @@ class App {
         this.app.use(
             helmet({
                 contentSecurityPolicy: {
+                    useDefaults: false,
                     directives: {
                         defaultSrc: ["'self'"],
                         scriptSrc: [
@@ -97,6 +98,7 @@ class App {
                             "data:",
                             "blob:",
                             "https://res.cloudinary.com",
+                            "https://*.cloudinary.com",
                         ],
                         workerSrc: ["'self'", "blob:"],
                     },
