@@ -101,7 +101,7 @@ class App {
                         ],
                         workerSrc: ["'self'", "blob:"],
                     },
-                    reportOnly: true,
+                    reportOnly: false,
                 },
                 crossOriginEmbedderPolicy: false,
                 crossOriginResourcePolicy: false,
