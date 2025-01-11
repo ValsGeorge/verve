@@ -56,17 +56,6 @@ class App {
                 credentials: true,
             },
         });
-
-        this.app.use(
-            helmet.contentSecurityPolicy({
-                useDefaults: true,
-                directives: {
-                    "img-src": ["https://res.cloudinary.com/"],
-                    upgradeInsecureRequests: [],
-                },
-                reportOnly: false,
-            })
-        );
     }
 
     public async initialize(routes: Routes[]) {
@@ -133,7 +122,6 @@ class App {
                     "http://localhost:8080",
                     "http://192.168.1.2:8080",
                     "https://verve-iie4.onrender.com",
-                    // Add any other origins you need
                 ],
                 credentials: true,
                 methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -141,7 +129,20 @@ class App {
             })
         );
         this.app.use(hpp());
-        this.app.use(helmet({ crossOriginResourcePolicy: false }));
+        this.app.use(helmet());
+        this.app.use((req, res, next) => {
+            res.setHeader(
+                "Content-Security-Policy",
+                "default-src 'self'; " +
+                    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                    "img-src 'self' data: blob: https://res.cloudinary.com; " +
+                    "font-src 'self' https: data:; " +
+                    "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;"
+            );
+            next();
+        });
+
         this.app.use(compression());
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
