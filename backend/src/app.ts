@@ -60,7 +60,7 @@ class App {
         this.app.use(
             helmet({
                 contentSecurityPolicy: {
-                    useDefaults: false,
+                    useDefaults: true,
                     directives: {
                         defaultSrc: ["'self'"],
                         scriptSrc: [
