@@ -129,7 +129,17 @@ class App {
             })
         );
         this.app.use(hpp());
-        this.app.use(helmet());
+
+        // Configure helmet with specific options
+        this.app.use(
+            helmet({
+                crossOriginEmbedderPolicy: false, // Disable COEP
+                crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
+                contentSecurityPolicy: false, // We'll set CSP separately
+            })
+        );
+
+        // Set CSP headers
         this.app.use((req, res, next) => {
             res.setHeader(
                 "Content-Security-Policy",
@@ -140,6 +150,9 @@ class App {
                     "font-src 'self' https: data:; " +
                     "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;"
             );
+
+            // Add Cross-Origin-Resource-Policy header
+            res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
             next();
         });
 
