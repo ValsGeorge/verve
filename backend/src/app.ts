@@ -58,55 +58,52 @@ class App {
         });
 
         this.app.use(
-            helmet({
-                contentSecurityPolicy: {
-                    useDefaults: true,
-                    directives: {
-                        defaultSrc: ["'self'"],
-                        scriptSrc: [
-                            "'self'",
-                            "'unsafe-inline'",
-                            "'unsafe-eval'",
-                            "'unsafe-hashes'",
-                        ],
-                        styleSrc: [
-                            "'self'",
-                            "'unsafe-inline'",
-                            "https://fonts.googleapis.com",
-                            "https://cdn.jsdelivr.net",
-                        ],
-                        connectSrc: [
-                            "'self'",
-                            "https://verve-iie4.onrender.com",
-                            "wss://verve-iie4.onrender.com",
-                            "ws://verve-iie4.onrender.com",
-                            "http://verve-iie4.onrender.com",
-                            "https://res.cloudinary.com",
-                        ],
-                        fontSrc: [
-                            "'self'",
-                            "https:",
-                            "data:",
-                            "https://fonts.gstatic.com",
-                        ],
-                        scriptSrcAttr: ["'unsafe-inline'"],
-                        objectSrc: ["'none'"],
-                        mediaSrc: ["'self'"],
-                        frameSrc: ["'none'"],
-                        "img-src": [
-                            "'self'",
-                            "data:",
-                            "blob:",
-                            "http://res.cloudinary.com",
-                            "https://res.cloudinary.com",
-                        ],
-                        workerSrc: ["'self'", "blob:"],
-                        upgradeInsecureRequests: [],
-                    },
-                    reportOnly: false,
+            helmet.contentSecurityPolicy({
+                useDefaults: false,
+                directives: {
+                    defaultSrc: ["'self'"],
+                    scriptSrc: [
+                        "'self'",
+                        "'unsafe-inline'",
+                        "'unsafe-eval'",
+                        "'unsafe-hashes'",
+                    ],
+                    styleSrc: [
+                        "'self'",
+                        "'unsafe-inline'",
+                        "https://fonts.googleapis.com",
+                        "https://cdn.jsdelivr.net",
+                    ],
+                    connectSrc: [
+                        "'self'",
+                        "https://verve-iie4.onrender.com",
+                        "wss://verve-iie4.onrender.com",
+                        "ws://verve-iie4.onrender.com",
+                        "http://verve-iie4.onrender.com",
+                        "https://res.cloudinary.com",
+                    ],
+                    fontSrc: [
+                        "'self'",
+                        "https:",
+                        "data:",
+                        "https://fonts.gstatic.com",
+                    ],
+                    scriptSrcAttr: ["'unsafe-inline'"],
+                    objectSrc: ["'none'"],
+                    mediaSrc: ["'self'"],
+                    frameSrc: ["'none'"],
+                    "img-src": [
+                        "'self'",
+                        "data:",
+                        "blob:",
+                        "http://res.cloudinary.com",
+                        "https://res.cloudinary.com",
+                        "https://*.cloudinary.com",
+                    ],
+                    workerSrc: ["'self'", "blob:"],
+                    upgradeInsecureRequests: null,
                 },
-                crossOriginEmbedderPolicy: false,
-                crossOriginResourcePolicy: false,
+                reportOnly: false,
             })
         );
     }
