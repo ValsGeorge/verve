@@ -93,7 +93,7 @@ class App {
                         objectSrc: ["'none'"],
                         mediaSrc: ["'self'"],
                         frameSrc: ["'none'"],
-                        imgSrc: [
+                        "img-src": [
                             "'self'",
                             "data:",
                             "blob:",
