@@ -30,6 +30,7 @@ class App {
     private routes: Routes[] = [];
 
     constructor() {
+        this.app = express();
         console.log("NODE_ENV from process.env:", process.env.NODE_ENV);
         console.log("NODE_ENV from config:", NODE_ENV);
 
@@ -58,54 +59,14 @@ class App {
 
         this.app.use(
             helmet.contentSecurityPolicy({
-                useDefaults: false,
+                useDefaults: true,
                 directives: {
-                    defaultSrc: ["'self'"],
-                    scriptSrc: [
-                        "'self'",
-                        "'unsafe-inline'",
-                        "'unsafe-eval'",
-                        "'unsafe-hashes'",
-                    ],
-                    styleSrc: [
-                        "'self'",
-                        "'unsafe-inline'",
-                        "https://fonts.googleapis.com",
-                        "https://cdn.jsdelivr.net",
-                    ],
-                    connectSrc: [
-                        "'self'",
-                        "https://verve-iie4.onrender.com",
-                        "wss://verve-iie4.onrender.com",
-                        "ws://verve-iie4.onrender.com",
-                        "http://verve-iie4.onrender.com",
-                        "https://res.cloudinary.com",
-                    ],
-                    fontSrc: [
-                        "'self'",
-                        "https:",
-                        "data:",
-                        "https://fonts.gstatic.com",
-                    ],
-                    scriptSrcAttr: ["'unsafe-inline'"],
-                    objectSrc: ["'none'"],
-                    mediaSrc: ["'self'"],
-                    frameSrc: ["'none'"],
-                    "img-src": [
-                        "'self'",
-                        "data:",
-                        "blob:",
-                        "http://res.cloudinary.com",
-                        "https://res.cloudinary.com",
-                        "https://*.cloudinary.com",
-                    ],
-                    workerSrc: ["'self'", "blob:"],
-                    upgradeInsecureRequests: null,
+                    "img-src": ["https://res.cloudinary.com/"],
+                    upgradeInsecureRequests: [],
                 },
                 reportOnly: false,
             })
         );
-        this.app = express();
     }
 
     public async initialize(routes: Routes[]) {
