@@ -30,7 +30,6 @@ class App {
     private routes: Routes[] = [];
 
     constructor() {
-        this.app = express();
         console.log("NODE_ENV from process.env:", process.env.NODE_ENV);
         console.log("NODE_ENV from config:", NODE_ENV);
 
@@ -106,6 +105,7 @@ class App {
                 reportOnly: false,
             })
         );
+        this.app = express();
     }
 
     public async initialize(routes: Routes[]) {
