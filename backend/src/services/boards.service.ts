@@ -229,7 +229,8 @@ class BoardService {
 
         const updateBoardById: Boards = await this.boards.findByIdAndUpdate(
             boardId,
-            { boardData }
+            boardData,
+            { new: true }
         );
 
         if (!updateBoardById) throw new HttpException(404, "Boards not found");

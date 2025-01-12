@@ -12,28 +12,15 @@
             <ng-container *ngFor="let link of navLinks">
                 <div *ngIf="link.show" [routerLink]="link.routerLink"
                     class="relative flex flex-col justify-around p-1 mx-2 -mt-1 transition-colors duration-300 rounded-lg cursor-pointer board-card hover:bg-accent"
-                    (mousemove)="handleMouseMove($event, link.label)" tabindex="0">
+                    tabindex="0">
                     <!-- Conditional action or router link -->
                     <div *ngIf="!link.action">{{ link.label }}</div>
                 </div>
             </ng-container>
             <div class="flex items-center justify-center w-full">
-                <div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 border rounded-lg w-80 board-card bg-secondary border-neutral"
-                    (mousemove)="handleMouseMove($event, boardName)" (mouseenter)="handleMouseEnter(boardName)"
-                    (mouseleave)="handleMouseLeave()" (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0"
-                    *ngIf="boardName">
-                    <div *ngIf="focusedLink === boardName"
-                        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 80%)'}"
-                        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
-                    </div>
-
-                    <input [(ngModel)]="boardName"
-                        class="w-full bg-transparent border-none placeholder:text-gray-500 focus:outline-none focus:border-transparent focus:ring-0"
-                        placeholder="Name your board" />
-                </div>
+                <app-board-title-name></app-board-title-name>
             </div>
-            <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer"
-                (mousemove)="handleMouseMove($event, 'Profile')" tabindex="0">
+            <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer" tabindex="0">
             </app-user-info>
         </div>
     </div>

@@ -178,7 +178,12 @@ export class SvgComponent {
     <path d="M14.5 16.5L14.5 10.5" stroke="currentColor" stroke-width="${
       this.strokeWidth
     }" stroke-linecap="${this.strokeLinecap}" />
-stroke-width="${this.strokeWidth}" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M14.5 16.5L14.5 10.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    <path d="M14.5 16.5L14.5 10.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
         `,
     note_edit: () => `
     <svg class="${
@@ -240,6 +245,22 @@ stroke-width="${this.strokeWidth}" stroke-linecap="${this.strokeLinecap}" />
       this.size + 4
     }" width="${this.size}" height="${this.size}" fill="none">
     <path d="M12 4L16 8L12 12" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    </svg>`,
+    keyboard: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M5 17C4.59544 17.3932 3 18.4398 3 19C3 19.5602 4.59544 20.6068 5 21" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M3 19H13C15.8284 19 17.2426 19 18.1213 18.1479C19 17.2959 19 15.9245 19 13" stroke="currentColor" stroke-width="${
       this.strokeWidth
     }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
       this.strokeLinecap

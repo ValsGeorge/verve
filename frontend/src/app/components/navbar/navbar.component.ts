@@ -68,9 +68,6 @@ export class NavbarComponent {
 
   bannerPosition: any = { top: 0, left: 0, right: 0 };
   showBanner = false;
-
-  focusedLink: string | null = null;
-
   boardName = '';
 
   constructor(
@@ -97,15 +94,6 @@ export class NavbarComponent {
         },
         { label: 'Login', routerLink: '/login', show: !this.user.username },
       ];
-    });
-    const boardId = this.route.snapshot.paramMap.get('boardId') as string;
-    if (boardId) {
-      this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
-        this.boardNameService.updateBoardName(board.name);
-      });
-    }
-    this.boardNameService.boardName$.subscribe((boardName) => {
-      this.boardName = boardName;
     });
   }
 
@@ -143,36 +131,5 @@ export class NavbarComponent {
         console.log('error', error);
       },
     });
-  }
-
-  position = { x: 0, y: 0 };
-  opacity = 0;
-
-  handleMouseMove(event: MouseEvent, link: string): void {
-    const boardElement = (event.target as HTMLElement).closest('.board-card');
-    if (boardElement) {
-      const rect = boardElement.getBoundingClientRect();
-      this.position = {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
-      };
-    }
-  }
-
-  handleFocus(): void {
-    this.opacity = 1;
-  }
-
-  handleBlur(): void {
-    this.opacity = 0;
-  }
-
-  handleMouseEnter(focusedLink: string): void {
-    this.focusedLink = focusedLink;
-    this.opacity = 1;
-  }
-
-  handleMouseLeave(): void {
-    this.opacity = 0;
   }
 }

@@ -1,0 +1,19 @@
+<div class="relative flex flex-col items-center justify-center h-8 p-2 mx-2 -mt-1 border rounded-lg w-80 board-card bg-secondary border-neutral group"
+    (mousemove)="handleMouseMove($event)" (mouseenter)="handleMouseEnter()" (mouseleave)="handleMouseLeave()"
+    (focus)="handleFocus()" (blur)="handleBlur()" tabindex="0">
+    <div *ngIf="isHovered"
+        [ngStyle]="{'opacity': opacity, 'mask-image': 'radial-gradient(circle at ' + position.x + 'px ' + position.y + 'px, black 30%, transparent 80%)'}"
+        class="absolute inset-0 z-10 w-full h-full transition-opacity duration-500 border-2 rounded-md pointer-events-none border-color-accent">
+    </div>
+
+    <div class="flex items-center w-full">
+        <input [(ngModel)]="boardName" (ngModelChange)="onNameChange($event)" (focus)="showSaveHint = true"
+            (blur)="showSaveHint = false" (keyup.enter)="saveBoardName(boardName)"
+            class="flex-1 bg-transparent border-none placeholder:text-gray-500 focus:outline-none focus:border-transparent focus:ring-0"
+            placeholder="Name your board" />
+        <div *ngIf="showSaveHint"
+            class="flex items-center gap-1 px-2 py-1 ml-2 text-xs text-gray-500 border rounded-md border-neutral bg-secondary/50">
+            <app-svg iconName="keyboard" [size]="20"></app-svg>
+        </div>
+    </div>
+</div>

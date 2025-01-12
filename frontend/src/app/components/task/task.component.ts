@@ -501,7 +501,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     // Clear board name on component destruction
-    this.boardNameService.updateBoardName('');
+    this.boardNameService.clearBoardName();
   }
 
   dragTask(value: boolean) {

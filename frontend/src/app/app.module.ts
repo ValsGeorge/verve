@@ -47,6 +47,7 @@ import { CarouselModule } from 'primeng/carousel';
 import { CalendarComponent } from './components/calendar/calendar.component';
 import { ImageCropperComponent } from './components/image-cropper/image-cropper.component';
 import { ImageCropperModule } from 'ngx-image-cropper';
+import { BoardTitleNameComponent } from './components/board-title-name/board-title-name.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -86,6 +87,7 @@ export function initializeAuthFactory(
     StatisticComponent,
     CalendarComponent,
     ImageCropperComponent,
+    BoardTitleNameComponent,
   ],
   imports: [
     BrowserModule,
