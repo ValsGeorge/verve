@@ -27,6 +27,10 @@ export class CategoryService {
       board: boardId,
     };
 
+    if (name.length === 0) {
+      throw new Error('Category name cannot be empty');
+    }
+
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
         this.socketService.emitCategoryUpdate({

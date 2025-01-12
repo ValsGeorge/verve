@@ -11,6 +11,7 @@ import { CategoryService } from 'src/app/services/category/category.service';
 import { ActivatedRoute } from '@angular/router';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 import { SocketService } from '../../services/socket/socket.service';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-task',
@@ -45,7 +46,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     private categoryService: CategoryService,
     private route: ActivatedRoute,
     private boardNameService: BoardNameService,
-    private socketService: SocketService
+    private socketService: SocketService,
+    private toastService: ToastService
   ) {
     if (this.route.snapshot.paramMap.get('boardId'))
       this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
@@ -405,17 +407,27 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   createCategory() {
-    this.categoryService
-      .createCategory(this.newCategoryName, this.boardId)
-      .subscribe(
-        (res: any) => {
-          this.newCategoryName = '';
-          this.fetchCategories();
-        },
-        (err) => {
-          console.error('err: ', err);
-        }
-      );
+    try {
+      this.categoryService
+        .createCategory(this.newCategoryName, this.boardId)
+        .subscribe(
+          (res: any) => {
+            this.newCategoryName = '';
+            this.fetchCategories();
+          },
+          (err) => {
+            console.error('err: ', err);
+            this.toastService.showToast(
+              'error-toast',
+              'Error',
+              err.error.message
+            );
+          }
+        );
+    } catch (error: any) {
+      console.error('Error creating category:', error);
+      this.toastService.showToast('error-toast', 'Error', error.message);
+    }
   }
 
   private updateCategoryOrders(): void {

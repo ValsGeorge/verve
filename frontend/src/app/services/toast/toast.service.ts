@@ -2,6 +2,12 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { Toast } from 'src/app/models/toast.model';
 
+export type ToastState =
+  | 'error-toast'
+  | 'success-toast'
+  | 'info-toast'
+  | 'warning-toast';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -19,7 +25,7 @@ export class ToastService {
   }
 
   showToast(
-    toastState: string,
+    toastState: ToastState,
     toastTitle: string,
     toastMessage: string,
     duration = 5000
