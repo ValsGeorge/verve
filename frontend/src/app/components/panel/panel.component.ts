@@ -12,9 +12,7 @@ export class PanelComponent {
 
   activeTimer: string = 'individual';
 
-  constructor(private timerService: TimerService) {
-    console.log('activeTimer: ', this.activeTimer);
-  }
+  constructor(private timerService: TimerService) {}
 
   ngOnInit() {
     this.timerService.individualTimerUpdated$.subscribe((data) => {});
