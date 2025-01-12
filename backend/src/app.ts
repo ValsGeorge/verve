@@ -135,7 +135,6 @@ class App {
             helmet({
                 crossOriginEmbedderPolicy: false, // Disable COEP
                 crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
-                contentSecurityPolicy: false, // We'll set CSP separately
             })
         );
 
