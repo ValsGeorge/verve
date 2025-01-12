@@ -266,6 +266,48 @@ export class SvgComponent {
       this.strokeLinecap
     }" />
     </svg>`,
+    description: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M4 4L20 4" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M4 8L20 8" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M4 12L20 12" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    <path d="M4 16L16 16" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" stroke-linejoin="${
+      this.strokeLinecap
+    }" />
+    </svg>`,
+    title: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <rect x="4" y="4" width="14" height="6" rx="1" ry="1" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" fill="none"/>
+    <path d="M4 14H18" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${
+      this.strokeLinecap
+    }" /><path d="M4 18H18" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" stroke-linecap="${this.strokeLinecap}" />
+    </svg>`,
   };
 
   get icon(): string {
