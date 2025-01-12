@@ -38,8 +38,6 @@ export class AuthService {
   accessToken$ = this.accessTokenSubject.asObservable();
 
   constructor(private httpClient: HttpClient, private router: Router) {
-    console.log('Auth Service - Using API URL:', environment.baseUrl);
-    console.log('Auth Service - Using Socket URL:', environment.socketUrl);
   }
 
   initializeAuth(): Promise<void> {
@@ -111,7 +109,6 @@ export class AuthService {
       .post(`${this.authUrl}/refresh`, {}, { withCredentials: true })
       .pipe(
         tap((response: any) => {
-          console.log('response', response);
           this.accessToken = response.accessToken;
           this.accessTokenSubject.next(this.accessToken);
           this.userSubject.next(response.user);

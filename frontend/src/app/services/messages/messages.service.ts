@@ -87,7 +87,6 @@ export class MessagesService {
       .toPromise()
       .then((res) => {
         if (res) {
-          console.log('res', res);
           const sortedMessages = res.sort(
             (a, b) => +a.updatedAt - +b.updatedAt
           );
@@ -95,7 +94,6 @@ export class MessagesService {
             // Only cache initial message load
             this.messageCache[boardId] = sortedMessages;
           }
-          console.log('sortedMessages', sortedMessages);
           return sortedMessages;
         }
         return [];

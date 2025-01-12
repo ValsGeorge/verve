@@ -25,7 +25,6 @@ export class TimerService {
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );
@@ -36,7 +35,6 @@ export class TimerService {
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        console.log('res: ', res);
         return res;
       })
     );

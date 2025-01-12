@@ -61,8 +61,6 @@ export class TaskService {
       completed: task.completed,
     };
 
-    console.log('updateTask:', body);
-
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
         this.taskUpdatedSubject.next();

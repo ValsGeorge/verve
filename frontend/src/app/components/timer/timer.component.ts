@@ -134,23 +134,19 @@ export class TimerComponent implements OnInit {
     // Get user data
     this.authService.getUser().subscribe((user) => {
       this.user = user;
-      console.log('user', this.user);
     });
     this.authService.user$.subscribe((user) => {
       this.user = user;
-      console.log('user', this.user);
     });
 
     // Get Board
     const boardId = this.route.snapshot.params['boardId'];
     this.boardService.getBoard(boardId).subscribe((board: Board) => {
       this.board = board;
-      console.log('board', this.board);
     });
 
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
-      console.log('Board timer event:', data);
       // Handle board timer events at all times
       switch (data.message) {
         case 'start':
@@ -196,7 +192,6 @@ export class TimerComponent implements OnInit {
   getTimers() {
     // Get personal timer
     this.timerService.getPersonalTimer().subscribe((data) => {
-      console.log('timer', data);
       this.individualTimer = data;
       if (this.isIndividualTimer) {
         this.assignTimerValues(this.individualTimer);
@@ -206,7 +201,6 @@ export class TimerComponent implements OnInit {
     // Get board timer
     const boardId = this.route.snapshot.params['boardId'];
     this.timerService.getBoardTimer(boardId).subscribe((data) => {
-      console.log('timer', data);
       this.boardTimer = data;
       if (!this.isIndividualTimer) {
         this.assignTimerValues(this.boardTimer);

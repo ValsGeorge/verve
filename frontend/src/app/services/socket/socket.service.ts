@@ -25,7 +25,6 @@ export class SocketService implements OnDestroy {
       'Socket Service - Environment:',
       environment.production ? 'Production' : 'Development'
     );
-    console.log('Socket Service - Connecting to:', environment.socketUrl);
     this.socket = io(environment.socketUrl, {
       withCredentials: true,
     });
@@ -94,7 +93,6 @@ export class SocketService implements OnDestroy {
         take(1)
       )
       .subscribe((token) => {
-        console.log('token received, connecting socket');
         this.connectSocket(token!);
       });
   }
@@ -102,7 +100,6 @@ export class SocketService implements OnDestroy {
   connectSocket(token: string): void {
     try {
       if (this.socket?.connected) {
-        console.log('Socket already connected');
         return;
       }
 
@@ -145,11 +142,9 @@ export class SocketService implements OnDestroy {
       });
 
       this.socket.on('receiveMessage', (data: any) => {
-        console.log('receiveMessage', data);
         this.messagesSubject.next(data);
       });
       this.socket.on('updateSeenMessage', (data: any) => {
-        console.log('updateSeenMessage received:', data);
         this.seenMessageSubject.next({
           id: data.messageId,
           content: '',
@@ -162,26 +157,21 @@ export class SocketService implements OnDestroy {
         });
       });
       this.socket.on('updateBoardTimer', (data: any) => {
-        console.log('updateBoardTimer received:', data);
         this.boardSubject.next(data);
       });
       this.socket.on('board', (data: any) => {
-        console.log('Board event received:', data);
         this.boardSubject.next(data);
       });
 
       this.socket.on('taskUpdate', (data: any) => {
-        console.log('taskUpdate received:', data);
         this.taskUpdateSubject.next(data);
       });
 
       this.socket.on('categoryUpdate', (data: any) => {
-        console.log('categoryUpdate received:', data);
         this.categoryUpdateSubject.next(data);
       });
 
       this.socket.on('taskReorder', (data: TaskReorderData) => {
-        console.log('Socket: Task reorder received:', data);
         if (data && data.sourceTasks && data.targetTasks) {
           this.taskReorderSubject.next(data);
         } else {
@@ -190,7 +180,6 @@ export class SocketService implements OnDestroy {
       });
 
       this.socket.on('categoryReorder', (data: any) => {
-        console.log('categoryReorder received:', data);
         this.categoryReorderSubject.next(data);
       });
     } catch (error) {
@@ -216,14 +205,12 @@ export class SocketService implements OnDestroy {
 
   markMessageAsSeen(messageId: string): void {
     if (this.socket?.connected) {
-      console.log('Emitting markMessageAsSeen:', messageId);
       this.socket.emit('markMessageAsSeen', { messageId });
     }
   }
 
   emitTaskUpdate(data: any) {
     if (this.socket) {
-      console.log('emitTaskUpdate:', data);
       this.socket.emit('taskUpdate', data);
     }
   }
@@ -236,14 +223,12 @@ export class SocketService implements OnDestroy {
 
   emitTaskReorder(data: TaskReorderData) {
     if (this.socket) {
-      console.log('Socket: Emitting task reorder:', data);
       this.socket.emit('taskReorder', data);
     }
   }
 
   emitCategoryReorder(data: any) {
     if (this.socket) {
-      console.log('emitCategoryReorder:', data);
       this.socket.emit('categoryReorder', data);
     }
   }
