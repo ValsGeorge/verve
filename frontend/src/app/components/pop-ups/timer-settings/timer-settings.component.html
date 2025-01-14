@@ -1,75 +1,71 @@
 <app-dialog [visible]="visible" [modal]="true" [closable]="false"
     [style]="{width: '70vw', height: '50vw', 'background-color': 'bg-red-500', 'border-radius': '16px'}"
     [header]="false" [resizable]="false" [position]="'center'" [nested]="true" (onClose)="closeDialog()">
-    <ng-template pTemplate="headless">
-        <div class="flex flex-col w-full h-full">
-            <div class="flex justify-start my-1 text-text">
-                <h1 class="text-2xl font-bold">Timer Settings</h1>
+    <div class="flex flex-col w-full h-full">
+        <div class="flex justify-start my-1 text-text">
+            <h1 class="text-2xl font-bold">Timer Settings</h1>
+        </div>
+
+        <!-- Tab buttons -->
+        <div class="flex justify-center mb-4">
+            <button [class]="'px-4 py-2 mx-2 rounded-md ' + (activeTab === 'personal' ? 'bg-accent' : 'bg-secondary')"
+                (click)="setActiveTab('personal')">Personal Timer</button>
+            <button [class]="'px-4 py-2 mx-2 rounded-md ' + (activeTab === 'board' ? 'bg-accent' : 'bg-secondary')"
+                (click)="setActiveTab('board')">Board Timer</button>
+        </div>
+
+        <!-- Content container -->
+        <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
+            <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
+                <span
+                    class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                    <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                </span>
             </div>
 
-            <!-- Tab buttons -->
-            <div class="flex justify-center mb-4">
-                <button
-                    [class]="'px-4 py-2 mx-2 rounded-md ' + (activeTab === 'personal' ? 'bg-accent' : 'bg-secondary')"
-                    (click)="setActiveTab('personal')">Personal Timer</button>
-                <button [class]="'px-4 py-2 mx-2 rounded-md ' + (activeTab === 'board' ? 'bg-accent' : 'bg-secondary')"
-                    (click)="setActiveTab('board')">Board Timer</button>
+            <!-- Personal Timer Settings -->
+            <div *ngIf="activeTab === 'personal'"
+                class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
+                <!-- Existing personal timer settings content -->
+                <div class="flex flex-col w-full align-top">
+                    <!-- Work Time inputs -->
+                    <!-- Break Time inputs -->
+                    <!-- Auto Restart checkbox -->
+                    <!-- ... (keep existing inputs) ... -->
+                </div>
             </div>
 
-            <!-- Content container -->
-            <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
-                <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
-                    <span
-                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
-                        <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-                    </span>
-                </div>
-
-                <!-- Personal Timer Settings -->
-                <div *ngIf="activeTab === 'personal'"
-                    class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
-                    <!-- Existing personal timer settings content -->
-                    <div class="flex flex-col w-full align-top">
-                        <!-- Work Time inputs -->
-                        <!-- Break Time inputs -->
-                        <!-- Auto Restart checkbox -->
-                        <!-- ... (keep existing inputs) ... -->
-                    </div>
-                </div>
-
-                <!-- Board Timer Settings -->
-                <div *ngIf="activeTab === 'board'"
-                    class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
-                    <div class="flex flex-col w-full align-top">
-                        <!-- Same structure as personal timer but with board timer model -->
-                        <div class="mb-4">
-                            <label for="work-time" class="block py-2">Work Time:</label>
-                            <div class="flex flex-row">
-                                <input type="number" [(ngModel)]="boardTimer.workHours" appLeadingZero
-                                    class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
-                                    placeholder="00">
-                                <p class="p-1">:</p>
-                                <input type="number" [(ngModel)]="boardTimer.workMinutes" appLeadingZero
-                                    class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
-                                    placeholder="25">
-                                <p class="p-1">:</p>
-                                <input type="number" [(ngModel)]="boardTimer.workSeconds" appLeadingZero
-                                    class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="1" max="60"
-                                    placeholder="00">
-                            </div>
+            <!-- Board Timer Settings -->
+            <div *ngIf="activeTab === 'board'"
+                class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
+                <div class="flex flex-col w-full align-top">
+                    <!-- Same structure as personal timer but with board timer model -->
+                    <div class="mb-4">
+                        <label for="work-time" class="block py-2">Work Time:</label>
+                        <div class="flex flex-row">
+                            <input type="number" [(ngModel)]="boardTimer.workHours" appLeadingZero
+                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
+                                placeholder="00">
+                            <p class="p-1">:</p>
+                            <input type="number" [(ngModel)]="boardTimer.workMinutes" appLeadingZero
+                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
+                                placeholder="25">
+                            <p class="p-1">:</p>
+                            <input type="number" [(ngModel)]="boardTimer.workSeconds" appLeadingZero
+                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="1" max="60"
+                                placeholder="00">
                         </div>
-                        <!-- Break Time and Auto Restart for board timer -->
-                        <!-- ... Similar structure as personal timer ... -->
                     </div>
+                    <!-- Break Time and Auto Restart for board timer -->
+                    <!-- ... Similar structure as personal timer ... -->
                 </div>
+            </div>
 
-                <!-- Save/Close buttons -->
-                <div class="absolute bottom-0 flex justify-end w-full mb-4">
-                    <button class="px-4 py-2 rounded-md bg-accent text-text" (click)="save()">Save</button>
-                    <button class="px-4 py-2 ml-2 rounded-md bg-secondary text-text"
-                        (click)="closeDialog()">Close</button>
-                </div>
+            <!-- Save/Close buttons -->
+            <div class="absolute bottom-0 flex justify-end w-full mb-4">
+                <button class="px-4 py-2 rounded-md bg-accent text-text" (click)="save()">Save</button>
+                <button class="px-4 py-2 ml-2 rounded-md bg-secondary text-text" (click)="closeDialog()">Close</button>
             </div>
         </div>
-    </ng-template>
+    </div>
 </app-dialog>
