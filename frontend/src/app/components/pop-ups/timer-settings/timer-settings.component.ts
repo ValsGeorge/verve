@@ -11,6 +11,7 @@ export class TimerSettingsComponent {
   constructor(private timerService: TimerService) {}
 
   @Input() visible: boolean = false;
+  activeTab: 'personal' | 'board' = 'personal';
 
   @Input() timer: Timer = {
     id: '',
@@ -24,10 +25,30 @@ export class TimerSettingsComponent {
     autoRestart: false,
   };
 
+  boardTimer: Timer = {
+    id: '',
+    workHours: 0,
+    workMinutes: 0,
+    workSeconds: 0,
+    breakHours: 0,
+    breakMinutes: 0,
+    breakSeconds: 0,
+    user: '',
+    autoRestart: false,
+  };
+
   @Output() modalClosed = new EventEmitter<void>();
 
+  setActiveTab(tab: 'personal' | 'board') {
+    this.activeTab = tab;
+  }
+
   save() {
-    this.timerService.updatePersonalTimer(this.timer).subscribe((res) => {});
+    if (this.activeTab === 'personal') {
+      this.timerService.updatePersonalTimer(this.timer).subscribe(() => {});
+    } else {
+      this.timerService.updateBoardTimer(this.boardTimer).subscribe(() => {});
+    }
     this.closeDialog();
   }
 

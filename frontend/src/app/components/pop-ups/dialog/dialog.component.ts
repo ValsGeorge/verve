@@ -31,6 +31,7 @@ export class DialogComponent {
   @Input() resizable: boolean = false; // Enable resizing
   @Input() style: any = {}; // Custom style
   @Input() closeOnClickOutside: boolean = true; // Close dialog on click outside
+  @Input() nested: boolean = false; // Add this property
 
   @Output() onClose = new EventEmitter<void>(); // Event emitted when dialog closes
 
@@ -81,5 +82,30 @@ export class DialogComponent {
   @HostListener('document:mouseup')
   onMouseUp() {
     this.isResizing = false;
+  }
+
+  // Update the positioning classes
+  get positionClasses() {
+    const baseClasses = this.nested ? 'fixed' : 'absolute';
+    return `${baseClasses} left-0 right-0 top-0 bottom-0`;
+  }
+
+  get alignmentClasses() {
+    switch (this.position) {
+      case 'top-left':
+        return 'items-start justify-start';
+      case 'top-center':
+        return 'items-start justify-center';
+      case 'top-right':
+        return 'items-start justify-end';
+      case 'bottom-left':
+        return 'items-end justify-start';
+      case 'bottom-center':
+        return 'items-end justify-center';
+      case 'bottom-right':
+        return 'items-end justify-end';
+      default: // center
+        return 'items-center justify-center';
+    }
   }
 }
