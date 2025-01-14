@@ -1,6 +1,6 @@
 <app-dialog [visible]="visible" [modal]="true" [closable]="false"
     [style]="{width: '70vw', height: '50vw', 'background-color': 'bg-red-500', 'border-radius': '16px'}"
-    [header]="false" [resizable]="false" [position]="'center'" [nested]="true">
+    [header]="false" [resizable]="false" [position]="'center'" [nested]="true" (onClose)="closeDialog()">
     <ng-template pTemplate="headless">
         <div class="flex flex-col w-full h-full">
             <div class="flex justify-start my-1 text-text">
