@@ -4,9 +4,8 @@
     (click)="closeOnClickOutside ? close() : null">
 
     <!-- Dialog Box -->
-    <div #dialog
-        class="relative p-2 transition-all bg-opacity-100 border-2 rounded-lg shadow-lg border-accent bg-primary"
-        [ngStyle]="style" (click)="$event.stopPropagation()">
+    <div #dialog class="relative p-2 transition-all bg-opacity-100 border-2 rounded-lg shadow-lg border-accent"
+        [ngClass]="style" (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">

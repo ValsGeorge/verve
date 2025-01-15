@@ -7,8 +7,7 @@
 
 <app-dialog [visible]="infoVisible" [modal]="true" [closable]="false" [position]="'top-right'"
     [closeOnClickOutside]="true" [footer]="false" [header]="false"
-    [style]="{width: '360px', height: '448px', top:'36px', right:'24px', 'background-color':'bg-secondary'}"
-    [resizable]="false" (onClose)="closeInfo()">
+    [style]="'bg-secondary w-[320px] h-[400px] right-[24px] top-[36px]'" [resizable]="false" (onClose)="closeInfo()">
     <div class="flex flex-col text-text" (mousedown)="themeVisible=false">
         <div class="flex flex-col">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Account</div>

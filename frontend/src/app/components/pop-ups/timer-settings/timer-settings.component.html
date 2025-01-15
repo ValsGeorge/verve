@@ -1,7 +1,6 @@
-<app-dialog [visible]="visible" [modal]="true" [closable]="true"
-    [style]="{width: '70vw', height: '50vw', 'background-color': 'bg-red-500', 'border-radius': '16px'}"
-    [resizable]="false" [position]="'center'" [nested]="true" (onClose)="closeDialog()" [title]="'Timer Settings'"
-    [footer]="false">
+<app-dialog [visible]="visible" [modal]="true" [closable]="true" [resizable]="false" [position]="'center'"
+    [nested]="true" (onClose)="closeDialog()" [title]="'Timer Settings'" [footer]="false"
+    [style]="'bg-primary w-[60vw] h-[60vh] min-w-[640px] min-h-[440px]'">
     <div class="flex flex-col w-full h-full text-text">
         <!-- Tab buttons -->
         <div class="flex justify-center mb-4">
@@ -15,42 +14,78 @@
         <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
             <!-- Personal Timer Settings -->
             <div *ngIf="activeTab === 'personal'"
-                class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
+                class="relative flex flex-col items-center justify-center w-full h-full max-w-md p-2">
                 <!-- Existing personal timer settings content -->
                 <div class="flex flex-col w-full align-top">
                     <!-- Work Time inputs -->
-                    <div class="mb-4">
+                    <div class="p-2 mb-4 bg-secondary">
                         <label for="work-time" class="block py-2 font-medium">Work Time:</label>
-                        <div class="flex flex-row items-center gap-2">
+                        <div class="flex flex-row items-center ">
                             <div class="relative">
                                 <input type="number" [(ngModel)]="timer.workHours" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="00">
-                                <span
-                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Hours</span>
+                                <p class="text-text">Hours</p>
                             </div>
-                            <span class="text-xl font-medium">:</span>
+                            <p class="text-xl font-medium">:</p>
                             <div class="relative">
                                 <input type="number" [(ngModel)]="timer.workMinutes" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="25">
-                                <span
-                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Minutes</span>
+                                <p class="text-text">Minutes</p>
                             </div>
-                            <span class="text-xl font-medium">:</span>
+                            <p class="text-xl font-medium">:</p>
                             <div class="relative">
                                 <input type="number" [(ngModel)]="timer.workSeconds" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="00">
-                                <span
-                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Seconds</span>
+                                <p class="text-text">Seconds</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Break Time inputs -->
-                    <!-- Auto Restart checkbox -->
-                    <!-- ... (keep existing inputs) ... -->
+                    <div class="flex flex-col w-full align-top">
+                        <div class="flex flex-row justify-between">
+                            <div class="flex flex-col">
+                                <label for="work-time" class="block py-2 font-medium">Break Time:</label>
+                                <div class="flex flex-row items-center gap-2">
+                                    <div class="relative">
+                                        <input type="number" [(ngModel)]="timer.breakHours" appLeadingZero
+                                            class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            min="0" max="60" placeholder="00">
+                                        <p class="text-text">Hours</p>
+                                    </div>
+                                    <p class="text-xl font-medium">:</p>
+                                    <div class="relative">
+                                        <input type="number" [(ngModel)]="timer.breakMinutes" appLeadingZero
+                                            class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            min="0" max="60" placeholder="25">
+                                        <p class="text-text">Minutes</p>
+                                    </div>
+                                    <p class="text-xl font-medium">:</p>
+                                    <div class="relative">
+                                        <input type="number" [(ngModel)]="timer.breakSeconds" appLeadingZero
+                                            class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            min="0" max="60" placeholder="00">
+                                        <p class="text-text">Seconds</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col w-full align-top">
+                        <div class="flex flex-row justify-between">
+                            <div class="flex flex-col">
+                                <label for="work-time" class="block py-2 font-medium">Auto Restart:</label>
+                                <div class="flex flex-row">
+                                    <input type="checkbox" [(ngModel)]="timer.autoRestart"
+                                        class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0"
+                                        max="60" placeholder="00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
