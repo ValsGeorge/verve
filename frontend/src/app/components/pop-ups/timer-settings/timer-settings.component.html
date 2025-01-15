@@ -20,26 +20,26 @@
                     <!-- Work Time inputs -->
                     <div class="p-2 mb-4 bg-secondary">
                         <label for="work-time" class="block py-2 font-medium">Work Time:</label>
-                        <div class="flex flex-row items-center ">
-                            <div class="relative">
+                        <div class="flex flex-row items-center gap-2">
+                            <div class="flex flex-col items-center">
                                 <input type="number" [(ngModel)]="timer.workHours" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="00">
-                                <p class="text-text">Hours</p>
+                                <p class="text-sm text-text">Hours</p>
                             </div>
-                            <p class="text-xl font-medium">:</p>
-                            <div class="relative">
+                            <p class="text-xl font-medium mt-[-8px]">:</p>
+                            <div class="flex flex-col items-center">
                                 <input type="number" [(ngModel)]="timer.workMinutes" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="25">
-                                <p class="text-text">Minutes</p>
+                                <p class="text-sm text-text">Minutes</p>
                             </div>
-                            <p class="text-xl font-medium">:</p>
-                            <div class="relative">
+                            <p class="text-xl font-medium mt-[-8px]">:</p>
+                            <div class="flex flex-col items-center">
                                 <input type="number" [(ngModel)]="timer.workSeconds" appLeadingZero
                                     class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                     min="0" max="60" placeholder="00">
-                                <p class="text-text">Seconds</p>
+                                <p class="text-sm text-text">Seconds</p>
                             </div>
                         </div>
                     </div>
@@ -49,25 +49,25 @@
                             <div class="flex flex-col">
                                 <label for="work-time" class="block py-2 font-medium">Break Time:</label>
                                 <div class="flex flex-row items-center gap-2">
-                                    <div class="relative">
+                                    <div class="flex flex-col items-center">
                                         <input type="number" [(ngModel)]="timer.breakHours" appLeadingZero
                                             class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                             min="0" max="60" placeholder="00">
-                                        <p class="text-text">Hours</p>
+                                        <p class="text-sm text-text">Hours</p>
                                     </div>
-                                    <p class="text-xl font-medium">:</p>
-                                    <div class="relative">
+                                    <p class="text-xl font-medium mt-[-8px]">:</p>
+                                    <div class="flex flex-col items-center">
                                         <input type="number" [(ngModel)]="timer.breakMinutes" appLeadingZero
                                             class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                             min="0" max="60" placeholder="25">
-                                        <p class="text-text">Minutes</p>
+                                        <p class="text-sm text-text">Minutes</p>
                                     </div>
-                                    <p class="text-xl font-medium">:</p>
-                                    <div class="relative">
+                                    <p class="text-xl font-medium mt-[-8px]">:</p>
+                                    <div class="flex flex-col items-center">
                                         <input type="number" [(ngModel)]="timer.breakSeconds" appLeadingZero
                                             class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
                                             min="0" max="60" placeholder="00">
-                                        <p class="text-text">Seconds</p>
+                                        <p class="text-sm text-text">Seconds</p>
                                     </div>
                                 </div>
                             </div>
