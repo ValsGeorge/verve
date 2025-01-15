@@ -47,7 +47,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col w-full align-top">
+                    <div class="flex flex-col w-full p-2 align-top">
                         <div class="flex flex-row justify-between">
                             <div class="flex flex-col">
                                 <label for="work-time" class="block py-2 font-medium">Break Time:</label>
@@ -80,15 +80,16 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col w-full align-top">
-                        <div class="flex flex-row justify-between">
-                            <div class="flex flex-col">
-                                <label for="work-time" class="block py-2 font-medium">Auto Restart:</label>
-                                <div class="flex flex-row">
-                                    <input type="checkbox" [(ngModel)]="timer.autoRestart"
-                                        class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0"
-                                        max="60" placeholder="00">
-                                </div>
+                    <div class="flex flex-col w-full p-2 align-top">
+                        <div class="flex flex-row items-center justify-start">
+                            <label for="auto-restart" class="block font-medium">Auto Restart:</label>
+                            <div class="relative inline-block w-12 h-6 ml-2">
+                                <input type="checkbox" [(ngModel)]="timer.autoRestart" id="auto-restart"
+                                    class="sr-only peer">
+                                <label for="auto-restart" class="absolute cursor-pointer inset-0 rounded-full bg-secondary border-2 border-accent peer-checked:bg-blue-500 transition-all duration-300
+                                    before:absolute before:content-[''] before:h-5 before:w-5 before:rounded-full before:bg-white before:left-0.5 before:top-0.6
+                                    before:transition-all before:duration-300 peer-checked:before:translate-x-6">
+                                </label>
                             </div>
                         </div>
                     </div>
