@@ -98,30 +98,85 @@
 
             <!-- Board Timer Settings -->
             <div *ngIf="activeTab === 'board'"
-                class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
+                class="relative flex flex-col items-center justify-center w-full h-full max-w-md p-2">
+                <!-- Existing board timer settings content -->
                 <div class="flex flex-col w-full align-top">
-                    <!-- Same structure as personal timer but with board timer model -->
-                    <div class="mb-4">
-                        <label for="work-time" class="block py-2">Work Time:</label>
-                        <div class="flex flex-row">
-                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workHours)"
-                                (ngModelChange)="onInputChange($event, 'workHours')"
-                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
-                                placeholder="00">
-                            <p class="p-1">:</p>
-                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workMinutes)"
-                                (ngModelChange)="onInputChange($event, 'workMinutes')"
-                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
-                                placeholder="25">
-                            <p class="p-1">:</p>
-                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workSeconds)"
-                                (ngModelChange)="onInputChange($event, 'workSeconds')"
-                                class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="1" max="60"
-                                placeholder="00">
+                    <!-- Work Time inputs -->
+                    <div class="p-2 mb-4">
+                        <label for="work-time" class="block py-2 font-medium">Work Time:</label>
+                        <div class="flex flex-row items-center gap-2">
+                            <div class="flex flex-col items-center">
+                                <input type="number" [ngModel]="formatTwoDigits(boardTimer.workHours)"
+                                    (ngModelChange)="onInputChange($event, 'workHours')"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    min="0" max="60">
+                                <p class="text-sm text-text-faded">Hours</p>
+                            </div>
+                            <p class="text-xl font-medium mt-[-20px]">:</p>
+                            <div class="flex flex-col items-center">
+                                <input type="number" [ngModel]="formatTwoDigits(boardTimer.workMinutes)"
+                                    (ngModelChange)="onInputChange($event, 'workMinutes')"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    min="0" max="60">
+                                <p class="text-sm text-text-faded">Minutes</p>
+                            </div>
+                            <p class="text-xl font-medium mt-[-20px]">:</p>
+                            <div class="flex flex-col items-center">
+                                <input type="number" [ngModel]="formatTwoDigits(boardTimer.workSeconds)"
+                                    (ngModelChange)="onInputChange($event, 'workSeconds')"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    min="0" max="60">
+                                <p class="text-sm text-text-faded">Seconds</p>
+                            </div>
                         </div>
                     </div>
-                    <!-- Break Time and Auto Restart for board timer -->
-                    <!-- ... Similar structure as personal timer ... -->
+
+                    <div class="flex flex-col w-full p-2 align-top">
+                        <div class="flex flex-row justify-between">
+                            <div class="flex flex-col">
+                                <label for="work-time" class="block py-2 font-medium">Break Time:</label>
+                                <div class="flex flex-row items-center gap-2">
+                                    <div class="flex flex-col items-center">
+                                        <input type="number" [ngModel]="formatTwoDigits(boardTimer.breakHours)"
+                                            (ngModelChange)="onInputChange($event, 'breakHours')"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                            min="0" max="60">
+                                        <p class="text-sm text-text-faded">Hours</p>
+                                    </div>
+                                    <p class="text-xl font-medium mt-[-20px]">:</p>
+                                    <div class="flex flex-col items-center">
+                                        <input type="number" [ngModel]="formatTwoDigits(boardTimer.breakMinutes)"
+                                            (ngModelChange)="onInputChange($event, 'breakMinutes')"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                            min="0" max="60">
+                                        <p class="text-sm text-text-faded">Minutes</p>
+                                    </div>
+                                    <p class="text-xl font-medium mt-[-20px]">:</p>
+                                    <div class="flex flex-col items-center">
+                                        <input type="number" [ngModel]="formatTwoDigits(boardTimer.breakSeconds)"
+                                            (ngModelChange)="onInputChange($event, 'breakSeconds')"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                            min="0" max="60">
+                                        <p class="text-sm text-text-faded">Seconds</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col w-full p-2 align-top">
+                        <div class="flex flex-row items-center justify-start">
+                            <label for="auto-restart" class="block font-medium">Auto Restart:</label>
+                            <div class="relative inline-block w-12 h-6 ml-2">
+                                <input type="checkbox" [(ngModel)]="timer.autoRestart" id="auto-restart"
+                                    class="sr-only peer">
+                                <label for="auto-restart" class="absolute cursor-pointer inset-0 rounded-full bg-secondary border-2 border-accent peer-checked:bg-blue-500 transition-all duration-300
+                                    before:absolute before:content-[''] before:h-5 before:w-5 before:rounded-full before:bg-white before:left-0.5 before:top-0.6
+                                    before:transition-all before:duration-300 peer-checked:before:translate-x-6">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

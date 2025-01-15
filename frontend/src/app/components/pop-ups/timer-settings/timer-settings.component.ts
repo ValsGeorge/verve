@@ -25,7 +25,7 @@ export class TimerSettingsComponent {
     autoRestart: false,
   };
 
-  boardTimer: Timer = {
+  @Input() boardTimer: Timer = {
     id: '',
     workHours: 0,
     workMinutes: 0,
