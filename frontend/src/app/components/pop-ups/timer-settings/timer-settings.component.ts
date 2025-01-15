@@ -56,4 +56,28 @@ export class TimerSettingsComponent {
     this.visible = false;
     this.modalClosed.emit();
   }
+
+  formatTwoDigits(value: number): string {
+    return value.toString().padStart(2, '0');
+  }
+
+  onInputChange(
+    value: number,
+    property: keyof Pick<
+      Timer,
+      | 'workHours'
+      | 'workMinutes'
+      | 'workSeconds'
+      | 'breakHours'
+      | 'breakMinutes'
+      | 'breakSeconds'
+    >
+  ) {
+    const parsedValue = value || 0;
+    if (this.activeTab === 'personal') {
+      this.timer[property] = parsedValue;
+    } else {
+      this.boardTimer[property] = parsedValue;
+    }
+  }
 }

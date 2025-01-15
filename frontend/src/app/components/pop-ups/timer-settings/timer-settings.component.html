@@ -22,23 +22,26 @@
                         <label for="work-time" class="block py-2 font-medium">Work Time:</label>
                         <div class="flex flex-row items-center gap-2">
                             <div class="flex flex-col items-center">
-                                <input type="number" [(ngModel)]="timer.workHours" appLeadingZero
+                                <input type="number" [ngModel]="formatTwoDigits(timer.workHours)"
+                                    (ngModelChange)="onInputChange($event, 'workHours')"
                                     class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                    min="0" max="60" placeholder="00">
+                                    min="0" max="60">
                                 <p class="text-sm text-text-faded">Hours</p>
                             </div>
                             <p class="text-xl font-medium mt-[-20px]">:</p>
                             <div class="flex flex-col items-center">
-                                <input type="number" [(ngModel)]="timer.workMinutes" appLeadingZero
+                                <input type="number" [ngModel]="formatTwoDigits(timer.workMinutes)"
+                                    (ngModelChange)="onInputChange($event, 'workMinutes')"
                                     class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                    min="0" max="60" placeholder="25">
+                                    min="0" max="60">
                                 <p class="text-sm text-text-faded">Minutes</p>
                             </div>
                             <p class="text-xl font-medium mt-[-20px]">:</p>
                             <div class="flex flex-col items-center">
-                                <input type="number" [(ngModel)]="timer.workSeconds" appLeadingZero
+                                <input type="number" [ngModel]="formatTwoDigits(timer.workSeconds)"
+                                    (ngModelChange)="onInputChange($event, 'workSeconds')"
                                     class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                    min="0" max="60" placeholder="00">
+                                    min="0" max="60">
                                 <p class="text-sm text-text-faded">Seconds</p>
                             </div>
                         </div>
@@ -50,23 +53,26 @@
                                 <label for="work-time" class="block py-2 font-medium">Break Time:</label>
                                 <div class="flex flex-row items-center gap-2">
                                     <div class="flex flex-col items-center">
-                                        <input type="number" [(ngModel)]="timer.breakHours" appLeadingZero
+                                        <input type="number" [ngModel]="formatTwoDigits(timer.breakHours)"
+                                            (ngModelChange)="onInputChange($event, 'breakHours')"
                                             class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                            min="0" max="60" placeholder="00">
+                                            min="0" max="60">
                                         <p class="text-sm text-text-faded">Hours</p>
                                     </div>
                                     <p class="text-xl font-medium mt-[-20px]">:</p>
                                     <div class="flex flex-col items-center">
-                                        <input type="number" [(ngModel)]="timer.breakMinutes" appLeadingZero
+                                        <input type="number" [ngModel]="formatTwoDigits(timer.breakMinutes)"
+                                            (ngModelChange)="onInputChange($event, 'breakMinutes')"
                                             class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                            min="0" max="60" placeholder="25">
+                                            min="0" max="60">
                                         <p class="text-sm text-text-faded">Minutes</p>
                                     </div>
                                     <p class="text-xl font-medium mt-[-20px]">:</p>
                                     <div class="flex flex-col items-center">
-                                        <input type="number" [(ngModel)]="timer.breakSeconds" appLeadingZero
+                                        <input type="number" [ngModel]="formatTwoDigits(timer.breakSeconds)"
+                                            (ngModelChange)="onInputChange($event, 'breakSeconds')"
                                             class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
-                                            min="0" max="60" placeholder="00">
+                                            min="0" max="60">
                                         <p class="text-sm text-text-faded">Seconds</p>
                                     </div>
                                 </div>
@@ -97,15 +103,18 @@
                     <div class="mb-4">
                         <label for="work-time" class="block py-2">Work Time:</label>
                         <div class="flex flex-row">
-                            <input type="number" [(ngModel)]="boardTimer.workHours" appLeadingZero
+                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workHours)"
+                                (ngModelChange)="onInputChange($event, 'workHours')"
                                 class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
                                 placeholder="00">
                             <p class="p-1">:</p>
-                            <input type="number" [(ngModel)]="boardTimer.workMinutes" appLeadingZero
+                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workMinutes)"
+                                (ngModelChange)="onInputChange($event, 'workMinutes')"
                                 class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="0" max="60"
                                 placeholder="25">
                             <p class="p-1">:</p>
-                            <input type="number" [(ngModel)]="boardTimer.workSeconds" appLeadingZero
+                            <input type="number" [ngModel]="formatTwoDigits(boardTimer.workSeconds)"
+                                (ngModelChange)="onInputChange($event, 'workSeconds')"
                                 class="w-10 h-8 py-2 text-center rounded-md shadow-sm bg-secondary" min="1" max="60"
                                 placeholder="00">
                         </div>
