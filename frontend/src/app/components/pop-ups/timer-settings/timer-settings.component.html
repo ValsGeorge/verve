@@ -24,7 +24,7 @@
                             <div class="flex flex-col items-center">
                                 <input type="number" [ngModel]="formatTwoDigits(timer.workHours)"
                                     (ngModelChange)="onInputChange($event, 'workHours')"
-                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     min="0" max="60">
                                 <p class="text-sm text-text-faded">Hours</p>
                             </div>
@@ -32,7 +32,7 @@
                             <div class="flex flex-col items-center">
                                 <input type="number" [ngModel]="formatTwoDigits(timer.workMinutes)"
                                     (ngModelChange)="onInputChange($event, 'workMinutes')"
-                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     min="0" max="60">
                                 <p class="text-sm text-text-faded">Minutes</p>
                             </div>
@@ -40,7 +40,7 @@
                             <div class="flex flex-col items-center">
                                 <input type="number" [ngModel]="formatTwoDigits(timer.workSeconds)"
                                     (ngModelChange)="onInputChange($event, 'workSeconds')"
-                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     min="0" max="60">
                                 <p class="text-sm text-text-faded">Seconds</p>
                             </div>
@@ -55,7 +55,7 @@
                                     <div class="flex flex-col items-center">
                                         <input type="number" [ngModel]="formatTwoDigits(timer.breakHours)"
                                             (ngModelChange)="onInputChange($event, 'breakHours')"
-                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             min="0" max="60">
                                         <p class="text-sm text-text-faded">Hours</p>
                                     </div>
@@ -63,7 +63,7 @@
                                     <div class="flex flex-col items-center">
                                         <input type="number" [ngModel]="formatTwoDigits(timer.breakMinutes)"
                                             (ngModelChange)="onInputChange($event, 'breakMinutes')"
-                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             min="0" max="60">
                                         <p class="text-sm text-text-faded">Minutes</p>
                                     </div>
@@ -71,7 +71,7 @@
                                     <div class="flex flex-col items-center">
                                         <input type="number" [ngModel]="formatTwoDigits(timer.breakSeconds)"
                                             (ngModelChange)="onInputChange($event, 'breakSeconds')"
-                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                            class="w-12 h-8 px-1 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             min="0" max="60">
                                         <p class="text-sm text-text-faded">Seconds</p>
                                     </div>
