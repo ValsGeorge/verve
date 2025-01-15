@@ -1,11 +1,8 @@
-<app-dialog [visible]="visible" [modal]="true" [closable]="false"
+<app-dialog [visible]="visible" [modal]="true" [closable]="true"
     [style]="{width: '70vw', height: '50vw', 'background-color': 'bg-red-500', 'border-radius': '16px'}"
-    [header]="false" [resizable]="false" [position]="'center'" [nested]="true" (onClose)="closeDialog()">
-    <div class="flex flex-col w-full h-full">
-        <div class="flex justify-start my-1 text-text">
-            <h1 class="text-2xl font-bold">Timer Settings</h1>
-        </div>
-
+    [resizable]="false" [position]="'center'" [nested]="true" (onClose)="closeDialog()" [title]="'Timer Settings'"
+    [footer]="false">
+    <div class="flex flex-col w-full h-full text-text">
         <!-- Tab buttons -->
         <div class="flex justify-center mb-4">
             <button [class]="'px-4 py-2 mx-2 rounded-md ' + (activeTab === 'personal' ? 'bg-accent' : 'bg-secondary')"
@@ -16,19 +13,41 @@
 
         <!-- Content container -->
         <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
-            <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
-                <span
-                    class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
-                    <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-                </span>
-            </div>
-
             <!-- Personal Timer Settings -->
             <div *ngIf="activeTab === 'personal'"
                 class="relative flex flex-col items-center justify-center w-full h-full max-w-md">
                 <!-- Existing personal timer settings content -->
                 <div class="flex flex-col w-full align-top">
                     <!-- Work Time inputs -->
+                    <div class="mb-4">
+                        <label for="work-time" class="block py-2 font-medium">Work Time:</label>
+                        <div class="flex flex-row items-center gap-2">
+                            <div class="relative">
+                                <input type="number" [(ngModel)]="timer.workHours" appLeadingZero
+                                    class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    min="0" max="60" placeholder="00">
+                                <span
+                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Hours</span>
+                            </div>
+                            <span class="text-xl font-medium">:</span>
+                            <div class="relative">
+                                <input type="number" [(ngModel)]="timer.workMinutes" appLeadingZero
+                                    class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    min="0" max="60" placeholder="25">
+                                <span
+                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Minutes</span>
+                            </div>
+                            <span class="text-xl font-medium">:</span>
+                            <div class="relative">
+                                <input type="number" [(ngModel)]="timer.workSeconds" appLeadingZero
+                                    class="w-16 h-10 px-3 text-center transition-all rounded-lg shadow-md bg-secondary focus:ring-2 focus:ring-accent focus:outline-none"
+                                    min="0" max="60" placeholder="00">
+                                <span
+                                    class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-xs text-gray-400">Seconds</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Break Time inputs -->
                     <!-- Auto Restart checkbox -->
                     <!-- ... (keep existing inputs) ... -->

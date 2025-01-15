@@ -1,21 +1,24 @@
 <!-- dialog.component.html -->
-<div *ngIf="visible" [class]="positionClasses" [ngClass]="alignmentClasses" style="display: flex; z-index: 50;"
+<div *ngIf="visible" [class]="positionClasses" [ngClass]="alignmentClasses"
+    style="display: flex; z-index: 50; background-color: rgba(0, 0, 0, 0.5);"
     (click)="closeOnClickOutside ? close() : null">
 
     <!-- Dialog Box -->
-    <div #dialog class="relative p-6 transition-all border-2 rounded-lg shadow-lg border-accent bg-primary"
+    <div #dialog
+        class="relative p-2 transition-all bg-opacity-100 border-2 rounded-lg shadow-lg border-accent bg-primary"
         [ngStyle]="style" (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold">{{ title }}</h2>
-            <button *ngIf="closable" class="font-bold text-red-500" (click)="close()">
+            <h3 class="text-xl font-semibold text-text">{{ title }}</h3>
+            <span *ngIf="closable" (click)="close()"
+                class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
                 <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-            </button>
+            </span>
         </div>
 
         <!-- Dialog Content -->
-        <div class="mt-4">
+        <div class="">
             <ng-content></ng-content>
         </div>
 
