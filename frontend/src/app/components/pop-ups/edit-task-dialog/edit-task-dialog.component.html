@@ -25,7 +25,7 @@
                         <div class="flex flex-col">
                             <div class="flex flex-row justify-start">
                                 <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
-                                    <label for="dueDate" class="text-text">Due Date</label>
+                                    <label for="dueDate" class="mb-1 text-text">Due Date</label>
                                     <app-calendar [(selectedDate)]="editableTask.dueDate"
                                         (dateChange)="hasChanges = true" [backgroundStyle]="getTaskColor(editableTask)">
                                     </app-calendar>
@@ -34,8 +34,8 @@
                                 <div class="flex flex-col m-1">
                                     <label for="label" class="text-text">Labels</label>
                                     <div class="flex flex-wrap">
-                                        <div class="w-16 h-8 rounded"
-                                            [ngStyle]="{'background-color': editableTask.label}">
+                                        <div class="m-1 rounded w-14 h-7" [ngStyle]="{'background-color': label}"
+                                            *ngFor="let label of editableTask.labels">
                                         </div>
                                     </div>
                                 </div>

@@ -12,5 +12,5 @@ export interface Task {
     user: User;
     category: Categories;
     completed: boolean;
-    label: string | null; // Single label color
+    labels: string[]; // Array of label colors
 }

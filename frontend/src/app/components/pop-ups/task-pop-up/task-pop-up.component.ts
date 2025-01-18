@@ -31,7 +31,7 @@ export class TaskPopUpComponent {
     user: '',
     completed: false,
     category: '',
-    label: '',
+    labels: [],
   };
 
   @Input() category: Category = {

@@ -36,13 +36,14 @@
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()">
-                            <!-- Label bar -->
-                            <div *ngIf="task.label && !taskBeingEdited"
-                                class="absolute top-0 bottom-0 left-0 w-2 min-h-full"
-                                [style.backgroundColor]="task.label">
+                            <!-- Label bars - show multiple -->
+                            <div class="flex flex-row">
+                                <div *ngFor="let label of task.labels" class="w-1 min-h-full"
+                                    [style.backgroundColor]="label">
+                                </div>
                             </div>
                             <!-- Task content -->
-                            <div class="flex-1 p-2" [ngClass]="{'pl-4': task.label}">
+                            <div class="flex-1 p-2" [ngClass]="{'pl-4': task.labels.length > 0}">
                                 <div class="text-text">
                                     {{ task.title }}
                                 </div>
@@ -132,7 +133,7 @@
         <div class="p-2 mx-2 my-1">
             <div class="flex flex-wrap gap-1">
                 <div *ngFor="let label of availableLabels" class="w-4 h-4 rounded-full cursor-pointer hover:opacity-80"
-                    [style.backgroundColor]="label" [class.border-2]="contextMenuTask.label === label"
+                    [style.backgroundColor]="label" [class.border-2]="contextMenuTask.labels.includes(label)"
                     (click)="toggleLabel(contextMenuTask, label); $event.stopPropagation()">
                 </div>
             </div>

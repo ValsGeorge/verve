@@ -85,7 +85,7 @@ export class TaskComponent implements OnInit, OnDestroy {
               user: data.task.user,
               createdAt: new Date(data.task.createdAt),
               updatedAt: new Date(data.task.updatedAt),
-              label: data.task.label || [],
+              labels: data.task.labels || [],
             };
             console.log('newTask:', newTask);
             if (!category.tasks) {
@@ -581,12 +581,15 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleLabel(task: Task, label: string) {
-    // If clicking the same label, remove it
-    if (task.label === label) {
-      task.label = null;
+    if (!task.labels) {
+      task.labels = [];
+    }
+
+    const labelIndex = task.labels.indexOf(label);
+    if (labelIndex === -1) {
+      task.labels.push(label);
     } else {
-      // Set the new label
-      task.label = label;
+      task.labels.splice(labelIndex, 1);
     }
 
     // Update task in backend
@@ -599,7 +602,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
       },
       (err) => {
-        console.error('Error updating task label:', err);
+        console.error('Error updating task labels:', err);
       }
     );
   }

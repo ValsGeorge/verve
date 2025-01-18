@@ -59,7 +59,7 @@ export class TaskService {
       description: task.description,
       dueDate: task.dueDate,
       completed: task.completed,
-      label: task.label,
+      labels: task.labels,
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
