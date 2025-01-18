@@ -39,6 +39,11 @@
                             <div class="text-text">
                                 {{ task.title }}
                             </div>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                <div *ngIf="task.label" class="w-4 h-4 rounded-full cursor-pointer"
+                                    [style.backgroundColor]="task.label" (click)="$event.stopPropagation()">
+                                </div>
+                            </div>
                             <div class="flex flex-row justify-end">
                                 <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.description">
                                     <div class="relative mr-1 group">
@@ -117,5 +122,13 @@
             (click)="openEditDialog(contextMenuTask); closeContextMenu()">
             Edit</div>
         <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteTask(contextMenuTask)">Delete
+        </div>
+        <div class="p-2 mx-2 my-1">
+            <div class="flex flex-wrap gap-1">
+                <div *ngFor="let label of availableLabels" class="w-4 h-4 rounded-full cursor-pointer hover:opacity-80"
+                    [style.backgroundColor]="label" [class.border-2]="contextMenuTask.label === label"
+                    (click)="toggleLabel(contextMenuTask, label); $event.stopPropagation()">
+                </div>
+            </div>
         </div>
     </div>

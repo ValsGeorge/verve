@@ -3,7 +3,6 @@ import { RequestWithUser } from "../types/express";
 import { CreateTaskDto } from "@dtos/tasks.dto";
 import { Task } from "@interfaces/tasks.interface";
 import taskService from "@services/tasks.service";
-import { Categories } from "@/interfaces/categories.interface";
 
 class TasksController {
     public taskService = new taskService();

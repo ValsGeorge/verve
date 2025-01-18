@@ -38,6 +38,16 @@ const taskSchema: Schema = new Schema({
         type: Boolean,
         required: false,
     },
+    label: {
+        type: String,
+        required: false,
+        default: null,
+    },
+    labels: {
+        type: [String],
+        required: false,
+        default: [],
+    },
 });
 
 taskSchema.virtual("id").get(function (this: Document) {

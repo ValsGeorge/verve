@@ -18,6 +18,14 @@ export class CreateTaskDto {
     @IsBoolean()
     @IsOptional()
     public completed: boolean;
+
+    @IsOptional()
+    @IsString()
+    public label?: string;
+
+    @IsOptional()
+    @IsString({ each: true })
+    public labels?: string[];
 }
 
 export class UpdateTaskDto {
@@ -50,4 +58,12 @@ export class UpdateTaskDto {
 
     @IsBoolean()
     public completed: boolean;
+
+    @IsOptional()
+    @IsString()
+    public label?: string;
+
+    @IsOptional()
+    @IsString({ each: true })
+    public labels?: string[];
 }

@@ -41,6 +41,16 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   private subscriptions: any[] = [];
 
+  // Predefined label colors
+  availableLabels = [
+    '#FF5733', // Red
+    '#33FF57', // Green
+    '#3357FF', // Blue
+    '#FF33F6', // Pink
+    '#FFB533', // Orange
+    '#33FFE9', // Cyan
+  ];
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -75,6 +85,7 @@ export class TaskComponent implements OnInit, OnDestroy {
               user: data.task.user,
               createdAt: new Date(data.task.createdAt),
               updatedAt: new Date(data.task.updatedAt),
+              label: data.task.label || [],
             };
             console.log('newTask:', newTask);
             if (!category.tasks) {
@@ -567,5 +578,29 @@ export class TaskComponent implements OnInit, OnDestroy {
       return dueDate.getHours() <= this.today.getHours() ? 'red' : 'orange';
     }
     return dueDate > this.today ? 'green' : 'red';
+  }
+
+  toggleLabel(task: Task, label: string) {
+    // If clicking the same label, remove it
+    if (task.label === label) {
+      task.label = null;
+    } else {
+      // Set the new label
+      task.label = label;
+    }
+
+    // Update task in backend
+    this.taskService.updateTask(task, this.boardId).subscribe(
+      (res) => {
+        this.socketService.emitTaskUpdate({
+          action: 'update',
+          task: res,
+          board: this.boardId,
+        });
+      },
+      (err) => {
+        console.error('Error updating task label:', err);
+      }
+    );
   }
 }

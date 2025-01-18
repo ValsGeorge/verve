@@ -29,7 +29,15 @@
                                         (dateChange)="hasChanges = true" [backgroundStyle]="getTaskColor(editableTask)">
                                     </app-calendar>
                                 </div>
-                                <!-- Additionaly, check if the task has any labels, if it does, I should show the label picker here -->
+                                <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
+                                <div class="flex flex-col">
+                                    <label for="label" class="text-text">label</label>
+                                    <div class="flex flex-wrap">
+                                        <div *ngFor="let label of editableTask.label" class="w-10 h-10 rounded-full"
+                                            [ngStyle]="{'background-color': label}">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="">

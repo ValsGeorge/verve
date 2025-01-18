@@ -9,4 +9,5 @@ export interface Task {
   user: string;
   completed: boolean;
   category: string;
+  label: string | null; // Single label color
 }
