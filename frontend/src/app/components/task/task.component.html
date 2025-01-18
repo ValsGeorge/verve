@@ -31,13 +31,14 @@
                         class="min-h-[60px] text-text py-1 transition-all duration-500 max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-row justify-between h-auto mt-2 mb-2 border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover overflow-hidden"
+                        <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()">
                             <!-- Label bar -->
-                            <div *ngIf="task.label" class="w-2 min-h-full absolute left-0 top-0 bottom-0"
+                            <div *ngIf="task.label && !taskBeingEdited"
+                                class="absolute top-0 bottom-0 left-0 w-2 min-h-full"
                                 [style.backgroundColor]="task.label">
                             </div>
                             <!-- Task content -->
