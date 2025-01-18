@@ -23,18 +23,19 @@
                 <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
                     <div class="space-y-4">
                         <div class="flex flex-col">
-                            <div class="flex flex-col">
-                                <div class="flex flex-col" *ngIf="editableTask.dueDate">
+                            <div class="flex flex-row justify-start">
+                                <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
+                                    <label for="dueDate" class="text-text">Due Date</label>
                                     <app-calendar [(selectedDate)]="editableTask.dueDate"
                                         (dateChange)="hasChanges = true" [backgroundStyle]="getTaskColor(editableTask)">
                                     </app-calendar>
                                 </div>
                                 <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
-                                <div class="flex flex-col">
-                                    <label for="label" class="text-text">label</label>
+                                <div class="flex flex-col m-1">
+                                    <label for="label" class="text-text">Labels</label>
                                     <div class="flex flex-wrap">
-                                        <div *ngFor="let label of editableTask.label" class="w-10 h-10 rounded-full"
-                                            [ngStyle]="{'background-color': label}">
+                                        <div class="w-16 h-8 rounded"
+                                            [ngStyle]="{'background-color': editableTask.label}">
                                         </div>
                                     </div>
                                 </div>
@@ -57,7 +58,7 @@
 
                     </div>
 
-                    <div class="flex justify-end mt-auto pt-4">
+                    <div class="flex justify-end pt-4 mt-auto">
                         <button
                             class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
                             (click)="saveTask()">Save</button>
