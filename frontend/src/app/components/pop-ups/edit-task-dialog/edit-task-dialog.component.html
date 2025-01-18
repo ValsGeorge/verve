@@ -1,7 +1,7 @@
 <div class="flex cursor-auto card justify-content-center" appClickStopPropagation>
     <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false" [showHeader]="false"
         [closeOnEscape]="true" (onHide)="closeDialog()"
-        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary', 'backdrop-filter': 'blur(0.5rem)'}"
+        [style]="{ width: '768px', height: '100%', 'background-color': 'bg-secondary', 'backdrop-filter': 'blur(0.5rem)'}"
         [resizable]="false" [baseZIndex]="9999">
         <ng-template pTemplate="headless">
             <div class="flex flex-col w-full h-full rounded-lg text-text">
@@ -20,8 +20,18 @@
                 </div>
 
                 <!-- Content Section -->
-                <div class="relative w-full p-8 mx-auto">
+                <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
                     <div class="space-y-4">
+                        <div class="flex flex-col">
+                            <div class="flex flex-col">
+                                <div class="flex flex-col" *ngIf="editableTask.dueDate">
+                                    <app-calendar [(selectedDate)]="editableTask.dueDate"
+                                        (dateChange)="hasChanges = true" [backgroundStyle]="getTaskColor(editableTask)">
+                                    </app-calendar>
+                                </div>
+                                <!-- Additionaly, check if the task has any labels, if it does, I should show the label picker here -->
+                            </div>
+                        </div>
                         <div class="">
                             <label for="description">Description</label>
                             <textarea id="description" name="description" [(ngModel)]="editableTask.description"
@@ -36,19 +46,16 @@
                                     class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Cancel</button>
                             </div>
                         </div>
-                        <div class="flex flex-col">
-                            <label for="date" class="block py-2">Date:</label>
-                            <app-calendar [(selectedDate)]="editableTask.dueDate" (dateChange)="hasChanges = true">
-                            </app-calendar>
-                        </div>
-                        <div class="flex justify-end">
-                            <button
-                                class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
-                                (click)="saveTask()">Save</button>
-                            <button
-                                class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
-                                (click)="closeDialog()">Close</button>
-                        </div>
+
+                    </div>
+
+                    <div class="flex justify-end mt-auto pt-4">
+                        <button
+                            class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
+                            (click)="saveTask()">Save</button>
+                        <button
+                            class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
+                            (click)="closeDialog()">Close</button>
                     </div>
                 </div>
             </div>

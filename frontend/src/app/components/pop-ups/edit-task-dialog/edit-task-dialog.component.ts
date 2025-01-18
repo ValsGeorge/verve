@@ -80,4 +80,23 @@ export class EditTaskDialogComponent implements OnChanges {
       this.saveTask();
     }
   }
+  isSameDay(date1: Date, date2: Date): boolean {
+    return (
+      date1.getFullYear() === date2.getFullYear() &&
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate()
+    );
+  }
+  getTaskColor(task: Task): string {
+    if (task.completed) return 'green';
+    if (!task.dueDate) return 'green';
+
+    // Create a new Date object instead of modifying the original
+    const dueDate = new Date(task.dueDate);
+
+    if (this.isSameDay(dueDate, this.today)) {
+      return dueDate.getHours() <= this.today.getHours() ? 'red' : 'orange';
+    }
+    return dueDate > this.today ? 'green' : 'red';
+  }
 }
