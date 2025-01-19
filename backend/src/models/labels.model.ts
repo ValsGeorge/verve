@@ -1,5 +1,5 @@
 import { model, Schema, Document } from "mongoose";
-import { Label } from "@interfaces/labels.interface";
+import { Labels } from "@interfaces/labels.interface";
 
 const labelSchema: Schema = new Schema({
     color: {
@@ -18,7 +18,7 @@ const labelSchema: Schema = new Schema({
     board: {
         type: Schema.Types.ObjectId,
         ref: "Board",
-        required: false,
+        required: true,
     },
 });
 
@@ -35,6 +35,6 @@ labelSchema.set("toJSON", {
     },
 });
 
-const labelModel = model<Label & Document>("Label", labelSchema);
+const labelModel = model<Labels & Document>("Label", labelSchema);
 
 export default labelModel;

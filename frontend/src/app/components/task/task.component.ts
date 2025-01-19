@@ -12,6 +12,8 @@ import { ActivatedRoute } from '@angular/router';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 import { SocketService } from '../../services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
+import { Label } from 'src/app/models/label.model';
+import { LabelService } from 'src/app/services/label/label.service';
 
 @Component({
   selector: 'app-task',
@@ -41,15 +43,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   private subscriptions: any[] = [];
 
-  // Predefined label colors
-  availableLabels = [
-    '#FF5733', // Red
-    '#33FF57', // Green
-    '#3357FF', // Blue
-    '#FF33F6', // Pink
-    '#FFB533', // Orange
-    '#33FFE9', // Cyan
-  ];
+  labels: Label[] = [];
 
   showLabelsPopup = false;
   labelsPopupX = 0;
@@ -61,7 +55,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private boardNameService: BoardNameService,
     private socketService: SocketService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private labelService: LabelService
   ) {
     if (this.route.snapshot.paramMap.get('boardId'))
       this.boardId = this.route.snapshot.paramMap.get('boardId') as string;

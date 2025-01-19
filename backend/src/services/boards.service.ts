@@ -7,13 +7,15 @@ import { Types } from "mongoose";
 import { User } from "@/interfaces/users.interface";
 import userService from "@/services/users.service";
 import timerService from "@/services/timers.service";
-
+import labelService from "@/services/labels.service";
 class BoardService {
     public boards = boardModel;
 
     public userService = userService;
 
     public timerService = timerService;
+
+    public labelService = labelService;
 
     public async findAllBoard(): Promise<Boards[]> {
         const boards: Boards[] = await this.boards.find();
@@ -136,6 +138,49 @@ class BoardService {
                 },
                 findUser.id
             );
+
+            // Create default labels for the board
+            await new labelService().createLabel({
+                name: "",
+                color: "#F2D600", // yellow
+                board: createBoardData.id,
+                user: findUser.id,
+            });
+
+            await new labelService().createLabel({
+                name: "",
+                color: "#61BD4F", // green
+                board: createBoardData.id,
+                user: findUser.id,
+            });
+
+            await new labelService().createLabel({
+                name: "",
+                color: "#FF9F1A", // orange
+                board: createBoardData.id,
+                user: findUser.id,
+            });
+
+            await new labelService().createLabel({
+                name: "",
+                color: "#EB5A46", // red
+                board: createBoardData.id,
+                user: findUser.id,
+            });
+
+            await new labelService().createLabel({
+                name: "",
+                color: "#C377E0", // purple
+                board: createBoardData.id,
+                user: findUser.id,
+            });
+
+            await new labelService().createLabel({
+                name: "",
+                color: "#0079BF", // blue
+                board: createBoardData.id,
+                user: findUser.id,
+            });
 
             return createBoardData;
         } catch (error) {

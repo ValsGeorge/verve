@@ -16,9 +16,19 @@ class LabelsRoute implements Routes {
 
     private initializeRoutes() {
         this.router.get(
-            `${this.path}/:boardId`,
+            `${this.path}/board/:boardId`,
             authMiddleware,
             this.labelsController.getLabels
+        );
+        this.router.get(
+            `${this.path}/user/:userId`,
+            authMiddleware,
+            this.labelsController.getLabelsByUserId
+        );
+        this.router.get(
+            `${this.path}/single/:labelId`,
+            authMiddleware,
+            this.labelsController.getLabelById
         );
         this.router.post(
             `${this.path}`,
@@ -26,11 +36,7 @@ class LabelsRoute implements Routes {
             validationMiddleware(CreateLabelDto, "body"),
             this.labelsController.createLabel
         );
-        this.router.get(
-            `${this.path}/:labelId`,
-            authMiddleware,
-            this.labelsController.getLabel
-        );
+
         this.router.put(
             `${this.path}/:labelId`,
             authMiddleware,
@@ -44,3 +50,5 @@ class LabelsRoute implements Routes {
         );
     }
 }
+
+export default LabelsRoute;

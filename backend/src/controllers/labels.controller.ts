@@ -25,6 +25,22 @@ class LabelsController {
         }
     };
 
+    public getLabelById = async (
+        req: RequestWithUser,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const labelId: string = req.params.labelId;
+            const findLabelData: Labels = await this.labelService.findLabelById(
+                labelId
+            );
+            res.status(200).json(findLabelData);
+        } catch (error) {
+            next(error);
+        }
+    };
+
     public getLabelsByBoardId = async (
         req: RequestWithUser,
         res: Response,
@@ -64,9 +80,13 @@ class LabelsController {
         next: NextFunction
     ) => {
         try {
-            const labelData: CreateLabelDto = req.body;
+            const labelData = req.body;
+            const userId: string = req.user.id;
             const createLabelData: Labels = await this.labelService.createLabel(
-                labelData
+                {
+                    ...labelData,
+                    user: userId,
+                }
             );
             res.status(201).json(createLabelData);
         } catch (error) {

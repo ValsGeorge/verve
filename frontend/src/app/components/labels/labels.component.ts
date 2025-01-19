@@ -6,6 +6,8 @@ import {
   OnInit,
   HostListener,
 } from '@angular/core';
+import { Label } from 'src/app/models/label.model';
+import { LabelService } from 'src/app/services/label/label.service';
 
 @Component({
   selector: 'app-labels',
@@ -14,6 +16,7 @@ import {
 })
 export class LabelsComponent implements OnInit {
   @Input() visible: boolean = false;
+  @Input() boardId: string = '';
   @Input() selectedLabels: string[] = [];
   @Input() position = { x: 0, y: 0 };
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -21,13 +24,11 @@ export class LabelsComponent implements OnInit {
 
   searchText: string = '';
 
-  predefinedLabels = [
-    { color: '#61BD4F', name: 'Done' },
-    { color: '#F2D600', name: 'Todo' },
-    { color: '#FF9F1A', name: 'In progress' },
-    { color: '#EB5A46', name: 'Urgent' },
-    { color: '#C377E0', name: 'Core refactor' },
-  ];
+  labels: Label[] = [];
+
+  constructor(private labelService: LabelService) {
+    console.log('boardId: ', this.boardId);
+  }
 
   toggleLabel(color: string): void {
     const index = this.selectedLabels.indexOf(color);
@@ -45,8 +46,8 @@ export class LabelsComponent implements OnInit {
   }
 
   get filteredLabels() {
-    return this.predefinedLabels.filter((label) =>
-      label.name.toLowerCase().includes(this.searchText.toLowerCase())
+    return this.labels.filter((label) =>
+      label.name?.toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
@@ -61,6 +62,8 @@ export class LabelsComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Additional initialization logic if needed
+    this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
+      this.labels = labels;
+    });
   }
 }

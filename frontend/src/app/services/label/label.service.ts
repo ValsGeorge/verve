@@ -12,15 +12,27 @@ export class LabelService {
 
   constructor(private http: HttpClient) {}
 
-  getLabels(boardId?: string): Observable<Label[]> {
-    const url = boardId ? `${this.baseUrl}/${boardId}` : this.baseUrl;
-    return this.http.get<Label[]>(url, { withCredentials: true });
-  }
-
-  createLabel(label: Partial<Label>): Observable<Label> {
-    return this.http.post<Label>(this.baseUrl, label, {
+  getLabelsByUserId(userId: string): Observable<Label[]> {
+    return this.http.get<Label[]>(`${this.baseUrl}/user/${userId}`, {
       withCredentials: true,
     });
+  }
+
+  getLabelsByBoardId(boardId: string): Observable<Label[]> {
+    console.log('boardId: ', boardId);
+    return this.http.get<Label[]>(`${this.baseUrl}/board/${boardId}`, {
+      withCredentials: true,
+    });
+  }
+
+  createLabel(boardId: string, label: Partial<Label>): Observable<Label> {
+    return this.http.post<Label>(
+      `${this.baseUrl}`,
+      { ...label, board: boardId },
+      {
+        withCredentials: true,
+      }
+    );
   }
 
   updateLabel(label: Label): Observable<Label> {

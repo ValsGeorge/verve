@@ -9,7 +9,8 @@ export class CreateLabelDto {
     public name?: string;
 
     @IsString()
-    public user: string;
+    @IsOptional()
+    public user?: string;
 
     @IsString()
     @IsOptional()
