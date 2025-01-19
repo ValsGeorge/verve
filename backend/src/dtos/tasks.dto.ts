@@ -67,10 +67,6 @@ export class UpdateTaskDto {
     public completed: boolean;
 
     @IsOptional()
-    @IsString()
-    public label?: string;
-
-    @IsOptional()
     @IsArray()
     public labels?: Labels[];
 }

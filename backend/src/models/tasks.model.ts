@@ -38,11 +38,6 @@ const taskSchema: Schema = new Schema({
         type: Boolean,
         required: false,
     },
-    label: {
-        type: String,
-        required: false,
-        default: null,
-    },
     labels: [
         {
             type: Schema.Types.ObjectId,

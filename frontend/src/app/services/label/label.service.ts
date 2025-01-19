@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Label } from '../../models/label.model';
 import { environment } from 'src/environments/environment';
+import { TaskService } from '../task/task.service';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +12,7 @@ import { environment } from 'src/environments/environment';
 export class LabelService {
   private baseUrl = `${environment.baseUrl}/labels`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private taskService: TaskService) {}
 
   getLabelsByUserId(userId: string): Observable<Label[]> {
     return this.http.get<Label[]>(`${this.baseUrl}/user/${userId}`, {
@@ -38,8 +40,15 @@ export class LabelService {
   }
 
   deleteLabel(labelId: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${labelId}`, {
-      withCredentials: true,
-    });
+    return this.http
+      .delete<void>(`${this.baseUrl}/${labelId}`, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap(() => {
+          // Notify task service to refresh tasks
+          this.taskService.taskUpdatedSubject.next();
+        })
+      );
   }
 }

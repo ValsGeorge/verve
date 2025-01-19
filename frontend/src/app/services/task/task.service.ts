@@ -15,7 +15,7 @@ export class TaskService {
 
   backUrl = `${environment.baseUrl}/tasks`;
 
-  private taskUpdatedSubject = new Subject<void>();
+  taskUpdatedSubject = new Subject<void>();
   taskUpdated$ = this.taskUpdatedSubject.asObservable();
 
   getTasks(boardId: string) {
