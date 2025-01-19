@@ -16,39 +16,13 @@
 
     <!-- Scrollable Content -->
     <div class="flex-1 overflow-y-auto">
-        <!-- Edit/Create Form -->
-        <div *ngIf="isEditing || isCreating" class="p-2">
-            <div class="space-y-3">
-                <h4 class="text-sm font-medium">{{ isEditing ? 'Edit Label' : 'Create New Label' }}</h4>
+        <app-edit-label *ngIf="isEditing" [label]="editingLabel!" [availableColors]="availableColors"
+            (save)="saveLabel()" (cancel)="cancelEdit()">
+        </app-edit-label>
 
-                <div>
-                    <label class="block mb-1 text-sm">Name</label>
-                    <input type="text" [(ngModel)]="isEditing ? editingLabel!.name : newLabel.name"
-                        class="w-full p-2 border-none rounded bg-secondary text-text focus:ring-2 focus:ring-accent">
-                </div>
-
-                <div>
-                    <label class="block mb-1 text-sm">Color</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <div *ngFor="let color of availableColors" [style.backgroundColor]="color"
-                            [class.ring-2]="(isEditing ? editingLabel?.color : newLabel.color) === color"
-                            class="w-8 h-8 rounded cursor-pointer"
-                            (click)="isEditing ? editingLabel!.color = color : newLabel.color = color">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex justify-end space-x-2">
-                    <button class="px-3 py-1 rounded bg-secondary hover:bg-accent" (click)="cancelEdit()">
-                        Cancel
-                    </button>
-                    <button class="px-3 py-1 rounded bg-accent hover:bg-accent/80"
-                        [disabled]="isCreating && !newLabel.color" (click)="saveLabel()">
-                        Save
-                    </button>
-                </div>
-            </div>
-        </div>
+        <app-create-label *ngIf="isCreating" [label]="newLabel" [availableColors]="availableColors" (save)="saveLabel()"
+            (cancel)="cancelEdit()">
+        </app-create-label>
 
         <!-- Labels List -->
         <div *ngIf="!isEditing && !isCreating" class="p-2">

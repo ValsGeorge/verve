@@ -49,6 +49,8 @@ import { ImageCropperComponent } from './components/image-cropper/image-cropper.
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { BoardTitleNameComponent } from './components/board-title-name/board-title-name.component';
 import { LabelsComponent } from './components/labels/labels.component';
+import { EditLabelComponent } from './components/labels/edit-label/edit-label.component';
+import { CreateLabelComponent } from './components/labels/create-label/create-label.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -90,6 +92,8 @@ export function initializeAuthFactory(
     ImageCropperComponent,
     BoardTitleNameComponent,
     LabelsComponent,
+    EditLabelComponent,
+    CreateLabelComponent,
   ],
   imports: [
     BrowserModule,

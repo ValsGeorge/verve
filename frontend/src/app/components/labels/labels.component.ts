@@ -90,7 +90,13 @@ export class LabelsComponent implements OnInit {
     event.stopPropagation();
     this.isEditing = true;
     this.isCreating = false;
-    this.editingLabel = { ...label };
+    this.editingLabel = {
+      id: label.id,
+      name: label.name,
+      color: label.color,
+      board: label.board,
+      user: label.user,
+    };
   }
 
   startCreatingLabel(): void {
@@ -100,15 +106,30 @@ export class LabelsComponent implements OnInit {
   }
 
   saveLabel(): void {
-    console.log('Saving label: ', this.newLabel);
     if (this.isEditing && this.editingLabel) {
-      console.log('Editing label: ', this.editingLabel);
-      this.labelService.updateLabel(this.editingLabel).subscribe(() => {
-        this.refreshLabels();
-        this.cancelEdit();
+      const updatedLabels = [...this.labels];
+      const labelIndex = updatedLabels.findIndex(
+        (l) => l.id === this.editingLabel!.id
+      );
+
+      if (labelIndex !== -1) {
+        updatedLabels[labelIndex] = {
+          ...updatedLabels[labelIndex],
+          name: this.editingLabel.name,
+          color: this.editingLabel.color,
+        };
+        this.labels = [...updatedLabels];
+      }
+
+      this.labelService.updateLabel(this.editingLabel).subscribe({
+        next: () => {
+          this.cancelEdit();
+        },
+        error: () => {
+          this.refreshLabels();
+        },
       });
     } else if (this.isCreating && this.newLabel.color) {
-      console.log('Creating label: ', this.newLabel);
       this.labelService
         .createLabel({ ...this.newLabel }, this.boardId)
         .subscribe(() => {
