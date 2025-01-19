@@ -35,14 +35,18 @@ export class LabelsComponent implements OnInit {
   };
 
   availableColors: string[] = [
-    '#ff0000',
-    '#00ff00',
-    '#0000ff',
-    '#ffff00',
-    '#ff00ff',
-    '#00ffff',
-    '#ff8800',
-    '#88ff00',
+    '#F2D600',
+    '#61BD4F',
+    '#FF9F1A',
+    '#EB5A46',
+    '#C377E0',
+    '#0079BF',
+    '#FF78F0',
+    '#00C2E0',
+    '#51E898',
+    '#B39DDB',
+    '#B0403F',
+    '#FFFFFF',
   ];
 
   constructor(private labelService: LabelService) {
@@ -150,5 +154,24 @@ export class LabelsComponent implements OnInit {
     this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
       this.labels = labels;
     });
+  }
+
+  deleteLabel(): void {
+    if (this.isEditing && this.editingLabel?.id) {
+      // Remove from local array first
+      this.labels = this.labels.filter(
+        (label) => label.id !== this.editingLabel?.id
+      );
+
+      this.labelService.deleteLabel(this.editingLabel.id).subscribe({
+        next: () => {
+          this.cancelEdit();
+        },
+        error: () => {
+          // Revert on error
+          this.refreshLabels();
+        },
+      });
+    }
   }
 }

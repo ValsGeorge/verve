@@ -17,7 +17,7 @@
     <!-- Scrollable Content -->
     <div class="flex-1 overflow-y-auto">
         <app-edit-label *ngIf="isEditing" [label]="editingLabel!" [availableColors]="availableColors"
-            (save)="saveLabel()" (cancel)="cancelEdit()">
+            (save)="saveLabel()" (cancel)="cancelEdit()" (delete)="deleteLabel()">
         </app-edit-label>
 
         <app-create-label *ngIf="isCreating" [label]="newLabel" [availableColors]="availableColors" (save)="saveLabel()"

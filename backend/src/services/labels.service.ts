@@ -22,7 +22,6 @@ class LabelService {
     }
 
     public async createLabel(labelData: CreateLabelDto): Promise<Labels> {
-        console.log("labelData: ", labelData);
         const createLabelData: Labels = await this.labels.create(labelData);
         return createLabelData;
     }

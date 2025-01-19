@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { Label } from 'src/app/models/label.model';
 
 @Component({
@@ -6,9 +6,20 @@ import { Label } from 'src/app/models/label.model';
   templateUrl: './edit-label.component.html',
   styleUrls: ['./edit-label.component.css'],
 })
-export class EditLabelComponent {
+export class EditLabelComponent implements OnInit {
   @Input() label!: Label;
   @Input() availableColors: string[] = [];
   @Output() save = new EventEmitter<Label>();
   @Output() cancel = new EventEmitter<void>();
+  @Output() delete = new EventEmitter<void>();
+
+  ngOnInit() {
+    console.log('Initial label color:', this.label.color);
+  }
+
+  isColorSelected(color: string): boolean {
+    const result = color.toLowerCase() === this.label.color.toLowerCase();
+    console.log(`Comparing ${color} with ${this.label.color}: ${result}`);
+    return result;
+  }
 }

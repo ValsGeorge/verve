@@ -19,7 +19,6 @@ export class LabelService {
   }
 
   getLabelsByBoardId(boardId: string): Observable<Label[]> {
-    console.log('boardId: ', boardId);
     return this.http.get<Label[]>(`${this.baseUrl}/board/${boardId}`, {
       withCredentials: true,
     });
@@ -33,7 +32,6 @@ export class LabelService {
   }
 
   updateLabel(label: Label): Observable<Label> {
-    console.log('label: ', label);
     return this.http.put<Label>(`${this.baseUrl}/${label.id}`, label, {
       withCredentials: true,
     });
