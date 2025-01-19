@@ -99,6 +99,8 @@ class LabelsController {
         res: Response,
         next: NextFunction
     ) => {
+        console.log("req.body: ", req.body);
+        console.log("req.params: ", req.params);
         try {
             const labelId: string = req.params.labelId;
             const labelData: UpdateLabelDto = req.body;

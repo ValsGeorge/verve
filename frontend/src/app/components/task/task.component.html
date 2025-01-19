@@ -133,8 +133,9 @@
         <div class="p-2 mx-2 my-1">
             <div class="flex flex-wrap gap-1">
                 <div *ngFor="let label of labels" class="w-4 h-4 rounded-full cursor-pointer hover:opacity-80"
-                    [style.backgroundColor]="label.color" [class.border-2]="contextMenuTask.labels.includes(label.id)"
-                    (click)="toggleLabel(contextMenuTask, label.id); $event.stopPropagation()">
+                    [style.backgroundColor]="label.color"
+                    [class.border-2]="label.id && contextMenuTask.labels.includes(label.id)"
+                    (click)="label.id && toggleLabel(contextMenuTask, label.id); $event.stopPropagation()">
                 </div>
             </div>
         </div>

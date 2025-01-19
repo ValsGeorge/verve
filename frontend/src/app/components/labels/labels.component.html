@@ -15,38 +15,76 @@
     </div>
 
     <!-- Scrollable Content -->
-    <div class="flex-1 overflow-y-auto test">
-        <div class="p-2">
-            <input type="text" [(ngModel)]="searchText" placeholder="Search labels..."
-                class="w-full p-2 border-none rounded bg-secondary text-text focus:ring-2 focus:ring-accent">
-        </div>
-        <div class="p-1">
-            <div class="mb-1">
-                <h4 class="mb-1 text-sm font-medium">Labels</h4>
-                <div class="space-y-2">
-                    <div *ngFor="let label of filteredLabels"
-                        class="flex items-center p-1 rounded cursor-pointer hover:bg-accent"
-                        (click)="toggleLabel(label.color)">
-                        <input type="checkbox" [checked]="selectedLabels.includes(label.color)" class="mr-3">
-                        <div class="w-8 h-6 mr-2 rounded" [style.backgroundColor]="label.color"></div>
-                        <span>{{ label.name }}</span>
-                        <button class="p-1 ml-auto rounded hover:bg-secondary">
-                            <app-svg iconName="pencil_edit_01" [size]="16" otherClasses="text-text"></app-svg>
-                        </button>
+    <div class="flex-1 overflow-y-auto">
+        <!-- Edit/Create Form -->
+        <div *ngIf="isEditing || isCreating" class="p-2">
+            <div class="space-y-3">
+                <h4 class="text-sm font-medium">{{ isEditing ? 'Edit Label' : 'Create New Label' }}</h4>
+
+                <div>
+                    <label class="block mb-1 text-sm">Name</label>
+                    <input type="text" [(ngModel)]="isEditing ? editingLabel!.name : newLabel.name"
+                        class="w-full p-2 border-none rounded bg-secondary text-text focus:ring-2 focus:ring-accent">
+                </div>
+
+                <div>
+                    <label class="block mb-1 text-sm">Color</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <div *ngFor="let color of availableColors" [style.backgroundColor]="color"
+                            [class.ring-2]="(isEditing ? editingLabel?.color : newLabel.color) === color"
+                            class="w-8 h-8 rounded cursor-pointer"
+                            (click)="isEditing ? editingLabel!.color = color : newLabel.color = color">
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="pt-1 border-t border-neutral">
-                <button class="w-full p-1 text-left rounded hover:bg-accent">
-                    Create a new label
-                </button>
-                <button class="w-full p-1 text-left rounded hover:bg-accent">
-                    Show more labels
-                </button>
-                <button class="w-full p-1 text-left rounded hover:bg-accent">
-                    Enable colorblind friendly mode
-                </button>
+                <div class="flex justify-end space-x-2">
+                    <button class="px-3 py-1 rounded bg-secondary hover:bg-accent" (click)="cancelEdit()">
+                        Cancel
+                    </button>
+                    <button class="px-3 py-1 rounded bg-accent hover:bg-accent/80"
+                        [disabled]="isCreating && !newLabel.color" (click)="saveLabel()">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Labels List -->
+        <div *ngIf="!isEditing && !isCreating" class="p-2">
+            <div class="p-2">
+                <input type="text" [(ngModel)]="searchText" placeholder="Search labels..."
+                    class="w-full p-2 border-none rounded bg-secondary text-text focus:ring-2 focus:ring-accent">
+            </div>
+            <div class="p-1">
+                <div class="mb-1">
+                    <h4 class="mb-1 text-sm font-medium">Labels</h4>
+                    <div class="space-y-2">
+                        <div *ngFor="let label of filteredLabels"
+                            class="flex items-center p-1 rounded cursor-pointer hover:bg-accent"
+                            (click)="toggleLabel(label.color)">
+                            <input type="checkbox" [checked]="selectedLabels.includes(label.color)" class="mr-3">
+                            <div class="w-8 h-6 mr-2 rounded" [style.backgroundColor]="label.color"></div>
+                            <span>{{ label.name }}</span>
+                            <button class="p-1 ml-auto rounded hover:bg-secondary"
+                                (click)="startEditingLabel(label, $event)">
+                                <app-svg iconName="pencil_edit_01" [size]="16" otherClasses="text-text"></app-svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-1 border-t border-neutral">
+                    <button class="w-full p-1 text-left rounded hover:bg-accent" (click)="startCreatingLabel()">
+                        Create a new label
+                    </button>
+                    <button class="w-full p-1 text-left rounded hover:bg-accent">
+                        Show more labels
+                    </button>
+                    <button class="w-full p-1 text-left rounded hover:bg-accent">
+                        Enable colorblind friendly mode
+                    </button>
+                </div>
             </div>
         </div>
     </div>

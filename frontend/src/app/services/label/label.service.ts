@@ -25,17 +25,15 @@ export class LabelService {
     });
   }
 
-  createLabel(boardId: string, label: Partial<Label>): Observable<Label> {
-    return this.http.post<Label>(
-      `${this.baseUrl}`,
-      { ...label, board: boardId },
-      {
-        withCredentials: true,
-      }
-    );
+  createLabel(label: Label, boardId: string): Observable<Label> {
+    const data = { ...label, board: boardId };
+    return this.http.post<Label>(`${this.baseUrl}`, data, {
+      withCredentials: true,
+    });
   }
 
   updateLabel(label: Label): Observable<Label> {
+    console.log('label: ', label);
     return this.http.put<Label>(`${this.baseUrl}/${label.id}`, label, {
       withCredentials: true,
     });

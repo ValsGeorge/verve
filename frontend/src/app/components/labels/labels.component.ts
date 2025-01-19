@@ -26,6 +26,25 @@ export class LabelsComponent implements OnInit {
 
   labels: Label[] = [];
 
+  isEditing: boolean = false;
+  isCreating: boolean = false;
+  editingLabel: Label | null = null;
+  newLabel: Label = {
+    name: '',
+    color: '',
+  };
+
+  availableColors: string[] = [
+    '#ff0000',
+    '#00ff00',
+    '#0000ff',
+    '#ffff00',
+    '#ff00ff',
+    '#00ffff',
+    '#ff8800',
+    '#88ff00',
+  ];
+
   constructor(private labelService: LabelService) {
     console.log('boardId: ', this.boardId);
   }
@@ -62,6 +81,51 @@ export class LabelsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
+      this.labels = labels;
+    });
+  }
+
+  startEditingLabel(label: Label, event: Event): void {
+    event.stopPropagation();
+    this.isEditing = true;
+    this.isCreating = false;
+    this.editingLabel = { ...label };
+  }
+
+  startCreatingLabel(): void {
+    this.isCreating = true;
+    this.isEditing = false;
+    this.newLabel = { name: '', color: '' };
+  }
+
+  saveLabel(): void {
+    console.log('Saving label: ', this.newLabel);
+    if (this.isEditing && this.editingLabel) {
+      console.log('Editing label: ', this.editingLabel);
+      this.labelService.updateLabel(this.editingLabel).subscribe(() => {
+        this.refreshLabels();
+        this.cancelEdit();
+      });
+    } else if (this.isCreating && this.newLabel.color) {
+      console.log('Creating label: ', this.newLabel);
+      this.labelService
+        .createLabel({ ...this.newLabel }, this.boardId)
+        .subscribe(() => {
+          this.refreshLabels();
+          this.cancelEdit();
+        });
+    }
+  }
+
+  cancelEdit(): void {
+    this.isEditing = false;
+    this.isCreating = false;
+    this.editingLabel = null;
+    this.newLabel = { name: '', color: '' };
+  }
+
+  private refreshLabels(): void {
     this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
       this.labels = labels;
     });
