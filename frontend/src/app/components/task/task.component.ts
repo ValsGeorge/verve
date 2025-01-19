@@ -579,12 +579,12 @@ export class TaskComponent implements OnInit, OnDestroy {
     return dueDate > this.today ? 'green' : 'red';
   }
 
-  toggleLabel(task: Task, label: string) {
+  toggleLabel(task: Task, label: Label) {
     if (!task.labels) {
       task.labels = [];
     }
 
-    const labelIndex = task.labels.indexOf(label);
+    const labelIndex = task.labels.findIndex((l) => l.id === label.id);
     if (labelIndex === -1) {
       task.labels.push(label);
     } else {
@@ -624,7 +624,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     );
   }
 
-  updateTaskLabels(labels: string[]): void {
+  updateTaskLabels(labels: Label[]): void {
     if (this.contextMenuTask) {
       this.contextMenuTask.labels = labels;
       this.taskService.updateTask(this.contextMenuTask, this.boardId).subscribe(
@@ -639,6 +639,17 @@ export class TaskComponent implements OnInit, OnDestroy {
           console.error('Error updating task labels:', err);
         }
       );
+    }
+  }
+
+  isLabelSelected(label: Label, task: Task): boolean {
+    return !!label.id && task.labels.some((l) => l.id === label.id);
+  }
+
+  handleLabelClick(label: Label, task: Task, event: Event): void {
+    if (label.id) {
+      this.toggleLabel(task, label);
+      event.stopPropagation();
     }
   }
 }

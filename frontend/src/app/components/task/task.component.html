@@ -39,7 +39,7 @@
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
-                                    [style.backgroundColor]="label">
+                                    [style.backgroundColor]="label.color">
                                 </div>
                             </div>
                             <!-- Task content -->
@@ -133,9 +133,8 @@
         <div class="p-2 mx-2 my-1">
             <div class="flex flex-wrap gap-1">
                 <div *ngFor="let label of labels" class="w-4 h-4 rounded-full cursor-pointer hover:opacity-80"
-                    [style.backgroundColor]="label.color"
-                    [class.border-2]="label.id && contextMenuTask.labels.includes(label.id)"
-                    (click)="label.id && toggleLabel(contextMenuTask, label.id); $event.stopPropagation()">
+                    [style.backgroundColor]="label.color" [class.border-2]="isLabelSelected(label, contextMenuTask)"
+                    (click)="handleLabelClick(label, contextMenuTask, $event)">
                 </div>
             </div>
         </div>

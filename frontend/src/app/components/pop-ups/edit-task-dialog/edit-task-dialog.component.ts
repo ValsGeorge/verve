@@ -4,6 +4,7 @@ import { Category } from 'src/app/models/category.model';
 import { EventEmitter, Input, Output } from '@angular/core';
 import { TaskService } from 'src/app/services/task/task.service';
 import { HostListener } from '@angular/core';
+import { Label } from 'src/app/models/label.model';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -114,7 +115,7 @@ export class EditTaskDialogComponent implements OnChanges {
     this.hasChanges = true;
   }
 
-  updateTaskLabels(labels: string[]): void {
+  updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
     this.hasChanges = true;
   }

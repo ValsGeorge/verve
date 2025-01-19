@@ -1,3 +1,5 @@
+import { Label } from './label.model';
+
 export interface Task {
   id: string;
   title: string;
@@ -9,5 +11,5 @@ export interface Task {
   user: string;
   completed: boolean;
   category: string;
-  labels: string[]; // Change back to array of labels
+  labels: Label[]; // Changed from string[] to Label[]
 }

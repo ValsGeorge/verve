@@ -1,4 +1,11 @@
-import { IsDate, IsOptional, IsString, IsBoolean } from "class-validator";
+import {
+    IsDate,
+    IsOptional,
+    IsString,
+    IsBoolean,
+    IsArray,
+} from "class-validator";
+import { Labels } from "../interfaces/labels.interface";
 
 export class CreateTaskDto {
     @IsString()
@@ -24,8 +31,8 @@ export class CreateTaskDto {
     public label?: string;
 
     @IsOptional()
-    @IsString({ each: true })
-    public labels?: string[];
+    @IsArray()
+    public labels?: Labels[];
 }
 
 export class UpdateTaskDto {
@@ -64,6 +71,6 @@ export class UpdateTaskDto {
     public label?: string;
 
     @IsOptional()
-    @IsString({ each: true })
-    public labels?: string[];
+    @IsArray()
+    public labels?: Labels[];
 }

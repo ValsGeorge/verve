@@ -23,6 +23,12 @@ export class TaskService {
 
     return this.http.get(url, { withCredentials: true }).pipe(
       map((res: any) => {
+        if (Array.isArray(res)) {
+          return res.map((task) => ({
+            ...task,
+            labels: task.labels || [],
+          }));
+        }
         return res;
       })
     );
@@ -59,7 +65,7 @@ export class TaskService {
       description: task.description,
       dueDate: task.dueDate,
       completed: task.completed,
-      labels: task.labels,
+      labels: task.labels.map((label) => label.id),
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(

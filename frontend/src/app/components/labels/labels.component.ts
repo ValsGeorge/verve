@@ -17,10 +17,10 @@ import { LabelService } from 'src/app/services/label/label.service';
 export class LabelsComponent implements OnInit {
   @Input() visible: boolean = false;
   @Input() boardId: string = '';
-  @Input() selectedLabels: string[] = [];
+  @Input() selectedLabels: Label[] = [];
   @Input() position = { x: 0, y: 0 };
   @Output() visibleChange = new EventEmitter<boolean>();
-  @Output() labelsChange = new EventEmitter<string[]>();
+  @Output() labelsChange = new EventEmitter<Label[]>();
 
   searchText: string = '';
 
@@ -53,10 +53,10 @@ export class LabelsComponent implements OnInit {
     console.log('boardId: ', this.boardId);
   }
 
-  toggleLabel(color: string): void {
-    const index = this.selectedLabels.indexOf(color);
+  toggleLabel(label: Label): void {
+    const index = this.selectedLabels.findIndex((l) => l.id === label.id);
     if (index === -1) {
-      this.selectedLabels.push(color);
+      this.selectedLabels.push(label);
     } else {
       this.selectedLabels.splice(index, 1);
     }
@@ -173,5 +173,9 @@ export class LabelsComponent implements OnInit {
         },
       });
     }
+  }
+
+  isLabelSelected(label: Label): boolean {
+    return this.selectedLabels.some((l) => l.id === label.id);
   }
 }

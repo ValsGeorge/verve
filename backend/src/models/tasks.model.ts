@@ -43,11 +43,19 @@ const taskSchema: Schema = new Schema({
         required: false,
         default: null,
     },
-    labels: {
-        type: [String],
-        required: false,
-        default: [],
-    },
+    labels: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Label",
+            required: false,
+            default: [],
+        },
+    ],
+});
+
+// Add populate to labels
+taskSchema.pre(/^find/, function () {
+    this.populate("labels");
 });
 
 taskSchema.virtual("id").get(function (this: Document) {

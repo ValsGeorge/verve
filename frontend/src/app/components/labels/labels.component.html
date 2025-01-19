@@ -36,8 +36,8 @@
                     <div class="space-y-2">
                         <div *ngFor="let label of filteredLabels"
                             class="flex items-center p-1 rounded cursor-pointer hover:bg-accent"
-                            (click)="toggleLabel(label.color)">
-                            <input type="checkbox" [checked]="selectedLabels.includes(label.color)" class="mr-3">
+                            (click)="toggleLabel(label)">
+                            <input type="checkbox" [checked]="isLabelSelected(label)" class="mr-3">
                             <div class="w-8 h-6 mr-2 rounded" [style.backgroundColor]="label.color"></div>
                             <span>{{ label.name }}</span>
                             <button class="p-1 ml-auto rounded hover:bg-secondary"
