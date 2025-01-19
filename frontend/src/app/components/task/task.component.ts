@@ -51,6 +51,10 @@ export class TaskComponent implements OnInit, OnDestroy {
     '#33FFE9', // Cyan
   ];
 
+  showLabelsPopup = false;
+  labelsPopupX = 0;
+  labelsPopupY = 0;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -605,5 +609,41 @@ export class TaskComponent implements OnInit, OnDestroy {
         console.error('Error updating task labels:', err);
       }
     );
+  }
+
+  openLabelsPopup(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showLabelsPopup = true;
+
+    // Calculate position to avoid going off screen
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const popupWidth = 288; // w-72 = 18rem = 288px
+    const popupHeight = 400; // approximate height
+
+    this.labelsPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
+    this.labelsPopupY = Math.min(
+      event.clientY + window.scrollY,
+      viewportHeight - popupHeight
+    );
+  }
+
+  updateTaskLabels(labels: string[]): void {
+    if (this.contextMenuTask) {
+      this.contextMenuTask.labels = labels;
+      this.taskService.updateTask(this.contextMenuTask, this.boardId).subscribe(
+        (res) => {
+          this.socketService.emitTaskUpdate({
+            action: 'update',
+            task: res,
+            board: this.boardId,
+          });
+        },
+        (err) => {
+          console.error('Error updating task labels:', err);
+        }
+      );
+    }
   }
 }

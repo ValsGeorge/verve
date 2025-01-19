@@ -48,6 +48,7 @@ import { CalendarComponent } from './components/calendar/calendar.component';
 import { ImageCropperComponent } from './components/image-cropper/image-cropper.component';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { BoardTitleNameComponent } from './components/board-title-name/board-title-name.component';
+import { LabelsComponent } from './components/labels/labels.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -88,6 +89,7 @@ export function initializeAuthFactory(
     CalendarComponent,
     ImageCropperComponent,
     BoardTitleNameComponent,
+    LabelsComponent,
   ],
   imports: [
     BrowserModule,

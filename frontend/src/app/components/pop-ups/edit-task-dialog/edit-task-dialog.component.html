@@ -33,9 +33,13 @@
                                 <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
                                 <div class="flex flex-col m-1">
                                     <label for="label" class="text-text">Labels</label>
-                                    <div class="flex flex-wrap">
+                                    <div class="flex flex-wrap cursor-pointer" (click)="openLabelsPopup($event)">
                                         <div class="m-1 rounded w-14 h-7" [ngStyle]="{'background-color': label}"
                                             *ngFor="let label of editableTask.labels">
+                                        </div>
+                                        <div
+                                            class="m-1 rounded w-14 h-7 border-2 border-dashed border-neutral flex items-center justify-center hover:bg-accent">
+                                            <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
                                         </div>
                                     </div>
                                 </div>
@@ -71,3 +75,7 @@
         </ng-template>
     </p-dialog>
 </div>
+
+<app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="editableTask.labels"
+    [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
+</app-labels>

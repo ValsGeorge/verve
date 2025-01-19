@@ -48,6 +48,10 @@ export class EditTaskDialogComponent implements OnChanges {
 
   today: Date = new Date();
 
+  showLabelsPopup = false;
+  labelsPopupX = 0;
+  labelsPopupY = 0;
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };
@@ -99,5 +103,19 @@ export class EditTaskDialogComponent implements OnChanges {
       return dueDate.getHours() <= this.today.getHours() ? 'red' : 'orange';
     }
     return dueDate > this.today ? 'green' : 'red';
+  }
+
+  openLabelsPopup(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showLabelsPopup = true;
+    this.labelsPopupX = event.clientX;
+    this.labelsPopupY = event.clientY + window.scrollY;
+    this.hasChanges = true;
+  }
+
+  updateTaskLabels(labels: string[]): void {
+    this.editableTask.labels = labels;
+    this.hasChanges = true;
   }
 }

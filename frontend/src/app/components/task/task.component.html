@@ -138,4 +138,12 @@
                 </div>
             </div>
         </div>
+        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="openLabelsPopup($event)">
+            Labels
+        </div>
     </div>
+</div>
+
+<app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="contextMenuTask?.labels || []"
+    [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
+</app-labels>
