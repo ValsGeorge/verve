@@ -628,13 +628,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     if (this.contextMenuTask) {
       this.contextMenuTask.labels = labels;
       this.taskService.updateTask(this.contextMenuTask, this.boardId).subscribe(
-        (res) => {
-          this.socketService.emitTaskUpdate({
-            action: 'update',
-            task: res,
-            board: this.boardId,
-          });
-        },
+        (res) => {},
         (err) => {
           console.error('Error updating task labels:', err);
         }

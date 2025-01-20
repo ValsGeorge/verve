@@ -214,7 +214,7 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     socket.on("taskUpdate", async (data) => {
         try {
             console.log("taskUpdate: ", data);
-            io.to(`board:${data.board}`).emit("taskUpdate", {
+            socket.to(`board:${data.board}`).emit("taskUpdate", {
                 action: data.action,
                 task: data.task,
             });
