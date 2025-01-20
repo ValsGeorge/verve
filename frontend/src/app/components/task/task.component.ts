@@ -262,8 +262,28 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.taskService.taskUpdated$.subscribe(() => {
-      this.fetchCategories();
+    // Update the subscription to handle specific task updates
+    this.taskService.taskUpdated$.subscribe((update) => {
+      if (update.action === 'update') {
+        // Find and update the specific task
+        this.categories.forEach((category) => {
+          const taskIndex = category.tasks.findIndex(
+            (t) => t.id === update.task.id
+          );
+          if (taskIndex !== -1) {
+            // Update the task while maintaining array reference
+            category.tasks[taskIndex] = {
+              ...category.tasks[taskIndex],
+              ...update.task,
+              dueDate: update.task.dueDate
+                ? new Date(update.task.dueDate as any)
+                : null,
+              createdAt: new Date(update.task.createdAt as any),
+              updatedAt: new Date(update.task.updatedAt as any),
+            };
+          }
+        });
+      }
     });
 
     this.fetchCategories();

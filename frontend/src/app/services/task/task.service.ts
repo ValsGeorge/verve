@@ -15,7 +15,10 @@ export class TaskService {
 
   backUrl = `${environment.baseUrl}/tasks`;
 
-  taskUpdatedSubject = new Subject<void>();
+  taskUpdatedSubject = new Subject<{
+    task: Task;
+    action: 'update' | 'create' | 'delete';
+  }>();
   taskUpdated$ = this.taskUpdatedSubject.asObservable();
 
   getTasks(boardId: string) {
@@ -46,7 +49,7 @@ export class TaskService {
 
     return this.http.post(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        this.taskUpdatedSubject.next();
+        this.taskUpdatedSubject.next({ task: res, action: 'create' });
         this.socketService.emitTaskUpdate({
           action: 'create',
           task: res,
@@ -70,7 +73,7 @@ export class TaskService {
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
       map((res: any) => {
-        this.taskUpdatedSubject.next();
+        this.taskUpdatedSubject.next({ task: res, action: 'update' });
         this.socketService.emitTaskUpdate({
           action: 'update',
           task: res,
@@ -86,7 +89,7 @@ export class TaskService {
 
     return this.http.delete(url, { withCredentials: true }).pipe(
       map((res: any) => {
-        this.taskUpdatedSubject.next();
+        this.taskUpdatedSubject.next({ task: task, action: 'delete' });
         this.socketService.emitTaskUpdate({
           action: 'delete',
           task: task,

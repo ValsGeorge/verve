@@ -5,6 +5,7 @@ import { Label } from '../../models/label.model';
 import { environment } from 'src/environments/environment';
 import { TaskService } from '../task/task.service';
 import { tap } from 'rxjs/operators';
+import { Task } from '../../models/task.model';
 
 @Injectable({
   providedIn: 'root',
@@ -46,8 +47,10 @@ export class LabelService {
       })
       .pipe(
         tap(() => {
-          // Notify task service to refresh tasks
-          this.taskService.taskUpdatedSubject.next();
+          this.taskService.taskUpdatedSubject.next({
+            task: {} as Task,
+            action: 'update',
+          });
         })
       );
   }
