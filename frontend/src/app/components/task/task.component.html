@@ -130,14 +130,6 @@
             Edit</div>
         <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteTask(contextMenuTask)">Delete
         </div>
-        <div class="p-2 mx-2 my-1">
-            <div class="flex flex-wrap gap-1">
-                <div *ngFor="let label of labels" class="w-4 h-4 rounded-full cursor-pointer hover:opacity-80"
-                    [style.backgroundColor]="label.color" [class.border-2]="isLabelSelected(label, contextMenuTask)"
-                    (click)="handleLabelClick(label, contextMenuTask, $event)">
-                </div>
-            </div>
-        </div>
         <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="openLabelsPopup($event)">
             Labels
         </div>

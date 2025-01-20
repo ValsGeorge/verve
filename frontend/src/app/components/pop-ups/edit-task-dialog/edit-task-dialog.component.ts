@@ -109,10 +109,20 @@ export class EditTaskDialogComponent implements OnChanges {
   openLabelsPopup(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
+
+    // Calculate position to avoid going off screen
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const popupWidth = 288; // w-72 = 18rem = 288px
+    const popupHeight = 400; // approximate height
+
+    this.labelsPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
+    this.labelsPopupY = Math.min(
+      event.clientY + window.scrollY,
+      viewportHeight - popupHeight
+    );
+
     this.showLabelsPopup = true;
-    this.labelsPopupX = event.clientX;
-    this.labelsPopupY = event.clientY + window.scrollY;
-    this.hasChanges = true;
   }
 
   updateTaskLabels(labels: Label[]): void {
