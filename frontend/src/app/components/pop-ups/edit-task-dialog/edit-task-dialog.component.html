@@ -2,22 +2,21 @@
     <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="closeDialog()"
         [style]="'bg-primary w-[80vw] h-[80vh] min-w-[640px] min-h-[440px]'" [header]="false" [footer]="false"
         [resizable]="false">
+        <!-- Header Section -->
+        <div class="flex items-center justify-between p-4">
+            <div class="flex-grow mr-4 text-xl font-semibold">
+                <input type="text" [(ngModel)]="editableTask.title"
+                    class="w-full p-2 transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent">
+            </div>
+            <div class="cursor-pointer" (click)="closeDialog()">
+                <span
+                    class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                    <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                </span>
+            </div>
+        </div>
         <div class="flex flex-row">
             <div class="flex flex-col w-full h-full rounded-lg text-text">
-                <!-- Header Section -->
-                <div class="flex items-center justify-between p-4">
-                    <div class="flex-grow mr-4 text-xl font-semibold">
-                        <input type="text" [(ngModel)]="editableTask.title"
-                            class="w-full p-2 transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent">
-                    </div>
-                    <div class="cursor-pointer" (click)="closeDialog()">
-                        <span
-                            class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
-                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-                        </span>
-                    </div>
-                </div>
-
                 <!-- Content Section -->
                 <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
                     <div class="space-y-4">
