@@ -2,72 +2,88 @@
     <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="closeDialog()"
         [style]="'bg-primary w-[80vw] h-[80vh] min-w-[640px] min-h-[440px]'" [header]="false" [footer]="false"
         [resizable]="false">
-        <div class="flex flex-col w-full h-full rounded-lg text-text">
-            <!-- Header Section -->
-            <div class="flex items-center justify-between p-4">
-                <div class="flex-grow mr-4 text-xl font-semibold">
-                    <input type="text" [(ngModel)]="editableTask.title"
-                        class="w-full p-2 transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent">
+        <div class="flex flex-row">
+            <div class="flex flex-col w-full h-full rounded-lg text-text">
+                <!-- Header Section -->
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex-grow mr-4 text-xl font-semibold">
+                        <input type="text" [(ngModel)]="editableTask.title"
+                            class="w-full p-2 transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent">
+                    </div>
+                    <div class="cursor-pointer" (click)="closeDialog()">
+                        <span
+                            class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                        </span>
+                    </div>
                 </div>
-                <div class="cursor-pointer" (click)="closeDialog()">
-                    <span
-                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
-                        <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
-                    </span>
-                </div>
-            </div>
 
-            <!-- Content Section -->
-            <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
-                <div class="space-y-4">
-                    <div class="flex flex-col">
-                        <div class="flex flex-row justify-start">
-                            <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
-                                <label for="dueDate" class="mb-1 text-text">Due Date</label>
-                                <app-calendar [(selectedDate)]="editableTask.dueDate" (dateChange)="hasChanges = true"
-                                    [backgroundStyle]="getTaskColor(editableTask)">
-                                </app-calendar>
-                            </div>
-                            <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
-                            <div class="flex flex-col m-1">
-                                <label for="label" class="text-text">Labels</label>
-                                <div class="flex flex-wrap cursor-pointer" (click)="openLabelsPopup($event)">
-                                    <div class="flex items-center justify-center w-auto px-2 m-1 text-center rounded h-7 min-w-14"
-                                        [ngStyle]="{'background-color': label.color}"
-                                        *ngFor="let label of editableTask.labels">
-                                        {{ label.name }}
-                                    </div>
-                                    <div class="flex items-center justify-center m-1 border-2 border-dashed rounded w-14 h-7 border-neutral hover:bg-accent"
-                                        (click)="openLabelsPopup($event)">
-                                        <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
+                <!-- Content Section -->
+                <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
+                    <div class="space-y-4">
+                        <div class="flex flex-col">
+                            <div class="flex flex-row justify-start">
+                                <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
+                                    <label for="dueDate" class="mb-1 text-text">Due Date</label>
+                                    <app-calendar [(selectedDate)]="editableTask.dueDate"
+                                        (dateChange)="hasChanges = true" [backgroundStyle]="getTaskColor(editableTask)">
+                                    </app-calendar>
+                                </div>
+                                <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
+                                <div class="flex flex-col m-1">
+                                    <label for="label" class="text-text">Labels</label>
+                                    <div class="flex flex-wrap cursor-pointer" (click)="openLabelsPopup($event)">
+                                        <div class="flex items-center justify-center w-auto px-2 m-1 text-center rounded h-7 min-w-14"
+                                            [ngStyle]="{'background-color': label.color}"
+                                            *ngFor="let label of editableTask.labels">
+                                            {{ label.name }}
+                                        </div>
+
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="">
-                        <label for="description">Description</label>
-                        <textarea id="description" name="description" [(ngModel)]="editableTask.description" rows="5"
-                            class="w-full p-2 overflow-hidden transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-accent focus:bg-accent"
-                            (input)="autoResize($event); hasChanges=true">
+                        <div class="">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" [(ngModel)]="editableTask.description"
+                                rows="5"
+                                class="w-full p-2 overflow-hidden transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-accent focus:bg-accent"
+                                (input)="autoResize($event); hasChanges=true">
                                 </textarea>
-                        <div *ngIf="hasChanges" class="flex mt-2 space-x-2">
-                            <button (click)="saveTask()"
-                                class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Save</button>
-                            <button (click)="closeDialog()"
-                                class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Cancel</button>
+                            <div *ngIf="hasChanges" class="flex mt-2 space-x-2">
+                                <button (click)="saveTask()"
+                                    class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Save</button>
+                                <button (click)="closeDialog()"
+                                    class="px-4 py-2 rounded-md bg-secondary text-text hover:bg-hover">Cancel</button>
+                            </div>
                         </div>
+
                     </div>
 
+                    <div class="flex justify-end pt-4 mt-auto">
+                        <button
+                            class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
+                            (click)="saveTask()">Save</button>
+                        <button
+                            class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
+                            (click)="closeDialog()">Close</button>
+                    </div>
+                </div>
+            </div>
+            <div class="h-full w-[220px]">
+                <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
+                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
+                        <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                        <span class="text-text">Add Label</span>
+                    </button>
                 </div>
 
-                <div class="flex justify-end pt-4 mt-auto">
-                    <button
-                        class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
-                        (click)="saveTask()">Save</button>
-                    <button
-                        class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
-                        (click)="closeDialog()">Close</button>
+                <div class="flex flex-row" *ngIf="!editableTask.dueDate">
+                    <div class="w-full m-1">
+                        <app-calendar [(selectedDate)]="editableTask.dueDate" (dateChange)="hasChanges = true"
+                            [backgroundStyle]="getTaskColor(editableTask)">
+                        </app-calendar>
+                    </div>
                 </div>
             </div>
         </div>
