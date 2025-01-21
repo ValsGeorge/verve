@@ -308,6 +308,22 @@ export class SvgComponent {
       this.strokeWidth
     }" stroke-linecap="${this.strokeLinecap}" />
     </svg>`,
+    dashed_3_lines: () => `<svg class="${
+      this.otherClasses
+    }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.size + 4} ${
+      this.size + 4
+    }" width="${this.size}" height="${this.size}" fill="none">
+    <circle cx="17" cy="12" r="0.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" fill="currentColor" />
+    <circle cx="12" cy="12" r="0.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" fill="currentColor" />
+    <circle cx="7" cy="12" r="0.5" stroke="currentColor" stroke-width="${
+      this.strokeWidth
+    }" fill="currentColor" />
+    </svg>
+  `,
   };
 
   get icon(): string {

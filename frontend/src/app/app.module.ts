@@ -51,6 +51,8 @@ import { BoardTitleNameComponent } from './components/board-title-name/board-tit
 import { LabelsComponent } from './components/labels/labels.component';
 import { EditLabelComponent } from './components/labels/edit-label/edit-label.component';
 import { CreateLabelComponent } from './components/labels/create-label/create-label.component';
+import { ContextDialogComponent } from './components/pop-ups/context-dialog/context-dialog.component';
+import { ClickOutsideDirective } from './directives/click-outside.directive';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -94,6 +96,8 @@ export function initializeAuthFactory(
     LabelsComponent,
     EditLabelComponent,
     CreateLabelComponent,
+    ContextDialogComponent,
+    ClickOutsideDirective,
   ],
   imports: [
     BrowserModule,

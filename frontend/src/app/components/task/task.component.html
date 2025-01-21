@@ -11,9 +11,9 @@
                     <ng-container *ngIf="!category.isEditing">
                         <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                         <button
-                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-red-500 "
-                            (click)="deleteCategory(category)">
-                            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+                            class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-hover"
+                            (click)="openCategoryContextMenu($event, category)">
+                            <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
 
                     </ng-container>
@@ -139,3 +139,7 @@
 <app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="contextMenuTask?.labels || []"
     [boardId]="boardId" [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
 </app-labels>
+
+<app-context-dialog [options]="contextDialogOptions" [x]="contextDialogX" [y]="contextDialogY"
+    [(visible)]="showContextDialog">
+</app-context-dialog>

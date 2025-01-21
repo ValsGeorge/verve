@@ -49,6 +49,11 @@ export class TaskComponent implements OnInit, OnDestroy {
   labelsPopupX = 0;
   labelsPopupY = 0;
 
+  contextDialogX = 0;
+  contextDialogY = 0;
+  showContextDialog = false;
+  contextDialogOptions: any[] = [];
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -665,5 +670,34 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.toggleLabel(task, label);
       event.stopPropagation();
     }
+  }
+
+  openCategoryContextMenu(event: MouseEvent, category: Category) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.contextDialogX = event.clientX;
+    this.contextDialogY = event.clientY;
+
+    this.contextDialogOptions = [
+      {
+        label: 'Add Task',
+        action: () => this.createTask(category),
+        icon: 'plus',
+      },
+      {
+        label: 'Edit Category',
+        action: () => this.startEditingCategory(category),
+        icon: 'pencil_edit_01',
+      },
+      {
+        label: 'Delete Category',
+        action: () => this.deleteCategory(category),
+        icon: 'trash',
+      },
+      // Add more options as needed
+    ];
+
+    this.showContextDialog = true;
   }
 }
