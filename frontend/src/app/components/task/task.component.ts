@@ -700,4 +700,42 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     this.showContextDialog = true;
   }
+
+  openTaskContextMenu(event: MouseEvent, task: Task) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.contextDialogX = event.clientX;
+    this.contextDialogY = event.clientY;
+    this.contextMenuTask = task;
+
+    this.contextDialogOptions = [
+      {
+        label: 'Edit',
+        action: () => this.openEditDialog(task),
+        icon: 'pencil_edit_01',
+      },
+      {
+        label: 'Delete',
+        action: () => this.deleteTask(task),
+        icon: 'trash',
+      },
+      {
+        label: 'Labels',
+        action: () => {
+          const fakeEvent = new MouseEvent('click', {
+            clientX: this.contextDialogX,
+            clientY: this.contextDialogY,
+          });
+          this.showContextDialog = false;
+          setTimeout(() => {
+            this.openLabelsPopup(fakeEvent);
+          }, 0);
+        },
+        icon: 'label',
+      },
+    ];
+
+    this.showContextDialog = true;
+  }
 }

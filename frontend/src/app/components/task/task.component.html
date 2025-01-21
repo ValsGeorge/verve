@@ -34,7 +34,7 @@
                         <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
-                            (cdkDragEnded)="dragTask(false)" (contextmenu)="openContextMenu($event, task)"
+                            (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row">
@@ -119,19 +119,6 @@
                 </button>
             </div>
 
-        </div>
-    </div>
-
-
-    <div *ngIf="contextMenuTask" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
-        [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
-        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
-            (click)="openEditDialog(contextMenuTask); closeContextMenu()">
-            Edit</div>
-        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteTask(contextMenuTask)">Delete
-        </div>
-        <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="openLabelsPopup($event)">
-            Labels
         </div>
     </div>
 </div>
