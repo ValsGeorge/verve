@@ -15,7 +15,7 @@ class LabelsController {
         try {
             const boardId: string = req.params.boardId;
             const findAllLabelsData: Labels[] =
-                await this.labelService.findAllLabelByBoardId(
+                await this.labelService.findAllLabelsByBoardIdAndUserId(
                     boardId,
                     req.user.id
                 );
@@ -49,10 +49,7 @@ class LabelsController {
         try {
             const boardId: string = req.params.boardId;
             const findAllLabelsData: Labels[] =
-                await this.labelService.findAllLabelByBoardId(
-                    boardId,
-                    req.user.id
-                );
+                await this.labelService.findAllLabelByBoardId(boardId);
             res.status(200).json(findAllLabelsData);
         } catch (error) {
             next(error);

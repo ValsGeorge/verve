@@ -49,9 +49,7 @@ export class LabelsComponent implements OnInit {
     '#FFFFFF',
   ];
 
-  constructor(private labelService: LabelService) {
-    console.log('boardId: ', this.boardId);
-  }
+  constructor(private labelService: LabelService) {}
 
   toggleLabel(label: Label): void {
     const index = this.selectedLabels.findIndex((l) => l.id === label.id);
@@ -87,6 +85,7 @@ export class LabelsComponent implements OnInit {
   ngOnInit() {
     this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
       this.labels = labels;
+      console.log('labels: ', this.labels);
     });
   }
 

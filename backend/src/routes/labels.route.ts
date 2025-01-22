@@ -18,7 +18,7 @@ class LabelsRoute implements Routes {
         this.router.get(
             `${this.path}/board/:boardId`,
             authMiddleware,
-            this.labelsController.getLabels
+            this.labelsController.getLabelsByBoardId
         );
         this.router.get(
             `${this.path}/user/:userId`,

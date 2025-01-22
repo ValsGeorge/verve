@@ -8,13 +8,20 @@ import { isEmpty } from "class-validator";
 class LabelService {
     public labels = labelModel;
 
-    public async findAllLabelByBoardId(
+    public async findAllLabelsByBoardIdAndUserId(
         boardId: string,
         userId: string
     ): Promise<Labels[]> {
         const labels: Labels[] = await this.labels.find({
             board: boardId,
             user: userId,
+        });
+        return labels;
+    }
+
+    public async findAllLabelByBoardId(boardId: string): Promise<Labels[]> {
+        const labels: Labels[] = await this.labels.find({
+            board: boardId,
         });
         return labels;
     }
