@@ -543,6 +543,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   closeEditDialog() {
+    console.log('closing edit dialog');
     this.taskBeingEdited = null;
   }
 
