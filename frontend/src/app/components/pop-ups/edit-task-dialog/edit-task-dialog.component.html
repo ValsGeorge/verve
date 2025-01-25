@@ -30,7 +30,7 @@
                                     </app-calendar>
                                 </div>
                                 <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->
-                                <div class="flex flex-col m-1">
+                                <div class="flex flex-col m-1" *ngIf="editableTask.labels.length > 0">
                                     <label for="label" class="text-text">Labels</label>
                                     <div class="flex flex-wrap cursor-pointer labels-trigger"
                                         (click)="openLabelsPopup($event)">
