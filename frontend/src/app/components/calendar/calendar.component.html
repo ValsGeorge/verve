@@ -1,6 +1,6 @@
 <div class="relative w-full" (keydown)="$event.stopPropagation()">
     <button (click)="showCalendar = true" class="w-full transition-all duration-200 rounded-md"
-        [ngClass]="{'bg-accent hover:bg-hover': selectedDate}"
+        [ngClass]="{'p-1 hover:bg-hover': selectedDate}"
         [ngStyle]="selectedDate ? {'background-color': backgroundStyle} : {}">
         <ng-container *ngIf="selectedDate; else addDueDate">
             {{ selectedDate | customDate }}

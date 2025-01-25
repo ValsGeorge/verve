@@ -6,6 +6,7 @@ import {
   OnInit,
   HostListener,
 } from '@angular/core';
+import { Task } from 'src/app/models/task.model';
 
 @Component({
   selector: 'app-calendar',
@@ -31,7 +32,8 @@ export class CalendarComponent implements OnInit {
     this.formatTimeDisplay();
   }
 
-  @Input() backgroundStyle: string = 'bg-blue-500';
+  @Input() backgroundStyle: string = 'bg-accent';
+
   get selectedDate(): Date | null {
     return this._selectedDate;
   }
