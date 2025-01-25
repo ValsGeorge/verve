@@ -1,6 +1,8 @@
 <div *ngIf="visible"
     class="fixed z-[9999] rounded-lg shadow-lg bg-primary border border-neutral w-72 text-text flex flex-col max-h-[400px]"
-    [style.left.px]="position.x" [style.top.px]="position.y" (click)="$event.stopPropagation()">
+    [style.left.px]="position.x" [style.top.px]="position.y" (click)="$event.stopPropagation()"
+    (mousedown)="$event.stopPropagation()" (mousemove)="$event.stopPropagation()" (mouseup)="$event.stopPropagation()"
+    (dragstart)="$event.stopPropagation(); $event.preventDefault()">
 
     <!-- Fixed Header -->
     <div class="pt-2 pl-2 border-b border-neutral">
