@@ -231,6 +231,15 @@ class TaskService {
         const deleteTaskById: Task = await this.tasks.findByIdAndDelete(taskId);
         if (!deleteTaskById) throw new HttpException(409, "Task not found");
 
+        // before deleting the task, I have to update the order of the tasks in the same category
+        await this.tasks.updateMany(
+            {
+                category: deleteTaskById.category,
+                order: { $gt: deleteTaskById.order },
+            },
+            { $inc: { order: -1 } }
+        );
+
         return deleteTaskById;
     }
 }
