@@ -203,13 +203,24 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Subscribe to task updates
     this.subscriptions.push(
       this.taskService.taskUpdated$.subscribe((data) => {
-        console.log('Task update received:', data);
         if (data.action === 'create') {
-          console.log('data.task:', data.task);
-          console.log('data.task.category:', data.task.category);
           this.categories.forEach((category) => {
             if (category.id === data.task.category.id) {
               category.tasks.push(data.task);
+            }
+          });
+        } else if (data.action === 'update') {
+          this.categories.forEach((category) => {
+            if (category.id === data.task.category.id) {
+              category.tasks.push(data.task);
+            }
+          });
+        } else if (data.action === 'delete') {
+          this.categories.forEach((category) => {
+            if (category.id === data.task.category.id) {
+              category.tasks = category.tasks.filter(
+                (t) => t.id !== data.task.id
+              );
             }
           });
         }
@@ -421,9 +432,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   deleteTask(task: Task) {
     this.taskService.deleteTask(task, this.boardId).subscribe(
-      (res: any) => {
-        this.fetchCategories();
-      },
+      (res: any) => {},
       (err: any) => {
         console.error('err: ', err);
       }

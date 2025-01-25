@@ -226,8 +226,7 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     // Add category update handler
     socket.on("categoryUpdate", async (data) => {
         try {
-            console.log("categoryUpdate: ", data);
-            io.to(`board:${data.board}`).emit("categoryUpdate", {
+            socket.to(`board:${data.board}`).emit("categoryUpdate", {
                 // action can be create, update or delete
                 action: data.action,
                 category: data.category,
