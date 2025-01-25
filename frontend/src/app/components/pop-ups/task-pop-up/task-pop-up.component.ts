@@ -40,6 +40,7 @@ export class TaskPopUpComponent {
     tasks: [],
     order: 0,
     isEditing: false,
+    isFiltering: false,
   };
 
   @Input() boardId: string = '';

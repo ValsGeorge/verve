@@ -101,6 +101,12 @@ class CategoryService {
         if (isEmpty(categoryData))
             throw new HttpException(400, "Categories data is empty");
 
+        if (isEmpty(categoryId))
+            throw new HttpException(400, "Categories Id is empty");
+
+        if (isEmpty(categoryData.name))
+            throw new HttpException(400, "Categories name is empty");
+
         const updateCategoryById: Categories =
             await this.categories.findByIdAndUpdate(
                 categoryId,

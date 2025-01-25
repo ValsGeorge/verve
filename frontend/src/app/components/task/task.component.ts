@@ -45,6 +45,8 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   labels: Label[] = [];
 
+  filterTask: string = '';
+
   showLabelsPopup = false;
   labelsPopupX = 0;
   labelsPopupY = 0;
@@ -53,6 +55,9 @@ export class TaskComponent implements OnInit, OnDestroy {
   contextDialogY = 0;
   showContextDialog = false;
   contextDialogOptions: any[] = [];
+
+  originalTasks: { [categoryId: string]: Task[] } = {};
+  categoryFilters: { [categoryId: string]: string } = {};
 
   constructor(
     private taskService: TaskService,
@@ -381,7 +386,8 @@ export class TaskComponent implements OnInit, OnDestroy {
           category.tasks = res.filter(
             (task: Task) => task.category === category.id
           );
-
+          // Store original tasks for filtering
+          this.originalTasks[category.id] = [...category.tasks];
           category.tasks.sort((a, b) => a.order - b.order);
         });
       },
@@ -430,9 +436,6 @@ export class TaskComponent implements OnInit, OnDestroy {
       (res: any) => {
         this.categories = res;
         this.categories.sort((a, b) => a.order - b.order);
-        // this.getTasks();
-
-        // Get all tasks for each category
         this.getTasks();
       },
       (err) => {
@@ -490,6 +493,11 @@ export class TaskComponent implements OnInit, OnDestroy {
     category.isEditing = true;
   }
 
+  startFilteringCategory(category: Category) {
+    category.isFiltering = true;
+    this.categoryFilters[category.id] = '';
+  }
+
   editCategory(category: Category, newName: string) {
     category.isEditing = false;
     if (!category.name) {
@@ -506,6 +514,22 @@ export class TaskComponent implements OnInit, OnDestroy {
       (err: any) => {
         console.error('err: ', err);
       }
+    );
+  }
+
+  filterTasks(category: Category) {
+    if (!this.categoryFilters[category.id]) {
+      // Just reset the tasks without closing the filter
+      category.tasks = [...this.originalTasks[category.id]];
+      return;
+    }
+
+    category.tasks = this.originalTasks[category.id].filter((task) =>
+      task.labels.some((label) =>
+        label.name
+          ?.toLowerCase()
+          .includes(this.categoryFilters[category.id].toLowerCase())
+      )
     );
   }
 
@@ -673,6 +697,12 @@ export class TaskComponent implements OnInit, OnDestroy {
     }
   }
 
+  //? Category context menu
+  /**
+   * Open the category context menu
+   * @param event - The mouse event
+   * @param category - The category
+   */
   openCategoryContextMenu(event: MouseEvent, category: Category) {
     event.preventDefault();
     event.stopPropagation();
@@ -690,6 +720,11 @@ export class TaskComponent implements OnInit, OnDestroy {
         label: 'Edit Category',
         action: () => this.startEditingCategory(category),
         icon: 'pencil_edit_01',
+      },
+      {
+        label: 'Filter Tasks',
+        action: () => this.startFilteringCategory(category),
+        icon: 'filter',
       },
       {
         label: 'Delete Category',
@@ -738,5 +773,18 @@ export class TaskComponent implements OnInit, OnDestroy {
     ];
 
     this.showContextDialog = true;
+  }
+
+  resetFilter(category: Category) {
+    this.categoryFilters[category.id] = '';
+    category.tasks = [...this.originalTasks[category.id]];
+    category.isFiltering = false;
+  }
+
+  // Add method to handle escape key
+  handleFilterKeydown(event: KeyboardEvent, category: Category) {
+    if (event.key === 'Escape') {
+      this.resetFilter(category);
+    }
   }
 }

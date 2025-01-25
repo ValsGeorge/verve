@@ -8,7 +8,7 @@
                 *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
                 <div class="name-wrapper">
-                    <ng-container *ngIf="!category.isEditing">
+                    <ng-container *ngIf="!category.isEditing && !category.isFiltering">
                         <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                         <button
                             class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-hover"
@@ -24,6 +24,17 @@
                                 (focusout)="editCategory(category, categoryName)"
                                 class="p-1 m-1 rounded-md bg-secondary" autofocus="true" />
                         </form>
+                    </ng-container>
+                    <ng-container *ngIf="category.isFiltering">
+                        <div class="flex items-center">
+                            <input type="text" [(ngModel)]="categoryFilters[category.id]" name="filterTask"
+                                (input)="filterTasks(category)" (keydown)="handleFilterKeydown($event, category)"
+                                placeholder="Filter by label" class="p-1 m-1 rounded-md bg-secondary flex-grow"
+                                autofocus="true" />
+                            <button (click)="resetFilter(category)" class="p-1 m-1 rounded-md bg-accent hover:bg-hover">
+                                <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
+                            </button>
+                        </div>
                     </ng-container>
                 </div>
                 <div class="block rounded-lg">

@@ -6,4 +6,5 @@ export interface Category {
   tasks: Task[];
   order: number;
   isEditing: boolean;
+  isFiltering: boolean;
 }
