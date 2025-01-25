@@ -25,12 +25,41 @@
                             <div class="flex flex-row justify-start">
                                 <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
                                     <label for="dueDate" class="mb-1 text-text">Due Date</label>
-                                    <div class="flex flex-col">
+                                    <div class="flex flex-row items-center gap-2">
+                                        <!-- Checkbox section with timer icon -->
+                                        <div class="flex items-center rounded cursor-pointer group"
+                                            [ngStyle]="{ 'background-color': getTaskColor(editableTask) }"
+                                            (click)="toggleTaskCompletion($event)">
+                                            <!-- Show when completed -->
+                                            <div class="relative w-5 h-5 m-1 border rounded border-neutral"
+                                                *ngIf="editableTask.completed">
+                                                <div class="absolute inset-0 flex items-center justify-center">
+                                                    <app-svg iconName="check_box_marked" [size]="20"
+                                                        otherClasses="text-text"></app-svg>
+                                                </div>
+                                            </div>
+                                            <!-- Show when uncompleted -->
+                                            <div class="relative w-5 h-5 m-1 border rounded border-neutral"
+                                                *ngIf="!editableTask.completed">
+                                                <!-- Timer icon by default -->
+                                                <div
+                                                    class="absolute inset-0 flex items-center justify-center group-hover:hidden">
+                                                    <app-svg iconName="clock" [size]="20"
+                                                        otherClasses="text-text"></app-svg>
+                                                </div>
+                                                <!-- Checkbox on hover -->
+                                                <div
+                                                    class="absolute inset-0 items-center justify-center hidden group-hover:flex">
+                                                    <app-svg iconName="check_box_unmarked" [size]="20"
+                                                        otherClasses="text-text"></app-svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Calendar component -->
                                         <app-calendar [(selectedDate)]="editableTask.dueDate"
                                             (dateChange)="hasChanges = true"
                                             [backgroundStyle]="getTaskColor(editableTask)">
                                         </app-calendar>
-
                                     </div>
                                 </div>
                                 <!-- Additionaly, check if the task has any label, if it does, I should show the label picker here -->

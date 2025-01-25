@@ -144,4 +144,10 @@ export class EditTaskDialogComponent implements OnChanges {
       this.showLabelsPopup = false;
     }
   }
+
+  toggleTaskCompletion(event: Event): void {
+    event.stopPropagation();
+    this.editableTask.completed = !this.editableTask.completed;
+    this.hasChanges = true;
+  }
 }
