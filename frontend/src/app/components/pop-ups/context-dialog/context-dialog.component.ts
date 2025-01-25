@@ -9,7 +9,7 @@ interface ContextOption {
 @Component({
   selector: 'app-context-dialog',
   templateUrl: './context-dialog.component.html',
-  styleUrls: ['./context-dialog.component.scss'],
+  styleUrls: ['./context-dialog.component.css'],
 })
 export class ContextDialogComponent {
   @Input() options: ContextOption[] = [];

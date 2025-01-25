@@ -126,7 +126,6 @@
 <app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="contextMenuTask?.labels || []"
     [boardId]="boardId" [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
 </app-labels>
-
 <app-context-dialog [options]="contextDialogOptions" [x]="contextDialogX" [y]="contextDialogY"
     [(visible)]="showContextDialog">
 </app-context-dialog>
