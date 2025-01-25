@@ -64,6 +64,9 @@ export class LabelsComponent implements OnInit {
   close(): void {
     this.visible = false;
     this.visibleChange.emit(false);
+    this.isEditing = false;
+    this.isCreating = false;
+    this.editingLabel = null;
   }
 
   get filteredLabels() {
@@ -72,12 +75,18 @@ export class LabelsComponent implements OnInit {
     );
   }
 
-  @HostListener('document:click', ['$event'])
+  @HostListener('document:mousedown', ['$event'])
   handleClickOutside(event: Event) {
-    if (
-      this.visible &&
-      !(event.target as HTMLElement).closest('.labels-popup')
-    ) {
+    if (!this.visible) return;
+
+    const target = event.target as HTMLElement;
+    const labelsPopup = target.closest('.labels-popup');
+    const labelsTrigger = target.closest('.labels-trigger');
+    const editDialog = target.closest('app-dialog');
+
+    // Close if click is outside labels popup and not on the trigger
+    if (!labelsPopup && !labelsTrigger) {
+      event.stopPropagation();
       this.close();
     }
   }

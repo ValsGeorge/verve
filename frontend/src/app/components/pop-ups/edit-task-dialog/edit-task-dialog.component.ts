@@ -64,6 +64,10 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   closeDialog() {
+    // Close labels popup if it's open
+    if (this.showLabelsPopup) {
+      this.showLabelsPopup = false;
+    }
     this.editableTask = { ...this.task };
     this.visible = false;
     this.hasChanges = false;
@@ -128,5 +132,16 @@ export class EditTaskDialogComponent implements OnChanges {
   updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
     this.hasChanges = true;
+  }
+
+  handleDialogContentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (
+      this.showLabelsPopup &&
+      !target.closest('.labels-popup') &&
+      !target.closest('.labels-trigger')
+    ) {
+      this.showLabelsPopup = false;
+    }
   }
 }
