@@ -141,6 +141,12 @@ class CategoryService {
 
         if (!findCategory) throw new HttpException(404, "Categories not found");
 
+        // before deleting the category, I have to update the order of the categories in the same board
+        await this.categories.updateMany(
+            { board: findCategory.board, order: { $gt: findCategory.order } },
+            { $inc: { order: -1 } }
+        );
+
         await (findCategory as any).remove();
 
         return findCategory;
