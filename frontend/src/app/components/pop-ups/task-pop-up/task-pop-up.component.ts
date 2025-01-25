@@ -30,7 +30,14 @@ export class TaskPopUpComponent {
     order: 0,
     user: '',
     completed: false,
-    category: '',
+    category: {
+      id: '',
+      name: '',
+      tasks: [],
+      order: 0,
+      isEditing: false,
+      isFiltering: false,
+    },
     labels: [],
   };
 

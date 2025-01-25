@@ -29,7 +29,7 @@
                         <div class="flex items-center">
                             <input type="text" [(ngModel)]="categoryFilters[category.id]" name="filterTask"
                                 (input)="filterTasks(category)" (keydown)="handleFilterKeydown($event, category)"
-                                placeholder="Filter by label" class="p-1 m-1 rounded-md bg-secondary flex-grow"
+                                placeholder="Filter by label" class="flex-grow p-1 m-1 rounded-md bg-secondary"
                                 autofocus="true" />
                             <button (click)="resetFilter(category)" class="p-1 m-1 rounded-md bg-accent hover:bg-hover">
                                 <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>

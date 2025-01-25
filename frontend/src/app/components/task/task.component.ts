@@ -76,6 +76,7 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.socketService.taskUpdate$.subscribe((data) => {
         console.log('Task update received:', data);
         if (data.action === 'create') {
+          console.log('data.task:', data.task);
           // Add new task to the appropriate category
           const category = this.categories.find(
             (c) => c.id === data.task.category.id
@@ -195,6 +196,22 @@ export class TaskComponent implements OnInit, OnDestroy {
               targetCategory.tasks.sort((a, b) => a.order - b.order);
             }
           }
+        }
+      })
+    );
+
+    // Subscribe to task updates
+    this.subscriptions.push(
+      this.taskService.taskUpdated$.subscribe((data) => {
+        console.log('Task update received:', data);
+        if (data.action === 'create') {
+          console.log('data.task:', data.task);
+          console.log('data.task.category:', data.task.category);
+          this.categories.forEach((category) => {
+            if (category.id === data.task.category.id) {
+              category.tasks.push(data.task);
+            }
+          });
         }
       })
     );
@@ -336,7 +353,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
       // Update the task's category reference
       const movedTask = event.container.data[event.currentIndex];
-      movedTask.category = targetCategory.id;
+      movedTask.category.id = targetCategory.id;
     }
 
     // Update orders in both affected categories
@@ -382,9 +399,10 @@ export class TaskComponent implements OnInit, OnDestroy {
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
       (res: any) => {
+        console.log('res:', res);
         this.categories.forEach((category) => {
           category.tasks = res.filter(
-            (task: Task) => task.category === category.id
+            (task: Task) => task.category.id === category.id
           );
           // Store original tasks for filtering
           this.originalTasks[category.id] = [...category.tasks];

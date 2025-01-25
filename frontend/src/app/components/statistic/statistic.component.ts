@@ -45,7 +45,7 @@ export class StatisticComponent {
 
     const categoryUsage = this.categories.map((category) => {
       const count = this.tasks.filter(
-        (task) => task.category === category.id
+        (task) => task.category.id === category.id
       ).length;
       return { name: category.name, count: count };
     });

@@ -32,10 +32,12 @@ class TaskService {
             );
         const categoryIds = categories.map((cat) => cat.id);
 
-        const tasks: Task[] = await this.tasks.find({
-            board: new Types.ObjectId(boardId),
-            category: { $in: categoryIds },
-        });
+        const tasks: Task[] = await this.tasks
+            .find({
+                board: new Types.ObjectId(boardId),
+                category: { $in: categoryIds },
+            })
+            .populate("category");
 
         return tasks;
     }

@@ -1,3 +1,4 @@
+import { Category } from './category.model';
 import { Label } from './label.model';
 
 export interface Task {
@@ -10,6 +11,6 @@ export interface Task {
   order: number;
   user: string;
   completed: boolean;
-  category: string;
+  category: Category;
   labels: Label[]; // Changed from string[] to Label[]
 }
