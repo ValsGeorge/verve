@@ -59,25 +59,30 @@ export class StatisticComponent {
   }
 
   getStatistics() {
-    // ! EDIT LATER
-    this.boardService.getBoards().subscribe((boards: Board[]) => {
-      console.log('boards: ', boards);
-      this.boards = boards;
-      this.boards.forEach((board) => {
-        this.taskService.getTasks(board.id).subscribe((tasks: Task[]) => {
-          this.tasks = tasks;
-          this.calculateMostUsedCategory();
-          this.calculateCompletionStats();
-          this.calculateTimeStats();
-          this.calculateLabelStats();
-          this.calculateProductivityStats();
-          this.calculateCategoryDistribution();
-        });
-        this.categoryService
-          .getCategories(board.id)
-          .subscribe((categories: Category[]) => {
-            this.categories = categories;
+    // Get sessions first
+    this.sessionService.getSessions().subscribe((sessions: Session[]) => {
+      this.sessions = sessions;
+
+      // Then get boards and other data
+      this.boardService.getBoards().subscribe((boards: Board[]) => {
+        console.log('boards: ', boards);
+        this.boards = boards;
+        this.boards.forEach((board) => {
+          this.taskService.getTasks(board.id).subscribe((tasks: Task[]) => {
+            this.tasks = tasks;
+            this.calculateMostUsedCategory();
+            this.calculateCompletionStats();
+            this.calculateTimeStats();
+            this.calculateLabelStats();
+            this.calculateProductivityStats();
+            this.calculateCategoryDistribution();
           });
+          this.categoryService
+            .getCategories(board.id)
+            .subscribe((categories: Category[]) => {
+              this.categories = categories;
+            });
+        });
       });
     });
   }
@@ -212,46 +217,93 @@ export class StatisticComponent {
   }
 
   calculateProductivityStats() {
-    // Group tasks by day
+    // Group sessions by day and calculate total work hours
+    const workByDay = this.sessions.reduce((acc, session) => {
+      if (session.sessionType === 'Work' && session.sessionStart) {
+        const date = new Date(session.sessionStart);
+        const dayKey = date.toISOString().split('T')[0];
+        const displayDate = date.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+        });
+
+        if (!acc[dayKey]) {
+          acc[dayKey] = { hours: 0, displayDate };
+        }
+
+        const duration =
+          (session.sessionHours || 0) + (session.sessionMinutes || 0) / 60;
+        acc[dayKey].hours += duration;
+      }
+      return acc;
+    }, {} as { [key: string]: { hours: number; displayDate: string } });
+
+    // Find most productive day by hours worked
+    const mostProductiveDay = Object.entries(workByDay).sort(
+      ([, a], [, b]) => b.hours - a.hours
+    )[0];
+
+    this.productivityStats = {
+      mostProductiveDay: mostProductiveDay
+        ? `${mostProductiveDay[1].displayDate}`
+        : 'N/A',
+      tasksPerDay: this.calculateAverageTasksPerDay(),
+      peakHours: this.calculatePeakHours(),
+    };
+  }
+
+  // Separate method for average tasks calculation
+  private calculateAverageTasksPerDay() {
     const tasksByDay = this.tasks.reduce((acc, task) => {
       if (task.createdAt) {
-        const date = new Date(task.createdAt);
-        const day = date.toLocaleDateString('en-US', {
-          weekday: 'long',
-        });
-        acc[day] = (acc[day] || 0) + 1;
+        const dayKey = new Date(task.createdAt).toISOString().split('T')[0];
+        acc[dayKey] = (acc[dayKey] || 0) + 1;
       }
       return acc;
     }, {} as { [key: string]: number });
 
-    // Find most productive day
-    const mostProductiveDay = Object.entries(tasksByDay).sort(
-      ([, a], [, b]) => b - a
-    )[0];
+    const days = Object.values(tasksByDay);
+    return days.length > 0
+      ? Math.round(
+          (days.reduce((sum, count) => sum + count, 0) / days.length) * 10
+        ) / 10
+      : 0;
+  }
 
-    // Calculate tasks per day
-    const totalDays = Object.values(tasksByDay).length || 1;
-    const tasksPerDay = this.tasks.length / totalDays;
+  // Separate method for peak hours calculation
+  private calculatePeakHours(): string {
+    const dayHours = this.sessions.reduce((acc, session) => {
+      if (session.sessionType === 'Work' && session.sessionStart) {
+        const date = new Date(session.sessionStart);
+        const dayKey = date.toISOString().split('T')[0];
 
-    // Calculate peak hours (when most tasks are created)
-    const hourCounts = this.tasks.reduce((acc, task) => {
-      if (task.createdAt) {
-        const date = new Date(task.createdAt);
-        const hour = date.getHours();
-        acc[hour] = (acc[hour] || 0) + 1;
+        if (!acc[dayKey]) {
+          acc[dayKey] = {
+            hours: 0,
+            displayDate: date.toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'short',
+              day: 'numeric',
+            }),
+          };
+        }
+
+        // Add session duration in hours
+        const duration =
+          (session.sessionHours || 0) + (session.sessionMinutes || 0) / 60;
+        acc[dayKey].hours += duration;
       }
       return acc;
-    }, {} as { [key: number]: number });
+    }, {} as { [key: string]: { hours: number; displayDate: string } });
 
-    const peakHour = Object.entries(hourCounts).sort(
-      ([, a], [, b]) => b - a
+    const peakDay = Object.entries(dayHours).sort(
+      ([, a], [, b]) => b.hours - a.hours
     )[0];
 
-    this.productivityStats = {
-      mostProductiveDay: mostProductiveDay?.[0] || 'N/A',
-      tasksPerDay: Math.round(tasksPerDay * 10) / 10,
-      peakHours: `${peakHour?.[0]}:00`,
-    };
+    if (!peakDay) return 'N/A';
+
+    return `${peakDay[1].hours.toFixed(1)} hours`;
   }
 
   calculateCategoryDistribution() {
