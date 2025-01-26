@@ -67,56 +67,69 @@ export class StatisticComponent {
   }
 
   async generateDummyData() {
-    const dummySessions: Session[] = [];
-    const sessionTypes = ['Work', 'Break'];
-
-    // Define a function to wait for a specified time
     const wait = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
-
-    let lastSessionTypeIndex = -1; // Initialize to -1 to start with 'Work'
 
     for (let i = 0; i < 30; i++) {
       const currentDate = new Date();
       currentDate.setDate(currentDate.getDate() - i);
 
-      const numberOfSessions = Math.floor(Math.random() * 2) + 3; // 3-4 sessions per day
+      // 3-5 work/break session pairs per day
+      const numberOfSessionPairs = Math.floor(Math.random() * 3) + 3;
 
-      for (let j = 0; j < numberOfSessions; j++) {
-        // Alternate between 'Work' and 'Break'
-        lastSessionTypeIndex = (lastSessionTypeIndex + 1) % 2;
-        const sessionType = sessionTypes[lastSessionTypeIndex];
+      // Start time will be between 8 AM and 4 PM to ensure all sessions fit before midnight
+      let currentTime = new Date(currentDate);
+      currentTime.setHours(
+        8 + Math.floor(Math.random() * 4),
+        Math.floor(Math.random() * 60),
+        0
+      );
 
-        const sessionMinutes =
-          sessionType === 'Work'
-            ? Math.floor(Math.random() * 91) + 30 // Work sessions: 30-120 mins
-            : Math.floor(Math.random() * 16) + 5; // Break sessions: 5-20 mins
+      for (let j = 0; j < numberOfSessionPairs; j++) {
+        // Work session (45-55 minutes)
+        const workMinutes = Math.floor(Math.random() * 11) + 45;
 
-        const sessionStart = new Date(currentDate);
-        sessionStart.setHours(
-          Math.floor(Math.random() * 24),
-          Math.floor(Math.random() * 60)
-        );
-        sessionStart.setSeconds(0);
+        const workStart = new Date(currentTime);
+        const workEnd = new Date(currentTime);
+        workEnd.setMinutes(workStart.getMinutes() + workMinutes);
 
-        const sessionEnd = new Date(sessionStart);
-        sessionEnd.setMinutes(sessionStart.getMinutes() + sessionMinutes);
-        sessionEnd.setSeconds(0);
-
-        // Save the session after a delay of 100 milliseconds
-        this.sessionService
+        await this.sessionService
           .saveSession({
             id: '',
-            sessionType: sessionType,
-            sessionStart: sessionStart,
-            sessionEnd: sessionEnd,
-            sessionHours: Math.floor(sessionMinutes / 60),
-            sessionMinutes: sessionMinutes % 60,
+            sessionType: 'Work',
+            sessionStart: workStart,
+            sessionEnd: workEnd,
+            sessionHours: Math.floor(workMinutes / 60),
+            sessionMinutes: workMinutes % 60,
             sessionSeconds: 0,
           })
-          .subscribe(); // Use subscribe to trigger the HTTP call
+          .toPromise();
 
-        // Await a small delay between session saves
+        // Break session (8-12 minutes)
+        const breakMinutes = Math.floor(Math.random() * 5) + 8;
+
+        const breakStart = new Date(workEnd);
+        const breakEnd = new Date(breakStart);
+        breakEnd.setMinutes(breakStart.getMinutes() + breakMinutes);
+
+        await this.sessionService
+          .saveSession({
+            id: '',
+            sessionType: 'Break',
+            sessionStart: breakStart,
+            sessionEnd: breakEnd,
+            sessionHours: 0,
+            sessionMinutes: breakMinutes,
+            sessionSeconds: 0,
+          })
+          .toPromise();
+
+        // Add 1-3 hours before next session pair
+        currentTime = new Date(breakEnd);
+        currentTime.setMinutes(
+          currentTime.getMinutes() + 60 + Math.floor(Math.random() * 120)
+        );
+
         await wait(100);
       }
     }
