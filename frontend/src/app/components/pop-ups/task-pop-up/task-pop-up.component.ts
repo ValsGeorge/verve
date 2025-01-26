@@ -63,7 +63,22 @@ export class TaskPopUpComponent {
   saveTask() {
     this.taskService
       .createTask(this.task, this.category, this.boardId)
-      .subscribe((res) => {});
+      .subscribe((res) => {
+        // reset the form
+        this.task = {
+          id: '',
+          title: '',
+          description: '',
+          createdAt: null,
+          updatedAt: null,
+          dueDate: null,
+          order: 0,
+          user: '',
+          completed: false,
+          category: this.category,
+          labels: [],
+        };
+      });
     this.closeDialog();
   }
 
