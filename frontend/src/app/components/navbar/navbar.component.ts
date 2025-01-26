@@ -95,6 +95,15 @@ export class NavbarComponent {
         { label: 'Login', routerLink: '/login', show: !this.user.username },
       ];
     });
+    const boardId = this.route.snapshot.paramMap.get('boardId') as string;
+    if (boardId) {
+      this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
+        this.boardName = board.name;
+      });
+    }
+    this.boardNameService.boardName$.subscribe((boardName) => {
+      this.boardName = boardName;
+    });
   }
 
   getUser() {

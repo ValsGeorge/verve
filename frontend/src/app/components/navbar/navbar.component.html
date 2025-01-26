@@ -17,7 +17,7 @@
                     <div *ngIf="!link.action">{{ link.label }}</div>
                 </div>
             </ng-container>
-            <div class="flex items-center justify-center w-full">
+            <div class="flex items-center justify-center w-full" *ngIf="boardName">
                 <app-board-title-name></app-board-title-name>
             </div>
             <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer" tabindex="0">
