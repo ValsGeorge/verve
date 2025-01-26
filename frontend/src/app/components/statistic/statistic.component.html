@@ -25,6 +25,31 @@
                             <p class="text-text">{{ mostUsedCategory?.name }} ({{ mostUsedCategory?.count }}
                                 times)</p>
                         </div>
+                        <!-- Completion Stats -->
+                        <div
+                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
+                            <h3 class="mb-2 text-lg font-semibold">Task Completion</h3>
+                            <p>Completed: {{completionStats.completedTasks}}/{{completionStats.totalTasks}}</p>
+                            <p>Completion Rate: {{completionStats.completionRate | number:'1.0-0'}}%</p>
+                            <p>Overdue Tasks: {{completionStats.overdueTasks}}</p>
+                        </div>
+                        <!-- Time Stats -->
+                        <div
+                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
+                            <h3 class="mb-2 text-lg font-semibold">Time Analytics</h3>
+                            <p>Avg. Completion Time: {{timeStats.averageCompletionTime | number:'1.0-1'}} days</p>
+                            <p>Completed This Week: {{timeStats.tasksCompletedThisWeek}}</p>
+                            <p>Completed This Month: {{timeStats.tasksCompletedThisMonth}}</p>
+                        </div>
+                        <!-- Label Stats -->
+                        <div
+                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
+                            <h3 class="mb-2 text-lg font-semibold">Label Usage</h3>
+                            <p>Avg. Labels per Task: {{labelStats.averageLabelsPerTask | number:'1.0-1'}}</p>
+                            <div *ngFor="let label of labelStats.mostUsedLabels">
+                                <p>{{label.name}}: {{label.count}} uses</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <app-graph class="w-full"></app-graph>

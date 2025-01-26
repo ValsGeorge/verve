@@ -18,6 +18,21 @@ export class StatisticComponent {
   sessions: Session[] = [];
   mostUsedCategory: any = null;
   boards: Board[] = [];
+  completionStats = {
+    completedTasks: 0,
+    totalTasks: 0,
+    completionRate: 0,
+    overdueTasks: 0,
+  };
+  timeStats = {
+    averageCompletionTime: 0, // in days
+    tasksCompletedThisWeek: 0,
+    tasksCompletedThisMonth: 0,
+  };
+  labelStats = {
+    mostUsedLabels: [] as { name: string; count: number }[],
+    averageLabelsPerTask: 0,
+  };
   constructor(
     private categoryService: CategoryService,
     private taskService: TaskService,
@@ -38,6 +53,9 @@ export class StatisticComponent {
         this.taskService.getTasks(board.id).subscribe((tasks: Task[]) => {
           this.tasks = tasks;
           this.calculateMostUsedCategory();
+          this.calculateCompletionStats();
+          this.calculateTimeStats();
+          this.calculateLabelStats();
         });
         this.categoryService
           .getCategories(board.id)
@@ -64,6 +82,87 @@ export class StatisticComponent {
       (max, category) => (category.count > max.count ? category : max),
       categoryUsage[0]
     );
+  }
+
+  calculateCompletionStats() {
+    const now = new Date();
+    this.completionStats = this.tasks.reduce(
+      (stats, task) => {
+        stats.totalTasks++;
+        if (task.completed) stats.completedTasks++;
+        if (task.dueDate && new Date(task.dueDate) < now && !task.completed) {
+          stats.overdueTasks++;
+        }
+        return stats;
+      },
+      {
+        completedTasks: 0,
+        totalTasks: 0,
+        overdueTasks: 0,
+        completionRate: 0,
+      }
+    );
+
+    this.completionStats.completionRate = this.completionStats.totalTasks
+      ? (this.completionStats.completedTasks /
+          this.completionStats.totalTasks) *
+        100
+      : 0;
+  }
+
+  calculateTimeStats() {
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    this.timeStats = this.tasks.reduce(
+      (stats, task) => {
+        if (task.completed && task.updatedAt) {
+          if (task.updatedAt && task.createdAt) {
+            const completionTime =
+              task.updatedAt.getTime() - task.createdAt.getTime();
+            stats.averageCompletionTime +=
+              completionTime / (1000 * 60 * 60 * 24);
+          }
+          if (task.updatedAt > weekAgo) stats.tasksCompletedThisWeek++;
+          if (task.updatedAt > monthAgo) stats.tasksCompletedThisMonth++;
+        }
+        return stats;
+      },
+      {
+        averageCompletionTime: 0,
+        tasksCompletedThisWeek: 0,
+        tasksCompletedThisMonth: 0,
+      }
+    );
+
+    if (this.completionStats.completedTasks > 0) {
+      this.timeStats.averageCompletionTime /=
+        this.completionStats.completedTasks;
+    }
+  }
+
+  calculateLabelStats() {
+    const labelCount: { [key: string]: number } = {};
+    let totalLabels = 0;
+
+    this.tasks.forEach((task) => {
+      task.labels.forEach((label) => {
+        if (label.name) {
+          labelCount[label.name] = (labelCount[label.name] || 0) + 1;
+          totalLabels++;
+        }
+      });
+    });
+
+    this.labelStats.mostUsedLabels = Object.entries(labelCount)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5)
+      .map(([name, count]) => ({ name, count }));
+
+    this.labelStats.averageLabelsPerTask = this.tasks.length
+      ? totalLabels / this.tasks.length
+      : 0;
   }
 
   async generateDummyData() {
