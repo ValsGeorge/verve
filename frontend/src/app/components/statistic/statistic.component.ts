@@ -5,7 +5,8 @@ import { Category } from 'src/app/models/category.model';
 import { Task } from 'src/app/models/task.model';
 import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
-
+import { BoardService } from 'src/app/services/board.service';
+import { Board } from 'src/app/models/board.model';
 @Component({
   selector: 'app-statistic',
   templateUrl: './statistic.component.html',
@@ -16,11 +17,12 @@ export class StatisticComponent {
   tasks: Task[] = [];
   sessions: Session[] = [];
   mostUsedCategory: any = null;
-
+  boards: Board[] = [];
   constructor(
     private categoryService: CategoryService,
     private taskService: TaskService,
-    private sessionService: SessionService
+    private sessionService: SessionService,
+    private boardService: BoardService
   ) {}
 
   ngOnInit() {
@@ -29,17 +31,25 @@ export class StatisticComponent {
 
   getStatistics() {
     // ! EDIT LATER
-    this.categoryService.getCategories('0').subscribe((categories: any) => {
-      this.categories = categories;
-      this.calculateMostUsedCategory();
-    });
-    this.taskService.getTasks('0').subscribe((tasks: any) => {
-      this.tasks = tasks;
+    this.boardService.getBoards().subscribe((boards: Board[]) => {
+      console.log('boards: ', boards);
+      this.boards = boards;
+      this.boards.forEach((board) => {
+        this.taskService.getTasks(board.id).subscribe((tasks: Task[]) => {
+          this.tasks = tasks;
+          this.calculateMostUsedCategory();
+        });
+        this.categoryService
+          .getCategories(board.id)
+          .subscribe((categories: Category[]) => {
+            this.categories = categories;
+          });
+      });
     });
   }
 
   calculateMostUsedCategory() {
-    if (this.categories.length === 0) {
+    if (this.categories.length === 0 && this.tasks.length === 0) {
       return;
     }
 

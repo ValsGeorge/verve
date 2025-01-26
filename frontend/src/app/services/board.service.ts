@@ -41,7 +41,7 @@ export class BoardService {
   getBoards() {
     const url = `${this.url}/`;
 
-    return this.http.get(url, { withCredentials: true });
+    return this.http.get<Board[]>(url, { withCredentials: true });
   }
 
   getBoard(id: string): Observable<Board> {

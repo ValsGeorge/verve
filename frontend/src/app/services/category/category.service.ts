@@ -16,7 +16,7 @@ export class CategoryService {
   getCategories(boardId: string) {
     const url = `${this.backUrl}/${boardId}`;
 
-    return this.http.get(url, { withCredentials: true });
+    return this.http.get<Category[]>(url, { withCredentials: true });
   }
 
   createCategory(name: string, boardId: string) {
