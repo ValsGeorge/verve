@@ -68,9 +68,9 @@ export class SettingsComponent {
   accountForm: FormGroup;
 
   tabs: Tab[] = [
-    { name: 'Profile', route: '/profile' },
-    { name: 'Statistics', route: '/statistics' },
-    { name: 'Security', route: '/security' },
+    { name: 'Profile', route: '/profile', icon: 'account' },
+    { name: 'Statistics', route: '/statistics', icon: 'analitics_01' },
+    { name: 'Security', route: '/security', icon: 'security_check' },
   ];
 
   selectedTab: Tab = this.tabs[0];
