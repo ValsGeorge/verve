@@ -33,6 +33,15 @@ export class StatisticComponent {
     mostUsedLabels: [] as { name: string; count: number }[],
     averageLabelsPerTask: 0,
   };
+  productivityStats = {
+    mostProductiveDay: '',
+    tasksPerDay: 0,
+    peakHours: '',
+  };
+  categoryStats = {
+    mostActive: { name: '', taskCount: 0 },
+    distribution: [] as { name: string; percentage: number }[],
+  };
   constructor(
     private categoryService: CategoryService,
     private taskService: TaskService,
@@ -56,6 +65,8 @@ export class StatisticComponent {
           this.calculateCompletionStats();
           this.calculateTimeStats();
           this.calculateLabelStats();
+          this.calculateProductivityStats();
+          this.calculateCategoryDistribution();
         });
         this.categoryService
           .getCategories(board.id)
@@ -163,6 +174,71 @@ export class StatisticComponent {
     this.labelStats.averageLabelsPerTask = this.tasks.length
       ? totalLabels / this.tasks.length
       : 0;
+  }
+
+  calculateProductivityStats() {
+    // Group tasks by day
+    const tasksByDay = this.tasks.reduce((acc, task) => {
+      if (task.createdAt) {
+        const day = task.createdAt.toLocaleDateString('en-US', {
+          weekday: 'long',
+        });
+        acc[day] = (acc[day] || 0) + 1;
+      }
+      return acc;
+    }, {} as { [key: string]: number });
+
+    // Find most productive day
+    const mostProductiveDay = Object.entries(tasksByDay).sort(
+      ([, a], [, b]) => b - a
+    )[0];
+
+    // Calculate tasks per day
+    const totalDays = Object.values(tasksByDay).length || 1;
+    const tasksPerDay = this.tasks.length / totalDays;
+
+    // Calculate peak hours (when most tasks are created)
+    const hourCounts = this.tasks.reduce((acc, task) => {
+      if (task.createdAt) {
+        const hour = task.createdAt.getHours();
+        acc[hour] = (acc[hour] || 0) + 1;
+      }
+      return acc;
+    }, {} as { [key: number]: number });
+
+    const peakHour = Object.entries(hourCounts).sort(
+      ([, a], [, b]) => b - a
+    )[0];
+
+    this.productivityStats = {
+      mostProductiveDay: mostProductiveDay?.[0] || 'N/A',
+      tasksPerDay: Math.round(tasksPerDay * 10) / 10,
+      peakHours: `${peakHour?.[0]}:00`,
+    };
+  }
+
+  calculateCategoryDistribution() {
+    const totalTasks = this.tasks.length;
+    const categoryTasks = this.categories
+      .map((category) => {
+        const taskCount = this.tasks.filter(
+          (task) => task.category.id === category.id
+        ).length;
+        return {
+          name: category.name,
+          taskCount,
+          percentage: Math.round((taskCount / totalTasks) * 100),
+        };
+      })
+      .sort((a, b) => b.taskCount - a.taskCount);
+
+    this.categoryStats = {
+      mostActive: {
+        name: categoryTasks[0]?.name || 'N/A',
+        taskCount: categoryTasks[0]?.taskCount || 0,
+      },
+      distribution: categoryTasks,
+    };
   }
 
   async generateDummyData() {

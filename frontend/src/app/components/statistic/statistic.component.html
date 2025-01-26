@@ -1,58 +1,143 @@
-<div class="flex flex-row z-[1]">
+<div class="relative w-full h-full overflow-y-auto">
     <app-toast class="z-[100]"></app-toast>
-    <div class="flex flex-col items-start justify-center p-4 pl-8 panel">
+    <div class="w-full p-8 text-text mt-[400px]">
         <ng-container>
-            <div class="container flex flex-col items-center mx-auto ">
-                <!-- Statistics Section -->
-                <div class="mt-2">
-                    <div class="grid grid-cols-1 gap-6 text-text sm:grid-cols-2 lg:grid-cols-3">
-                        <!-- Number of Categories -->
+            <div class="container mx-auto">
+                <!-- Statistics Grid -->
+                <div class="w-full mt-2">
+                    <h2 class="mb-6 text-2xl font-bold text-text">Dashboard Overview</h2>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <!-- Task Overview Card -->
                         <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Number of Categories</h3>
-                            <p class="text-text">{{ categories.length }}</p>
+                            class="p-6 transition-all duration-300 rounded-xl bg-secondary/30 hover:bg-secondary/40 backdrop-blur-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Task Overview</h3>
+                                <app-svg iconName="task_list" [size]="24" otherClasses="text-accent"></app-svg>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span>Total Tasks</span>
+                                    <span class="font-semibold">{{completionStats.totalTasks}}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Completed</span>
+                                    <span class="font-semibold text-green-500">{{completionStats.completedTasks}}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Overdue</span>
+                                    <span class="font-semibold text-red-500">{{completionStats.overdueTasks}}</span>
+                                </div>
+                                <div class="w-full h-2 mt-2 overflow-hidden rounded-full bg-neutral/20">
+                                    <div class="h-full transition-all duration-300 bg-accent"
+                                        [style.width.%]="completionStats.completionRate"></div>
+                                </div>
+                                <p class="text-sm text-text-faded">{{completionStats.completionRate | number:'1.0-0'}}%
+                                    Complete</p>
+                            </div>
                         </div>
-                        <!-- Number of Tasks -->
+
+                        <!-- Time Analytics Card -->
                         <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Number of Tasks</h3>
-                            <p class="text-text">{{ tasks.length }}</p>
+                            class="p-6 transition-all duration-300 rounded-xl bg-secondary/30 hover:bg-secondary/40 backdrop-blur-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Time Analytics</h3>
+                                <app-svg iconName="clock" [size]="24" otherClasses="text-accent"></app-svg>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-3 rounded-lg bg-neutral/10">
+                                    <p class="text-sm text-text-faded">Average Completion</p>
+                                    <p class="text-xl font-bold">{{timeStats.averageCompletionTime | number:'1.0-1'}}
+                                        days</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-3 rounded-lg bg-neutral/10">
+                                        <p class="text-sm text-text-faded">This Week</p>
+                                        <p class="text-lg font-semibold">{{timeStats.tasksCompletedThisWeek}}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-neutral/10">
+                                        <p class="text-sm text-text-faded">This Month</p>
+                                        <p class="text-lg font-semibold">{{timeStats.tasksCompletedThisMonth}}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <!-- Most Used Category -->
+
+                        <!-- Label Analytics Card -->
                         <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Most Used Category</h3>
-                            <p class="text-text">{{ mostUsedCategory?.name }} ({{ mostUsedCategory?.count }}
-                                times)</p>
+                            class="p-6 transition-all duration-300 rounded-xl bg-secondary/30 hover:bg-secondary/40 backdrop-blur-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Label Analytics</h3>
+                                <app-svg iconName="label" [size]="24" otherClasses="text-accent"></app-svg>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3 mb-4 rounded-lg bg-neutral/10">
+                                    <p class="text-sm text-text-faded">Labels per Task</p>
+                                    <p class="text-xl font-bold">{{labelStats.averageLabelsPerTask | number:'1.0-1'}}
+                                    </p>
+                                </div>
+                                <div *ngFor="let label of labelStats.mostUsedLabels"
+                                    class="flex items-center justify-between p-2 rounded-lg bg-neutral/5">
+                                    <span>{{label.name}}</span>
+                                    <span class="px-2 py-1 text-sm rounded-full bg-accent/20">{{label.count}}</span>
+                                </div>
+                            </div>
                         </div>
-                        <!-- Completion Stats -->
+
+                        <!-- Productivity Card -->
                         <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Task Completion</h3>
-                            <p>Completed: {{completionStats.completedTasks}}/{{completionStats.totalTasks}}</p>
-                            <p>Completion Rate: {{completionStats.completionRate | number:'1.0-0'}}%</p>
-                            <p>Overdue Tasks: {{completionStats.overdueTasks}}</p>
+                            class="p-6 transition-all duration-300 rounded-xl bg-secondary/30 hover:bg-secondary/40 backdrop-blur-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Productivity</h3>
+                                <app-svg iconName="chart" [size]="24" otherClasses="text-accent"></app-svg>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3 rounded-lg bg-neutral/10">
+                                    <p class="text-sm text-text-faded">Most Productive Day</p>
+                                    <p class="text-xl font-bold">{{productivityStats.mostProductiveDay}}</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-3 rounded-lg bg-neutral/10">
+                                        <p class="text-sm text-text-faded">Tasks/Day</p>
+                                        <p class="text-lg font-semibold">{{productivityStats.tasksPerDay}}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-neutral/10">
+                                        <p class="text-sm text-text-faded">Peak Hours</p>
+                                        <p class="text-lg font-semibold">{{productivityStats.peakHours}}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <!-- Time Stats -->
+
+                        <!-- Category Distribution Card -->
                         <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Time Analytics</h3>
-                            <p>Avg. Completion Time: {{timeStats.averageCompletionTime | number:'1.0-1'}} days</p>
-                            <p>Completed This Week: {{timeStats.tasksCompletedThisWeek}}</p>
-                            <p>Completed This Month: {{timeStats.tasksCompletedThisMonth}}</p>
-                        </div>
-                        <!-- Label Stats -->
-                        <div
-                            class="p-4 rounded-lg shadow-lg bg-opacity-20 bg-secondary backdrop-filter backdrop-blur-lg">
-                            <h3 class="mb-2 text-lg font-semibold">Label Usage</h3>
-                            <p>Avg. Labels per Task: {{labelStats.averageLabelsPerTask | number:'1.0-1'}}</p>
-                            <div *ngFor="let label of labelStats.mostUsedLabels">
-                                <p>{{label.name}}: {{label.count}} uses</p>
+                            class="p-6 transition-all duration-300 rounded-xl bg-secondary/30 hover:bg-secondary/40 backdrop-blur-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Category Distribution</h3>
+                                <app-svg iconName="category" [size]="24" otherClasses="text-accent"></app-svg>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3 rounded-lg bg-neutral/10">
+                                    <p class="text-sm text-text-faded">Most Active Category</p>
+                                    <p class="text-xl font-bold">{{categoryStats.mostActive.name}}</p>
+                                    <p class="text-sm text-text-faded">{{categoryStats.mostActive.taskCount}} tasks</p>
+                                </div>
+                                <div *ngFor="let category of categoryStats.distribution"
+                                    class="flex items-center justify-between p-2">
+                                    <span>{{category.name}}</span>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-24 h-2 overflow-hidden rounded-full bg-neutral/20">
+                                            <div class="h-full bg-accent" [style.width.%]="category.percentage"></div>
+                                        </div>
+                                        <span class="text-sm">{{category.percentage}}%</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <app-graph class="w-full"></app-graph>
+                <div class="w-full h-full mt-8">
+                    <app-graph></app-graph>
+                </div>
             </div>
         </ng-container>
     </div>
