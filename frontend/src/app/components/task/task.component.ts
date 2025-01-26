@@ -651,7 +651,15 @@ export class TaskComponent implements OnInit, OnDestroy {
     const dueDate = new Date(task.dueDate);
 
     if (this.isSameDay(dueDate, this.today)) {
-      return dueDate.getHours() <= this.today.getHours() ? 'red' : 'orange';
+      const dueTime =
+        dueDate.getHours() * 3600 +
+        dueDate.getMinutes() * 60 +
+        dueDate.getSeconds();
+      const currentTime =
+        this.today.getHours() * 3600 +
+        this.today.getMinutes() * 60 +
+        this.today.getSeconds();
+      return dueTime <= currentTime ? 'red' : 'orange';
     }
     return dueDate > this.today ? 'green' : 'red';
   }
