@@ -1,18 +1,23 @@
-<div class="mt-4 w-full">
-    <div class="p-4 shadow-md rounded-lg chart-container">
-        <div class="flex justify-between">
+<div class="w-full mt-4">
+    <div class="p-4 rounded-lg shadow-md chart-container">
+        <div class="flex items-center justify-between">
             <div>
-                <button (click)="changeWeek(-1)" *ngIf="isWeekView" class="text-text p-2 rounded-lg m-1">Previous
+                <button (click)="changeWeek(-1)" *ngIf="isWeekView" class="p-2 m-1 rounded-lg text-text">Previous
                     Week</button>
-                <button (click)="changeWeek(1)" *ngIf="isWeekView" class="text-text p-2 rounded-lg m-1">Next
+                <button (click)="changeWeek(1)" *ngIf="isWeekView" class="p-2 m-1 rounded-lg text-text">Next
                     Week</button>
-                <button (click)="changeDay(-1)" *ngIf="!isWeekView" class="text-text p-2 rounded-lg m-1">Previous
+                <button (click)="changeDay(-1)" *ngIf="!isWeekView" class="p-2 m-1 rounded-lg text-text">Previous
                     Day</button>
-                <button (click)="changeDay(1)" *ngIf="!isWeekView" class="text-text p-2 rounded-lg m-1">Next
+                <button (click)="changeDay(1)" *ngIf="!isWeekView" class="p-2 m-1 rounded-lg text-text">Next
                     Day</button>
             </div>
+
+            <div class="font-medium text-text">
+                {{ getDisplayDate() }}
+            </div>
+
             <div>
-                <button (click)="toggleView()" class="text-text p-2 rounded-lg m-1">
+                <button (click)="toggleView()" class="p-2 m-1 rounded-lg text-text">
                     {{ isWeekView ? 'Day View' : 'Week View' }}
                 </button>
             </div>

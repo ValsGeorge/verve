@@ -122,6 +122,17 @@ export class GraphComponent implements OnInit {
           bottom: 10,
         },
       },
+      onClick: (event: any, elements: any) => {
+        if (this.isWeekView && elements.length > 0) {
+          const index = elements[0].index;
+          const clickedDate = new Date(this.chartData.labels[index]);
+          this.currentDayStart = new Date(clickedDate);
+          this.currentDayEnd = new Date(clickedDate);
+          this.currentDayEnd.setDate(this.currentDayEnd.getDate() + 1);
+          this.isWeekView = false;
+          this.prepareChartData();
+        }
+      },
     };
   }
 
@@ -279,5 +290,26 @@ export class GraphComponent implements OnInit {
         },
       ],
     };
+  }
+
+  getDisplayDate(): string {
+    if (this.isWeekView) {
+      const weekEnd = new Date(this.currentWeekStart);
+      weekEnd.setDate(weekEnd.getDate() + 6);
+      return `${this.currentWeekStart.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      })} - ${weekEnd.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })}`;
+    }
+    return this.currentDayStart.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
   }
 }
