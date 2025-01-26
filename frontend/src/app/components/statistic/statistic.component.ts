@@ -25,12 +25,17 @@ export class StatisticComponent {
     overdueTasks: 0,
   };
   timeStats = {
-    averageCompletionTime: 0, // in days
+    averageCompletionTime: 0,
     tasksCompletedThisWeek: 0,
     tasksCompletedThisMonth: 0,
   };
   labelStats = {
-    mostUsedLabels: [] as { name: string; count: number }[],
+    mostUsedLabels: [] as {
+      id: string;
+      name: string;
+      color: string;
+      count: number;
+    }[],
     averageLabelsPerTask: 0,
   };
   productivityStats = {
@@ -123,20 +128,40 @@ export class StatisticComponent {
 
   calculateTimeStats() {
     const now = new Date();
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+    // Get start of current week (Monday)
+    const thisWeek = new Date(now);
+    thisWeek.setDate(
+      now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)
+    );
+    thisWeek.setHours(0, 0, 0, 0);
+
+    // Get start of current month
+    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    thisMonth.setHours(0, 0, 0, 0);
 
     this.timeStats = this.tasks.reduce(
       (stats, task) => {
-        if (task.completed && task.updatedAt) {
-          if (task.updatedAt && task.createdAt) {
-            const completionTime =
-              task.updatedAt.getTime() - task.createdAt.getTime();
-            stats.averageCompletionTime +=
-              completionTime / (1000 * 60 * 60 * 24);
+        if (task.completed && task.completedAt) {
+          const completedDate = new Date(task.completedAt);
+
+          // Check if completion date is after start of current week/month
+          if (completedDate >= thisWeek) {
+            stats.tasksCompletedThisWeek++;
           }
-          if (task.updatedAt > weekAgo) stats.tasksCompletedThisWeek++;
-          if (task.updatedAt > monthAgo) stats.tasksCompletedThisMonth++;
+          if (completedDate >= thisMonth) {
+            stats.tasksCompletedThisMonth++;
+          }
+
+          if (task.completedAt && task.createdAt) {
+            if (task.completedAt) {
+              const completedDate = new Date(task.completedAt);
+              const createdDate = new Date(task.createdAt);
+              const completionTime =
+                completedDate.getTime() - createdDate.getTime();
+              stats.averageCompletionTime += completionTime / (1000 * 60 * 60);
+            }
+          }
         }
         return stats;
       },
@@ -159,8 +184,8 @@ export class StatisticComponent {
 
     this.tasks.forEach((task) => {
       task.labels.forEach((label) => {
-        if (label.name) {
-          labelCount[label.name] = (labelCount[label.name] || 0) + 1;
+        if (label.id) {
+          labelCount[label.id] = (labelCount[label.id] || 0) + 1;
           totalLabels++;
         }
       });
@@ -169,7 +194,17 @@ export class StatisticComponent {
     this.labelStats.mostUsedLabels = Object.entries(labelCount)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 5)
-      .map(([name, count]) => ({ name, count }));
+      .map(([id, count]) => {
+        const label = this.tasks
+          .find((task) => task.labels.find((l) => l.id === id))
+          ?.labels.find((l) => l.id === id);
+        return {
+          id,
+          name: label?.name || '',
+          color: label?.color || '',
+          count,
+        };
+      });
 
     this.labelStats.averageLabelsPerTask = this.tasks.length
       ? totalLabels / this.tasks.length
@@ -180,7 +215,8 @@ export class StatisticComponent {
     // Group tasks by day
     const tasksByDay = this.tasks.reduce((acc, task) => {
       if (task.createdAt) {
-        const day = task.createdAt.toLocaleDateString('en-US', {
+        const date = new Date(task.createdAt);
+        const day = date.toLocaleDateString('en-US', {
           weekday: 'long',
         });
         acc[day] = (acc[day] || 0) + 1;
@@ -200,7 +236,8 @@ export class StatisticComponent {
     // Calculate peak hours (when most tasks are created)
     const hourCounts = this.tasks.reduce((acc, task) => {
       if (task.createdAt) {
-        const hour = task.createdAt.getHours();
+        const date = new Date(task.createdAt);
+        const hour = date.getHours();
         acc[hour] = (acc[hour] || 0) + 1;
       }
       return acc;
@@ -307,6 +344,18 @@ export class StatisticComponent {
 
         await wait(100);
       }
+    }
+  }
+
+  formatCompletionTime(hours: number): string {
+    if (hours < 1) {
+      const minutes = Math.round(hours * 60);
+      return `${minutes} minute${minutes !== 1 ? 's' : ''}`;
+    } else if (hours < 24) {
+      return `${hours.toFixed(1)} hour${hours !== 1 ? 's' : ''}`;
+    } else {
+      const days = hours / 24;
+      return `${days.toFixed(1)} day${days !== 1 ? 's' : ''}`;
     }
   }
 }

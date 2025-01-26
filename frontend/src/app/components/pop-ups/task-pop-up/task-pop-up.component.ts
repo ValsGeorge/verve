@@ -30,6 +30,7 @@ export class TaskPopUpComponent {
     order: 0,
     user: '',
     completed: false,
+    completedAt: null,
     category: {
       id: '',
       name: '',
@@ -76,6 +77,7 @@ export class TaskPopUpComponent {
           user: '',
           completed: false,
           category: this.category,
+          completedAt: null,
           labels: [],
         };
       });

@@ -1,6 +1,6 @@
 <div class="relative w-full h-full overflow-y-auto">
     <app-toast class="z-[100]"></app-toast>
-    <div class="w-full p-8 text-text mt-[400px]">
+    <div class="w-full p-8 text-text mt-[800px]">
         <ng-container>
             <div class="container mx-auto">
                 <!-- Statistics Grid -->
@@ -46,8 +46,9 @@
                             <div class="space-y-4">
                                 <div class="p-3 rounded-lg bg-neutral/10">
                                     <p class="text-sm text-text-faded">Average Completion</p>
-                                    <p class="text-xl font-bold">{{timeStats.averageCompletionTime | number:'1.0-1'}}
-                                        days</p>
+                                    <p class="text-xl font-bold">
+                                        {{formatCompletionTime(timeStats.averageCompletionTime)}}
+                                    </p>
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div class="p-3 rounded-lg bg-neutral/10">
@@ -75,10 +76,17 @@
                                     <p class="text-xl font-bold">{{labelStats.averageLabelsPerTask | number:'1.0-1'}}
                                     </p>
                                 </div>
-                                <div *ngFor="let label of labelStats.mostUsedLabels"
-                                    class="flex items-center justify-between p-2 rounded-lg bg-neutral/5">
-                                    <span>{{label.name}}</span>
-                                    <span class="px-2 py-1 text-sm rounded-full bg-accent/20">{{label.count}}</span>
+                                <div class="h-24 overflow-auto test">
+                                    <div *ngFor="let label of labelStats.mostUsedLabels"
+                                        class="flex items-center justify-between p-2 rounded-lg bg-neutral/5">
+                                        <div class="flex items-center">
+                                            <span class="w-2 h-2 rounded-full"
+                                                [style.backgroundColor]="label.color"></span>
+                                            <span class="ml-2 text-text">{{label.name}}</span>
+                                        </div>
+                                        <span class="px-2 py-1 text-sm rounded-full bg-accent/20">{{label.count}}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

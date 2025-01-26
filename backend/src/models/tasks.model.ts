@@ -18,6 +18,10 @@ const taskSchema: Schema = new Schema({
         type: Date,
         required: true,
     },
+    completedAt: {
+        type: Date,
+        required: false,
+    },
     dueDate: {
         type: Date,
         required: false,

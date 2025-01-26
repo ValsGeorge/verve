@@ -99,12 +99,21 @@ class TaskService {
         const updateTaskById: Task = await this.tasks.findById(taskId);
         if (!updateTaskById) throw new HttpException(409, "Task not found");
 
+        if (taskData.completed) {
+            const completedAt = new Date();
+            const updatedTask = await this.tasks.findByIdAndUpdate(
+                { _id: updateTaskById.id },
+                { ...taskData, completedAt, updatedAt: new Date() },
+                { new: true }
+            );
+            return updatedTask;
+        }
+
         const updatedTask = await this.tasks.findByIdAndUpdate(
             { _id: updateTaskById.id },
-            { ...taskData },
+            { ...taskData, updatedAt: new Date() },
             { new: true }
         );
-
         return updatedTask;
     }
 

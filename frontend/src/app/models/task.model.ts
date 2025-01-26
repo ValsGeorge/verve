@@ -7,6 +7,7 @@ export interface Task {
   description: string;
   createdAt: Date | null;
   updatedAt: Date | null;
+  completedAt: Date | null;
   dueDate: Date | null;
   order: number;
   user: string;
