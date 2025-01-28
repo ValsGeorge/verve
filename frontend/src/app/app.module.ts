@@ -53,6 +53,7 @@ import { EditLabelComponent } from './components/labels/edit-label/edit-label.co
 import { CreateLabelComponent } from './components/labels/create-label/create-label.component';
 import { ContextDialogComponent } from './components/pop-ups/context-dialog/context-dialog.component';
 import { ClickOutsideDirective } from './directives/click-outside.directive';
+import { SecurityComponent } from './components/security/security/security.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -98,6 +99,7 @@ export function initializeAuthFactory(
     CreateLabelComponent,
     ContextDialogComponent,
     ClickOutsideDirective,
+    SecurityComponent,
   ],
   imports: [
     BrowserModule,
