@@ -122,7 +122,7 @@ export class SettingsComponent {
   }
 
   ngOnInit(): void {
-    this.selectTab(this.tabs[1]); // ! TODO: Change to profile tab
+    this.selectTab(this.tabs[0]);
 
     if (this.user) {
       this.originalUser = { ...this.user };

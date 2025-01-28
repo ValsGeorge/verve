@@ -9,6 +9,7 @@ import { BoardComponent } from './components/board/board.component';
 import { AuthGuard } from './guard/auth.guard';
 import { SettingsComponent } from './components/settings/settings.component';
 import { StatisticComponent } from './components/statistic/statistic.component';
+import { SecurityComponent } from './components/security/security/security.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -36,6 +37,10 @@ const routes: Routes = [
       {
         path: 'statistics',
         component: StatisticComponent,
+      },
+      {
+        path: 'security',
+        component: SecurityComponent,
       },
     ],
   },

@@ -1,1 +1,43 @@
-<p>security works!</p>
+<div class="flex flex-col w-full p-8 text-text">
+    <h2 class="mb-6 text-xl font-bold border-b-2 text-text border-accent">Security Settings</h2>
+
+    <!-- Two Factor Authentication -->
+    <div class="p-4 mb-6 border-2 rounded-xl bg-secondary border-accent/50">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Two-Factor Authentication</h3>
+            <div class="relative inline-block w-12 h-6 ml-2">
+                <input type="checkbox" id="auto-restart" class="sr-only peer">
+                <label for="auto-restart" class="absolute cursor-pointer inset-0 rounded-full bg-secondary border-2 border-accent peer-checked:bg-blue-500 transition-all duration-300
+                        before:absolute before:content-[''] before:h-5 before:w-5 before:rounded-full before:bg-white before:left-0.5 before:top-0.6
+                        before:transition-all before:duration-300 peer-checked:before:translate-x-6">
+                </label>
+            </div>
+        </div>
+        <p class="text-sm text-text-faded">Add an extra layer of security to your account</p>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="p-4 mb-6 border-2 rounded-xl bg-secondary border-accent/50">
+        <h3 class="mb-4 text-lg font-semibold">Active Sessions</h3>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between p-2 rounded-lg bg-neutral/10">
+                <div>
+                    <p class="font-medium">Current Device</p>
+                    <p class="text-sm text-text-faded">Chrome • Windows • IP: 192.168.1.1</p>
+                </div>
+                <button class="px-3 py-1 text-sm rounded-md bg-red-500/20 hover:bg-red-500/40">Terminate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="p-4 border-2 rounded-xl bg-secondary border-accent/50">
+        <h3 class="mb-4 text-lg font-semibold">Recent Activity</h3>
+        <div class="space-y-2">
+            <div class="p-2 rounded-lg bg-neutral/10">
+                <p class="font-medium">Successful login</p>
+                <p class="text-sm text-text-faded">Today, 14:30 • Chrome • Windows</p>
+            </div>
+        </div>
+    </div>
+</div>
