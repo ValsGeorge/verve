@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from "uuid";
 import { COOKIE_DOMAIN } from "@config";
 import TimerService from "./timers.service";
 import refreshTokenModel from "@models/refreshToken.model";
+import { createHash } from "crypto";
 
 class AuthService {
     public users = userModel;
@@ -237,6 +238,66 @@ class AuthService {
             { token: refreshToken, userId },
             { isValid: false }
         );
+    }
+
+    public async createPasswordResetToken(email: string): Promise<string> {
+        const user = await this.users.findOne({ email });
+        if (!user) {
+            throw new HttpException(404, "No user found with this email");
+        }
+
+        const resetToken = this.createToken(user);
+        const passwordResetToken = createHash("sha256")
+            .update(resetToken.token)
+            .digest("hex");
+
+        await this.users.updateOne(
+            { email },
+            {
+                passwordResetToken,
+                passwordResetExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+            }
+        );
+
+        return resetToken.token;
+    }
+
+    public async resetPassword(
+        token: string,
+        password: string,
+        confirmPassword: string
+    ): Promise<void> {
+        if (password !== confirmPassword) {
+            throw new HttpException(400, "Passwords do not match");
+        }
+
+        const hashedToken = createHash("sha256").update(token).digest("hex");
+        const user = await this.users.findOne({
+            passwordResetToken: hashedToken,
+            passwordResetExpires: { $gt: Date.now() },
+        });
+
+        if (!user) {
+            throw new HttpException(400, "Token is invalid or has expired");
+        }
+
+        const hashedPassword = await hash(password, 10);
+        await this.users.updateOne(
+            { _id: user._id },
+            {
+                password: hashedPassword,
+                passwordResetToken: undefined,
+                passwordResetExpires: undefined,
+            }
+        );
+    }
+
+    public async findUsernameByEmail(email: string): Promise<string> {
+        const user = await this.users.findOne({ email });
+        if (!user) {
+            throw new HttpException(404, "No user found with this email");
+        }
+        return user.username;
     }
 }
 export default AuthService;

@@ -34,6 +34,18 @@ class AuthRoute implements Routes {
             `${this.path}/refresh`,
             this.authController.refreshToken
         );
+        this.router.post(
+            `${this.path}/forgot-password`,
+            this.authController.forgotPassword
+        );
+        this.router.post(
+            `${this.path}/reset-password/:token`,
+            this.authController.resetPassword
+        );
+        this.router.post(
+            `${this.path}/forgot-username`,
+            this.authController.forgotUsername
+        );
     }
 }
 

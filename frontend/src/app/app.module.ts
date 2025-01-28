@@ -54,6 +54,8 @@ import { CreateLabelComponent } from './components/labels/create-label/create-la
 import { ContextDialogComponent } from './components/pop-ups/context-dialog/context-dialog.component';
 import { ClickOutsideDirective } from './directives/click-outside.directive';
 import { SecurityComponent } from './components/security/security/security.component';
+import { ForgotPasswordComponent } from './components/pop-ups/forgot-password/forgot-password.component';
+import { ForgotUsernameComponent } from './components/pop-ups/forgot-username/forgot-username.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -100,6 +102,8 @@ export function initializeAuthFactory(
     ContextDialogComponent,
     ClickOutsideDirective,
     SecurityComponent,
+    ForgotPasswordComponent,
+    ForgotUsernameComponent,
   ],
   imports: [
     BrowserModule,

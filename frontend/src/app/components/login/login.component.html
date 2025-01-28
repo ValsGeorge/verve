@@ -23,6 +23,17 @@
                 <p class="pt-2 text-base text-center ">No account? <a routerLink="/register"
                         class="font-medium text-color-accent hover:text-accent-purple">Sign In</a></p>
             </div>
+            <div class="flex justify-between mt-2 text-sm">
+                <a (click)="showForgotPassword()" class="text-color-accent hover:text-accent-purple cursor-pointer">
+                    Forgot Password?
+                </a>
+                <a (click)="showForgotUsername()" class="text-color-accent hover:text-accent-purple cursor-pointer">
+                    Forgot Username?
+                </a>
+            </div>
         </form>
     </div>
 </div>
+
+<app-forgot-password></app-forgot-password>
+<app-forgot-username></app-forgot-username>
