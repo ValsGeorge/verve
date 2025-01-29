@@ -125,6 +125,7 @@ class AuthController {
         next: NextFunction
     ) => {
         try {
+            console.log("resetPassword");
             const { token } = req.params;
             const { password, confirmPassword } = req.body;
 

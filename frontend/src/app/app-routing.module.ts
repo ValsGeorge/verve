@@ -10,6 +10,7 @@ import { AuthGuard } from './guard/auth.guard';
 import { SettingsComponent } from './components/settings/settings.component';
 import { StatisticComponent } from './components/statistic/statistic.component';
 import { SecurityComponent } from './components/security/security/security.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -44,6 +45,7 @@ const routes: Routes = [
       },
     ],
   },
+  { path: 'reset-password/:token', component: ResetPasswordComponent },
 ];
 
 @NgModule({

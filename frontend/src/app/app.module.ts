@@ -56,6 +56,7 @@ import { ClickOutsideDirective } from './directives/click-outside.directive';
 import { SecurityComponent } from './components/security/security/security.component';
 import { ForgotPasswordComponent } from './components/pop-ups/forgot-password/forgot-password.component';
 import { ForgotUsernameComponent } from './components/pop-ups/forgot-username/forgot-username.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -104,6 +105,7 @@ export function initializeAuthFactory(
     SecurityComponent,
     ForgotPasswordComponent,
     ForgotUsernameComponent,
+    ResetPasswordComponent,
   ],
   imports: [
     BrowserModule,
