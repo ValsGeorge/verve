@@ -1,11 +1,10 @@
 import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-
+import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LoginComponent } from './components/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
-import { ReactiveFormsModule } from '@angular/forms';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { HomeComponent } from './components/home/home.component';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
@@ -55,8 +54,9 @@ import { ContextDialogComponent } from './components/pop-ups/context-dialog/cont
 import { ClickOutsideDirective } from './directives/click-outside.directive';
 import { SecurityComponent } from './components/security/security/security.component';
 import { ForgotPasswordComponent } from './components/pop-ups/forgot-password/forgot-password.component';
-import { ForgotUsernameComponent } from './components/pop-ups/forgot-username/forgot-username.component';
+import { ForgotUsernameComponent } from './components/forgot-username/forgot-username.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { RecoverUsernameComponent } from './components/pop-ups/recover-username/recover-username.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -106,6 +106,7 @@ export function initializeAuthFactory(
     ForgotPasswordComponent,
     ForgotUsernameComponent,
     ResetPasswordComponent,
+    RecoverUsernameComponent,
   ],
   imports: [
     BrowserModule,

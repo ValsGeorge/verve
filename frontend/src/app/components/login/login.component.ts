@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { ForgotPasswordComponent } from '../pop-ups/forgot-password/forgot-password.component';
-import { ForgotUsernameComponent } from '../pop-ups/forgot-username/forgot-username.component';
+import { RecoverUsernameComponent } from '../pop-ups/recover-username/recover-username.component';
 
 @Component({
   selector: 'app-login',
@@ -15,8 +15,8 @@ export class LoginComponent {
   loginForm: FormGroup;
   @ViewChild(ForgotPasswordComponent)
   forgotPasswordComponent!: ForgotPasswordComponent;
-  @ViewChild(ForgotUsernameComponent)
-  forgotUsernameComponent!: ForgotUsernameComponent;
+  @ViewChild(RecoverUsernameComponent)
+  recoverUsernameComponent!: RecoverUsernameComponent;
 
   constructor(
     private fb: FormBuilder,
@@ -59,7 +59,7 @@ export class LoginComponent {
     this.forgotPasswordComponent.isDialogVisible = true;
   }
 
-  showForgotUsername() {
-    this.forgotUsernameComponent.isDialogVisible = true;
+  showRecoverUsername() {
+    this.recoverUsernameComponent.isDialogVisible = true;
   }
 }

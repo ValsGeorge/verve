@@ -1,7 +1,6 @@
 <app-dialog [visible]="isDialogVisible" [modal]="true" [closable]="false" (onHide)="closeDialog()"
-    (onClose)="closeDialog()" [style]="'bg-primary w-[80vw] h-[80vh] min-w-[640px] min-h-[440px]'" [header]="false"
-    [footer]="false" [resizable]="false">
-    <form [formGroup]="forgotUsernameForm" (ngSubmit)="onSubmit()" class="space-y-4">
+    (onClose)="closeDialog()" [style]="'bg-primary w-[30vw]'" [header]="false" [footer]="false" [resizable]="false">
+    <form [formGroup]="usernameForm" (ngSubmit)="onSubmit()" class="space-y-4">
         <div class="form-group">
             <label for="email" class="block text-base font-medium text-text">Email</label>
             <input type="email" formControlName="email" id="email" placeholder="Enter your email"
@@ -12,8 +11,7 @@
                 class="px-4 py-2 border-2 rounded-md text-text border-neutral hover:border-accent">
                 Cancel
             </button>
-            <button type="submit" [disabled]="!forgotUsernameForm.valid"
-                class="px-4 py-2 border-2 rounded-md text-text border-accent hover:bg-accent">
+            <button type="submit" class="px-4 py-2 border-2 rounded-md text-text border-accent hover:bg-accent">
                 Recover Username
             </button>
         </div>
