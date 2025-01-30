@@ -46,6 +46,10 @@ class AuthRoute implements Routes {
             `${this.path}/forgot-username`,
             this.authController.forgotUsername
         );
+        this.router.get(
+            `${this.path}/validate-reset-token/:token`,
+            this.authController.validateResetToken
+        );
     }
 }
 

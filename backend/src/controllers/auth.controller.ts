@@ -5,6 +5,9 @@ import { User } from "@interfaces/users.interface";
 import AuthService from "@services/auth.service";
 import UserService from "@/services/users.service";
 import { sendEmail } from "@utils/email";
+import { createHash } from "crypto";
+import { HttpException } from "@exceptions/HttpException";
+import passwordResetModel from "@/models/passwordReset.model";
 
 class AuthController {
     public authService = new AuthService();
@@ -159,6 +162,32 @@ class AuthController {
             });
 
             res.status(200).json({ message: "Username sent to email" });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public validateResetToken = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { token } = req.params;
+            const hashedToken = createHash("sha256")
+                .update(token)
+                .digest("hex");
+
+            const resetRecord = await passwordResetModel.findOne({
+                token: hashedToken,
+                expiresAt: { $gt: new Date() },
+            });
+
+            if (!resetRecord) {
+                throw new HttpException(400, "Token is invalid or has expired");
+            }
+
+            res.status(200).json({ valid: true });
         } catch (error) {
             next(error);
         }

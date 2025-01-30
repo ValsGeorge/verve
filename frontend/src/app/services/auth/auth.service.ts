@@ -259,4 +259,10 @@ export class AuthService {
       .post(`${this.authUrl}/forgot-username`, { email })
       .pipe(catchError((error) => throwError(() => error)));
   }
+
+  validateResetToken(token: string): Observable<any> {
+    return this.httpClient
+      .get(`${this.authUrl}/validate-reset-token/${token}`)
+      .pipe(catchError((error) => throwError(() => error)));
+  }
 }
