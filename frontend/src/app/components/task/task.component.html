@@ -1,7 +1,7 @@
 <div class="flex flex-col h-full test text-text">
     <!-- Fixed top bar -->
     <div class="flex flex-row justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
-        <button class="p-1 mr-2 rounded-md hover:bg-hover">
+        <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)">
             <div class="flex items-center">
                 <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
                 Filter
@@ -156,3 +156,7 @@
 <app-context-dialog [options]="contextDialogOptions" [x]="contextDialogX" [y]="contextDialogY"
     [(visible)]="showContextDialog">
 </app-context-dialog>
+
+<app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }"
+    (filterChange)="applyFilters($event)">
+</app-filter>

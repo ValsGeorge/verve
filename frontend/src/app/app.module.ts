@@ -57,6 +57,7 @@ import { ForgotPasswordComponent } from './components/pop-ups/forgot-password/fo
 import { ForgotUsernameComponent } from './components/forgot-username/forgot-username.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { RecoverUsernameComponent } from './components/pop-ups/recover-username/recover-username.component';
+import { FilterComponent } from './components/pop-ups/filter/filter.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -107,6 +108,7 @@ export function initializeAuthFactory(
     ForgotUsernameComponent,
     ResetPasswordComponent,
     RecoverUsernameComponent,
+    FilterComponent,
   ],
   imports: [
     BrowserModule,

@@ -14,6 +14,7 @@ import { SocketService } from '../../services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
+import { FilterOptions } from 'src/app/components/pop-ups/filter/filter.component';
 
 @Component({
   selector: 'app-task',
@@ -58,6 +59,11 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   originalTasks: { [categoryId: string]: Task[] } = {};
   categoryFilters: { [categoryId: string]: string } = {};
+
+  showFilterPopup = false;
+  filterPopupX = 0;
+  filterPopupY = 0;
+  currentFilters: FilterOptions | null = null;
 
   constructor(
     private taskService: TaskService,
@@ -824,5 +830,61 @@ export class TaskComponent implements OnInit, OnDestroy {
     if (event.key === 'Escape') {
       this.resetFilter(category);
     }
+  }
+
+  openFilterPopup(event: MouseEvent) {
+    event.preventDefault();
+    this.showFilterPopup = true;
+    this.filterPopupX = event.clientX;
+    this.filterPopupY = event.clientY;
+  }
+
+  applyFilters(filters: FilterOptions) {
+    this.currentFilters = filters;
+
+    // Apply filters to all categories
+    this.categories.forEach((category) => {
+      let filteredTasks = [...this.originalTasks[category.id]];
+
+      // Apply completion filter
+      if (filters.completed !== null) {
+        filteredTasks = filteredTasks.filter(
+          (task) => task.completed === filters.completed
+        );
+      }
+
+      // Apply date range filter
+      if (filters.dueDate.type === 'custom') {
+        filteredTasks = filteredTasks.filter((task) => {
+          const taskDate = new Date(task.createdAt);
+          const startDate =
+            filters.dueDate.type === 'custom'
+              ? new Date(filters.dueDate.customDate!)
+              : null;
+          const endDate =
+            filters.dueDate.type === 'custom'
+              ? new Date(filters.dueDate.customDate!)
+              : null;
+
+          if (startDate && taskDate < startDate) return false;
+          if (endDate && taskDate > endDate) return false;
+          return true;
+        });
+      }
+
+      // Apply sorting
+      if (filters.sortBy) {
+        filteredTasks.sort((a, b) => {
+          const aValue = (a as any)[filters.sortBy!];
+          const bValue = (b as any)[filters.sortBy!];
+          const aDate = new Date(aValue);
+          const bDate = new Date(bValue);
+          const comparison = aDate < bDate ? -1 : aDate > bDate ? 1 : 0;
+          return filters.sortDirection === 'asc' ? comparison : -comparison;
+        });
+      }
+
+      category.tasks = filteredTasks;
+    });
   }
 }
