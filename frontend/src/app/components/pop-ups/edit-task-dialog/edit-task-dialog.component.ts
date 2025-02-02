@@ -70,6 +70,8 @@ export class EditTaskDialogComponent implements OnChanges {
 
   checklists: Checklist[] = [];
   newChecklistName: string = '';
+  showChecklistSection = false;
+  isAddingChecklist = false;
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
@@ -94,6 +96,11 @@ export class EditTaskDialogComponent implements OnChanges {
     });
   }
 
+  cancelAddChecklist() {
+    this.isAddingChecklist = false;
+    this.newChecklistName = '';
+  }
+
   addChecklist() {
     if (!this.newChecklistName.trim()) return;
 
@@ -107,6 +114,7 @@ export class EditTaskDialogComponent implements OnChanges {
       next: (checklist) => {
         this.checklists.push(checklist);
         this.newChecklistName = '';
+        this.isAddingChecklist = false;
       },
       error: (error) => {
         console.error('Error creating checklist:', error);

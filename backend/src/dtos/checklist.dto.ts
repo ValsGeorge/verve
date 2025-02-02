@@ -17,6 +17,5 @@ export class UpdateChecklistDto {
     public name?: string;
 
     @IsBoolean()
-    @IsOptional()
     public completed?: boolean;
 }

@@ -43,7 +43,7 @@ class ChecklistsController {
         next: NextFunction
     ) => {
         try {
-            const checklistId: string = req.params.checklistId;
+            const checklistId: string = req.params.id;
             const checklistData: UpdateChecklistDto = req.body;
             const updateChecklistData: Checklist =
                 await this.checklistService.updateChecklist(

@@ -25,11 +25,14 @@ export class ChecklistService {
   }
 
   updateChecklist(checklist: Partial<Checklist>): Observable<Checklist> {
-    return this.http.put<Checklist>(
-      `${this.backUrl}/${checklist.id}`,
-      checklist,
-      { withCredentials: true }
-    );
+    const data = {
+      name: checklist.name,
+      completed: checklist.completed,
+    };
+
+    return this.http.put<Checklist>(`${this.backUrl}/${checklist.id}`, data, {
+      withCredentials: true,
+    });
   }
 
   deleteChecklist(id: string): Observable<void> {

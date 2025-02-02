@@ -93,21 +93,22 @@
                         </div>
 
                         <!-- Add this section after the description textarea -->
-                        <div class="mt-4">
+                        <div class="mt-4" *ngIf="showChecklistSection || checklists.length > 0">
                             <div class="flex items-center mb-2">
                                 <app-svg iconName="checklist" [size]="20" otherClasses="text-text mr-2"></app-svg>
                                 <h3 class="text-lg font-medium">Checklist</h3>
                             </div>
 
-                            <!-- Add new checklist -->
-                            <div class="flex items-center mb-4">
-                                <input type="text" [(ngModel)]="newChecklistName" placeholder="Add new checklist item"
-                                    class="flex-grow p-2 mr-2 rounded-md bg-secondary hover:bg-accent focus:bg-accent"
-                                    (keyup.enter)="addChecklist()">
-                                <button (click)="addChecklist()"
-                                    class="px-4 py-2 rounded-md bg-secondary hover:bg-hover">
-                                    Add
-                                </button>
+                            <!-- Progress bar -->
+                            <div *ngIf="checklists.length > 0" class="mt-2">
+                                <div class="w-full h-1 rounded-full bg-secondary">
+                                    <div class="h-full transition-all duration-300 rounded-full bg-accent"
+                                        [style.width]="getCompletionPercentage()">
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-sm text-text">
+                                    {{ getCompletedCount() }} completed
+                                </div>
                             </div>
 
                             <!-- Checklist items -->
@@ -125,15 +126,27 @@
                                 </div>
                             </div>
 
-                            <!-- Progress bar -->
-                            <div *ngIf="checklists.length > 0" class="mt-2">
-                                <div class="w-full h-1 rounded-full bg-secondary">
-                                    <div class="h-full transition-all duration-300 rounded-full bg-accent"
-                                        [style.width]="getCompletionPercentage()">
-                                    </div>
-                                </div>
-                                <div class="mt-1 text-sm text-text">
-                                    {{ getCompletedCount() }} completed
+                            <!-- Add new checklist -->
+                            <div class="flex items-center mt-2" *ngIf="!isAddingChecklist">
+                                <button (click)="isAddingChecklist = true"
+                                    class="flex items-center px-4 py-2 rounded-md bg-secondary hover:bg-hover">
+                                    <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                                    <span class="text-text">Add item</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center mt-2" *ngIf="isAddingChecklist">
+                                <input type="text" [(ngModel)]="newChecklistName" placeholder="Add new checklist item"
+                                    class="flex-grow p-2 mr-2 rounded-md bg-secondary hover:bg-accent focus:bg-accent"
+                                    (keyup.enter)="addChecklist()">
+                                <div class="flex gap-2">
+                                    <button (click)="addChecklist()"
+                                        class="px-4 py-2 rounded-md bg-secondary hover:bg-hover">
+                                        Add
+                                    </button>
+                                    <button (click)="cancelAddChecklist()"
+                                        class="px-4 py-2 rounded-md bg-secondary hover:bg-hover">
+                                        Cancel
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -155,6 +168,13 @@
                     <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Label</span>
+                    </button>
+                </div>
+                <div class="flex flex-row" *ngIf="checklists.length === 0 && !showChecklistSection">
+                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
+                        (click)="showChecklistSection = true">
+                        <app-svg iconName="checklist" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                        <span class="text-text">Add Checklist</span>
                     </button>
                 </div>
                 <div class="flex flex-row" *ngIf="!editableTask.dueDate">
