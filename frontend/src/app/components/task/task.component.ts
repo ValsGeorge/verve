@@ -334,6 +334,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
 
     this.fetchCategories();
+    this.fetchLabels();
   }
 
   fetchCategories() {
@@ -887,5 +888,18 @@ export class TaskComponent implements OnInit, OnDestroy {
 
       category.tasks = filteredTasks;
     });
+  }
+
+  fetchLabels() {
+    if (this.boardId) {
+      this.labelService.getLabelsByBoardId(this.boardId).subscribe(
+        (labels) => {
+          this.labels = labels;
+        },
+        (error) => {
+          console.error('Error fetching labels:', error);
+        }
+      );
+    }
   }
 }

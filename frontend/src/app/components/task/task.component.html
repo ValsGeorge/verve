@@ -157,6 +157,6 @@
     [(visible)]="showContextDialog">
 </app-context-dialog>
 
-<app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }"
+<app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
     (filterChange)="applyFilters($event)">
 </app-filter>
