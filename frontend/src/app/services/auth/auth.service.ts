@@ -37,8 +37,7 @@ export class AuthService {
   private accessTokenSubject = new BehaviorSubject<string | null>(null);
   accessToken$ = this.accessTokenSubject.asObservable();
 
-  constructor(private httpClient: HttpClient, private router: Router) {
-  }
+  constructor(private httpClient: HttpClient, private router: Router) {}
 
   initializeAuth(): Promise<void> {
     return firstValueFrom(
@@ -234,5 +233,36 @@ export class AuthService {
       formData,
       { withCredentials: true }
     );
+  }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/forgot-password`, { email })
+      .pipe(catchError((error) => throwError(() => error)));
+  }
+
+  resetPassword(
+    token: string,
+    password: string,
+    confirmPassword: string
+  ): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/reset-password/${token}`, {
+        password,
+        confirmPassword,
+      })
+      .pipe(catchError((error) => throwError(() => error)));
+  }
+
+  forgotUsername(email: string): Observable<any> {
+    return this.httpClient
+      .post(`${this.authUrl}/forgot-username`, { email })
+      .pipe(catchError((error) => throwError(() => error)));
+  }
+
+  validateResetToken(token: string): Observable<any> {
+    return this.httpClient
+      .get(`${this.authUrl}/validate-reset-token/${token}`)
+      .pipe(catchError((error) => throwError(() => error)));
   }
 }

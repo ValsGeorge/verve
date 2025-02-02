@@ -1,14 +1,18 @@
-<div class="w-full mt-4">
-    <div class="p-4 rounded-lg shadow-md chart-container">
-        <div class="flex items-center justify-between">
-            <div>
-                <button (click)="changeWeek(-1)" *ngIf="isWeekView" class="p-2 m-1 rounded-lg text-text">Previous
+<div class="w-full">
+    <div class="p-4 border-2 rounded-lg shadow-md chart-container border-accent">
+        <div class="flex items-center justify-between border-b-2 border-accent">
+            <div class="flex flex-row items-center">
+                <button (click)="changeWeek(-1)" *ngIf="isWeekView"
+                    class="p-2 m-1 border rounded-lg text-text border-accent bg-secondary hover:bg-hover">Previous
                     Week</button>
-                <button (click)="changeWeek(1)" *ngIf="isWeekView" class="p-2 m-1 rounded-lg text-text">Next
+                <button (click)="changeWeek(1)" *ngIf="isWeekView"
+                    class="p-2 m-1 border rounded-lg text-text border-accent bg-secondary hover:bg-hover">Next
                     Week</button>
-                <button (click)="changeDay(-1)" *ngIf="!isWeekView" class="p-2 m-1 rounded-lg text-text">Previous
+                <button (click)="changeDay(-1)" *ngIf="!isWeekView"
+                    class="p-2 m-1 border rounded-lg text-text border-accent bg-secondary hover:bg-hover">Previous
                     Day</button>
-                <button (click)="changeDay(1)" *ngIf="!isWeekView" class="p-2 m-1 rounded-lg text-text">Next
+                <button (click)="changeDay(1)" *ngIf="!isWeekView"
+                    class="p-2 m-1 border rounded-lg text-text border-accent bg-secondary hover:bg-hover">Next
                     Day</button>
             </div>
 
@@ -17,7 +21,8 @@
             </div>
 
             <div>
-                <button (click)="toggleView()" class="p-2 m-1 rounded-lg text-text">
+                <button (click)="toggleView()"
+                    class="p-2 m-1 border rounded-lg text-text border-accent bg-secondary hover:bg-hover">
                     {{ isWeekView ? 'Day View' : 'Week View' }}
                 </button>
             </div>

@@ -1,9 +1,9 @@
 <div class="flex flex-col w-screen h-screen min-h-screen overflow-hidden bg-primary">
     <app-navbar></app-navbar>
 
-    <div class="flex flex-row h-screen z-[1]">
+    <div class="flex flex-row flex-1 overflow-hidden z-[1]">
         <app-toast class="z-[100]"></app-toast>
-        <div class="flex flex-col items-start w-1/5 h-full p-1 pt-16 pr-4 text-left border-r-2 border-r-secondary">
+        <div class="flex flex-col items-start w-1/5 pt-16 pr-4 text-left border-r-2 border-r-secondary">
             <div class="w-full pr-2 ml-2 text-base text-text-faded">
                 <ng-container *ngFor="let tab of tabs">
                     <div class="flex flex-row items-center mb-1">
@@ -18,7 +18,7 @@
             </div>
         </div>
 
-        <div class="flex flex-col items-start justify-center w-4/5 h-full p-4 pl-8 overflow-auto panel">
+        <div class="w-4/5 h-full overflow-y-auto">
             <router-outlet></router-outlet>
         </div>
     </div>

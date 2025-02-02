@@ -95,6 +95,9 @@ export class TaskComponent implements OnInit, OnDestroy {
               user: data.task.user,
               createdAt: new Date(data.task.createdAt),
               updatedAt: new Date(data.task.updatedAt),
+              completedAt: data.task.completedAt
+                ? new Date(data.task.completedAt)
+                : null,
               labels: data.task.labels || [],
             };
             console.log('newTask:', newTask);

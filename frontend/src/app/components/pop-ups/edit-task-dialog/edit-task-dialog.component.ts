@@ -35,6 +35,7 @@ export class EditTaskDialogComponent implements OnChanges {
     order: 0,
     user: '',
     completed: false,
+    completedAt: null,
     category: {
       id: '',
       name: '',

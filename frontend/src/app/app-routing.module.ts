@@ -9,6 +9,10 @@ import { BoardComponent } from './components/board/board.component';
 import { AuthGuard } from './guard/auth.guard';
 import { SettingsComponent } from './components/settings/settings.component';
 import { StatisticComponent } from './components/statistic/statistic.component';
+import { SecurityComponent } from './components/security/security/security.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { ResetPasswordGuard } from './guard/reset-password.guard';
+import { ForgotUsernameComponent } from './components/forgot-username/forgot-username.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -37,7 +41,20 @@ const routes: Routes = [
         path: 'statistics',
         component: StatisticComponent,
       },
+      {
+        path: 'security',
+        component: SecurityComponent,
+      },
     ],
+  },
+  {
+    path: 'reset-password/:token',
+    component: ResetPasswordComponent,
+    canActivate: [ResetPasswordGuard],
+  },
+  {
+    path: 'forgot-username',
+    component: ForgotUsernameComponent,
   },
 ];
 

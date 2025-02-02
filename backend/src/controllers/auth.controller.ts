@@ -4,6 +4,10 @@ import { RequestWithUser } from "../types/express";
 import { User } from "@interfaces/users.interface";
 import AuthService from "@services/auth.service";
 import UserService from "@/services/users.service";
+import { sendEmail } from "@utils/email";
+import { createHash } from "crypto";
+import { HttpException } from "@exceptions/HttpException";
+import passwordResetModel from "@/models/passwordReset.model";
 
 class AuthController {
     public authService = new AuthService();
@@ -87,6 +91,103 @@ class AuthController {
                 accessToken: newAccessToken.token,
                 user: userResponse,
             });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public forgotPassword = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { email } = req.body;
+            const resetToken = await this.authService.createPasswordResetToken(
+                email
+            );
+            const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+            const message = `Forgot your password? Click here to reset: ${resetUrl}`;
+
+            await sendEmail({
+                email,
+                subject: "Password Reset Request",
+                message,
+            });
+
+            res.status(200).json({ message: "Reset link sent to email" });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public resetPassword = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            console.log("resetPassword");
+            const { token } = req.params;
+            const { password, confirmPassword } = req.body;
+
+            await this.authService.resetPassword(
+                token,
+                password,
+                confirmPassword
+            );
+
+            res.status(200).json({ message: "Password successfully reset" });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public forgotUsername = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { email } = req.body;
+            const username = await this.authService.findUsernameByEmail(email);
+
+            const message = `Your username is: ${username}`;
+
+            await sendEmail({
+                email,
+                subject: "Username Recovery",
+                message,
+            });
+
+            res.status(200).json({ message: "Username sent to email" });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    public validateResetToken = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { token } = req.params;
+            const hashedToken = createHash("sha256")
+                .update(token)
+                .digest("hex");
+
+            const resetRecord = await passwordResetModel.findOne({
+                token: hashedToken,
+                expiresAt: { $gt: new Date() },
+            });
+
+            if (!resetRecord) {
+                throw new HttpException(400, "Token is invalid or has expired");
+            }
+
+            res.status(200).json({ valid: true });
         } catch (error) {
             next(error);
         }
