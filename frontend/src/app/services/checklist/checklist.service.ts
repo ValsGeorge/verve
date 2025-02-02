@@ -25,6 +25,7 @@ export class ChecklistService {
   }
 
   updateChecklist(checklist: Partial<Checklist>): Observable<Checklist> {
+    console.log('checklist: ', checklist);
     const data = {
       name: checklist.name,
       completed: checklist.completed,

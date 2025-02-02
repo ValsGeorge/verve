@@ -123,16 +123,24 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   toggleChecklist(checklist: Checklist) {
+    // Instantly update the UI
+    const index = this.checklists.findIndex((c) => c.id === checklist.id);
+    if (index !== -1) {
+      this.checklists[index] = {
+        ...checklist,
+        completed: !checklist.completed,
+      };
+    }
+
+    // Then update in the backend
     const updatedChecklist = { ...checklist, completed: !checklist.completed };
     this.checklistService.updateChecklist(updatedChecklist).subscribe({
-      next: (updated) => {
-        const index = this.checklists.findIndex((c) => c.id === updated.id);
-        if (index !== -1) {
-          this.checklists[index] = updated;
-        }
-      },
       error: (error) => {
         console.error('Error updating checklist:', error);
+        // Revert the change if the API call fails
+        if (index !== -1) {
+          this.checklists[index] = checklist;
+        }
       },
     });
   }
