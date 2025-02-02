@@ -102,7 +102,7 @@
                             <!-- Progress bar -->
                             <div *ngIf="checklists.length > 0" class="mt-2">
                                 <div class="w-full h-1 rounded-full bg-secondary">
-                                    <div class="h-full transition-all duration-300 rounded-full bg-accent"
+                                    <div class="h-full transition-all duration-300 rounded-full bg-color-accent"
                                         [style.width]="getCompletionPercentage()">
                                     </div>
                                 </div>
@@ -113,14 +113,15 @@
 
                             <!-- Checklist items -->
                             <div class="space-y-2">
-                                <div *ngFor="let item of checklists" class="flex items-center group">
+                                <div *ngFor="let item of checklists"
+                                    class="flex items-center p-1 m-1 border rounded border-accent group">
                                     <input type="checkbox" [checked]="item.completed" (change)="toggleChecklist(item)"
                                         class="mr-2">
-                                    <span class="flex-grow" [ngClass]="{'line-through': item.completed}">
+                                    <span class="flex-grow p-1" [ngClass]="{'line-through': item.completed}">
                                         {{ item.name }}
                                     </span>
                                     <button (click)="deleteChecklist(item)"
-                                        class="hidden p-1 rounded-md group-hover:block hover:bg-hover">
+                                        class="hidden p-1 rounded-md group-hover:block hover:bg-red-500">
                                         <app-svg iconName="trash" [size]="16" otherClasses="text-text"></app-svg>
                                     </button>
                                 </div>
