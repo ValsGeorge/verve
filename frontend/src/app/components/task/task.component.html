@@ -1,9 +1,26 @@
-<div class="flex flex-row h-full test text-text">
-    <div (click)="closeContextMenu()">
-        <div class="flex flex-row align-items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
+<div class="flex flex-col h-full test text-text">
+    <!-- Fixed top bar -->
+    <div class="flex flex-row justify-end p-2 mb-2 rounded-lg bg-primary">
+        <button class="px-3 py-1 mr-2 rounded-md bg-accent hover:bg-hover">
+            <div class="flex items-center">
+                <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                Filter
+            </div>
+        </button>
+        <button class="px-3 py-1 rounded-md bg-accent hover:bg-hover">
+            <div class="flex items-center">
+                <app-svg iconName="sort" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                Sort
+            </div>
+        </button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="flex-1 overflow-x-auto overflow-y-hidden" (click)="closeContextMenu()">
+        <div class="flex flex-row items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="h-full p-2 m-1 border rounded-lg shadow w-72 bg-primary text-text border-neutral"
+            <div class="flex flex-col self-start p-2 m-1 border rounded-lg shadow w-72 shrink-0 bg-primary text-text border-neutral"
                 [ngClass]="{ 'backdrop-blur-sm': !(taskBeingEdited || showTaskPopUp) }"
                 *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
@@ -37,9 +54,10 @@
                         </div>
                     </ng-container>
                 </div>
-                <div class="block rounded-lg">
+                <!-- Tasks container -->
+                <div class="flex-1 rounded-lg">
                     <div cdkDropList [cdkDropListData]="category.tasks"
-                        class="min-h-[60px] text-text py-1 transition-all duration-500 max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
+                        class="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
                         <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
@@ -113,7 +131,6 @@
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
                     </button>
-
                 </div>
                 <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category" [boardId]="boardId"
                     (modalClosed)="closeModal()"></app-task-pop-up>
@@ -123,13 +140,12 @@
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"
                     class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-accent duration-100 transition-all mx-auto block">
-                <button class="flex flex-row justify-center add-btn hover:bg-text hover:bg-opacity-10"
+                <button class="flex flex-row justify-center shrink-0 w-72 add-btn hover:bg-text hover:bg-opacity-10"
                     (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Add Category
                 </button>
             </div>
-
         </div>
     </div>
 </div>
