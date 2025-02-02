@@ -1,12 +1,13 @@
 <div *ngIf="visible" [style.left.px]="position.x" [style.top.px]="position.y"
-    class="fixed z-50 p-4 border rounded-lg shadow-lg text-text w-80 bg-primary border-accent">
+    class="fixed z-50 p-4 border rounded-lg shadow-lg text-text w-80 bg-primary border-accent"
+    (click)="$event.stopPropagation()">
 
     <!-- Main View -->
     <div *ngIf="currentView === 'main'">
         <div class="flex items-center justify-between mb-4">
             <h2 class="font-medium">Filter</h2>
-            <button class="text-text hover:text-accent" (click)="close()">
-                <app-svg iconName="close" [size]="20"></app-svg>
+            <button class="text-text " (click)="close()">
+                <app-svg iconName="close" [size]="16"></app-svg>
             </button>
         </div>
         <div class="w-full h-[1px] bg-neutral mb-4"></div>
@@ -16,7 +17,7 @@
             <button (click)="showView('labels')" class="flex items-center justify-between p-2 rounded hover:bg-hover">
                 <span>Labels</span>
                 <div class="flex items-center gap-1">
-                    <span *ngIf="filterOptions.labels.length" class="text-sm text-accent">
+                    <span *ngIf="filterOptions.labels.length" class="text-sm text-blue-600">
                         {{filterOptions.labels.length}} selected
                     </span>
                     <app-svg iconName="arrow_right" [size]="16"></app-svg>
@@ -26,7 +27,7 @@
             <button (click)="showView('dueDate')" class="flex items-center justify-between p-2 rounded hover:bg-hover">
                 <span>Due Date</span>
                 <div class="flex items-center gap-1">
-                    <span *ngIf="filterOptions.dueDate.type" class="text-sm text-accent">
+                    <span *ngIf="filterOptions.dueDate.type" class="text-sm text-blue-600">
                         {{filterOptions.dueDate.type}}
                     </span>
                     <app-svg iconName="arrow_right" [size]="16"></app-svg>
@@ -38,10 +39,10 @@
     <!-- Labels View -->
     <div *ngIf="currentView === 'labels'">
         <div class="flex items-center gap-2 mb-4">
-            <button (click)="showView('main')" class="text-text hover:text-accent">
+            <button (click)="showView('main')" class="text-text ">
                 <app-svg iconName="arrow_left" [size]="16"></app-svg>
             </button>
-            <h2 class="text-lg font-medium">Labels</h2>
+            <h2 class="font-medium">Labels</h2>
         </div>
         <div class="w-full h-[1px] bg-neutral mb-4"></div>
 
@@ -50,7 +51,7 @@
                 class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
                 (click)="toggleLabel(label.id)">
                 <input type="checkbox" [checked]="label.id && filterOptions.labels.includes(label.id)"
-                    class="form-checkbox text-accent">
+                    class="text-blue-600 form-checkbox">
                 <span [style.backgroundColor]="label.color" class="w-4 h-4 rounded"></span>
                 <span>{{label.name}}</span>
             </div>
@@ -60,20 +61,20 @@
     <!-- Due Date View -->
     <div *ngIf="currentView === 'dueDate'">
         <div class="flex items-center gap-2 mb-4">
-            <button (click)="showView('main')" class="text-text hover:text-accent">
+            <button (click)="showView('main')" class="text-text ">
                 <app-svg iconName="arrow_left" [size]="16"></app-svg>
             </button>
-            <h2 class="text-lg font-medium">Due Date</h2>
+            <h2 class="font-medium">Due Date</h2>
         </div>
         <div class="w-full h-[1px] bg-neutral mb-4"></div>
 
         <div class="flex flex-col gap-2">
             <button *ngFor="let option of dueDateOptions" class="p-2 text-left rounded hover:bg-hover"
-                [class.text-accent]="filterOptions.dueDate.type === option" (click)="selectDueDate(option)">
+                [class.text-blue-600]="filterOptions.dueDate.type === option" (click)="selectDueDate(option)">
                 {{option | titlecase}}
             </button>
             <button class="p-2 text-left rounded hover:bg-hover"
-                [class.text-accent]="filterOptions.dueDate.type === 'custom'" (click)="selectDueDate('custom')">
+                [class.text-blue-600]="filterOptions.dueDate.type === 'custom'" (click)="selectDueDate('custom')">
                 Custom
                 <input *ngIf="filterOptions.dueDate.type === 'custom'" type="date"
                     [(ngModel)]="filterOptions.dueDate.customDate"

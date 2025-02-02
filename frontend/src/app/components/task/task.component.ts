@@ -834,6 +834,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   openFilterPopup(event: MouseEvent) {
     event.preventDefault();
+    event.stopPropagation();
     this.showFilterPopup = true;
     this.filterPopupX = event.clientX;
     this.filterPopupY = event.clientY;

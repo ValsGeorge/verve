@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ElementRef,
+  HostListener,
+} from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
 
@@ -44,6 +51,17 @@ export class FilterComponent {
   };
 
   dueDateOptions = ['past', 'today', 'tomorrow', 'threeDays', 'week'] as const;
+
+  constructor(private elementRef: ElementRef) {}
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: MouseEvent) {
+    setTimeout(() => {
+      if (!this.elementRef.nativeElement.contains(event.target)) {
+        this.close();
+      }
+    }, 0);
+  }
 
   showView(view: 'main' | 'labels' | 'dueDate') {
     this.currentView = view;
