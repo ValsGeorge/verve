@@ -9,6 +9,7 @@ import SessionsRoute from "@routes/sessions.route";
 import BoardsRoute from "@routes/boards.route";
 import MessagesRoute from "@routes/messages.route";
 import LabelsRoute from "./routes/labels.route";
+import ChecklistRoute from "./routes/checklist.route";
 
 async function bootstrap() {
     validateEnv();
@@ -22,6 +23,7 @@ async function bootstrap() {
         new BoardsRoute(),
         new MessagesRoute(),
         new LabelsRoute(),
+        new ChecklistRoute(),
     ];
     const app = new App();
     await app.initialize(routes);

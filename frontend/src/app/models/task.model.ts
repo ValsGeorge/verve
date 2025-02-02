@@ -13,5 +13,5 @@ export interface Task {
   user: string;
   completed: boolean;
   category: Category;
-  labels: Label[]; // Changed from string[] to Label[]
+  labels: Label[];
 }

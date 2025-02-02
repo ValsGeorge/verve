@@ -92,6 +92,52 @@
                             </div>
                         </div>
 
+                        <!-- Add this section after the description textarea -->
+                        <div class="mt-4">
+                            <div class="flex items-center mb-2">
+                                <app-svg iconName="checklist" [size]="20" otherClasses="text-text mr-2"></app-svg>
+                                <h3 class="text-lg font-medium">Checklist</h3>
+                            </div>
+
+                            <!-- Add new checklist -->
+                            <div class="flex items-center mb-4">
+                                <input type="text" [(ngModel)]="newChecklistName" placeholder="Add new checklist item"
+                                    class="flex-grow p-2 mr-2 rounded-md bg-secondary hover:bg-accent focus:bg-accent"
+                                    (keyup.enter)="addChecklist()">
+                                <button (click)="addChecklist()"
+                                    class="px-4 py-2 rounded-md bg-secondary hover:bg-hover">
+                                    Add
+                                </button>
+                            </div>
+
+                            <!-- Checklist items -->
+                            <div class="space-y-2">
+                                <div *ngFor="let item of checklists" class="flex items-center group">
+                                    <input type="checkbox" [checked]="item.completed" (change)="toggleChecklist(item)"
+                                        class="mr-2">
+                                    <span class="flex-grow" [ngClass]="{'line-through': item.completed}">
+                                        {{ item.name }}
+                                    </span>
+                                    <button (click)="deleteChecklist(item)"
+                                        class="hidden p-1 rounded-md group-hover:block hover:bg-hover">
+                                        <app-svg iconName="trash" [size]="16" otherClasses="text-text"></app-svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Progress bar -->
+                            <div *ngIf="checklists.length > 0" class="mt-2">
+                                <div class="w-full h-1 rounded-full bg-secondary">
+                                    <div class="h-full transition-all duration-300 rounded-full bg-accent"
+                                        [style.width]="getCompletionPercentage()">
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-sm text-text">
+                                    {{ getCompletedCount() }} completed
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
                     <div class="flex justify-end pt-4 mt-auto">

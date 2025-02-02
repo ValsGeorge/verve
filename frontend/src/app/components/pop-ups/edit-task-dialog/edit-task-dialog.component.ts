@@ -5,6 +5,8 @@ import { EventEmitter, Input, Output } from '@angular/core';
 import { TaskService } from 'src/app/services/task/task.service';
 import { HostListener } from '@angular/core';
 import { Label } from 'src/app/models/label.model';
+import { ChecklistService } from 'src/app/services/checklist/checklist.service';
+import { Checklist } from 'src/app/models/checklist.model';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -12,7 +14,11 @@ import { Label } from 'src/app/models/label.model';
   styleUrls: ['./edit-task-dialog.component.css'],
 })
 export class EditTaskDialogComponent implements OnChanges {
-  constructor(private taskService: TaskService) {}
+  constructor(
+    private taskService: TaskService,
+    private checklistService: ChecklistService
+  ) {}
+
   saveTask() {
     this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
       next: (res) => {
@@ -23,6 +29,7 @@ export class EditTaskDialogComponent implements OnChanges {
       },
     });
   }
+
   @Input() visible: boolean = false;
 
   @Input() task: Task = {
@@ -61,10 +68,76 @@ export class EditTaskDialogComponent implements OnChanges {
   labelsPopupX = 0;
   labelsPopupY = 0;
 
+  checklists: Checklist[] = [];
+  newChecklistName: string = '';
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };
     }
+  }
+
+  ngOnInit() {
+    if (this.task.id) {
+      this.loadChecklists();
+    }
+  }
+
+  loadChecklists() {
+    this.checklistService.getChecklistsByTaskId(this.task.id).subscribe({
+      next: (checklists) => {
+        this.checklists = checklists;
+      },
+      error: (error) => {
+        console.error('Error loading checklists:', error);
+      },
+    });
+  }
+
+  addChecklist() {
+    if (!this.newChecklistName.trim()) return;
+
+    const newChecklist: Partial<Checklist> = {
+      name: this.newChecklistName,
+      task: this.task.id,
+      completed: false,
+    };
+
+    this.checklistService.createChecklist(newChecklist).subscribe({
+      next: (checklist) => {
+        this.checklists.push(checklist);
+        this.newChecklistName = '';
+      },
+      error: (error) => {
+        console.error('Error creating checklist:', error);
+      },
+    });
+  }
+
+  toggleChecklist(checklist: Checklist) {
+    const updatedChecklist = { ...checklist, completed: !checklist.completed };
+    this.checklistService.updateChecklist(updatedChecklist).subscribe({
+      next: (updated) => {
+        const index = this.checklists.findIndex((c) => c.id === updated.id);
+        if (index !== -1) {
+          this.checklists[index] = updated;
+        }
+      },
+      error: (error) => {
+        console.error('Error updating checklist:', error);
+      },
+    });
+  }
+
+  deleteChecklist(checklist: Checklist) {
+    this.checklistService.deleteChecklist(checklist.id).subscribe({
+      next: () => {
+        this.checklists = this.checklists.filter((c) => c.id !== checklist.id);
+      },
+      error: (error) => {
+        console.error('Error deleting checklist:', error);
+      },
+    });
   }
 
   showDialog() {
@@ -165,5 +238,20 @@ export class EditTaskDialogComponent implements OnChanges {
     event.stopPropagation();
     this.editableTask.completed = !this.editableTask.completed;
     this.hasChanges = true;
+  }
+
+  getCompletionPercentage(): string {
+    return (
+      (this.checklists.filter((c) => c.completed).length /
+        this.checklists.length) *
+        100 +
+      '%'
+    );
+  }
+
+  getCompletedCount(): string {
+    return `${this.checklists.filter((c) => c.completed).length}/${
+      this.checklists.length
+    }`;
   }
 }
