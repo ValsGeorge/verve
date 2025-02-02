@@ -16,10 +16,11 @@
                 </span>
             </div>
         </div>
-        <div class="flex flex-row">
-            <div class="flex flex-col w-full h-full rounded-lg text-text">
+        <div class="flex flex-row flex-1 overflow-hidden">
+            <div class="flex flex-col w-full h-full max-h-[60vh] rounded-lg text-text ">
                 <!-- Content Section -->
-                <div class="relative flex flex-col justify-between w-full h-full p-8 mx-auto">
+                <div
+                    class="relative flex flex-col w-full h-full p-8 mx-auto overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent">
                     <div class="space-y-4">
                         <div class="flex flex-col">
                             <div class="flex flex-row justify-start">
@@ -154,17 +155,9 @@
 
                     </div>
 
-                    <div class="flex justify-end pt-4 mt-auto">
-                        <button
-                            class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
-                            (click)="saveTask()">Save</button>
-                        <button
-                            class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
-                            (click)="closeDialog()">Close</button>
-                    </div>
                 </div>
             </div>
-            <div class="h-full w-[220px]">
+            <div class="h-full w-[220px] shrink-0">
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
                     <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
@@ -186,6 +179,13 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="flex justify-end pt-4 mt-auto">
+            <button
+                class="px-4 py-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-accent-green hover:bg-hover"
+                (click)="saveTask()">Save</button>
+            <button class="px-4 py-2 ml-2 transition-all duration-300 rounded-md bg-secondary text-text hover:bg-hover"
+                (click)="closeDialog()">Close</button>
         </div>
     </app-dialog>
 </div>
