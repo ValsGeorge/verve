@@ -62,7 +62,7 @@ class ChecklistsController {
         next: NextFunction
     ) => {
         try {
-            const checklistId: string = req.params.checklistId;
+            const checklistId: string = req.params.id;
             const deleteChecklistData: Checklist =
                 await this.checklistService.deleteChecklist(checklistId);
             res.status(200).json(deleteChecklistData);

@@ -96,7 +96,8 @@
                         <!-- Add this section after the description textarea -->
                         <div class="mt-4" *ngIf="showChecklistSection || checklists.length > 0">
                             <div class="flex items-center mb-2">
-                                <app-svg iconName="checklist" [size]="20" otherClasses="text-text mr-2"></app-svg>
+                                <app-svg iconName="check_box_marked" [size]="20"
+                                    otherClasses="text-text mr-2 -mt-4"></app-svg>
                                 <h3 class="text-lg font-medium">Checklist</h3>
                             </div>
 
@@ -167,7 +168,7 @@
                 <div class="flex flex-row" *ngIf="checklists.length === 0 && !showChecklistSection">
                     <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
                         (click)="showChecklistSection = true">
-                        <app-svg iconName="checklist" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                        <app-svg iconName="check_box_marked" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Checklist</span>
                     </button>
                 </div>
