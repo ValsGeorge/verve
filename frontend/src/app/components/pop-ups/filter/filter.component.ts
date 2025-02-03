@@ -39,6 +39,8 @@ export class FilterComponent {
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() filterChange = new EventEmitter<FilterOptions>();
 
+  @Input() initialView: 'main' | 'labels' | 'dueDate' = 'main';
+
   currentView: 'main' | 'labels' | 'dueDate' = 'main';
   selectedLabels: string[] = [];
 
@@ -61,6 +63,12 @@ export class FilterComponent {
         this.close();
       }
     }, 0);
+  }
+
+  ngOnChanges() {
+    if (this.visible) {
+      this.currentView = this.initialView;
+    }
   }
 
   showView(view: 'main' | 'labels' | 'dueDate') {

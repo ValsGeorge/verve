@@ -1,12 +1,56 @@
 <div class="flex flex-col h-full test text-text">
     <!-- Fixed top bar -->
-    <div class="flex flex-row justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
-        <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)">
-            <div class="flex items-center">
-                <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
-                Filter
+    <div
+        class="flex flex-row items-center justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
+        <div class="flex items-center">
+            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)">
+                <div class="flex items-center">
+                    <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                    Filter
+                </div>
+            </button>
+
+            <!-- Active Filters -->
+            <div class="flex items-center gap-2" *ngIf="currentFilters">
+                <!-- Labels -->
+                <div class="flex items-center gap-1" *ngIf="currentFilters.labels.length > 0">
+                    <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
+                        (click)="showView('labels', $event)">
+                        label
+                        <span *ngIf="currentFilters.labels.length === 1">is</span>
+                        <span *ngIf="currentFilters.labels.length > 1">is any of</span>
+                        <span *ngIf="currentFilters.labels.length === 1">
+                            {{getLabelName(currentFilters.labels[0])}}
+                        </span>
+                        <span *ngIf="currentFilters.labels.length > 1">
+                            {{currentFilters.labels.length}} options
+                        </span>
+                    </span>
+                </div>
+
+                <!-- Due Date -->
+                <div class="flex items-center gap-1" *ngIf="currentFilters.dueDate.type">
+                    <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
+                        (click)="showView('dueDate', $event)">
+                        due date is {{currentFilters.dueDate.type | titlecase}}
+                    </span>
+                </div>
+
+                <!-- Completion -->
+                <div class="flex items-center gap-1" *ngIf="currentFilters.completed !== null">
+                    <span class="px-2 py-1 text-xs rounded bg-accent">
+                        status is {{currentFilters.completed ? 'completed' : 'not completed'}}
+                    </span>
+                </div>
+
+                <!-- Clear Filters -->
+                <button *ngIf="currentFilters" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"
+                    (click)="clearFilters()">
+                    <app-svg iconName="close" [size]="12" otherClasses="text-text"></app-svg>
+                </button>
             </div>
-        </button>
+        </div>
+
         <button class="p-1 rounded-md bg-accent hover:bg-hover">
             <div class="flex items-center">
                 <app-svg iconName="preference_vertical" [size]="16" otherClasses="text-text mr-1"></app-svg>
@@ -158,5 +202,5 @@
 </app-context-dialog>
 
 <app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
-    (filterChange)="applyFilters($event)">
+    [initialView]="currentFilterView" (filterChange)="applyFilters($event)">
 </app-filter>

@@ -65,6 +65,8 @@ export class TaskComponent implements OnInit, OnDestroy {
   filterPopupY = 0;
   currentFilters: FilterOptions | null = null;
 
+  currentFilterView: 'main' | 'labels' | 'dueDate' = 'main';
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -848,6 +850,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   openFilterPopup(event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
+    this.currentFilterView = 'main';
     this.showFilterPopup = true;
     this.filterPopupX = event.clientX;
     this.filterPopupY = event.clientY;
@@ -941,5 +944,29 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       );
     }
+  }
+
+  clearFilters() {
+    this.currentFilters = null;
+    this.categories.forEach((category) => {
+      category.tasks = [...this.originalTasks[category.id]];
+    });
+  }
+
+  getLabelName(labelId: string): string {
+    const label = this.labels.find((l) => l.id === labelId);
+    return label?.name || '';
+  }
+
+  showView(view: 'labels' | 'dueDate', event?: MouseEvent) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.filterPopupX = event.clientX;
+      this.filterPopupY = event.clientY + window.scrollY;
+    }
+
+    this.currentFilterView = view;
+    this.showFilterPopup = true;
   }
 }
