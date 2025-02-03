@@ -52,7 +52,7 @@
                 </div>
 
                 <!-- Clear Filters -->
-                <button *ngIf="currentFilters" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"
+                <button *ngIf="currentFilters?.length" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"
                     (click)="clearFilters()">
                     <app-svg iconName="close" [size]="12" otherClasses="text-text"></app-svg>
                 </button>
