@@ -212,3 +212,7 @@
 <app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
     [initialView]="currentFilterView" (filterChange)="applyFilters($event)">
 </app-filter>
+
+<app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"
+    (filterClicked)="showView($event.type, $event.event)" (clearAll)="clearFilters()">
+</app-active-filters>

@@ -1,0 +1,49 @@
+<div class="flex items-center gap-2" *ngIf="currentFilters">
+    <!-- Labels -->
+    <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
+        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+            <span (click)="filterClicked.emit({type: 'labels', event: $event})">
+                label
+                <span *ngIf="getLabelFilters().length === 1">is</span>
+                <span *ngIf="getLabelFilters().length > 1">is any of</span>
+                <span *ngIf="getLabelFilters().length === 1">
+                    {{getLabelName(getLabelFilters()[0].id)}}
+                </span>
+                <span *ngIf="getLabelFilters().length > 1">
+                    {{getLabelFilters().length}} options
+                </span>
+            </span>
+            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                (click)="filterRemoved.emit('labels')">
+            </app-svg>
+        </span>
+    </div>
+
+    <!-- Due Date -->
+    <div class="flex items-center gap-1" *ngIf="getDueDateFilter()">
+        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+            <span (click)="filterClicked.emit({type: 'dueDate', event: $event})">
+                due date is {{getDueDateFilter()?.value | titlecase}}
+            </span>
+            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                (click)="filterRemoved.emit('dueDate')">
+            </app-svg>
+        </span>
+    </div>
+
+    <!-- Status -->
+    <div class="flex items-center gap-1" *ngIf="getStatusFilter()">
+        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+            <span>status is {{getStatusFilter()?.value ? 'completed' : 'not completed'}}</span>
+            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                (click)="filterRemoved.emit('status')">
+            </app-svg>
+        </span>
+    </div>
+
+    <!-- Clear All -->
+    <button *ngIf="currentFilters?.length" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"
+        (click)="clearAll.emit()">
+        <app-svg iconName="close" [size]="12" otherClasses="text-text"></app-svg>
+    </button>
+</div>
