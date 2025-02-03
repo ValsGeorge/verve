@@ -19,6 +19,7 @@ import {
   FilterOption,
   FilterGroup,
   FILTER_GROUPS,
+  FilterType,
 } from 'src/app/models/filter.model';
 
 @Component({
@@ -972,5 +973,27 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getStatusFilter(): FilterOption | undefined {
     return this.currentFilters?.find((f) => f.type === 'status');
+  }
+
+  removeFilter(type: FilterType) {
+    // Reset the specific filter group
+    const group = this.filterGroups.find((g) => g.type === type);
+    if (group) {
+      group.options.forEach((option) => (option.active = false));
+    }
+
+    // Update current filters
+    this.currentFilters =
+      this.currentFilters?.filter((f) => f.type !== type) || null;
+
+    // Reapply remaining filters
+    if (this.currentFilters?.length) {
+      this.applyFilters(this.currentFilters);
+    } else {
+      // Reset tasks if no filters remain
+      this.categories.forEach((category) => {
+        category.tasks = [...this.originalTasks[category.id]];
+      });
+    }
   }
 }

@@ -14,25 +14,33 @@
             <div class="flex items-center gap-2" *ngIf="currentFilters">
                 <!-- Labels -->
                 <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
-                    <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
-                        (click)="showView('labels', $event)">
-                        label
-                        <span *ngIf="getLabelFilters().length === 1">is</span>
-                        <span *ngIf="getLabelFilters().length > 1">is any of</span>
-                        <span *ngIf="getLabelFilters().length === 1">
-                            {{getLabelName(getLabelFilters()[0].id || '')}}
+                    <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+                        <span (click)="showView('labels', $event)">
+                            label
+                            <span *ngIf="getLabelFilters().length === 1">is</span>
+                            <span *ngIf="getLabelFilters().length > 1">is any of</span>
+                            <span *ngIf="getLabelFilters().length === 1">
+                                {{getLabelName(getLabelFilters()[0].id)}}
+                            </span>
+                            <span *ngIf="getLabelFilters().length > 1">
+                                {{getLabelFilters().length}} options
+                            </span>
                         </span>
-                        <span *ngIf="getLabelFilters().length > 1">
-                            {{getLabelFilters().length}} options
-                        </span>
+                        <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                            (click)="removeFilter('labels')">
+                        </app-svg>
                     </span>
                 </div>
 
                 <!-- Due Date -->
                 <div class="flex items-center gap-1" *ngIf="getDueDateFilter()">
-                    <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
-                        (click)="showView('dueDate', $event)">
-                        due date is {{getDueDateFilter()?.value | titlecase}}
+                    <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+                        <span (click)="showView('dueDate', $event)">
+                            due date is {{getDueDateFilter()?.value | titlecase}}
+                        </span>
+                        <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                            (click)="removeFilter('dueDate')">
+                        </app-svg>
                     </span>
                 </div>
 
