@@ -338,12 +338,18 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   fetchCategories() {
-    // Get all categories
-    if (this.boardId) {
-      this.getCategories(this.boardId);
-    } else {
-      console.error('Board ID is null');
-    }
+    this.categoryService.getCategories(this.boardId).subscribe(
+      (categories) => {
+        this.categories = categories;
+        this.categories.sort((a, b) => a.order - b.order);
+
+        // Get tasks for each category
+        this.getTasks();
+      },
+      (error) => {
+        console.error('Error:', error);
+      }
+    );
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
@@ -419,19 +425,23 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
-      (res: any) => {
-        console.log('res:', res);
+      (tasks: Task[]) => {
         this.categories.forEach((category) => {
-          category.tasks = res.filter(
-            (task: Task) => task.category.id === category.id
+          category.tasks = tasks.filter(
+            (task) => task.category.id === category.id
           );
           // Store original tasks for filtering
           this.originalTasks[category.id] = [...category.tasks];
           category.tasks.sort((a, b) => a.order - b.order);
         });
+
+        // Apply any existing filters
+        if (this.currentFilters) {
+          this.applyFilters(this.currentFilters);
+        }
       },
-      (err) => {
-        console.error('err: ', err);
+      (error) => {
+        console.error('Error:', error);
       }
     );
   }
@@ -470,13 +480,15 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getCategories(boardId: string) {
     this.categoryService.getCategories(boardId).subscribe(
-      (res: any) => {
-        this.categories = res;
+      (categories) => {
+        this.categories = categories;
         this.categories.sort((a, b) => a.order - b.order);
+
+        // Get tasks for each category
         this.getTasks();
       },
-      (err) => {
-        console.error('err: ', err);
+      (error) => {
+        console.error('Error:', error);
       }
     );
   }
@@ -846,35 +858,39 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     // Apply filters to all categories
     this.categories.forEach((category) => {
+      // Start with original tasks
       let filteredTasks = [...this.originalTasks[category.id]];
 
-      // Apply completion filter
+      //? Apply label filter
+      if (filters.labels.length > 0) {
+        filteredTasks = filteredTasks.filter((task) => {
+          return filters.labels.some((labelId) => {
+            return task.labels.some((taskLabel) => taskLabel.id === labelId);
+          });
+        });
+      }
+
+      //? Apply completion filter
       if (filters.completed !== null) {
         filteredTasks = filteredTasks.filter(
           (task) => task.completed === filters.completed
         );
       }
 
-      // Apply date range filter
+      //? Apply date range filter
       if (filters.dueDate.type === 'custom') {
         filteredTasks = filteredTasks.filter((task) => {
           const taskDate = new Date(task.createdAt);
-          const startDate =
-            filters.dueDate.type === 'custom'
-              ? new Date(filters.dueDate.customDate!)
-              : null;
-          const endDate =
-            filters.dueDate.type === 'custom'
-              ? new Date(filters.dueDate.customDate!)
-              : null;
+          const startDate = filters.dueDate.customDate
+            ? new Date(filters.dueDate.customDate)
+            : null;
 
           if (startDate && taskDate < startDate) return false;
-          if (endDate && taskDate > endDate) return false;
           return true;
         });
       }
 
-      // Apply sorting
+      //? Apply sorting
       if (filters.sortBy) {
         filteredTasks.sort((a, b) => {
           const aValue = (a as any)[filters.sortBy!];
@@ -886,6 +902,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
       }
 
+      //? Update the category's tasks with filtered results
       category.tasks = filteredTasks;
     });
   }

@@ -69,6 +69,10 @@ export class FilterComponent {
 
   applyFilters() {
     this.filterChange.emit(this.filterOptions);
+  }
+
+  applyAndClose() {
+    this.applyFilters();
     this.close();
   }
 
@@ -86,6 +90,7 @@ export class FilterComponent {
     } else {
       this.filterOptions.labels.splice(index, 1);
     }
+    this.applyFilters();
   }
 
   selectDueDate(
@@ -95,5 +100,6 @@ export class FilterComponent {
     if (type !== 'custom') {
       this.filterOptions.dueDate.customDate = undefined;
     }
+    this.applyFilters();
   }
 }
