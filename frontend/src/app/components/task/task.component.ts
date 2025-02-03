@@ -15,7 +15,11 @@ import { ToastService } from 'src/app/services/toast/toast.service';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
 import { FilterOptions } from 'src/app/components/pop-ups/filter/filter.component';
-import { FilterOption } from 'src/app/models/filter.model';
+import {
+  FilterOption,
+  FilterGroup,
+  FILTER_GROUPS,
+} from 'src/app/models/filter.model';
 
 @Component({
   selector: 'app-task',
@@ -67,6 +71,8 @@ export class TaskComponent implements OnInit, OnDestroy {
   currentFilters: FilterOption[] | null = null;
 
   currentFilterView: 'main' | 'labels' | 'dueDate' = 'main';
+
+  filterGroups = FILTER_GROUPS;
 
   constructor(
     private taskService: TaskService,
@@ -858,7 +864,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   applyFilters(activeFilters: FilterOption[]) {
-    this.currentFilters = activeFilters; // Store the active filters
+    this.currentFilters = activeFilters;
     this.categories.forEach((category) => {
       let filteredTasks = [...this.originalTasks[category.id]];
 
@@ -870,7 +876,31 @@ export class TaskComponent implements OnInit, OnDestroy {
             );
             break;
           case 'dueDate':
-            // Existing due date logic using filter.value
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            filteredTasks = filteredTasks.filter((task) => {
+              if (!task.dueDate) return false;
+              const taskDueDate = new Date(task.dueDate);
+              taskDueDate.setHours(0, 0, 0, 0);
+
+              switch (filter.value) {
+                case 'past':
+                  return taskDueDate < today;
+                case 'today':
+                  return taskDueDate.getTime() === today.getTime();
+                case 'tomorrow':
+                  const tomorrow = new Date(today);
+                  tomorrow.setDate(tomorrow.getDate() + 1);
+                  return taskDueDate.getTime() === tomorrow.getTime();
+                case 'week':
+                  const week = new Date(today);
+                  week.setDate(week.getDate() + 7);
+                  return taskDueDate >= today && taskDueDate <= week;
+                default:
+                  return true;
+              }
+            });
             break;
           case 'status':
             filteredTasks = filteredTasks.filter(
@@ -898,10 +928,21 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   clearFilters() {
+    // Reset all filter groups
+    this.filterGroups.forEach((group: FilterGroup) => {
+      group.options.forEach((option) => (option.active = false));
+    });
+
+    // Clear current filters
     this.currentFilters = null;
+
+    // Reset tasks to original state
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];
     });
+
+    // Close filter popup
+    this.showFilterPopup = false;
   }
 
   getLabelName(labelId: string): string {

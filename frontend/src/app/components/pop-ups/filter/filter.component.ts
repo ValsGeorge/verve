@@ -69,16 +69,13 @@ export class FilterComponent implements OnInit {
 
   initializeLabelFilters() {
     const labelGroup = this.filterGroups.find((g) => g.type === 'labels');
-    if (labelGroup) {
+    if (labelGroup && this.availableLabels) {
       labelGroup.options = this.availableLabels
-        .filter(
-          (label): label is Label & { id: string; name: string } =>
-            !!label.id && !!label.name
-        )
+        .filter((label) => label.id)
         .map((label) => ({
-          id: label.id,
-          label: label.name,
-          type: 'labels',
+          id: label.id!,
+          label: label.name!,
+          type: 'labels' as FilterType,
           value: label,
           active: false,
         }));
@@ -108,6 +105,9 @@ export class FilterComponent implements OnInit {
   ngOnChanges() {
     if (this.visible) {
       this.currentView = this.initialView;
+    }
+    if (this.availableLabels) {
+      this.initializeLabelFilters();
     }
   }
 
