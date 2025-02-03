@@ -856,9 +856,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   applyFilters(filters: FilterOptions) {
     this.currentFilters = filters;
 
-    // Apply filters to all categories
     this.categories.forEach((category) => {
-      // Start with original tasks
       let filteredTasks = [...this.originalTasks[category.id]];
 
       //? Apply label filter
@@ -878,15 +876,40 @@ export class TaskComponent implements OnInit, OnDestroy {
       }
 
       //? Apply date range filter
-      if (filters.dueDate.type === 'custom') {
-        filteredTasks = filteredTasks.filter((task) => {
-          const taskDate = new Date(task.createdAt);
-          const startDate = filters.dueDate.customDate
-            ? new Date(filters.dueDate.customDate)
-            : null;
+      if (filters.dueDate.type) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
-          if (startDate && taskDate < startDate) return false;
-          return true;
+        filteredTasks = filteredTasks.filter((task) => {
+          if (!task.dueDate) return false;
+          const taskDueDate = new Date(task.dueDate);
+          taskDueDate.setHours(0, 0, 0, 0);
+
+          switch (filters.dueDate.type) {
+            case 'past':
+              return taskDueDate < today;
+            case 'today':
+              return taskDueDate.getTime() === today.getTime();
+            case 'tomorrow':
+              const tomorrow = new Date(today);
+              tomorrow.setDate(tomorrow.getDate() + 1);
+              return taskDueDate.getTime() === tomorrow.getTime();
+            case 'threeDays':
+              const threeDays = new Date(today);
+              threeDays.setDate(threeDays.getDate() + 3);
+              return taskDueDate >= today && taskDueDate <= threeDays;
+            case 'week':
+              const week = new Date(today);
+              week.setDate(week.getDate() + 7);
+              return taskDueDate >= today && taskDueDate <= week;
+            case 'custom':
+              if (!filters.dueDate.customDate) return true;
+              const customDate = new Date(filters.dueDate.customDate);
+              customDate.setHours(0, 0, 0, 0);
+              return taskDueDate.getTime() <= customDate.getTime();
+            default:
+              return true;
+          }
         });
       }
 
