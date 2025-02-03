@@ -6,29 +6,18 @@
     <div *ngIf="currentView === 'main'">
         <div class="flex items-center justify-between mb-4">
             <h2 class="font-medium">Filter</h2>
-            <button class="text-text " (click)="close()">
+            <button class="text-text" (click)="close()">
                 <app-svg iconName="close" [size]="16"></app-svg>
             </button>
         </div>
-        <div class="w-full h-[1px] bg-neutral mb-4"></div>
 
-        <!-- Filter Options -->
         <div class="flex flex-col gap-3">
-            <button (click)="showView('labels')" class="flex items-center justify-between p-2 rounded hover:bg-hover">
-                <span>Labels</span>
+            <button *ngFor="let group of filterGroups" (click)="currentView = group.type"
+                class="flex items-center justify-between p-2 rounded hover:bg-hover">
+                <span>{{group.label}}</span>
                 <div class="flex items-center gap-1">
-                    <span *ngIf="filterOptions.labels.length" class="text-sm text-blue-600">
-                        {{filterOptions.labels.length}} selected
-                    </span>
-                    <app-svg iconName="arrow_right" [size]="16"></app-svg>
-                </div>
-            </button>
-
-            <button (click)="showView('dueDate')" class="flex items-center justify-between p-2 rounded hover:bg-hover">
-                <span>Due Date</span>
-                <div class="flex items-center gap-1">
-                    <span *ngIf="filterOptions.dueDate.type" class="text-sm text-blue-600">
-                        {{filterOptions.dueDate.type}}
+                    <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
+                        {{getActiveOptionsCount(group)}} selected
                     </span>
                     <app-svg iconName="arrow_right" [size]="16"></app-svg>
                 </div>
@@ -36,50 +25,27 @@
         </div>
     </div>
 
-    <!-- Labels View -->
-    <div *ngIf="currentView === 'labels'">
-        <div class="flex items-center gap-2 mb-4">
-            <button (click)="showView('main')" class="text-text ">
-                <app-svg iconName="arrow_left" [size]="16"></app-svg>
-            </button>
-            <h2 class="font-medium">Labels</h2>
-        </div>
-        <div class="w-full h-[1px] bg-neutral mb-4"></div>
-
-        <div class="flex flex-col gap-2">
-            <div *ngFor="let label of availableLabels"
-                class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
-                (click)="toggleLabel(label.id)">
-                <input type="checkbox" [checked]="label.id && filterOptions.labels.includes(label.id)"
-                    class="text-blue-600 form-checkbox">
-                <span [style.backgroundColor]="label.color" class="w-4 h-4 rounded"></span>
-                <span>{{label.name}}</span>
+    <!-- Filter Group View -->
+    <div *ngFor="let group of filterGroups">
+        <div *ngIf="currentView === group.type">
+            <div class="flex items-center gap-2 mb-4">
+                <button (click)="currentView = 'main'" class="text-text">
+                    <app-svg iconName="arrow_left" [size]="16"></app-svg>
+                </button>
+                <h2 class="font-medium">{{group.label}}</h2>
             </div>
-        </div>
-    </div>
 
-    <!-- Due Date View -->
-    <div *ngIf="currentView === 'dueDate'">
-        <div class="flex items-center gap-2 mb-4">
-            <button (click)="showView('main')" class="text-text ">
-                <app-svg iconName="arrow_left" [size]="16"></app-svg>
-            </button>
-            <h2 class="font-medium">Due Date</h2>
-        </div>
-        <div class="w-full h-[1px] bg-neutral mb-4"></div>
-
-        <div class="flex flex-col gap-2">
-            <button *ngFor="let option of dueDateOptions" class="p-2 text-left rounded hover:bg-hover"
-                [class.text-blue-600]="filterOptions.dueDate.type === option" (click)="selectDueDate(option)">
-                {{option | titlecase}}
-            </button>
-            <button class="p-2 text-left rounded hover:bg-hover"
-                [class.text-blue-600]="filterOptions.dueDate.type === 'custom'" (click)="selectDueDate('custom')">
-                Custom
-                <input *ngIf="filterOptions.dueDate.type === 'custom'" type="date"
-                    [(ngModel)]="filterOptions.dueDate.customDate"
-                    class="w-full p-2 mt-2 border rounded bg-secondary border-neutral">
-            </button>
+            <div class="flex flex-col gap-2">
+                <div *ngFor="let option of group.options"
+                    class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
+                    (click)="toggleFilter(option)">
+                    <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent">
+                    <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"
+                        class="w-4 h-4 rounded">
+                    </span>
+                    <span>{{option.label}}</span>
+                </div>
+            </div>
         </div>
     </div>
 

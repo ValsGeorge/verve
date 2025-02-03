@@ -5,9 +5,16 @@ import {
   Output,
   ElementRef,
   HostListener,
+  OnInit,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
+import {
+  FilterOption,
+  FilterGroup,
+  FilterType,
+  FILTER_GROUPS,
+} from 'src/app/models/filter.model';
 
 export interface FilterOptions {
   labels: string[];
@@ -32,27 +39,18 @@ export interface FilterOptions {
   templateUrl: './filter.component.html',
   styleUrls: ['./filter.component.scss'],
 })
-export class FilterComponent {
-  @Input() visible: boolean = false;
-  @Input() position: { x: number; y: number } = { x: 0, y: 0 };
+export class FilterComponent implements OnInit {
+  @Input() visible = false;
+  @Input() position = { x: 0, y: 0 };
   @Input() availableLabels: Label[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
-  @Output() filterChange = new EventEmitter<FilterOptions>();
+  @Output() filterChange = new EventEmitter<FilterOption[]>();
+
+  filterGroups: FilterGroup[] = FILTER_GROUPS;
+  activeFilters: FilterOption[] = [];
+  currentView: FilterType | 'main' = 'main';
 
   @Input() initialView: 'main' | 'labels' | 'dueDate' = 'main';
-
-  currentView: 'main' | 'labels' | 'dueDate' = 'main';
-  selectedLabels: string[] = [];
-
-  filterOptions: FilterOptions = {
-    labels: [],
-    dueDate: { type: null },
-    completed: null,
-    sortBy: null,
-    sortDirection: 'asc',
-  };
-
-  dueDateOptions = ['past', 'today', 'tomorrow', 'threeDays', 'week'] as const;
 
   constructor(private elementRef: ElementRef) {}
 
@@ -63,6 +61,48 @@ export class FilterComponent {
         this.close();
       }
     }, 0);
+  }
+
+  ngOnInit() {
+    this.initializeLabelFilters();
+  }
+
+  initializeLabelFilters() {
+    const labelGroup = this.filterGroups.find((g) => g.type === 'labels');
+    if (labelGroup) {
+      labelGroup.options = this.availableLabels
+        .filter(
+          (label): label is Label & { id: string; name: string } =>
+            !!label.id && !!label.name
+        )
+        .map((label) => ({
+          id: label.id,
+          label: label.name,
+          type: 'labels',
+          value: label,
+          active: false,
+        }));
+    }
+  }
+
+  toggleFilter(option: FilterOption) {
+    const group = this.filterGroups.find((g) => g.type === option.type);
+    if (!group) return;
+
+    if (group.multiSelect) {
+      option.active = !option.active;
+    } else {
+      group.options.forEach((opt) => (opt.active = opt === option));
+    }
+
+    this.updateActiveFilters();
+  }
+
+  updateActiveFilters() {
+    this.activeFilters = this.filterGroups
+      .flatMap((group) => group.options)
+      .filter((option) => option.active);
+    this.filterChange.emit(this.activeFilters);
   }
 
   ngOnChanges() {
@@ -76,7 +116,7 @@ export class FilterComponent {
   }
 
   applyFilters() {
-    this.filterChange.emit(this.filterOptions);
+    this.filterChange.emit(this.activeFilters);
   }
 
   applyAndClose() {
@@ -92,22 +132,38 @@ export class FilterComponent {
 
   toggleLabel(labelId: string | undefined) {
     if (!labelId) return;
-    const index = this.filterOptions.labels.indexOf(labelId);
+    const index = this.activeFilters.findIndex(
+      (filter) => filter.id === labelId
+    );
     if (index === -1) {
-      this.filterOptions.labels.push(labelId);
+      this.activeFilters.push({
+        id: labelId,
+        label: labelId,
+        type: 'labels',
+        value: this.availableLabels.find((l) => l.id === labelId)!,
+        active: true,
+      });
     } else {
-      this.filterOptions.labels.splice(index, 1);
+      this.activeFilters[index].active = !this.activeFilters[index].active;
     }
-    this.applyFilters();
+    this.updateActiveFilters();
   }
 
   selectDueDate(
     type: 'past' | 'today' | 'tomorrow' | 'threeDays' | 'week' | 'custom'
   ) {
-    this.filterOptions.dueDate.type = type;
-    if (type !== 'custom') {
-      this.filterOptions.dueDate.customDate = undefined;
+    const dueDateGroup = this.filterGroups.find((g) => g.type === 'dueDate');
+    if (dueDateGroup) {
+      dueDateGroup.options.forEach((opt) => (opt.active = opt.id === type));
     }
-    this.applyFilters();
+    this.updateActiveFilters();
+  }
+
+  hasActiveOptions(group: FilterGroup): boolean {
+    return group.options.some((opt) => opt.active);
+  }
+
+  getActiveOptionsCount(group: FilterGroup): number {
+    return group.options.filter((opt) => opt.active).length;
   }
 }

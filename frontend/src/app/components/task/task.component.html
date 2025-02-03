@@ -13,33 +13,33 @@
             <!-- Active Filters -->
             <div class="flex items-center gap-2" *ngIf="currentFilters">
                 <!-- Labels -->
-                <div class="flex items-center gap-1" *ngIf="currentFilters.labels.length > 0">
+                <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
                     <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
                         (click)="showView('labels', $event)">
                         label
-                        <span *ngIf="currentFilters.labels.length === 1">is</span>
-                        <span *ngIf="currentFilters.labels.length > 1">is any of</span>
-                        <span *ngIf="currentFilters.labels.length === 1">
-                            {{getLabelName(currentFilters.labels[0])}}
+                        <span *ngIf="getLabelFilters().length === 1">is</span>
+                        <span *ngIf="getLabelFilters().length > 1">is any of</span>
+                        <span *ngIf="getLabelFilters().length === 1">
+                            {{getLabelName(getLabelFilters()[0].id || '')}}
                         </span>
-                        <span *ngIf="currentFilters.labels.length > 1">
-                            {{currentFilters.labels.length}} options
+                        <span *ngIf="getLabelFilters().length > 1">
+                            {{getLabelFilters().length}} options
                         </span>
                     </span>
                 </div>
 
                 <!-- Due Date -->
-                <div class="flex items-center gap-1" *ngIf="currentFilters.dueDate.type">
+                <div class="flex items-center gap-1" *ngIf="getDueDateFilter()">
                     <span class="px-2 py-1 text-xs rounded cursor-pointer bg-accent"
                         (click)="showView('dueDate', $event)">
-                        due date is {{currentFilters.dueDate.type | titlecase}}
+                        due date is {{getDueDateFilter()?.value | titlecase}}
                     </span>
                 </div>
 
                 <!-- Completion -->
-                <div class="flex items-center gap-1" *ngIf="currentFilters.completed !== null">
+                <div class="flex items-center gap-1" *ngIf="getStatusFilter()">
                     <span class="px-2 py-1 text-xs rounded bg-accent">
-                        status is {{currentFilters.completed ? 'completed' : 'not completed'}}
+                        status is {{getStatusFilter()?.value ? 'completed' : 'not completed'}}
                     </span>
                 </div>
 

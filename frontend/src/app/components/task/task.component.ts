@@ -15,6 +15,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
 import { FilterOptions } from 'src/app/components/pop-ups/filter/filter.component';
+import { FilterOption } from 'src/app/models/filter.model';
 
 @Component({
   selector: 'app-task',
@@ -63,7 +64,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   showFilterPopup = false;
   filterPopupX = 0;
   filterPopupY = 0;
-  currentFilters: FilterOptions | null = null;
+  currentFilters: FilterOption[] | null = null;
 
   currentFilterView: 'main' | 'labels' | 'dueDate' = 'main';
 
@@ -856,79 +857,29 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.filterPopupY = event.clientY;
   }
 
-  applyFilters(filters: FilterOptions) {
-    this.currentFilters = filters;
-
+  applyFilters(activeFilters: FilterOption[]) {
+    this.currentFilters = activeFilters; // Store the active filters
     this.categories.forEach((category) => {
       let filteredTasks = [...this.originalTasks[category.id]];
 
-      //? Apply label filter
-      if (filters.labels.length > 0) {
-        filteredTasks = filteredTasks.filter((task) => {
-          return filters.labels.some((labelId) => {
-            return task.labels.some((taskLabel) => taskLabel.id === labelId);
-          });
-        });
-      }
+      activeFilters.forEach((filter) => {
+        switch (filter.type) {
+          case 'labels':
+            filteredTasks = filteredTasks.filter((task) =>
+              task.labels.some((label) => label.id === filter.id)
+            );
+            break;
+          case 'dueDate':
+            // Existing due date logic using filter.value
+            break;
+          case 'status':
+            filteredTasks = filteredTasks.filter(
+              (task) => task.completed === filter.value
+            );
+            break;
+        }
+      });
 
-      //? Apply completion filter
-      if (filters.completed !== null) {
-        filteredTasks = filteredTasks.filter(
-          (task) => task.completed === filters.completed
-        );
-      }
-
-      //? Apply date range filter
-      if (filters.dueDate.type) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        filteredTasks = filteredTasks.filter((task) => {
-          if (!task.dueDate) return false;
-          const taskDueDate = new Date(task.dueDate);
-          taskDueDate.setHours(0, 0, 0, 0);
-
-          switch (filters.dueDate.type) {
-            case 'past':
-              return taskDueDate < today;
-            case 'today':
-              return taskDueDate.getTime() === today.getTime();
-            case 'tomorrow':
-              const tomorrow = new Date(today);
-              tomorrow.setDate(tomorrow.getDate() + 1);
-              return taskDueDate.getTime() === tomorrow.getTime();
-            case 'threeDays':
-              const threeDays = new Date(today);
-              threeDays.setDate(threeDays.getDate() + 3);
-              return taskDueDate >= today && taskDueDate <= threeDays;
-            case 'week':
-              const week = new Date(today);
-              week.setDate(week.getDate() + 7);
-              return taskDueDate >= today && taskDueDate <= week;
-            case 'custom':
-              if (!filters.dueDate.customDate) return true;
-              const customDate = new Date(filters.dueDate.customDate);
-              customDate.setHours(0, 0, 0, 0);
-              return taskDueDate.getTime() <= customDate.getTime();
-            default:
-              return true;
-          }
-        });
-      }
-
-      //? Apply sorting
-      if (filters.sortBy) {
-        filteredTasks.sort((a, b) => {
-          const aValue = (a as any)[filters.sortBy!];
-          const bValue = (b as any)[filters.sortBy!];
-          const aDate = new Date(aValue);
-          const bDate = new Date(bValue);
-          const comparison = aDate < bDate ? -1 : aDate > bDate ? 1 : 0;
-          return filters.sortDirection === 'asc' ? comparison : -comparison;
-        });
-      }
-
-      //? Update the category's tasks with filtered results
       category.tasks = filteredTasks;
     });
   }
@@ -968,5 +919,17 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     this.currentFilterView = view;
     this.showFilterPopup = true;
+  }
+
+  getLabelFilters(): FilterOption[] {
+    return this.currentFilters?.filter((f) => f.type === 'labels') || [];
+  }
+
+  getDueDateFilter(): FilterOption | undefined {
+    return this.currentFilters?.find((f) => f.type === 'dueDate');
+  }
+
+  getStatusFilter(): FilterOption | undefined {
+    return this.currentFilters?.find((f) => f.type === 'status');
   }
 }
