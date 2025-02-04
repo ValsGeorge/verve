@@ -992,4 +992,23 @@ export class TaskComponent implements OnInit, OnDestroy {
   getStatusFilter(): FilterOption | undefined {
     return this.currentFilters?.find((f) => f.type === 'status');
   }
+
+  handleFilterClick(data: { type: FilterType; event: MouseEvent }) {
+    // Show the filter popup at the clicked position
+    this.showFilterPopup = true;
+    this.filterPopupX = data.event.clientX;
+    this.filterPopupY = data.event.clientY;
+
+    // Set the current view based on the filter type
+    switch (data.type) {
+      case 'labels':
+        this.currentFilterView = 'labels';
+        break;
+      case 'dueDate':
+        this.currentFilterView = 'dueDate';
+        break;
+      default:
+        this.currentFilterView = 'main';
+    }
+  }
 }

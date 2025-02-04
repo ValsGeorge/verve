@@ -12,6 +12,7 @@
         </div>
 
         <app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"
+            (filterClicked)="handleFilterClick($event)" (toggleOperator)="toggleFilterOperator($event)"
             (clearAll)="clearFilters()">
         </app-active-filters>
 

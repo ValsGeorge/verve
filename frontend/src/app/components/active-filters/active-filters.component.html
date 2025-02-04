@@ -3,16 +3,15 @@
     <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
         <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
             <!-- Type -->
-            <span class="px-1 rounded hover:bg-hover" (click)="filterClicked.emit({type: 'labels', event: $event})">
+            <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick('labels', $event)">
                 label
             </span>
             <!-- Operator -->
-            <span class="px-1 rounded hover:bg-hover"
-                (click)="toggleOperator.emit({type: 'labels', filter: getLabelFilters()[0]})">
+            <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, getLabelFilters()[0])">
                 {{getLabelFilters()[0].operator || 'is'}}
             </span>
             <!-- Value -->
-            <span class="px-1 rounded hover:bg-hover" (click)="filterClicked.emit({type: 'labels', event: $event})">
+            <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick('labels', $event)">
                 <span *ngIf="getLabelFilters().length === 1">
                     {{getLabelName(getLabelFilters()[0].id)}}
                 </span>
@@ -55,4 +54,17 @@
         (click)="clearAll.emit()">
         <app-svg iconName="close" [size]="12" otherClasses="text-text"></app-svg>
     </button>
+
+    <!-- Operator Popup -->
+    <div *ngIf="showOperatorPopup" [style.left.px]="operatorPopupX" [style.top.px]="operatorPopupY"
+        class="fixed z-50 p-2 border rounded-lg shadow-lg bg-primary border-accent">
+        <div class="flex flex-col">
+            <button class="px-3 py-1 text-sm text-left hover:bg-hover" (click)="selectOperator('is')">
+                is
+            </button>
+            <button class="px-3 py-1 text-sm text-left hover:bg-hover" (click)="selectOperator('is not')">
+                is not
+            </button>
+        </div>
+    </div>
 </div>
