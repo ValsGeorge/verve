@@ -1,4 +1,5 @@
 export type FilterType = 'labels' | 'dueDate' | 'status' | 'sortBy';
+export type FilterOperator = 'is' | 'is not' | 'before' | 'after';
 
 export interface FilterOption {
   id: string;
@@ -6,14 +7,15 @@ export interface FilterOption {
   type: FilterType;
   value: any;
   active: boolean;
+  operator?: FilterOperator;
 }
 
 export interface FilterGroup {
   type: FilterType;
   label: string;
+  multiSelect: boolean;
   options: FilterOption[];
-  multiSelect?: boolean;
-  customInput?: boolean;
+  supportsNegation?: boolean;
 }
 
 export const FILTER_GROUPS: FilterGroup[] = [
@@ -21,53 +23,50 @@ export const FILTER_GROUPS: FilterGroup[] = [
     type: 'labels',
     label: 'Labels',
     multiSelect: true,
+    supportsNegation: true,
     options: [],
   },
   {
     type: 'dueDate',
     label: 'Due Date',
+    multiSelect: false,
+    supportsNegation: true,
     options: [
       {
+        id: 'today',
+        label: 'Today',
+        type: 'dueDate',
+        value: 'today',
+        active: false,
+        operator: 'before',
+      },
+      {
         id: 'past',
-        label: 'Past Due',
+        label: 'Past',
         type: 'dueDate',
         value: 'past',
         active: false,
       },
       {
-        id: 'today',
-        label: 'Due Today',
-        type: 'dueDate',
-        value: 'today',
-        active: false,
-      },
-      {
         id: 'tomorrow',
-        label: 'Due Tomorrow',
+        label: 'Tomorrow',
         type: 'dueDate',
         value: 'tomorrow',
         active: false,
       },
       {
         id: 'week',
-        label: 'Due This Week',
+        label: 'Next 7 days',
         type: 'dueDate',
         value: 'week',
         active: false,
       },
-      {
-        id: 'custom',
-        label: 'Custom Date',
-        type: 'dueDate',
-        value: null,
-        active: false,
-      },
     ],
-    customInput: true,
   },
   {
     type: 'status',
     label: 'Status',
+    multiSelect: false,
     options: [
       {
         id: 'completed',

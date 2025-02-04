@@ -870,16 +870,18 @@ export class TaskComponent implements OnInit, OnDestroy {
       active: true,
     }));
 
-    // Apply filters to categories
     this.categories.forEach((category) => {
       let filteredTasks = [...this.originalTasks[category.id]];
 
       filters.forEach((filter) => {
         switch (filter.type) {
           case 'labels':
-            filteredTasks = filteredTasks.filter((task) =>
-              task.labels.some((label) => label.id === filter.id)
-            );
+            filteredTasks = filteredTasks.filter((task) => {
+              const hasLabel = task.labels.some(
+                (label) => label.id === filter.id
+              );
+              return filter.operator === 'is not' ? !hasLabel : hasLabel;
+            });
             break;
           case 'dueDate':
             const today = new Date();
@@ -890,22 +892,12 @@ export class TaskComponent implements OnInit, OnDestroy {
               const taskDueDate = new Date(task.dueDate);
               taskDueDate.setHours(0, 0, 0, 0);
 
-              switch (filter.value) {
-                case 'past':
-                  return taskDueDate < today;
-                case 'today':
-                  return taskDueDate.getTime() === today.getTime();
-                case 'tomorrow':
-                  const tomorrow = new Date(today);
-                  tomorrow.setDate(tomorrow.getDate() + 1);
-                  return taskDueDate.getTime() === tomorrow.getTime();
-                case 'week':
-                  const week = new Date(today);
-                  week.setDate(week.getDate() + 7);
-                  return taskDueDate >= today && taskDueDate <= week;
-                default:
-                  return true;
+              if (filter.operator === 'before') {
+                return taskDueDate <= today;
+              } else if (filter.operator === 'after') {
+                return taskDueDate >= today;
               }
+              return true;
             });
             break;
           case 'status':
@@ -918,6 +910,16 @@ export class TaskComponent implements OnInit, OnDestroy {
 
       category.tasks = filteredTasks;
     });
+  }
+
+  toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
+    if (!this.currentFilters) return;
+
+    const filter = this.currentFilters.find((f) => f.id === data.filter.id);
+    if (filter) {
+      filter.operator = filter.operator === 'is' ? 'is not' : 'is';
+      this.applyFilters(this.currentFilters);
+    }
   }
 
   removeFilter(type: FilterType) {

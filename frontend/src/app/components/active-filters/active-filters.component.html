@@ -1,11 +1,18 @@
-<div class="flex items-center gap-2" *ngIf="currentFilters">
+<div class="flex items-center gap-2 bg-purple-400" *ngIf="currentFilters">
     <!-- Labels -->
-    <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
-        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <span (click)="filterClicked.emit({type: 'labels', event: $event})">
+    <div class="flex items-center gap-1 bg-yellow-400" *ngIf="getLabelFilters().length > 0">
+        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent hover:bg-red-600">
+            <!-- Type -->
+            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'labels', event: $event})">
                 label
-                <span *ngIf="getLabelFilters().length === 1">is</span>
-                <span *ngIf="getLabelFilters().length > 1">is any of</span>
+            </span>
+            <!-- Operator -->
+            <span class="px-1 rounded hover:bg-blue-500"
+                (click)="toggleOperator.emit({type: 'labels', filter: getLabelFilters()[0]})">
+                {{getLabelFilters()[0].operator || 'is'}}
+            </span>
+            <!-- Value -->
+            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'labels', event: $event})">
                 <span *ngIf="getLabelFilters().length === 1">
                     {{getLabelName(getLabelFilters()[0].id)}}
                 </span>
@@ -22,7 +29,7 @@
     <!-- Due Date -->
     <div class="flex items-center gap-1" *ngIf="getDueDateFilter()">
         <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <span (click)="filterClicked.emit({type: 'dueDate', event: $event})">
+            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'dueDate', event: $event})">
                 due date is {{getDueDateFilter()?.value | titlecase}}
             </span>
             <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
@@ -34,7 +41,9 @@
     <!-- Status -->
     <div class="flex items-center gap-1" *ngIf="getStatusFilter()">
         <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <span>status is {{getStatusFilter()?.value ? 'completed' : 'not completed'}}</span>
+            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'status', event: $event})">
+                status is {{getStatusFilter()?.value ? 'completed' : 'not completed'}}
+            </span>
             <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
                 (click)="filterRemoved.emit('status')">
             </app-svg>

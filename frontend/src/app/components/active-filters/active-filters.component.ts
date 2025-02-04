@@ -15,6 +15,10 @@ export class ActiveFiltersComponent {
     type: FilterType;
     event: MouseEvent;
   }>();
+  @Output() toggleOperator = new EventEmitter<{
+    type: FilterType;
+    filter: FilterOption;
+  }>();
   @Output() clearAll = new EventEmitter<void>();
 
   getLabelFilters(): FilterOption[] {
