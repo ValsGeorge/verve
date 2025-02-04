@@ -113,8 +113,17 @@ export class FilterComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['currentFilters'] && changes['currentFilters'].currentValue) {
-      this.syncFiltersFromInput();
+    if (changes['currentFilters']) {
+      if (!changes['currentFilters'].currentValue) {
+        this.filterGroups.forEach((group) => {
+          group.options.forEach((option) => {
+            option.active = false;
+          });
+        });
+        this.activeFilters = [];
+      } else {
+        this.syncFiltersFromInput();
+      }
     }
 
     if (changes['availableLabels'] && changes['availableLabels'].currentValue) {
@@ -186,22 +195,25 @@ export class FilterComponent implements OnInit {
   }
 
   syncFiltersFromInput() {
+    this.filterGroups.forEach((group) => {
+      group.options.forEach((option) => {
+        option.active = false;
+      });
+    });
+
     if (!this.currentFilters) {
       this.activeFilters = [];
-      this.filterGroups.forEach((group) => {
-        group.options.forEach((option) => {
-          option.active = false;
-        });
-      });
       return;
     }
 
-    this.filterGroups.forEach((group) => {
-      group.options.forEach((option) => {
-        const matchingFilter = this.currentFilters?.find(
-          (f) => f.type === option.type && f.id === option.id
-        );
-        option.active = !!matchingFilter;
+    this.currentFilters.forEach((activeFilter) => {
+      this.filterGroups.forEach((group) => {
+        if (group.type === activeFilter.type) {
+          const option = group.options.find((o) => o.id === activeFilter.id);
+          if (option) {
+            option.active = true;
+          }
+        }
       });
     });
 

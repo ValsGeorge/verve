@@ -923,16 +923,19 @@ export class TaskComponent implements OnInit, OnDestroy {
   removeFilter(type: FilterType) {
     if (!this.currentFilters) return;
 
-    this.currentFilters = this.currentFilters.filter((f) => f.type !== type);
-    if (this.currentFilters.length === 0) {
+    // Create a new array without the removed filter type
+    const updatedFilters = this.currentFilters.filter((f) => f.type !== type);
+
+    if (updatedFilters.length === 0) {
       this.currentFilters = null;
       // Reset tasks to original state
       this.categories.forEach((category) => {
         category.tasks = [...this.originalTasks[category.id]];
       });
     } else {
-      // Reapply remaining filters
-      this.applyFilters(this.currentFilters);
+      // Update currentFilters first, then reapply
+      this.currentFilters = updatedFilters;
+      this.applyFilters(updatedFilters);
     }
   }
 
