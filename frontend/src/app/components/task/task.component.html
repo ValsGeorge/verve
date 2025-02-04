@@ -210,7 +210,7 @@
 </app-context-dialog>
 
 <app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
-    [initialView]="currentFilterView" (filterChange)="applyFilters($event)">
+    [initialView]="currentFilterView" [currentFilters]="currentFilters" (filterChange)="applyFilters($event)">
 </app-filter>
 
 <app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"

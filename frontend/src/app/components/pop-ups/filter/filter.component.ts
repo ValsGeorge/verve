@@ -6,6 +6,7 @@ import {
   ElementRef,
   HostListener,
   OnInit,
+  SimpleChanges,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
@@ -51,6 +52,7 @@ export class FilterComponent implements OnInit {
   currentView: FilterType | 'main' = 'main';
 
   @Input() initialView: 'main' | 'labels' | 'dueDate' = 'main';
+  @Input() currentFilters: FilterOption[] | null = null;
 
   constructor(private elementRef: ElementRef) {}
 
@@ -65,6 +67,7 @@ export class FilterComponent implements OnInit {
 
   ngOnInit() {
     this.initializeLabelFilters();
+    this.syncFiltersFromInput();
   }
 
   initializeLabelFilters() {
@@ -89,7 +92,9 @@ export class FilterComponent implements OnInit {
     if (group.multiSelect) {
       option.active = !option.active;
     } else {
-      group.options.forEach((opt) => (opt.active = opt === option));
+      group.options.forEach((opt) => {
+        opt.active = opt === option;
+      });
     }
 
     this.updateActiveFilters();
@@ -98,16 +103,29 @@ export class FilterComponent implements OnInit {
   updateActiveFilters() {
     this.activeFilters = this.filterGroups
       .flatMap((group) => group.options)
-      .filter((option) => option.active);
+      .filter((option) => option.active)
+      .map((option) => ({
+        ...option,
+        active: true,
+      }));
+
     this.filterChange.emit(this.activeFilters);
   }
 
-  ngOnChanges() {
-    if (this.visible) {
-      this.currentView = this.initialView;
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['currentFilters'] && changes['currentFilters'].currentValue) {
+      this.syncFiltersFromInput();
     }
-    if (this.availableLabels) {
+
+    if (changes['availableLabels'] && changes['availableLabels'].currentValue) {
       this.initializeLabelFilters();
+      if (this.currentFilters) {
+        this.syncFiltersFromInput();
+      }
+    }
+
+    if (changes['visible'] && changes['visible'].currentValue) {
+      this.currentView = this.initialView;
     }
   }
 
@@ -165,5 +183,34 @@ export class FilterComponent implements OnInit {
 
   getActiveOptionsCount(group: FilterGroup): number {
     return group.options.filter((opt) => opt.active).length;
+  }
+
+  syncFiltersFromInput() {
+    if (!this.currentFilters) {
+      this.activeFilters = [];
+      this.filterGroups.forEach((group) => {
+        group.options.forEach((option) => {
+          option.active = false;
+        });
+      });
+      return;
+    }
+
+    this.filterGroups.forEach((group) => {
+      group.options.forEach((option) => {
+        const matchingFilter = this.currentFilters?.find(
+          (f) => f.type === option.type && f.id === option.id
+        );
+        option.active = !!matchingFilter;
+      });
+    });
+
+    this.activeFilters = this.filterGroups
+      .flatMap((group) => group.options)
+      .filter((option) => option.active)
+      .map((option) => ({
+        ...option,
+        active: true,
+      }));
   }
 }

@@ -864,12 +864,17 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.filterPopupY = event.clientY;
   }
 
-  applyFilters(activeFilters: FilterOption[]) {
-    this.currentFilters = activeFilters;
+  applyFilters(filters: FilterOption[]) {
+    this.currentFilters = filters.map((filter) => ({
+      ...filter,
+      active: true,
+    }));
+
+    // Apply filters to categories
     this.categories.forEach((category) => {
       let filteredTasks = [...this.originalTasks[category.id]];
 
-      activeFilters.forEach((filter) => {
+      filters.forEach((filter) => {
         switch (filter.type) {
           case 'labels':
             filteredTasks = filteredTasks.filter((task) =>
@@ -915,6 +920,32 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
   }
 
+  removeFilter(type: FilterType) {
+    if (!this.currentFilters) return;
+
+    this.currentFilters = this.currentFilters.filter((f) => f.type !== type);
+    if (this.currentFilters.length === 0) {
+      this.currentFilters = null;
+      // Reset tasks to original state
+      this.categories.forEach((category) => {
+        category.tasks = [...this.originalTasks[category.id]];
+      });
+    } else {
+      // Reapply remaining filters
+      this.applyFilters(this.currentFilters);
+    }
+  }
+
+  clearFilters() {
+    this.currentFilters = null;
+    // Reset tasks to original state
+    this.categories.forEach((category) => {
+      category.tasks = [...this.originalTasks[category.id]];
+    });
+    // Close filter popup
+    this.showFilterPopup = false;
+  }
+
   fetchLabels() {
     if (this.boardId) {
       this.labelService.getLabelsByBoardId(this.boardId).subscribe(
@@ -926,24 +957,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       );
     }
-  }
-
-  clearFilters() {
-    // Reset all filter groups
-    this.filterGroups.forEach((group: FilterGroup) => {
-      group.options.forEach((option) => (option.active = false));
-    });
-
-    // Clear current filters
-    this.currentFilters = null;
-
-    // Reset tasks to original state
-    this.categories.forEach((category) => {
-      category.tasks = [...this.originalTasks[category.id]];
-    });
-
-    // Close filter popup
-    this.showFilterPopup = false;
   }
 
   getLabelName(labelId: string): string {
@@ -973,27 +986,5 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getStatusFilter(): FilterOption | undefined {
     return this.currentFilters?.find((f) => f.type === 'status');
-  }
-
-  removeFilter(type: FilterType) {
-    // Reset the specific filter group
-    const group = this.filterGroups.find((g) => g.type === type);
-    if (group) {
-      group.options.forEach((option) => (option.active = false));
-    }
-
-    // Update current filters
-    this.currentFilters =
-      this.currentFilters?.filter((f) => f.type !== type) || null;
-
-    // Reapply remaining filters
-    if (this.currentFilters?.length) {
-      this.applyFilters(this.currentFilters);
-    } else {
-      // Reset tasks if no filters remain
-      this.categories.forEach((category) => {
-        category.tasks = [...this.originalTasks[category.id]];
-      });
-    }
   }
 }
