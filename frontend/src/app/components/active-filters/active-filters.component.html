@@ -1,18 +1,18 @@
-<div class="flex items-center gap-2 bg-purple-400" *ngIf="currentFilters">
+<div class="flex items-center gap-2" *ngIf="currentFilters">
     <!-- Labels -->
-    <div class="flex items-center gap-1 bg-yellow-400" *ngIf="getLabelFilters().length > 0">
-        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent hover:bg-red-600">
+    <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
+        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
             <!-- Type -->
-            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'labels', event: $event})">
+            <span class="px-1 rounded hover:bg-hover" (click)="filterClicked.emit({type: 'labels', event: $event})">
                 label
             </span>
             <!-- Operator -->
-            <span class="px-1 rounded hover:bg-blue-500"
+            <span class="px-1 rounded hover:bg-hover"
                 (click)="toggleOperator.emit({type: 'labels', filter: getLabelFilters()[0]})">
                 {{getLabelFilters()[0].operator || 'is'}}
             </span>
             <!-- Value -->
-            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'labels', event: $event})">
+            <span class="px-1 rounded hover:bg-hover" (click)="filterClicked.emit({type: 'labels', event: $event})">
                 <span *ngIf="getLabelFilters().length === 1">
                     {{getLabelName(getLabelFilters()[0].id)}}
                 </span>

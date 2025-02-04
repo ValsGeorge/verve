@@ -11,6 +11,10 @@
             </button>
         </div>
 
+        <app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"
+            (clearAll)="clearFilters()">
+        </app-active-filters>
+
         <button class="p-1 rounded-md bg-accent hover:bg-hover">
             <div class="flex items-center">
                 <app-svg iconName="preference_vertical" [size]="16" otherClasses="text-text mr-1"></app-svg>
@@ -164,7 +168,3 @@
 <app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
     [initialView]="currentFilterView" [currentFilters]="currentFilters" (filterChange)="applyFilters($event)">
 </app-filter>
-
-<app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"
-    (clearAll)="clearFilters()">
-</app-active-filters>
