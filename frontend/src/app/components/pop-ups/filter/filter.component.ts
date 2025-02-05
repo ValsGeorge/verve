@@ -3,8 +3,6 @@ import {
   EventEmitter,
   Input,
   Output,
-  ElementRef,
-  HostListener,
   OnInit,
   SimpleChanges,
 } from '@angular/core';
@@ -42,7 +40,8 @@ export interface FilterOptions {
 })
 export class FilterComponent implements OnInit {
   @Input() visible: boolean = false;
-  @Input() position = { x: 0, y: 0 };
+  @Input() x: number = 0;
+  @Input() y: number = 0;
   @Input() availableLabels: Label[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() filterChange = new EventEmitter<FilterOption[]>();
@@ -54,7 +53,7 @@ export class FilterComponent implements OnInit {
   @Input() initialView: 'main' | 'labels' | 'dueDate' = 'main';
   @Input() currentFilters: FilterOption[] | null = null;
 
-  constructor(private elementRef: ElementRef) {}
+  constructor() {}
 
   ngOnInit() {
     this.initializeLabelFilters();

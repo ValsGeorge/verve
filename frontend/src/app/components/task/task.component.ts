@@ -855,7 +855,18 @@ export class TaskComponent implements OnInit, OnDestroy {
     return label?.name || '';
   }
 
-  openFilterPopup() {
+  openFilterPopup(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    // Get button element and its dimensions
+    const button = event.currentTarget as HTMLElement;
+    const buttonRect = button.getBoundingClientRect();
+
+    // Position popup at button's left edge and slightly below it
+    this.filterPopupX = buttonRect.left;
+    this.filterPopupY = buttonRect.bottom + 5;
+
     this.showFilterPopup = true;
   }
 }

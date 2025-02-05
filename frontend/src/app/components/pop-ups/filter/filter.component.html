@@ -1,11 +1,7 @@
-<div class="flex cursor-auto card justify-content-center text-text" appClickStopPropagation>
-
-    <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="close()" (onClose)="close()"
-        [style]="'bg-primary w-[20vw] h-[80vh] min-w-[240px] min-h-[480px]'" [header]="false" [footer]="false"
-        [resizable]="false" [position]="'top-left'">
+<div *ngIf="visible" class="fixed z-50 text-text" [style.left.px]="x" [style.top.px]="y">
+    <div class="bg-primary rounded-lg shadow-lg p-4 min-w-[240px]">
         <!-- Main View -->
         <div *ngIf="currentView === 'main'">
-
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-medium">Filter</h2>
                 <button class="text-text" (click)="close()">
@@ -50,5 +46,5 @@
                 </div>
             </div>
         </div>
-    </app-dialog>
+    </div>
 </div>
