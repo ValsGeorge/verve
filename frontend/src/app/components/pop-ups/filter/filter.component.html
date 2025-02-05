@@ -1,5 +1,6 @@
-<div *ngIf="visible" class="fixed z-50 text-text" [style.left.px]="x" [style.top.px]="y">
-    <div class="bg-primary rounded-lg shadow-lg p-4 min-w-[240px]">
+<div *ngIf="visible" class="fixed z-50 text-text filter-container" [style.left.px]="x" [style.top.px]="y"
+    appClickStopPropagation>
+    <div class="bg-secondary border border-accent rounded-lg shadow-lg p-4 min-w-[240px]">
         <!-- Main View -->
         <div *ngIf="currentView === 'main'">
             <div class="flex items-center justify-between mb-4">
@@ -9,9 +10,9 @@
                 </button>
             </div>
 
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-1">
                 <button *ngFor="let group of filterGroups" (click)="currentView = group.type"
-                    class="flex items-center justify-between p-2 rounded hover:bg-hover">
+                    class="flex items-center justify-between p-1 rounded hover:bg-hover">
                     <span>{{group.label}}</span>
                     <div class="flex items-center gap-1">
                         <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
@@ -26,16 +27,17 @@
         <!-- Filter Group View -->
         <div *ngFor="let group of filterGroups">
             <div *ngIf="currentView === group.type">
-                <div class="flex items-center gap-2 mb-4">
+                <div class="flex items-center gap-1 mb-1">
                     <button (click)="currentView = 'main'" class="text-text">
                         <app-svg iconName="arrow_left" [size]="16"></app-svg>
                     </button>
+
                     <h2 class="font-medium">{{group.label}}</h2>
                 </div>
 
                 <div class="flex flex-col gap-2">
                     <div *ngFor="let option of group.options"
-                        class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
+                        class="flex items-center gap-1 p-1 rounded cursor-pointer hover:bg-hover"
                         (click)="toggleFilter(option)">
                         <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent">
                         <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"

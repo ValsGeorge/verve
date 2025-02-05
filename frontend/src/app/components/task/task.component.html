@@ -3,7 +3,7 @@
     <div
         class="flex flex-row items-center justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
         <div class="flex items-center">
-            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)">
+            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)" data-filter-trigger>
                 <div class="flex items-center">
                     <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Filter

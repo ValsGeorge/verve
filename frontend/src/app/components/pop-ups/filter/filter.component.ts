@@ -5,6 +5,7 @@ import {
   Output,
   OnInit,
   SimpleChanges,
+  HostListener,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
@@ -214,5 +215,19 @@ export class FilterComponent implements OnInit {
         ...option,
         active: true,
       }));
+  }
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: MouseEvent) {
+    // Get the clicked element
+    const clickedElement = event.target as HTMLElement;
+
+    // Check if the click was outside the filter component
+    if (
+      !clickedElement.closest('.filter-container') &&
+      !clickedElement.closest('[data-filter-trigger]')
+    ) {
+      this.close();
+    }
   }
 }
