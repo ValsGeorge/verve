@@ -1,58 +1,54 @@
-<div *ngIf="visible" [style.left.px]="position.x" [style.top.px]="position.y"
-    class="fixed z-50 p-4 border rounded-lg shadow-lg text-text w-80 bg-primary border-accent"
-    (click)="$event.stopPropagation()">
+<div class="flex cursor-auto card justify-content-center text-text" appClickStopPropagation>
 
-    <!-- Main View -->
-    <div *ngIf="currentView === 'main'">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="font-medium">Filter</h2>
-            <button class="text-text" (click)="close()">
-                <app-svg iconName="close" [size]="16"></app-svg>
-            </button>
-        </div>
+    <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="close()" (onClose)="close()"
+        [style]="'bg-primary w-[20vw] h-[80vh] min-w-[240px] min-h-[480px]'" [header]="false" [footer]="false"
+        [resizable]="false" [position]="'top-left'">
+        <!-- Main View -->
+        <div *ngIf="currentView === 'main'">
 
-        <div class="flex flex-col gap-3">
-            <button *ngFor="let group of filterGroups" (click)="currentView = group.type"
-                class="flex items-center justify-between p-2 rounded hover:bg-hover">
-                <span>{{group.label}}</span>
-                <div class="flex items-center gap-1">
-                    <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
-                        {{getActiveOptionsCount(group)}} selected
-                    </span>
-                    <app-svg iconName="arrow_right" [size]="16"></app-svg>
-                </div>
-            </button>
-        </div>
-    </div>
-
-    <!-- Filter Group View -->
-    <div *ngFor="let group of filterGroups">
-        <div *ngIf="currentView === group.type">
-            <div class="flex items-center gap-2 mb-4">
-                <button (click)="currentView = 'main'" class="text-text">
-                    <app-svg iconName="arrow_left" [size]="16"></app-svg>
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-medium">Filter</h2>
+                <button class="text-text" (click)="close()">
+                    <app-svg iconName="close" [size]="16"></app-svg>
                 </button>
-                <h2 class="font-medium">{{group.label}}</h2>
             </div>
 
-            <div class="flex flex-col gap-2">
-                <div *ngFor="let option of group.options"
-                    class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
-                    (click)="toggleFilter(option)">
-                    <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent">
-                    <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"
-                        class="w-4 h-4 rounded">
-                    </span>
-                    <span>{{option.label}}</span>
+            <div class="flex flex-col gap-3">
+                <button *ngFor="let group of filterGroups" (click)="currentView = group.type"
+                    class="flex items-center justify-between p-2 rounded hover:bg-hover">
+                    <span>{{group.label}}</span>
+                    <div class="flex items-center gap-1">
+                        <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
+                            {{getActiveOptionsCount(group)}} selected
+                        </span>
+                        <app-svg iconName="arrow_right" [size]="16"></app-svg>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Group View -->
+        <div *ngFor="let group of filterGroups">
+            <div *ngIf="currentView === group.type">
+                <div class="flex items-center gap-2 mb-4">
+                    <button (click)="currentView = 'main'" class="text-text">
+                        <app-svg iconName="arrow_left" [size]="16"></app-svg>
+                    </button>
+                    <h2 class="font-medium">{{group.label}}</h2>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div *ngFor="let option of group.options"
+                        class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
+                        (click)="toggleFilter(option)">
+                        <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent">
+                        <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"
+                            class="w-4 h-4 rounded">
+                        </span>
+                        <span>{{option.label}}</span>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Add at the bottom of each view -->
-    <div class="flex justify-end pt-2 mt-4 border-t border-neutral">
-        <button class="px-3 py-1 rounded bg-accent hover:bg-hover" (click)="applyAndClose()">
-            Done
-        </button>
-    </div>
+    </app-dialog>
 </div>

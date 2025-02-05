@@ -3,17 +3,16 @@
     <div
         class="flex flex-row items-center justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
         <div class="flex items-center">
-            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)">
+            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup()">
                 <div class="flex items-center">
                     <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Filter
+
                 </div>
             </button>
         </div>
 
-        <app-active-filters [currentFilters]="currentFilters" [labels]="labels" (filterRemoved)="removeFilter($event)"
-            (filterClicked)="handleFilterClick($event)" (toggleOperator)="toggleFilterOperator($event)"
-            (clearAll)="clearFilters()">
+        <app-active-filters [currentFilters]="currentFilters" [labels]="labels">
         </app-active-filters>
 
         <button class="p-1 rounded-md bg-accent hover:bg-hover">
@@ -54,10 +53,9 @@
                     <ng-container *ngIf="category.isFiltering">
                         <div class="flex items-center w-full">
                             <input type="text" [(ngModel)]="categoryFilters[category.id]" name="filterTask"
-                                (input)="filterTasks(category)" (keydown)="handleFilterKeydown($event, category)"
-                                placeholder="Filter by label" class="flex-grow w-full p-1 m-1 rounded-md bg-secondary"
-                                autofocus="true" />
-                            <button (click)="resetFilter(category)" class="p-1 m-1 rounded-md bg-accent hover:bg-hover">
+                                (input)="filterTasks(category)" placeholder="Filter by label"
+                                class="flex-grow w-full p-1 m-1 rounded-md bg-secondary" autofocus="true" />
+                            <button class="p-1 m-1 rounded-md bg-accent hover:bg-hover">
                                 <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
                             </button>
                         </div>
@@ -166,6 +164,6 @@
     [(visible)]="showContextDialog">
 </app-context-dialog>
 
-<app-filter [(visible)]="showFilterPopup" [position]="{ x: filterPopupX, y: filterPopupY }" [availableLabels]="labels"
-    [initialView]="currentFilterView" [currentFilters]="currentFilters" (filterChange)="applyFilters($event)">
+<app-filter [visible]="showFilterPopup" [availableLabels]="labels" [initialView]="currentFilterView"
+    [position]="{ x: 0, y: 0 }" [(visible)]="showFilterPopup">
 </app-filter>

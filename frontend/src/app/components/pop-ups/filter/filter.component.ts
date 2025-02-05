@@ -41,7 +41,7 @@ export interface FilterOptions {
   styleUrls: ['./filter.component.scss'],
 })
 export class FilterComponent implements OnInit {
-  @Input() visible = false;
+  @Input() visible: boolean = false;
   @Input() position = { x: 0, y: 0 };
   @Input() availableLabels: Label[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -55,15 +55,6 @@ export class FilterComponent implements OnInit {
   @Input() currentFilters: FilterOption[] | null = null;
 
   constructor(private elementRef: ElementRef) {}
-
-  @HostListener('document:click', ['$event'])
-  handleClickOutside(event: MouseEvent) {
-    setTimeout(() => {
-      if (!this.elementRef.nativeElement.contains(event.target)) {
-        this.close();
-      }
-    }, 0);
-  }
 
   ngOnInit() {
     this.initializeLabelFilters();
@@ -147,6 +138,7 @@ export class FilterComponent implements OnInit {
   }
 
   applyAndClose() {
+    console.log('applying filters and closing');
     this.applyFilters();
     this.close();
   }
@@ -154,7 +146,6 @@ export class FilterComponent implements OnInit {
   close() {
     this.visible = false;
     this.visibleChange.emit(false);
-    this.currentView = 'main';
   }
 
   toggleLabel(labelId: string | undefined) {

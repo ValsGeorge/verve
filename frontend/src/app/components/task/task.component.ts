@@ -444,11 +444,6 @@ export class TaskComponent implements OnInit, OnDestroy {
           this.originalTasks[category.id] = [...category.tasks];
           category.tasks.sort((a, b) => a.order - b.order);
         });
-
-        // Apply any existing filters
-        if (this.currentFilters) {
-          this.applyFilters(this.currentFilters);
-        }
       },
       (error) => {
         console.error('Error:', error);
@@ -842,115 +837,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.showContextDialog = true;
   }
 
-  resetFilter(category: Category) {
-    this.categoryFilters[category.id] = '';
-    category.tasks = [...this.originalTasks[category.id]];
-    category.isFiltering = false;
-  }
-
-  // Add method to handle escape key
-  handleFilterKeydown(event: KeyboardEvent, category: Category) {
-    if (event.key === 'Escape') {
-      this.resetFilter(category);
-    }
-  }
-
-  openFilterPopup(event: MouseEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    this.currentFilterView = 'main';
-    this.showFilterPopup = true;
-    this.filterPopupX = event.clientX;
-    this.filterPopupY = event.clientY;
-  }
-
-  applyFilters(filters: FilterOption[]) {
-    this.currentFilters = filters.map((filter) => ({
-      ...filter,
-      active: true,
-    }));
-
-    this.categories.forEach((category) => {
-      let filteredTasks = [...this.originalTasks[category.id]];
-
-      filters.forEach((filter) => {
-        switch (filter.type) {
-          case 'labels':
-            filteredTasks = filteredTasks.filter((task) => {
-              const hasLabel = task.labels.some(
-                (label) => label.id === filter.id
-              );
-              return filter.operator === 'is not' ? !hasLabel : hasLabel;
-            });
-            break;
-          case 'dueDate':
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            filteredTasks = filteredTasks.filter((task) => {
-              if (!task.dueDate) return false;
-              const taskDueDate = new Date(task.dueDate);
-              taskDueDate.setHours(0, 0, 0, 0);
-
-              if (filter.operator === 'before') {
-                return taskDueDate <= today;
-              } else if (filter.operator === 'after') {
-                return taskDueDate >= today;
-              }
-              return true;
-            });
-            break;
-          case 'status':
-            filteredTasks = filteredTasks.filter(
-              (task) => task.completed === filter.value
-            );
-            break;
-        }
-      });
-
-      category.tasks = filteredTasks;
-    });
-  }
-
-  toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    if (!this.currentFilters) return;
-
-    const filter = this.currentFilters.find((f) => f.id === data.filter.id);
-    if (filter) {
-      filter.operator = filter.operator === 'is' ? 'is not' : 'is';
-      this.applyFilters(this.currentFilters);
-    }
-  }
-
-  removeFilter(type: FilterType) {
-    if (!this.currentFilters) return;
-
-    // Create a new array without the removed filter type
-    const updatedFilters = this.currentFilters.filter((f) => f.type !== type);
-
-    if (updatedFilters.length === 0) {
-      this.currentFilters = null;
-      // Reset tasks to original state
-      this.categories.forEach((category) => {
-        category.tasks = [...this.originalTasks[category.id]];
-      });
-    } else {
-      // Update currentFilters first, then reapply
-      this.currentFilters = updatedFilters;
-      this.applyFilters(updatedFilters);
-    }
-  }
-
-  clearFilters() {
-    this.currentFilters = null;
-    // Reset tasks to original state
-    this.categories.forEach((category) => {
-      category.tasks = [...this.originalTasks[category.id]];
-    });
-    // Close filter popup
-    this.showFilterPopup = false;
-  }
-
   fetchLabels() {
     if (this.boardId) {
       this.labelService.getLabelsByBoardId(this.boardId).subscribe(
@@ -969,46 +855,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     return label?.name || '';
   }
 
-  showView(view: 'labels' | 'dueDate', event?: MouseEvent) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      this.filterPopupX = event.clientX;
-      this.filterPopupY = event.clientY + window.scrollY;
-    }
-
-    this.currentFilterView = view;
+  openFilterPopup() {
     this.showFilterPopup = true;
-  }
-
-  getLabelFilters(): FilterOption[] {
-    return this.currentFilters?.filter((f) => f.type === 'labels') || [];
-  }
-
-  getDueDateFilter(): FilterOption | undefined {
-    return this.currentFilters?.find((f) => f.type === 'dueDate');
-  }
-
-  getStatusFilter(): FilterOption | undefined {
-    return this.currentFilters?.find((f) => f.type === 'status');
-  }
-
-  handleFilterClick(data: { type: FilterType; event: MouseEvent }) {
-    // Show the filter popup at the clicked position
-    this.showFilterPopup = true;
-    this.filterPopupX = data.event.clientX;
-    this.filterPopupY = data.event.clientY;
-
-    // Set the current view based on the filter type
-    switch (data.type) {
-      case 'labels':
-        this.currentFilterView = 'labels';
-        break;
-      case 'dueDate':
-        this.currentFilterView = 'dueDate';
-        break;
-      default:
-        this.currentFilterView = 'main';
-    }
   }
 }
