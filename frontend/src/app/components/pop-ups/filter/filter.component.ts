@@ -72,6 +72,9 @@ export class FilterComponent implements OnInit {
           type: 'labels' as FilterType,
           value: label,
           active: false,
+          apply: (task: Task) => {
+            return task.labels.some((l) => l.id === label.id);
+          },
         }));
     }
   }
@@ -160,6 +163,9 @@ export class FilterComponent implements OnInit {
         type: 'labels',
         value: this.availableLabels.find((l) => l.id === labelId)!,
         active: true,
+        apply: (task: Task) => {
+          return task.labels.some((l) => l.id === labelId);
+        },
       });
     } else {
       this.activeFilters[index].active = !this.activeFilters[index].active;

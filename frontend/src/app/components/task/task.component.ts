@@ -872,5 +872,13 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   handleFilterChange(filters: FilterOption[]) {
     this.currentFilters = filters;
+
+    this.categories.forEach((category) => {
+      category.tasks = this.originalTasks[category.id].filter((task) => {
+        return filters.every((filter) => {
+          return filter.apply(task);
+        });
+      });
+    });
   }
 }

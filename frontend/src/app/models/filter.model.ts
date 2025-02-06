@@ -1,3 +1,5 @@
+import { Task } from './task.model';
+
 export type FilterType = 'labels' | 'dueDate' | 'status' | 'sortBy';
 export type FilterOperator = 'is' | 'is not' | 'before' | 'after';
 
@@ -8,6 +10,7 @@ export interface FilterOption {
   value: any;
   active: boolean;
   operator?: FilterOperator;
+  apply: (task: Task) => boolean;
 }
 
 export interface FilterGroup {
@@ -39,6 +42,12 @@ export const FILTER_GROUPS: FilterGroup[] = [
         value: 'today',
         active: false,
         operator: 'before',
+        apply: (task: Task) => {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          const dueDate = new Date(task.dueDate);
+          return today.toDateString() === dueDate.toDateString();
+        },
       },
       {
         id: 'past',
@@ -46,13 +55,26 @@ export const FILTER_GROUPS: FilterGroup[] = [
         type: 'dueDate',
         value: 'past',
         active: false,
+        apply: (task: Task) => {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          const dueDate = new Date(task.dueDate);
+          return dueDate < today;
+        },
       },
+
       {
         id: 'tomorrow',
         label: 'Tomorrow',
         type: 'dueDate',
         value: 'tomorrow',
         active: false,
+        apply: (task: Task) => {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          const dueDate = new Date(task.dueDate);
+          return dueDate.toDateString() === today.toDateString();
+        },
       },
       {
         id: 'week',
@@ -60,6 +82,12 @@ export const FILTER_GROUPS: FilterGroup[] = [
         type: 'dueDate',
         value: 'week',
         active: false,
+        apply: (task: Task) => {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          const dueDate = new Date(task.dueDate);
+          return dueDate < today;
+        },
       },
     ],
   },
@@ -74,13 +102,20 @@ export const FILTER_GROUPS: FilterGroup[] = [
         type: 'status',
         value: true,
         active: false,
+        apply: (task: Task) => {
+          return task.completed;
+        },
       },
       {
         id: 'pending',
+
         label: 'Not Completed',
         type: 'status',
         value: false,
         active: false,
+        apply: (task: Task) => {
+          return !task.completed;
+        },
       },
     ],
   },
