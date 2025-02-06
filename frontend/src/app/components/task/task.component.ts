@@ -869,4 +869,8 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     this.showFilterPopup = true;
   }
+
+  handleFilterChange(filters: FilterOption[]) {
+    this.currentFilters = filters;
+  }
 }
