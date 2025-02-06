@@ -881,4 +881,17 @@ export class TaskComponent implements OnInit, OnDestroy {
       });
     });
   }
+
+  handleFilterRemove(filterType: FilterType) {
+    if (this.currentFilters) {
+      this.currentFilters = this.currentFilters.filter(
+        (filter) => filter.type !== filterType
+      );
+      this.handleFilterChange(this.currentFilters);
+    }
+  }
+
+  clearAllFilters() {
+    this.currentFilters = null;
+  }
 }

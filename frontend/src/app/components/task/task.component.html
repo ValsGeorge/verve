@@ -12,8 +12,11 @@
             </button>
         </div>
 
-        <app-active-filters [currentFilters]="currentFilters" [labels]="labels">
+        <app-active-filters [currentFilters]="currentFilters" [labels]="labels"
+            (filterRemoved)="handleFilterRemove($event)" (clearAll)="clearAllFilters()">
         </app-active-filters>
+
+
 
         <button class="p-1 rounded-md bg-accent hover:bg-hover">
             <div class="flex items-center">
