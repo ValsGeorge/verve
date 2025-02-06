@@ -97,12 +97,9 @@ export class FilterComponent implements OnInit {
   updateActiveFilters() {
     this.activeFilters = this.filterGroups
       .flatMap((group) => group.options)
-      .filter((option) => option.active)
-      .map((option) => ({
-        ...option,
-        active: true,
-      }));
+      .filter((option) => option.active);
 
+    // Always emit the filters, even if empty
     this.filterChange.emit(this.activeFilters);
   }
 
@@ -147,6 +144,13 @@ export class FilterComponent implements OnInit {
   }
 
   close() {
+    // Reset filters when closing
+    this.filterGroups.forEach((group) => {
+      group.options.forEach((option) => {
+        option.active = false;
+      });
+    });
+    this.activeFilters = [];
     this.visible = false;
     this.visibleChange.emit(false);
   }

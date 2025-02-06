@@ -871,15 +871,17 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterChange(filters: FilterOption[]) {
-    this.currentFilters = filters;
-
-    this.categories.forEach((category) => {
-      category.tasks = this.originalTasks[category.id].filter((task) => {
-        return filters.every((filter) => {
-          return filter.apply(task);
+    // Only update if we have filters
+    if (filters && filters.length > 0) {
+      this.currentFilters = filters;
+      this.categories.forEach((category) => {
+        category.tasks = this.originalTasks[category.id].filter((task) => {
+          return filters.every((filter) => filter.apply(task));
         });
       });
-    });
+    } else {
+      this.clearAllFilters();
+    }
   }
 
   handleFilterRemove(filterType: FilterType) {
@@ -887,11 +889,20 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.currentFilters = this.currentFilters.filter(
         (filter) => filter.type !== filterType
       );
-      this.handleFilterChange(this.currentFilters);
+      if (this.currentFilters.length === 0) {
+        this.clearAllFilters();
+      } else {
+        this.handleFilterChange(this.currentFilters);
+      }
     }
   }
 
   clearAllFilters() {
     this.currentFilters = null;
+    this.showFilterPopup = false; // Close the filter popup
+    // Reset all categories to show original tasks
+    this.categories.forEach((category) => {
+      category.tasks = [...this.originalTasks[category.id]];
+    });
   }
 }
