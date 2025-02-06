@@ -40,7 +40,21 @@ export interface FilterOptions {
   styleUrls: ['./filter.component.scss'],
 })
 export class FilterComponent implements OnInit {
-  @Input() visible: boolean = false;
+  @Input() set visible(value: boolean) {
+    if (this._visible !== value) {
+      this._visible = value;
+      if (!value) {
+        // Reset view when closing
+        setTimeout(() => {
+          this.currentView = 'main';
+        }, 100);
+      }
+    }
+  }
+  get visible(): boolean {
+    return this._visible;
+  }
+  private _visible: boolean = false;
   @Input() x: number = 0;
   @Input() y: number = 0;
   @Input() availableLabels: Label[] = [];
@@ -111,8 +125,31 @@ export class FilterComponent implements OnInit {
       if (changes['visible'].currentValue === true) {
         // Opening the filter
         this.currentView = this.initialView;
-        if (this.currentFilters) {
-          this.syncFiltersFromInput();
+
+        // If editing an existing filter, sync the active states
+        if (this.currentView !== 'main' && this.currentFilters) {
+          const activeFiltersForType = this.currentFilters.filter(
+            (f) => f.type === this.currentView
+          );
+
+          // Reset all options first
+          this.filterGroups.forEach((group) => {
+            if (group.type === this.currentView) {
+              group.options.forEach((opt) => (opt.active = false));
+            }
+          });
+
+          // Set active state for matching filters
+          activeFiltersForType.forEach((filter) => {
+            const group = this.filterGroups.find((g) => g.type === filter.type);
+            if (group) {
+              const option = group.options.find((o) => o.id === filter.id);
+              if (option) {
+                option.active = true;
+                option.operator = filter.operator;
+              }
+            }
+          });
         }
       }
     }
@@ -127,8 +164,20 @@ export class FilterComponent implements OnInit {
     }
   }
 
-  showView(view: 'main' | 'labels' | 'dueDate') {
+  showView(view: FilterType | 'main') {
     this.currentView = view;
+
+    // Reset active states if opening a new filter
+    if (
+      view !== 'main' &&
+      (!this.currentFilters ||
+        !this.currentFilters.some((f) => f.type === view))
+    ) {
+      const group = this.filterGroups.find((g) => g.type === view);
+      if (group) {
+        group.options.forEach((opt) => (opt.active = false));
+      }
+    }
   }
 
   applyFilters() {
@@ -136,16 +185,18 @@ export class FilterComponent implements OnInit {
   }
 
   applyAndClose() {
-    this.currentView = 'main';
     this.applyFilters();
     this.close();
   }
 
   close() {
-    // Remove filter reset
-    this.currentView = 'main';
+    console.log('Closing filter');
     this.visible = false;
     this.visibleChange.emit(false);
+  }
+
+  goToMain() {
+    this.currentView = 'main';
   }
 
   toggleLabel(labelId: string | undefined) {

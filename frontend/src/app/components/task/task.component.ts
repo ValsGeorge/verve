@@ -864,7 +864,15 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     this.filterPopupX = buttonRect.left;
     this.filterPopupY = buttonRect.bottom + 5;
-    this.currentFilterView = 'main';
+
+    // Check if the click came from the filter button (not from an active filter)
+    const isFilterButton = (event.currentTarget as HTMLElement).hasAttribute(
+      'data-filter-trigger'
+    );
+    if (isFilterButton) {
+      this.currentFilterView = 'main';
+    }
+
     this.showFilterPopup = true;
   }
 
@@ -908,6 +916,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     const preservedFilters = this.currentFilters;
     this.openFilterPopup(event.event);
     this.currentFilters = preservedFilters;
-    this.currentFilterView = event.type; // Set view to clicked filter type
+    this.currentFilterView = event.type;
   }
 }

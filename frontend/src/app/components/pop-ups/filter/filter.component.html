@@ -11,7 +11,7 @@
             </div>
 
             <div class="flex flex-col gap-1">
-                <button *ngFor="let group of filterGroups" (click)="currentView = group.type"
+                <button *ngFor="let group of filterGroups" (click)="showView(group.type)"
                     class="flex items-center justify-between p-1 rounded hover:bg-hover">
                     <span>{{group.label}}</span>
                     <div class="flex items-center gap-1">
@@ -28,10 +28,9 @@
         <div *ngFor="let group of filterGroups">
             <div *ngIf="currentView === group.type">
                 <div class="flex items-center gap-1 mb-1">
-                    <button (click)="currentView = 'main'" class="text-text">
+                    <button (click)="goToMain()" class="text-text">
                         <app-svg iconName="arrow_left" [size]="16"></app-svg>
                     </button>
-
                     <h2 class="font-medium">{{group.label}}</h2>
                 </div>
 
