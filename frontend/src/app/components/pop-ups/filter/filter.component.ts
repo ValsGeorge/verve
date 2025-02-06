@@ -51,7 +51,7 @@ export class FilterComponent implements OnInit {
   activeFilters: FilterOption[] = [];
   currentView: FilterType | 'main' = 'main';
 
-  @Input() initialView: 'main' | 'labels' | 'dueDate' = 'main';
+  @Input() initialView: FilterType | 'main' = 'main';
   @Input() currentFilters: FilterOption[] | null = null;
 
   constructor() {}
@@ -138,7 +138,7 @@ export class FilterComponent implements OnInit {
   }
 
   applyAndClose() {
-    console.log('applying filters and closing');
+    this.currentView = 'main';
     this.applyFilters();
     this.close();
   }
@@ -150,6 +150,7 @@ export class FilterComponent implements OnInit {
         option.active = false;
       });
     });
+    this.currentView = 'main';
     this.activeFilters = [];
     this.visible = false;
     this.visibleChange.emit(false);

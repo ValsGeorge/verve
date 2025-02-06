@@ -71,7 +71,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   filterPopupY = 0;
   currentFilters: FilterOption[] | null = null;
 
-  currentFilterView: 'main' | 'labels' | 'dueDate' = 'main';
+  currentFilterView: FilterType | 'main' | 'labels' | 'dueDate' = 'main';
 
   filterGroups = FILTER_GROUPS;
 
@@ -904,5 +904,10 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];
     });
+  }
+
+  handleFilterClick(event: { type: FilterType; event: MouseEvent }) {
+    this.openFilterPopup(event.event);
+    this.currentFilterView = event.type;
   }
 }
