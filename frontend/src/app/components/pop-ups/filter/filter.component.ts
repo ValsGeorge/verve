@@ -97,35 +97,33 @@ export class FilterComponent implements OnInit {
   updateActiveFilters() {
     this.activeFilters = this.filterGroups
       .flatMap((group) => group.options)
-      .filter((option) => option.active);
+      .filter((option) => option.active)
+      .map((option) => ({
+        ...option,
+        operator: option.operator || 'is',
+      }));
 
-    // Always emit the filters, even if empty
     this.filterChange.emit(this.activeFilters);
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['visible']) {
+      if (changes['visible'].currentValue === true) {
+        // Opening the filter
+        this.currentView = this.initialView;
+        if (this.currentFilters) {
+          this.syncFiltersFromInput();
+        }
+      }
+    }
+
     if (changes['currentFilters']) {
-      if (!changes['currentFilters'].currentValue) {
-        this.filterGroups.forEach((group) => {
-          group.options.forEach((option) => {
-            option.active = false;
-          });
-        });
-        this.activeFilters = [];
-      } else {
-        this.syncFiltersFromInput();
-      }
+      this.syncFiltersFromInput();
     }
 
-    if (changes['availableLabels'] && changes['availableLabels'].currentValue) {
+    if (changes['availableLabels']?.currentValue) {
       this.initializeLabelFilters();
-      if (this.currentFilters) {
-        this.syncFiltersFromInput();
-      }
-    }
-
-    if (changes['visible'] && changes['visible'].currentValue) {
-      this.currentView = this.initialView;
+      this.syncFiltersFromInput();
     }
   }
 
@@ -144,14 +142,8 @@ export class FilterComponent implements OnInit {
   }
 
   close() {
-    // Reset filters when closing
-    this.filterGroups.forEach((group) => {
-      group.options.forEach((option) => {
-        option.active = false;
-      });
-    });
+    // Remove filter reset
     this.currentView = 'main';
-    this.activeFilters = [];
     this.visible = false;
     this.visibleChange.emit(false);
   }
@@ -197,9 +189,13 @@ export class FilterComponent implements OnInit {
   }
 
   syncFiltersFromInput() {
+    console.log('Syncing filters:', this.currentFilters);
+
+    // Reset all options
     this.filterGroups.forEach((group) => {
       group.options.forEach((option) => {
         option.active = false;
+        option.operator = 'is';
       });
     });
 
@@ -208,24 +204,20 @@ export class FilterComponent implements OnInit {
       return;
     }
 
-    this.currentFilters.forEach((activeFilter) => {
-      this.filterGroups.forEach((group) => {
-        if (group.type === activeFilter.type) {
-          const option = group.options.find((o) => o.id === activeFilter.id);
-          if (option) {
-            option.active = true;
-          }
+    // Set active state and operator from currentFilters
+    this.currentFilters.forEach((filter) => {
+      const group = this.filterGroups.find((g) => g.type === filter.type);
+      if (group) {
+        const option = group.options.find((o) => o.id === filter.id);
+        if (option) {
+          console.log('Setting active:', option.label);
+          option.active = true;
+          option.operator = filter.operator;
         }
-      });
+      }
     });
 
-    this.activeFilters = this.filterGroups
-      .flatMap((group) => group.options)
-      .filter((option) => option.active)
-      .map((option) => ({
-        ...option,
-        active: true,
-      }));
+    this.activeFilters = [...this.currentFilters];
   }
 
   @HostListener('document:click', ['$event'])

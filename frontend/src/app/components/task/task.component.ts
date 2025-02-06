@@ -859,14 +859,12 @@ export class TaskComponent implements OnInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
 
-    // Get button element and its dimensions
     const button = event.currentTarget as HTMLElement;
     const buttonRect = button.getBoundingClientRect();
 
-    // Position popup at button's left edge and slightly below it
     this.filterPopupX = buttonRect.left;
     this.filterPopupY = buttonRect.bottom + 5;
-
+    this.currentFilterView = 'main';
     this.showFilterPopup = true;
   }
 
@@ -907,7 +905,9 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterClick(event: { type: FilterType; event: MouseEvent }) {
+    const preservedFilters = this.currentFilters;
     this.openFilterPopup(event.event);
-    this.currentFilterView = event.type;
+    this.currentFilters = preservedFilters;
+    this.currentFilterView = event.type; // Set view to clicked filter type
   }
 }
