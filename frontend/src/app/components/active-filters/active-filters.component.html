@@ -1,53 +1,31 @@
 <div class="flex items-center gap-2" *ngIf="currentFilters">
-    <!-- Labels -->
-    <div class="flex items-center gap-1" *ngIf="getLabelFilters().length > 0">
-        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <!-- Type -->
-            <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick('labels', $event)">
-                label
-            </span>
-            <!-- Operator -->
-            <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, getLabelFilters()[0])">
-                {{getLabelFilters()[0].operator || 'is'}}
-            </span>
-            <!-- Value -->
-            <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick('labels', $event)">
-                <span *ngIf="getLabelFilters().length === 1">
-                    {{getLabelName(getLabelFilters()[0].id)}}
+    <!-- Loop through filter groups -->
+    <ng-container *ngFor="let group of getFilterGroups() | keyvalue">
+        <div class="flex items-center gap-1">
+            <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+                <!-- Type -->
+                <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick(group.value[0].type, $event)">
+                    {{group.value[0].type}}
                 </span>
-                <span *ngIf="getLabelFilters().length > 1">
-                    {{getLabelFilters().length}} options
+                <!-- Operator -->
+                <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, group.value[0])">
+                    {{group.value[0].operator || 'is'}}
                 </span>
+                <!-- Value -->
+                <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick(group.value[0].type, $event)">
+                    <span *ngIf="group.value.length === 1">
+                        {{group.value[0].type === 'labels' ? getLabelName(group.value[0].id) : group.value[0].label}}
+                    </span>
+                    <span *ngIf="group.value.length > 1">
+                        {{group.value.length}} options
+                    </span>
+                </span>
+                <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                    (click)="filterRemoved.emit(group.key)">
+                </app-svg>
             </span>
-            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
-                (click)="filterRemoved.emit('labels')">
-            </app-svg>
-        </span>
-    </div>
-
-    <!-- Due Date -->
-    <div class="flex items-center gap-1" *ngIf="getDueDateFilter()">
-        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'dueDate', event: $event})">
-                due date is {{getDueDateFilter()?.value | titlecase}}
-            </span>
-            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
-                (click)="filterRemoved.emit('dueDate')">
-            </app-svg>
-        </span>
-    </div>
-
-    <!-- Status -->
-    <div class="flex items-center gap-1" *ngIf="getStatusFilter()">
-        <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
-            <span class="px-1 rounded hover:bg-blue-500" (click)="filterClicked.emit({type: 'status', event: $event})">
-                status is {{getStatusFilter()?.value ? 'completed' : 'not completed'}}
-            </span>
-            <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
-                (click)="filterRemoved.emit('status')">
-            </app-svg>
-        </span>
-    </div>
+        </div>
+    </ng-container>
 
     <!-- Clear All -->
     <button *ngIf="currentFilters?.length" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"

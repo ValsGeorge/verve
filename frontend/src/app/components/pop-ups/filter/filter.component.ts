@@ -160,15 +160,30 @@ export class FilterComponent implements OnInit {
 
   updateActiveFilters() {
     console.log('Updating active filters...');
-    this.activeFilters = this.filterGroups.flatMap((group) =>
+
+    // Get active filters from current groups
+    const currentActiveFilters = this.filterGroups.flatMap((group) =>
       group.options
         .filter((option) => option.active)
         .map((option) => ({
           ...option,
-          groupId: group.id, // Include the group ID
+          groupId: group.id,
           operator: option.operator || 'is',
         }))
     );
+
+    // Get active filters from existing groups
+    const existingActiveFilters = this.existingFilterGroups.flatMap(
+      (group) =>
+        group.activeOptions?.map((option) => ({
+          ...option,
+          groupId: group.id,
+          operator: option.operator || 'is',
+        })) || []
+    );
+
+    // Combine both sets of filters
+    this.activeFilters = [...existingActiveFilters, ...currentActiveFilters];
 
     console.log('New active filters:', this.activeFilters);
     this.filterChange.emit(this.activeFilters);
@@ -258,8 +273,11 @@ export class FilterComponent implements OnInit {
             .map((opt) => ({ ...opt })),
         };
 
+        // Simply append the new group to existingFilterGroups
         this.existingFilterGroups.push(groupCopy);
+
         console.log(`Added group to existingFilterGroups:`, groupCopy);
+        console.log('Current existingFilterGroups:', this.existingFilterGroups);
       }
     });
 

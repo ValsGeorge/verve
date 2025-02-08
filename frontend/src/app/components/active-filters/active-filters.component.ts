@@ -14,7 +14,7 @@ import { Task } from 'src/app/models/task.model';
 export class ActiveFiltersComponent {
   @Input() currentFilters: FilterOption[] | null = null;
   @Input() labels: Label[] = [];
-  @Output() filterRemoved = new EventEmitter<FilterType>();
+  @Output() filterRemoved = new EventEmitter<string>();
   @Output() filterClicked = new EventEmitter<{
     type: FilterType;
     event: MouseEvent;
@@ -29,6 +29,23 @@ export class ActiveFiltersComponent {
   operatorPopupX = 0;
   operatorPopupY = 0;
   selectedFilter: FilterOption | null = null;
+
+  getFilterGroups(): { [groupId: string]: FilterOption[] } {
+    if (!this.currentFilters) return {};
+
+    return this.currentFilters.reduce(
+      (groups: { [groupId: string]: FilterOption[] }, filter) => {
+        if (filter.groupId) {
+          if (!groups[filter.groupId]) {
+            groups[filter.groupId] = [];
+          }
+          groups[filter.groupId].push(filter);
+        }
+        return groups;
+      },
+      {}
+    );
+  }
 
   getLabelFilters(): FilterOption[] {
     return this.currentFilters?.filter((f) => f.type === 'labels') || [];

@@ -894,11 +894,11 @@ export class TaskComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleFilterRemove(filterType: FilterType) {
-    console.log('Removing filter of type:', filterType);
+  handleFilterRemove(groupId: string) {
+    console.log('Removing filter group:', groupId);
     if (this.currentFilters) {
       this.currentFilters = this.currentFilters.filter(
-        (filter) => filter.type !== filterType
+        (filter) => filter.groupId !== groupId
       );
       console.log('Remaining filters:', this.currentFilters);
       if (this.currentFilters.length === 0) {
