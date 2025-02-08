@@ -38,7 +38,8 @@
                     <div *ngFor="let option of group.options"
                         class="flex items-center gap-1 p-1 rounded cursor-pointer hover:bg-hover"
                         (click)="toggleFilter(option)">
-                        <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent">
+                        <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent"
+                            (click)="$event.stopPropagation()">
                         <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"
                             class="w-4 h-4 rounded">
                         </span>

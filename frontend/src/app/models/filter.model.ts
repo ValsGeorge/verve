@@ -10,10 +10,12 @@ export interface FilterOption {
   value: any;
   active: boolean;
   operator?: FilterOperator;
+  groupId?: string;
   apply: (task: Task) => boolean;
 }
 
 export interface FilterGroup {
+  id?: string;
   type: FilterType;
   label: string;
   multiSelect: boolean;
@@ -27,7 +29,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     label: 'Labels',
     multiSelect: true,
     supportsNegation: true,
-    options: [],
+    options: [], // Will be populated dynamically
   },
   {
     type: 'dueDate',
@@ -62,7 +64,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
           return dueDate < today;
         },
       },
-
       {
         id: 'tomorrow',
         label: 'Tomorrow',
@@ -108,7 +109,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
       },
       {
         id: 'pending',
-
         label: 'Not Completed',
         type: 'status',
         value: false,

@@ -877,24 +877,35 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterChange(filters: FilterOption[]) {
+    console.log('Filter change received:', filters);
     // Only update if we have filters
     if (filters && filters.length > 0) {
       this.currentFilters = filters;
+      console.log('Applying filters to tasks...');
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
-          return filters.every((filter) => filter.apply(task));
+          return filters.every((filter) => {
+            const result = filter.apply(task);
+            console.log(
+              `Filter ${filter.label} applied to task ${task.title}: ${result}`
+            );
+            return result;
+          });
         });
       });
     } else {
+      console.log('No filters, clearing all');
       this.clearAllFilters();
     }
   }
 
   handleFilterRemove(filterType: FilterType) {
+    console.log('Removing filter of type:', filterType);
     if (this.currentFilters) {
       this.currentFilters = this.currentFilters.filter(
         (filter) => filter.type !== filterType
       );
+      console.log('Remaining filters:', this.currentFilters);
       if (this.currentFilters.length === 0) {
         this.clearAllFilters();
       } else {

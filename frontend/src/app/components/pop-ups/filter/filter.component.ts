@@ -48,6 +48,14 @@ export class FilterComponent implements OnInit {
         setTimeout(() => {
           this.currentView = 'main';
         }, 100);
+      } else {
+        // Generate new IDs when opening
+        this.filterGroups.forEach((group) => {
+          group.id = `filter_${Date.now()}_${Math.random()
+            .toString(36)
+            .substr(2, 9)}`;
+          console.log(`Generated new ID for group ${group.type}:`, group.id);
+        });
       }
     }
   }
@@ -67,6 +75,8 @@ export class FilterComponent implements OnInit {
 
   @Input() initialView: FilterType | 'main' = 'main';
   @Input() currentFilters: FilterOption[] | null = null;
+
+  existingFilterGroups: FilterGroup[] = [];
 
   constructor() {}
 
@@ -94,14 +104,37 @@ export class FilterComponent implements OnInit {
   }
 
   toggleFilter(option: FilterOption) {
+    console.log('Toggling filter:', option);
+    // Find group by type first to get the ID
     const group = this.filterGroups.find((g) => g.type === option.type);
+    console.log('Group:', group);
     if (!group) return;
 
+    // Now use the group's ID for all operations
     if (group.multiSelect) {
       option.active = !option.active;
+      // Assign the group ID to the option
+      option.groupId = group.id;
+      console.log(
+        'Multi-select filter toggled:',
+        option.label,
+        'is now',
+        option.active,
+        'groupId:',
+        option.groupId
+      );
     } else {
       group.options.forEach((opt) => {
         opt.active = opt === option;
+        if (opt.active) {
+          opt.groupId = group.id;
+          console.log(
+            'Single-select filter selected:',
+            opt.label,
+            'groupId:',
+            opt.groupId
+          );
+        }
       });
     }
 
@@ -109,14 +142,18 @@ export class FilterComponent implements OnInit {
   }
 
   updateActiveFilters() {
-    this.activeFilters = this.filterGroups
-      .flatMap((group) => group.options)
-      .filter((option) => option.active)
-      .map((option) => ({
-        ...option,
-        operator: option.operator || 'is',
-      }));
+    console.log('Updating active filters...');
+    this.activeFilters = this.filterGroups.flatMap((group) =>
+      group.options
+        .filter((option) => option.active)
+        .map((option) => ({
+          ...option,
+          groupId: group.id, // Include the group ID
+          operator: option.operator || 'is',
+        }))
+    );
 
+    console.log('New active filters:', this.activeFilters);
     this.filterChange.emit(this.activeFilters);
   }
 
@@ -191,6 +228,21 @@ export class FilterComponent implements OnInit {
 
   close() {
     console.log('Closing filter');
+
+    // Save groups with active filters to existingFilterGroups
+    this.filterGroups.forEach((group) => {
+      const hasActiveFilters = group.options.some((opt) => opt.active);
+      if (hasActiveFilters) {
+        if (!this.existingFilterGroups.some((g) => g.id === group.id)) {
+          this.existingFilterGroups.push({ ...group });
+          console.log(`Added group to existingFilterGroups:`, group);
+        }
+      }
+    });
+
+    // Emit current active filters
+    this.updateActiveFilters();
+
     this.visible = false;
     this.visibleChange.emit(false);
   }
@@ -240,17 +292,19 @@ export class FilterComponent implements OnInit {
   }
 
   syncFiltersFromInput() {
-    console.log('Syncing filters:', this.currentFilters);
+    console.log('Syncing filters from input:', this.currentFilters);
 
     // Reset all options
     this.filterGroups.forEach((group) => {
       group.options.forEach((option) => {
         option.active = false;
         option.operator = 'is';
+        option.groupId = undefined;
       });
     });
 
     if (!this.currentFilters) {
+      console.log('No current filters, resetting to empty');
       this.activeFilters = [];
       return;
     }
@@ -261,14 +315,26 @@ export class FilterComponent implements OnInit {
       if (group) {
         const option = group.options.find((o) => o.id === filter.id);
         if (option) {
-          console.log('Setting active:', option.label);
+          console.log(
+            'Setting filter active:',
+            option.label,
+            'with operator:',
+            filter.operator,
+            'groupId:',
+            filter.groupId
+          );
           option.active = true;
           option.operator = filter.operator;
+          option.groupId = filter.groupId;
         }
       }
     });
 
     this.activeFilters = [...this.currentFilters];
+    console.log(
+      'Finished syncing filters, active filters:',
+      this.activeFilters
+    );
   }
 
   @HostListener('document:click', ['$event'])
