@@ -182,8 +182,20 @@ export class FilterComponent implements OnInit {
         })) || []
     );
 
-    // Combine both sets of filters
-    this.activeFilters = [...existingActiveFilters, ...currentActiveFilters];
+    // Only combine filters with different groupIds
+    const combinedFilters = [
+      ...existingActiveFilters.filter(
+        (existingFilter) =>
+          !currentActiveFilters.some(
+            (currentFilter) => currentFilter.groupId === existingFilter.groupId
+          )
+      ),
+      ...currentActiveFilters,
+    ];
+
+    console.log('Existing active filters:', existingActiveFilters);
+    console.log('Current active filters:', currentActiveFilters);
+    this.activeFilters = combinedFilters;
 
     console.log('New active filters:', this.activeFilters);
     this.filterChange.emit(this.activeFilters);
@@ -387,6 +399,9 @@ export class FilterComponent implements OnInit {
 
   @HostListener('document:click', ['$event'])
   handleClickOutside(event: MouseEvent) {
+    // Only handle clicks if the popup is visible
+    if (!this._visible) return;
+
     // Get the clicked element
     const clickedElement = event.target as HTMLElement;
 
