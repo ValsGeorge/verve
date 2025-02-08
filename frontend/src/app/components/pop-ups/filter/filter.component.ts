@@ -110,11 +110,26 @@ export class FilterComponent implements OnInit {
     console.log('Group:', group);
     if (!group) return;
 
+    // Initialize activeOptions array if it doesn't exist
+    if (!group.activeOptions) {
+      group.activeOptions = [];
+    }
+
     // Now use the group's ID for all operations
     if (group.multiSelect) {
       option.active = !option.active;
       // Assign the group ID to the option
       option.groupId = group.id;
+
+      // Update activeOptions
+      if (option.active) {
+        group.activeOptions.push({ ...option });
+      } else {
+        group.activeOptions = group.activeOptions.filter(
+          (opt) => opt.id !== option.id
+        );
+      }
+
       console.log(
         'Multi-select filter toggled:',
         option.label,
@@ -128,6 +143,8 @@ export class FilterComponent implements OnInit {
         opt.active = opt === option;
         if (opt.active) {
           opt.groupId = group.id;
+          // Update activeOptions for single select
+          group.activeOptions = [{ ...opt }];
           console.log(
             'Single-select filter selected:',
             opt.label,
@@ -229,14 +246,20 @@ export class FilterComponent implements OnInit {
   close() {
     console.log('Closing filter');
 
-    // Save groups with active filters to existingFilterGroups
+    // Save all groups with active filters to existingFilterGroups
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.active);
       if (hasActiveFilters) {
-        if (!this.existingFilterGroups.some((g) => g.id === group.id)) {
-          this.existingFilterGroups.push({ ...group });
-          console.log(`Added group to existingFilterGroups:`, group);
-        }
+        // Create a copy of the group with its active options
+        const groupCopy = {
+          ...group,
+          activeOptions: group.options
+            .filter((opt) => opt.active)
+            .map((opt) => ({ ...opt })),
+        };
+
+        this.existingFilterGroups.push(groupCopy);
+        console.log(`Added group to existingFilterGroups:`, groupCopy);
       }
     });
 
@@ -294,8 +317,9 @@ export class FilterComponent implements OnInit {
   syncFiltersFromInput() {
     console.log('Syncing filters from input:', this.currentFilters);
 
-    // Reset all options
+    // Reset all options and activeOptions
     this.filterGroups.forEach((group) => {
+      group.activeOptions = [];
       group.options.forEach((option) => {
         option.active = false;
         option.operator = 'is';
@@ -326,6 +350,12 @@ export class FilterComponent implements OnInit {
           option.active = true;
           option.operator = filter.operator;
           option.groupId = filter.groupId;
+
+          // Add to activeOptions
+          if (!group.activeOptions) {
+            group.activeOptions = [];
+          }
+          group.activeOptions.push({ ...option });
         }
       }
     });

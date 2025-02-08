@@ -21,6 +21,7 @@ export interface FilterGroup {
   multiSelect: boolean;
   options: FilterOption[];
   supportsNegation?: boolean;
+  activeOptions?: FilterOption[];
 }
 
 export const FILTER_GROUPS: FilterGroup[] = [

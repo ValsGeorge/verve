@@ -881,20 +881,15 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Only update if we have filters
     if (filters && filters.length > 0) {
       this.currentFilters = filters;
-      console.log('Applying filters to tasks...');
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
           return filters.every((filter) => {
             const result = filter.apply(task);
-            console.log(
-              `Filter ${filter.label} applied to task ${task.title}: ${result}`
-            );
             return result;
           });
         });
       });
     } else {
-      console.log('No filters, clearing all');
       this.clearAllFilters();
     }
   }
