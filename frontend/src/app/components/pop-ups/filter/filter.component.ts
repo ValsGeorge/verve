@@ -133,15 +133,6 @@ export class FilterComponent implements OnInit {
           (opt) => opt.id !== option.id
         );
       }
-
-      console.log(
-        'Multi-select filter toggled:',
-        option.label,
-        'is now',
-        option.active,
-        'groupId:',
-        option.groupId
-      );
     } else {
       group.options.forEach((opt) => {
         opt.active = opt === option;
@@ -195,9 +186,6 @@ export class FilterComponent implements OnInit {
       ),
       ...currentActiveFilters,
     ];
-
-    console.log('Existing active filters:', existingActiveFilters);
-    console.log('Current active filters:', currentActiveFilters);
     this.activeFilters = combinedFilters;
 
     console.log('New active filters:', this.activeFilters);
@@ -207,47 +195,18 @@ export class FilterComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['visible']) {
       if (changes['visible'].currentValue === true) {
+        console.log('Filter opened with:', {
+          initialView: this.initialView,
+          editingGroupId: this.editingGroupId,
+          currentFilters: this.currentFilters,
+        });
+
         // Opening the filter
         this.currentView = this.initialView;
 
         // If editing an existing filter, sync the active states
-        if (this.currentView !== 'main' && this.currentFilters) {
-          const activeFiltersForType = this.currentFilters.filter(
-            (f) => f.type === this.currentView
-          );
-
-          if (activeFiltersForType.length > 0) {
-            // Find the existing group using the groupId from the first filter
-            const groupId = activeFiltersForType[0].groupId;
-            const existingGroup = this.existingFilterGroups.find(
-              (g) => g.id === groupId
-            );
-
-            if (existingGroup) {
-              // Find the corresponding filter group and update its state
-              const currentGroup = this.filterGroups.find(
-                (g) => g.type === this.currentView
-              );
-              if (currentGroup) {
-                // Copy the ID from existing group
-                currentGroup.id = existingGroup.id;
-
-                // Reset all options first
-                currentGroup.options.forEach((opt) => (opt.active = false));
-
-                // Set active state for matching filters
-                existingGroup.activeOptions?.forEach((activeOpt) => {
-                  const option = currentGroup.options.find(
-                    (o) => o.id === activeOpt.id
-                  );
-                  if (option) {
-                    option.active = true;
-                    option.operator = activeOpt.operator;
-                  }
-                });
-              }
-            }
-          }
+        if (this.currentView !== 'main' && this.editingGroupId) {
+          this.syncOptionsFromExistingGroup(this.editingGroupId);
         }
       }
     }
@@ -262,36 +221,57 @@ export class FilterComponent implements OnInit {
     }
   }
 
+  private syncOptionsFromExistingGroup(groupId: string) {
+    // Find the existing group with this ID
+    const existingGroup = this.existingFilterGroups.find(
+      (g) => g.id === groupId
+    );
+
+    if (!existingGroup) {
+      console.log('No existing group found with ID:', groupId);
+      return;
+    }
+
+    // Find the current group of the same type
+    const currentGroup = this.filterGroups.find(
+      (g) => g.type === existingGroup.type
+    );
+    if (!currentGroup) return;
+
+    // Copy the ID and reset all options
+    currentGroup.id = existingGroup.id;
+    currentGroup.options.forEach((opt) => (opt.active = false));
+
+    // Set active state for matching filters
+    existingGroup.activeOptions?.forEach((activeOpt) => {
+      const option = currentGroup.options.find((o) => o.id === activeOpt.id);
+      if (option) {
+        option.active = true;
+        option.operator = activeOpt.operator;
+        option.groupId = existingGroup.id;
+      }
+    });
+  }
+
   showView(view: FilterType | 'main') {
+    console.log('showView called with:', {
+      view,
+      editingGroupId: this.editingGroupId,
+      existingGroups: this.existingFilterGroups,
+    });
+
     this.currentView = view;
 
     if (view !== 'main') {
       const group = this.filterGroups.find((g) => g.type === view);
       if (group) {
         if (this.editingGroupId) {
-          // Editing specific existing filter - use the passed groupId
-          group.id = this.editingGroupId;
-
-          // Find and apply the existing filter state
-          const existingGroup = this.existingFilterGroups.find(
-            (g) => g.id === this.editingGroupId
-          );
-          if (existingGroup) {
-            group.options.forEach((opt) => (opt.active = false));
-            existingGroup.activeOptions?.forEach((activeOpt) => {
-              const option = group.options.find((o) => o.id === activeOpt.id);
-              if (option) {
-                option.active = true;
-                option.operator = activeOpt.operator;
-              }
-            });
-          }
+          this.syncOptionsFromExistingGroup(this.editingGroupId);
         } else {
           // Creating new filter - generate new ID
           group.id = `filter_${Date.now()}_${Math.random()
             .toString(36)
             .substr(2, 9)}`;
-          console.log(`Generated new ID for group ${group.type}:`, group.id);
           group.options.forEach((opt) => (opt.active = false));
         }
       }
@@ -308,8 +288,6 @@ export class FilterComponent implements OnInit {
   }
 
   close() {
-    console.log('Closing filter');
-
     // Save all groups with active filters to existingFilterGroups
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.active);
@@ -334,8 +312,6 @@ export class FilterComponent implements OnInit {
           // Add new group
           this.existingFilterGroups.push(groupCopy);
         }
-
-        console.log(`Updated existingFilterGroups:`, this.existingFilterGroups);
       }
     });
 
@@ -391,8 +367,6 @@ export class FilterComponent implements OnInit {
   }
 
   syncFiltersFromInput() {
-    console.log('Syncing filters from input:', this.currentFilters);
-
     // Reset all options and activeOptions
     this.filterGroups.forEach((group) => {
       group.activeOptions = [];
@@ -404,7 +378,6 @@ export class FilterComponent implements OnInit {
     });
 
     if (!this.currentFilters) {
-      console.log('No current filters, resetting to empty');
       this.activeFilters = [];
       return;
     }
@@ -415,14 +388,6 @@ export class FilterComponent implements OnInit {
       if (group) {
         const option = group.options.find((o) => o.id === filter.id);
         if (option) {
-          console.log(
-            'Setting filter active:',
-            option.label,
-            'with operator:',
-            filter.operator,
-            'groupId:',
-            filter.groupId
-          );
           option.active = true;
           option.operator = filter.operator;
           option.groupId = filter.groupId;
@@ -437,10 +402,6 @@ export class FilterComponent implements OnInit {
     });
 
     this.activeFilters = [...this.currentFilters];
-    console.log(
-      'Finished syncing filters, active filters:',
-      this.activeFilters
-    );
   }
 
   @HostListener('document:click', ['$event'])

@@ -92,9 +92,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Subscribe to task updates
     this.subscriptions.push(
       this.socketService.taskUpdate$.subscribe((data) => {
-        console.log('Task update received:', data);
         if (data.action === 'create') {
-          console.log('data.task:', data.task);
           // Add new task to the appropriate category
           const category = this.categories.find(
             (c) => c.id === data.task.category.id
@@ -879,10 +877,10 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterChange(filters: FilterOption[]) {
-    console.log('Filter change received:', filters);
     // Only update if we have filters
     if (filters && filters.length > 0) {
       this.currentFilters = filters;
+
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
           return filters.every((filter) => {
@@ -897,12 +895,10 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
-    console.log('Removing filter group:', groupId);
     if (this.currentFilters) {
       this.currentFilters = this.currentFilters.filter(
         (filter) => filter.groupId !== groupId
       );
-      console.log('Remaining filters:', this.currentFilters);
       if (this.currentFilters.length === 0) {
         this.clearAllFilters();
       } else {
@@ -931,7 +927,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    console.log('toggleFilterOperator', data);
     if (!this.currentFilters) return;
 
     const filter = this.currentFilters.find((f) => f.id === data.filter.id);
