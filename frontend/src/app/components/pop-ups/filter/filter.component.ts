@@ -276,6 +276,11 @@ export class FilterComponent implements OnInit {
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.active);
       if (hasActiveFilters) {
+        // Check if a group with this ID already exists
+        const existingGroupIndex = this.existingFilterGroups.findIndex(
+          (g) => g.id === group.id
+        );
+
         // Create a copy of the group with its active options
         const groupCopy = {
           ...group,
@@ -284,11 +289,15 @@ export class FilterComponent implements OnInit {
             .map((opt) => ({ ...opt })),
         };
 
-        // Simply append the new group to existingFilterGroups
-        this.existingFilterGroups.push(groupCopy);
+        if (existingGroupIndex !== -1) {
+          // Update existing group
+          this.existingFilterGroups[existingGroupIndex] = groupCopy;
+        } else {
+          // Add new group
+          this.existingFilterGroups.push(groupCopy);
+        }
 
-        console.log(`Added group to existingFilterGroups:`, groupCopy);
-        console.log('Current existingFilterGroups:', this.existingFilterGroups);
+        console.log(`Updated existingFilterGroups:`, this.existingFilterGroups);
       }
     });
 
