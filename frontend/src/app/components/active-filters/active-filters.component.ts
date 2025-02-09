@@ -27,6 +27,7 @@ export class ActiveFiltersComponent {
   @Output() filterRemoved = new EventEmitter<string>();
   @Output() filterClicked = new EventEmitter<{
     type: FilterType;
+    groupId: string;
     event: MouseEvent;
   }>();
   @Output() toggleOperator = new EventEmitter<{
@@ -105,10 +106,10 @@ export class ActiveFiltersComponent {
     this.closeOperatorPopup();
   }
 
-  handleFilterClick(type: FilterType, event: MouseEvent) {
-    console.log('handleFilterClick', type, event);
+  handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
+    console.log('handleFilterClick', type, groupId, event);
     event.preventDefault();
     event.stopPropagation();
-    this.filterClicked.emit({ type, event });
+    this.filterClicked.emit({ type, groupId, event });
   }
 }

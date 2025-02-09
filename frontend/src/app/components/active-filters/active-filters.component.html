@@ -12,7 +12,8 @@
                     {{group.value[0].operator || 'is'}}
                 </span>
                 <!-- Value -->
-                <span class="px-1 rounded hover:bg-hover" (click)="handleFilterClick('labels', $event)">
+                <span class="px-1 rounded hover:bg-hover"
+                    (click)="handleFilterClick(group.value[0].type, group.value[0].groupId!, $event)">
                     <span *ngIf="group.value.length === 1">
                         {{group.value[0].type === 'labels' ? getLabelName(group.value[0].id) : group.value[0].label}}
                     </span>

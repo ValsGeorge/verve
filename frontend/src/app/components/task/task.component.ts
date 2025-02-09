@@ -75,6 +75,8 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   filterGroups = FILTER_GROUPS;
 
+  editingGroupId: string | null = null;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -918,25 +920,16 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
   }
 
-  handleFilterClick(data: { type: FilterType; event: MouseEvent }) {
-    console.log('handleFilterClick', data);
-    // Show the filter popup at the clicked position
-    this.showFilterPopup = true;
-    this.filterPopupX = data.event.clientX;
-    this.filterPopupY = data.event.clientY;
-
-    // Set the current view based on the filter type
-    switch (data.type) {
-      case 'labels':
-        this.currentFilterView = 'labels';
-        break;
-      case 'dueDate':
-        this.currentFilterView = 'dueDate';
-        break;
-      default:
-        this.currentFilterView = 'main';
-    }
+  handleFilterClick(event: {
+    type: FilterType;
+    groupId: string;
+    event: MouseEvent;
+  }) {
+    this.currentFilterView = event.type;
+    this.editingGroupId = event.groupId;
+    this.openFilterPopup(event.event);
   }
+
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
     console.log('toggleFilterOperator', data);
     if (!this.currentFilters) return;

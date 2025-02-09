@@ -70,6 +70,8 @@ export class FilterComponent implements OnInit {
 
   existingFilterGroups: FilterGroup[] = [];
 
+  @Input() editingGroupId: string | null = null;
+
   constructor() {}
 
   ngOnInit() {
@@ -97,7 +99,8 @@ export class FilterComponent implements OnInit {
 
   toggleFilter(option: FilterOption) {
     console.log('Toggling filter:', option);
-    // Find group by type first to get the ID
+
+    // Find group by type
     const group = this.filterGroups.find((g) => g.type === option.type);
     console.log('Group:', group);
     if (!group) return;
@@ -107,10 +110,19 @@ export class FilterComponent implements OnInit {
       group.activeOptions = [];
     }
 
+    // Use editingGroupId if we're editing an existing filter
+    if (this.editingGroupId) {
+      group.id = this.editingGroupId;
+    } else if (!group.id) {
+      // Only generate new ID if we don't have one and we're not editing
+      group.id = `filter_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+    }
+
     // Now use the group's ID for all operations
     if (group.multiSelect) {
       option.active = !option.active;
-      // Assign the group ID to the option
       option.groupId = group.id;
 
       // Update activeOptions
@@ -135,7 +147,6 @@ export class FilterComponent implements OnInit {
         opt.active = opt === option;
         if (opt.active) {
           opt.groupId = group.id;
-          // Update activeOptions for single select
           group.activeOptions = [{ ...opt }];
           console.log(
             'Single-select filter selected:',
@@ -205,24 +216,38 @@ export class FilterComponent implements OnInit {
             (f) => f.type === this.currentView
           );
 
-          // Reset all options first
-          this.filterGroups.forEach((group) => {
-            if (group.type === this.currentView) {
-              group.options.forEach((opt) => (opt.active = false));
-            }
-          });
+          if (activeFiltersForType.length > 0) {
+            // Find the existing group using the groupId from the first filter
+            const groupId = activeFiltersForType[0].groupId;
+            const existingGroup = this.existingFilterGroups.find(
+              (g) => g.id === groupId
+            );
 
-          // Set active state for matching filters
-          activeFiltersForType.forEach((filter) => {
-            const group = this.filterGroups.find((g) => g.type === filter.type);
-            if (group) {
-              const option = group.options.find((o) => o.id === filter.id);
-              if (option) {
-                option.active = true;
-                option.operator = filter.operator;
+            if (existingGroup) {
+              // Find the corresponding filter group and update its state
+              const currentGroup = this.filterGroups.find(
+                (g) => g.type === this.currentView
+              );
+              if (currentGroup) {
+                // Copy the ID from existing group
+                currentGroup.id = existingGroup.id;
+
+                // Reset all options first
+                currentGroup.options.forEach((opt) => (opt.active = false));
+
+                // Set active state for matching filters
+                existingGroup.activeOptions?.forEach((activeOpt) => {
+                  const option = currentGroup.options.find(
+                    (o) => o.id === activeOpt.id
+                  );
+                  if (option) {
+                    option.active = true;
+                    option.operator = activeOpt.operator;
+                  }
+                });
               }
             }
-          });
+          }
         }
       }
     }
@@ -240,20 +265,33 @@ export class FilterComponent implements OnInit {
   showView(view: FilterType | 'main') {
     this.currentView = view;
 
-    // Generate new ID when opening a specific filter view (not main)
     if (view !== 'main') {
       const group = this.filterGroups.find((g) => g.type === view);
       if (group) {
-        group.id = `filter_${Date.now()}_${Math.random()
-          .toString(36)
-          .substr(2, 9)}`;
-        console.log(`Generated new ID for group ${group.type}:`, group.id);
+        if (this.editingGroupId) {
+          // Editing specific existing filter - use the passed groupId
+          group.id = this.editingGroupId;
 
-        // Reset active states if opening a new filter
-        if (
-          !this.currentFilters ||
-          !this.currentFilters.some((f) => f.type === view)
-        ) {
+          // Find and apply the existing filter state
+          const existingGroup = this.existingFilterGroups.find(
+            (g) => g.id === this.editingGroupId
+          );
+          if (existingGroup) {
+            group.options.forEach((opt) => (opt.active = false));
+            existingGroup.activeOptions?.forEach((activeOpt) => {
+              const option = group.options.find((o) => o.id === activeOpt.id);
+              if (option) {
+                option.active = true;
+                option.operator = activeOpt.operator;
+              }
+            });
+          }
+        } else {
+          // Creating new filter - generate new ID
+          group.id = `filter_${Date.now()}_${Math.random()
+            .toString(36)
+            .substr(2, 9)}`;
+          console.log(`Generated new ID for group ${group.type}:`, group.id);
           group.options.forEach((opt) => (opt.active = false));
         }
       }
