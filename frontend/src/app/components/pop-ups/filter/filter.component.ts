@@ -48,14 +48,6 @@ export class FilterComponent implements OnInit {
         setTimeout(() => {
           this.currentView = 'main';
         }, 100);
-      } else {
-        // Generate new IDs when opening
-        this.filterGroups.forEach((group) => {
-          group.id = `filter_${Date.now()}_${Math.random()
-            .toString(36)
-            .substr(2, 9)}`;
-          console.log(`Generated new ID for group ${group.type}:`, group.id);
-        });
       }
     }
   }
@@ -248,15 +240,22 @@ export class FilterComponent implements OnInit {
   showView(view: FilterType | 'main') {
     this.currentView = view;
 
-    // Reset active states if opening a new filter
-    if (
-      view !== 'main' &&
-      (!this.currentFilters ||
-        !this.currentFilters.some((f) => f.type === view))
-    ) {
+    // Generate new ID when opening a specific filter view (not main)
+    if (view !== 'main') {
       const group = this.filterGroups.find((g) => g.type === view);
       if (group) {
-        group.options.forEach((opt) => (opt.active = false));
+        group.id = `filter_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+        console.log(`Generated new ID for group ${group.type}:`, group.id);
+
+        // Reset active states if opening a new filter
+        if (
+          !this.currentFilters ||
+          !this.currentFilters.some((f) => f.type === view)
+        ) {
+          group.options.forEach((opt) => (opt.active = false));
+        }
       }
     }
   }
