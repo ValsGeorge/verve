@@ -44,9 +44,10 @@ export class FilterComponent implements OnInit {
     if (this._visible !== value) {
       this._visible = value;
       if (!value) {
-        // Reset view when closing
+        // Reset view and editingGroupId when closing
         setTimeout(() => {
           this.currentView = 'main';
+          this.editingGroupId = null;
         }, 100);
       }
     }
@@ -260,6 +261,11 @@ export class FilterComponent implements OnInit {
       existingGroups: this.existingFilterGroups,
     });
 
+    // Clear editingGroupId if coming from main view
+    if (this.currentView === 'main') {
+      this.editingGroupId = null;
+    }
+
     this.currentView = view;
 
     if (view !== 'main') {
@@ -268,11 +274,12 @@ export class FilterComponent implements OnInit {
         if (this.editingGroupId) {
           this.syncOptionsFromExistingGroup(this.editingGroupId);
         } else {
+          // Reset all options when creating new filter
+          group.options.forEach((opt) => (opt.active = false));
           // Creating new filter - generate new ID
           group.id = `filter_${Date.now()}_${Math.random()
             .toString(36)
             .substr(2, 9)}`;
-          group.options.forEach((opt) => (opt.active = false));
         }
       }
     }
@@ -324,6 +331,8 @@ export class FilterComponent implements OnInit {
 
   goToMain() {
     this.currentView = 'main';
+    // Clear editingGroupId when going back to main view
+    this.editingGroupId = null;
   }
 
   toggleLabel(labelId: string | undefined) {
