@@ -918,10 +918,33 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
   }
 
-  handleFilterClick(event: { type: FilterType; event: MouseEvent }) {
-    const preservedFilters = this.currentFilters;
-    this.openFilterPopup(event.event);
-    this.currentFilters = preservedFilters;
-    this.currentFilterView = event.type;
+  handleFilterClick(data: { type: FilterType; event: MouseEvent }) {
+    console.log('handleFilterClick', data);
+    // Show the filter popup at the clicked position
+    this.showFilterPopup = true;
+    this.filterPopupX = data.event.clientX;
+    this.filterPopupY = data.event.clientY;
+
+    // Set the current view based on the filter type
+    switch (data.type) {
+      case 'labels':
+        this.currentFilterView = 'labels';
+        break;
+      case 'dueDate':
+        this.currentFilterView = 'dueDate';
+        break;
+      default:
+        this.currentFilterView = 'main';
+    }
+  }
+  toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
+    console.log('toggleFilterOperator', data);
+    if (!this.currentFilters) return;
+
+    const filter = this.currentFilters.find((f) => f.id === data.filter.id);
+    if (filter) {
+      filter.operator = filter.operator === 'is' ? 'is not' : 'is';
+      this.handleFilterChange(this.currentFilters);
+    }
   }
 }

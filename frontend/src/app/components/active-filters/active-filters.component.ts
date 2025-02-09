@@ -12,7 +12,17 @@ import { Task } from 'src/app/models/task.model';
   templateUrl: './active-filters.component.html',
 })
 export class ActiveFiltersComponent {
-  @Input() currentFilters: FilterOption[] | null = null;
+  @Input() set currentFilters(value: FilterOption[] | null) {
+    this._currentFilters = value;
+    this.filterGroups = this.calculateFilterGroups();
+  }
+  get currentFilters(): FilterOption[] | null {
+    return this._currentFilters;
+  }
+  private _currentFilters: FilterOption[] | null = null;
+
+  filterGroups: { [groupId: string]: FilterOption[] } = {};
+
   @Input() labels: Label[] = [];
   @Output() filterRemoved = new EventEmitter<string>();
   @Output() filterClicked = new EventEmitter<{
@@ -30,10 +40,10 @@ export class ActiveFiltersComponent {
   operatorPopupY = 0;
   selectedFilter: FilterOption | null = null;
 
-  getFilterGroups(): { [groupId: string]: FilterOption[] } {
-    if (!this.currentFilters) return {};
+  private calculateFilterGroups(): { [groupId: string]: FilterOption[] } {
+    if (!this._currentFilters) return {};
 
-    return this.currentFilters.reduce(
+    return this._currentFilters.reduce(
       (groups: { [groupId: string]: FilterOption[] }, filter) => {
         if (filter.groupId) {
           if (!groups[filter.groupId]) {
@@ -65,6 +75,9 @@ export class ActiveFiltersComponent {
   }
 
   openOperatorPopup(event: MouseEvent, filter: FilterOption) {
+    console.log('Opening operator popup');
+    console.log('event', event);
+    console.log('filter', filter);
     event.preventDefault();
     event.stopPropagation();
 
@@ -93,6 +106,7 @@ export class ActiveFiltersComponent {
   }
 
   handleFilterClick(type: FilterType, event: MouseEvent) {
+    console.log('handleFilterClick', type, event);
     event.preventDefault();
     event.stopPropagation();
     this.filterClicked.emit({ type, event });
