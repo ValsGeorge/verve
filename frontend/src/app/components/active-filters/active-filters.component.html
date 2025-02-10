@@ -2,13 +2,13 @@
     <!-- Loop through filter groups -->
     <ng-container *ngFor="let group of filterGroups | keyvalue">
         <div class="flex items-center gap-1">
-            <span class="flex items-center gap-2 px-2 py-1 text-xs bg-blue-500 rounded cursor-pointer">
+            <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
                 <!-- Type -->
                 <span class="px-1 rounded hover:bg-hover">
                     {{group.value[0].type}}
                 </span>
                 <!-- Operator -->
-                <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, getLabelFilters()[0])">
+                <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, group.value[0])">
                     {{group.value[0].operator || 'is'}}
                 </span>
                 <!-- Value -->
