@@ -1,4 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  HostListener,
+} from '@angular/core';
 import {
   FilterOperator,
   FilterOption,
@@ -75,17 +81,34 @@ export class ActiveFiltersComponent {
     return label?.name || '';
   }
 
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: MouseEvent) {
+    // Only handle clicks if the popup is visible
+    if (!this.showOperatorPopup) return;
+
+    const clickedElement = event.target as HTMLElement;
+    const operatorButton = clickedElement.closest('[data-operator-button]');
+    const operatorPopup = clickedElement.closest('[data-operator-popup]');
+
+    if (!operatorButton && !operatorPopup) {
+      this.closeOperatorPopup();
+    }
+  }
+
   openOperatorPopup(event: MouseEvent, filter: FilterOption) {
-    console.log('Opening operator popup');
-    console.log('event', event);
-    console.log('filter', filter);
     event.preventDefault();
     event.stopPropagation();
 
+    // Close any existing popup first
+    this.closeOperatorPopup();
+
+    // Set the selected filter and show popup
     this.selectedFilter = filter;
     this.showOperatorPopup = true;
-    this.operatorPopupX = event.clientX;
-    this.operatorPopupY = event.clientY;
+    // Position the popup
+    const buttonRect = (event.target as HTMLElement).getBoundingClientRect();
+    this.operatorPopupX = buttonRect.left;
+    this.operatorPopupY = buttonRect.bottom + 5;
   }
 
   closeOperatorPopup() {
@@ -95,6 +118,13 @@ export class ActiveFiltersComponent {
 
   selectOperator(operator: string) {
     if (this.selectedFilter) {
+      // Prevent event propagation
+      event?.stopPropagation();
+
+      // Update the operator locally first
+      this.selectedFilter.operator = operator as FilterOperator;
+
+      // Emit the change
       this.toggleOperator.emit({
         type: this.selectedFilter.type,
         filter: {
@@ -102,8 +132,10 @@ export class ActiveFiltersComponent {
           operator: operator as FilterOperator,
         },
       });
+
+      // Close the popup
+      this.closeOperatorPopup();
     }
-    this.closeOperatorPopup();
   }
 
   handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
@@ -111,5 +143,49 @@ export class ActiveFiltersComponent {
     event.preventDefault();
     event.stopPropagation();
     this.filterClicked.emit({ type, groupId, event });
+  }
+
+  getAvailableOperators(
+    filter: FilterOption
+  ): { value: string; label: string }[] {
+    switch (filter.type) {
+      case 'dueDate':
+        return [
+          { value: 'before', label: 'Before' },
+          { value: 'after', label: 'After' },
+        ];
+      case 'labels':
+      case 'status':
+        return [
+          { value: 'is', label: 'Is' },
+          { value: 'is not', label: 'Is not' },
+        ];
+      default:
+        return [{ value: 'is', label: 'Is' }];
+    }
+  }
+
+  // Add a new method to handle operator selection
+  onOperatorClick(event: MouseEvent, operator: string) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    console.log('onOperatorClick:', operator);
+    if (this.selectedFilter) {
+      // Update the operator locally first
+      this.selectedFilter.operator = operator as FilterOperator;
+
+      // Emit the change
+      this.toggleOperator.emit({
+        type: this.selectedFilter.type,
+        filter: {
+          ...this.selectedFilter,
+          operator: operator as FilterOperator,
+        },
+      });
+
+      // Close the popup
+      this.closeOperatorPopup();
+    }
   }
 }

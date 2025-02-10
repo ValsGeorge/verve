@@ -8,7 +8,8 @@
                     {{group.value[0].type}}
                 </span>
                 <!-- Operator -->
-                <span class="px-1 rounded hover:bg-hover" (click)="openOperatorPopup($event, group.value[0])">
+                <span class="px-1 rounded hover:bg-hover" data-operator-button
+                    (click)="openOperatorPopup($event, group.value[0])">
                     {{group.value[0].operator || 'is'}}
                 </span>
                 <!-- Value -->
@@ -35,15 +36,21 @@
     </button>
 
     <!-- Operator Popup -->
-    <div *ngIf="showOperatorPopup" [style.left.px]="operatorPopupX" [style.top.px]="operatorPopupY"
-        class="fixed z-50 p-2 border rounded-lg shadow-lg bg-primary border-accent">
-        <div class="flex flex-col">
-            <button class="px-3 py-1 text-sm text-left hover:bg-hover" (click)="selectOperator('is')">
-                is
-            </button>
-            <button class="px-3 py-1 text-sm text-left hover:bg-hover" (click)="selectOperator('is not')">
-                is not
-            </button>
+    <div *ngIf="showOperatorPopup && selectedFilter" [style.left.px]="operatorPopupX" [style.top.px]="operatorPopupY"
+        data-operator-popup class="fixed z-50 border rounded-lg shadow-lg bg-primary border-accent">
+        <div class="flex flex-col p-2">
+            <div class="px-2 mb-2 text-xs text-text">
+                Change operator
+            </div>
+            <div class="flex flex-col gap-1">
+                <ng-container *ngFor="let op of getAvailableOperators(selectedFilter)">
+                    <div class="px-3 py-2 text-sm text-left rounded cursor-pointer hover:bg-hover"
+                        [class.bg-accent]="selectedFilter.operator?.includes(op.value)"
+                        (mousedown)="onOperatorClick($event, op.value)">
+                        {{op.label}}
+                    </div>
+                </ng-container>
+            </div>
         </div>
     </div>
 </div>

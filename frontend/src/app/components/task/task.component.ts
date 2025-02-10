@@ -938,9 +938,12 @@ export class TaskComponent implements OnInit, OnDestroy {
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
     if (!this.currentFilters) return;
 
-    const filter = this.currentFilters.find((f) => f.id === data.filter.id);
+    const filter = this.currentFilters.find(
+      (f) => f.id === data.filter.id && f.groupId === data.filter.groupId
+    );
+
     if (filter) {
-      filter.operator = filter.operator === 'is' ? 'is not' : 'is';
+      filter.operator = data.filter.operator;
       this.handleFilterChange(this.currentFilters);
     }
   }
