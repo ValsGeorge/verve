@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import {
@@ -21,6 +21,7 @@ import {
   FILTER_GROUPS,
   FilterType,
 } from 'src/app/models/filter.model';
+import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
 
 @Component({
   selector: 'app-task',
@@ -76,6 +77,8 @@ export class TaskComponent implements OnInit, OnDestroy {
   filterGroups = FILTER_GROUPS;
 
   editingGroupId: string | null = null;
+
+  @ViewChild('filterComponent') filterComponent!: FilterComponent;
 
   constructor(
     private taskService: TaskService,
@@ -895,6 +898,12 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
+    // Get reference to filter component
+    const filterComponent = this.filterComponent;
+    if (filterComponent) {
+      filterComponent.removeFilterGroup(groupId);
+    }
+
     if (this.currentFilters) {
       this.currentFilters = this.currentFilters.filter(
         (filter) => filter.groupId !== groupId

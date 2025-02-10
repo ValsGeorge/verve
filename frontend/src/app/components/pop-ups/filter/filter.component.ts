@@ -187,8 +187,13 @@ export class FilterComponent implements OnInit {
       ),
       ...currentActiveFilters,
     ];
-    this.activeFilters = combinedFilters;
 
+    // Remove any filters that have no active options
+    this.existingFilterGroups = this.existingFilterGroups.filter((group) =>
+      combinedFilters.some((filter) => filter.groupId === group.id)
+    );
+
+    this.activeFilters = combinedFilters;
     console.log('New active filters:', this.activeFilters);
     this.filterChange.emit(this.activeFilters);
   }
@@ -319,6 +324,7 @@ export class FilterComponent implements OnInit {
           // Add new group
           this.existingFilterGroups.push(groupCopy);
         }
+        console.log('Existing filter groups:', this.existingFilterGroups);
       }
     });
 
@@ -428,5 +434,22 @@ export class FilterComponent implements OnInit {
     ) {
       this.close();
     }
+  }
+
+  // Add a method to remove a filter group
+  removeFilterGroup(groupId: string) {
+    // Remove from existingFilterGroups
+    this.existingFilterGroups = this.existingFilterGroups.filter(
+      (group) => group.id !== groupId
+    );
+
+    // Reset any active options in filterGroups for this groupId
+    const group = this.filterGroups.find((g) => g.id === groupId);
+    if (group) {
+      group.options.forEach((opt) => (opt.active = false));
+      group.activeOptions = [];
+    }
+
+    this.updateActiveFilters();
   }
 }
