@@ -9,6 +9,7 @@ import {
   FilterOperator,
   FilterOption,
   FilterType,
+  FILTER_GROUPS,
 } from 'src/app/models/filter.model';
 import { Label } from 'src/app/models/label.model';
 import { Task } from 'src/app/models/task.model';
@@ -148,18 +149,18 @@ export class ActiveFiltersComponent {
   getAvailableOperators(
     filter: FilterOption
   ): { value: string; label: string }[] {
+    const group = FILTER_GROUPS.find(
+      (g: { type: FilterType }) => g.type === filter.type
+    );
+
     switch (filter.type) {
       case 'dueDate':
-        return [
-          { value: 'before', label: 'Before' },
-          { value: 'after', label: 'After' },
-        ];
       case 'labels':
       case 'status':
-        return [
-          { value: 'is', label: 'Is' },
-          { value: 'is not', label: 'Is not' },
-        ];
+        return (group?.operators || []).map((operator: FilterOperator) => ({
+          value: operator,
+          label: operator,
+        }));
       default:
         return [{ value: 'is', label: 'Is' }];
     }

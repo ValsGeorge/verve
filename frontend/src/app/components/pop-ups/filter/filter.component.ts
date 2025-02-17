@@ -387,7 +387,7 @@ export class FilterComponent implements OnInit {
       group.activeOptions = [];
       group.options.forEach((option) => {
         option.active = false;
-        option.operator = 'is';
+        option.operator = group.operators[0];
         option.groupId = undefined;
       });
     });

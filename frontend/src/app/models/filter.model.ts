@@ -19,6 +19,7 @@ export interface FilterGroup {
   type: FilterType;
   label: string;
   multiSelect: boolean;
+  operators: FilterOperator[];
   options: FilterOption[];
   supportsNegation?: boolean;
   activeOptions?: FilterOption[];
@@ -29,6 +30,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     type: 'labels',
     label: 'Labels',
     multiSelect: true,
+    operators: ['is', 'is not'],
     supportsNegation: true,
     options: [], // Will be populated dynamically
   },
@@ -36,6 +38,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     type: 'dueDate',
     label: 'Due Date',
     multiSelect: false,
+    operators: ['before', 'after'],
     supportsNegation: true,
     options: [
       {
@@ -97,6 +100,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     type: 'status',
     label: 'Status',
     multiSelect: false,
+    operators: ['is', 'is not'],
     options: [
       {
         id: 'completed',
