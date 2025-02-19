@@ -23,6 +23,7 @@ export interface FilterGroup {
   options: FilterOption[];
   supportsNegation?: boolean;
   activeOptions?: FilterOption[];
+  createFilterOption?: (value: any) => FilterOption;
 }
 
 export const FILTER_GROUPS: FilterGroup[] = [
@@ -33,6 +34,20 @@ export const FILTER_GROUPS: FilterGroup[] = [
     operators: ['is', 'is not'],
     supportsNegation: true,
     options: [], // Will be populated dynamically
+    createFilterOption: (label: any): FilterOption => ({
+      id: label.id,
+      label: label.name,
+      type: 'labels',
+      value: label,
+      active: false,
+      operator: 'is',
+      apply: function (task: Task) {
+        if (this.operator === 'is not') {
+          return !task.labels.some((l) => l.id === this.id);
+        }
+        return task.labels.some((l) => l.id === this.id);
+      },
+    }),
   },
   {
     type: 'dueDate',

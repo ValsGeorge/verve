@@ -14,6 +14,7 @@ import {
   FilterGroup,
   FilterType,
   FILTER_GROUPS,
+  FilterOperator,
 } from 'src/app/models/filter.model';
 
 export interface FilterOptions {
@@ -85,22 +86,12 @@ export class FilterComponent implements OnInit {
     if (labelGroup && this.availableLabels) {
       labelGroup.options = this.availableLabels
         .filter((label) => label.id)
-        .map((label) => ({
-          id: label.id!,
-          label: label.name!,
-          type: 'labels' as FilterType,
-          value: label,
-          active: false,
-          apply: (task: Task) => {
-            return task.labels.some((l) => l.id === label.id);
-          },
-        }));
+        .map((label) => labelGroup.createFilterOption?.(label))
+        .filter((option): option is FilterOption => option !== undefined);
     }
   }
 
   toggleFilter(option: FilterOption) {
-    console.log('Toggling filter:', option);
-
     // Find group by type
     const group = this.filterGroups.find((g) => g.type === option.type);
     console.log('Group:', group);
