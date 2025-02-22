@@ -7,7 +7,8 @@ export type FilterOperator =
   | 'before'
   | 'after'
   | 'is any of'
-  | 'all';
+  | 'all'
+  | 'between';
 
 export interface FilterOption {
   id: string;
@@ -18,6 +19,10 @@ export interface FilterOption {
   operator?: FilterOperator;
   operators?: FilterOperator[];
   groupId?: string;
+  customRange?: {
+    start: Date | null;
+    end: Date | null;
+  };
   apply: (task: Task) => boolean;
 }
 
@@ -183,6 +188,31 @@ export const FILTER_GROUPS: FilterGroup[] = [
             return dueDate >= today && dueDate <= thirtyDaysFromNow;
           }
           return dueDate > thirtyDaysFromNow;
+        },
+      },
+      {
+        id: 'customRange',
+        label: 'Custom Range',
+        type: 'dueDate',
+        value: 'customRange',
+        active: false,
+        operators: ['between'],
+        customRange: {
+          start: null as Date | null,
+          end: null as Date | null,
+        },
+        apply: function (task: Task) {
+          if (
+            !task.dueDate ||
+            !this.customRange?.start ||
+            !this.customRange?.end
+          )
+            return false;
+          const dueDate = new Date(task.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
+          const start = new Date(this.customRange.start);
+          const end = new Date(this.customRange.end);
+          return dueDate >= start && dueDate <= end;
         },
       },
     ],

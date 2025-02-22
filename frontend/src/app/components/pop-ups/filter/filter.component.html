@@ -46,6 +46,11 @@
                         <span>{{option.label}}</span>
                     </div>
                 </div>
+
+                <!-- Add Date Range Picker -->
+                <app-date-range-picker *ngIf="showDateRangePicker" [startDate]="selectedCustomRange.start"
+                    [endDate]="selectedCustomRange.end" (rangeSelected)="onRangeSelected($event)">
+                </app-date-range-picker>
             </div>
         </div>
     </div>

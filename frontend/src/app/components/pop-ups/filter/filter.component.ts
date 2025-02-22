@@ -74,6 +74,12 @@ export class FilterComponent implements OnInit {
 
   @Input() editingGroupId: string | null = null;
 
+  showDateRangePicker = false;
+  selectedCustomRange: { start: Date | null; end: Date | null } = {
+    start: null,
+    end: null,
+  };
+
   constructor() {}
 
   ngOnInit() {
@@ -92,6 +98,10 @@ export class FilterComponent implements OnInit {
   }
 
   toggleFilter(option: FilterOption) {
+    if (option.id === 'customRange') {
+      this.showDateRangePicker = true;
+      return;
+    }
     // Find group by type
     const group = this.filterGroups.find((g) => g.type === option.type);
     console.log('Group:', group);
@@ -442,5 +452,19 @@ export class FilterComponent implements OnInit {
     }
 
     this.updateActiveFilters();
+  }
+
+  onRangeSelected(range: { start: Date; end: Date }) {
+    const customOption = this.filterGroups
+      .find((g) => g.type === 'dueDate')
+      ?.options.find((o) => o.id === 'customRange');
+
+    if (customOption) {
+      customOption.active = true;
+      customOption.customRange = range;
+      this.selectedCustomRange = range;
+      this.showDateRangePicker = false;
+      this.updateActiveFilters();
+    }
   }
 }
