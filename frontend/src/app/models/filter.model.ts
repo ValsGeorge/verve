@@ -87,7 +87,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
         type: 'dueDate',
         value: 'today',
         active: false,
-        operator: 'is',
         operators: ['is', 'is not'],
         apply: function (task: Task) {
           if (!task.dueDate) return false;
@@ -106,7 +105,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
         type: 'dueDate',
         value: 'tomorrow',
         active: false,
-        operator: 'is',
         operators: ['is', 'is not'],
         apply: function (task: Task) {
           if (!task.dueDate) return false;
@@ -121,26 +119,73 @@ export const FILTER_GROUPS: FilterGroup[] = [
         },
       },
       {
+        id: 'next3days',
+        label: 'Next 3 days',
+        type: 'dueDate',
+        value: 'next3days',
+        active: false,
+        operator: 'before',
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const threeDaysFromNow = new Date(today);
+          threeDaysFromNow.setDate(today.getDate() + 3);
+          const dueDate = new Date(task.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'before') {
+            return dueDate >= today && dueDate <= threeDaysFromNow;
+          }
+          return dueDate > threeDaysFromNow;
+        },
+      },
+      {
         id: 'thisWeek',
         label: 'Next 7 days',
         type: 'dueDate',
         value: 'thisWeek',
         active: false,
-        operator: 'is',
         operators: ['before', 'after'],
         apply: function (task: Task) {
           if (!task.dueDate) return false;
-          const sevenDaysFromNow = new Date();
-          sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const sevenDaysFromNow = new Date(today);
+          sevenDaysFromNow.setDate(today.getDate() + 7);
           const dueDate = new Date(task.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
 
           if (this.operator === 'before') {
-            return dueDate < sevenDaysFromNow;
+            return dueDate >= today && dueDate <= sevenDaysFromNow;
           }
-          if (this.operator === 'after') {
-            return dueDate > sevenDaysFromNow;
+          return dueDate > sevenDaysFromNow;
+        },
+      },
+      {
+        id: 'thisMonth',
+        label: 'This Month',
+        type: 'dueDate',
+        value: 'thisMonth',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.dueDate) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const lastDayOfMonth = new Date(
+            today.getFullYear(),
+            today.getMonth() + 1,
+            0
+          );
+          const dueDate = new Date(task.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'before') {
+            return dueDate >= today && dueDate <= lastDayOfMonth;
           }
-          return false;
+          return dueDate > lastDayOfMonth;
         },
       },
     ],
@@ -150,7 +195,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
       type: 'dueDate',
       value: dueDate.value,
       active: false,
-      operator: 'is',
       operators: ['is', 'is not'],
       apply: function (task: Task) {
         if (!task.dueDate) return false;
@@ -166,11 +210,26 @@ export const FILTER_GROUPS: FilterGroup[] = [
           );
           return tomorrow.toDateString() === dueDate.toDateString();
         }
+        if (this.value == 'next3days') {
+          return (
+            dueDate >= today &&
+            dueDate < new Date(today.setDate(today.getDate() + 3))
+          );
+        }
         if (this.value === 'thisWeek') {
           return (
             dueDate >= today &&
             dueDate < new Date(today.setDate(today.getDate() + 7))
           );
+        }
+        if (this.value === 'thisMonth') {
+          const today = new Date();
+          const lastDayOfMonth = new Date(
+            today.getFullYear(),
+            today.getMonth() + 1,
+            0
+          );
+          return dueDate >= today && dueDate <= lastDayOfMonth;
         }
         if (this.operator === 'is not') {
           return task.dueDate !== this.value;
