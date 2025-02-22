@@ -165,7 +165,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
       },
       {
         id: 'thisMonth',
-        label: 'This Month',
+        label: 'Next 30 days',
         type: 'dueDate',
         value: 'thisMonth',
         active: false,
@@ -174,18 +174,15 @@ export const FILTER_GROUPS: FilterGroup[] = [
           if (!task.dueDate) return false;
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          const lastDayOfMonth = new Date(
-            today.getFullYear(),
-            today.getMonth() + 1,
-            0
-          );
+          const thirtyDaysFromNow = new Date(today);
+          thirtyDaysFromNow.setDate(today.getDate() + 30);
           const dueDate = new Date(task.dueDate);
           dueDate.setHours(0, 0, 0, 0);
 
           if (this.operator === 'before') {
-            return dueDate >= today && dueDate <= lastDayOfMonth;
+            return dueDate >= today && dueDate <= thirtyDaysFromNow;
           }
-          return dueDate > lastDayOfMonth;
+          return dueDate > thirtyDaysFromNow;
         },
       },
     ],
@@ -224,12 +221,10 @@ export const FILTER_GROUPS: FilterGroup[] = [
         }
         if (this.value === 'thisMonth') {
           const today = new Date();
-          const lastDayOfMonth = new Date(
-            today.getFullYear(),
-            today.getMonth() + 1,
-            0
-          );
-          return dueDate >= today && dueDate <= lastDayOfMonth;
+          today.setHours(0, 0, 0, 0);
+          const thirtyDaysFromNow = new Date(today);
+          thirtyDaysFromNow.setDate(today.getDate() + 30);
+          return dueDate >= today && dueDate <= thirtyDaysFromNow;
         }
         if (this.operator === 'is not') {
           return task.dueDate !== this.value;
