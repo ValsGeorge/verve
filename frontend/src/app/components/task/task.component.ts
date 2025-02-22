@@ -937,12 +937,18 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     if (event.customRange) {
       console.log('Setting custom range:', event.customRange);
-      // Set the custom range before opening the filter popup
+      // Only show date range picker, not the filter popup
+      this.filterComponent.showDateRangePicker = true;
       this.filterComponent.selectedCustomRange = {
         start: new Date(event.customRange.start!),
         end: new Date(event.customRange.end!),
       };
-      this.filterComponent.showDateRangePicker = true;
+
+      // Position the date range picker
+      const rect = (event.event.target as HTMLElement).getBoundingClientRect();
+      this.filterComponent.dateRangeX = rect.right + 10;
+      this.filterComponent.dateRangeY = rect.top;
+      return;
     }
 
     this.openFilterPopup(event.event);

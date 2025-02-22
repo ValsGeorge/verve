@@ -47,13 +47,12 @@
                     </div>
                 </div>
 
-                <!-- Add Date Range Picker -->
-                <app-date-range-picker *ngIf="showDateRangePicker" [startDate]="selectedCustomRange.start"
-                    [endDate]="selectedCustomRange.end" [x]="dateRangeX" [y]="dateRangeY"
-                    [fromActiveFilters]="editingGroupId !== null" [selectedCustomRange]="selectedCustomRange"
-                    (rangeSelected)="onRangeSelected($event)">
-                </app-date-range-picker>
             </div>
         </div>
     </div>
 </div>
+<!-- Add Date Range Picker -->
+<app-date-range-picker *ngIf="showDateRangePicker" [startDate]="selectedCustomRange.start"
+    [endDate]="selectedCustomRange.end" [x]="dateRangeX" [y]="dateRangeY" [fromActiveFilters]="editingGroupId !== null"
+    [selectedCustomRange]="selectedCustomRange" (rangeSelected)="onRangeSelected($event)">
+</app-date-range-picker>
