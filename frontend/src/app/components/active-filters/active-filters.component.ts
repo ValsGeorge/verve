@@ -36,6 +36,7 @@ export class ActiveFiltersComponent {
     type: FilterType;
     groupId: string;
     event: MouseEvent;
+    customRange?: { start: Date | null; end: Date | null };
   }>();
   @Output() toggleOperator = new EventEmitter<{
     type: FilterType;
@@ -140,9 +141,20 @@ export class ActiveFiltersComponent {
   }
 
   handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
-    console.log('handleFilterClick', type, groupId, event);
-    event.preventDefault();
-    event.stopPropagation();
+    if (type === 'dueDate') {
+      const filter = this.currentFilters?.find((f) => f.groupId === groupId);
+      console.log('Found filter:', filter);
+      if (filter?.id === 'customRange' && filter.customRange) {
+        console.log('Custom range being emitted:', filter.customRange);
+        this.filterClicked.emit({
+          type,
+          groupId,
+          event,
+          customRange: filter.customRange,
+        });
+        return;
+      }
+    }
     this.filterClicked.emit({ type, groupId, event });
   }
 

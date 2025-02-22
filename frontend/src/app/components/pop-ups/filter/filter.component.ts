@@ -83,6 +83,12 @@ export class FilterComponent implements OnInit {
   dateRangeX = 0;
   dateRangeY = 0;
 
+  // Add a map to store custom ranges by group ID
+  private customRangesByGroup: Map<
+    string,
+    { start: Date | null; end: Date | null }
+  > = new Map();
+
   constructor() {}
 
   ngOnInit() {
@@ -108,6 +114,25 @@ export class FilterComponent implements OnInit {
         this.dateRangeX = rect.right + 10;
         this.dateRangeY = rect.top;
       }
+
+      if (this.editingGroupId) {
+        // Get the existing filter's custom range
+        const existingFilter = this.currentFilters?.find(
+          (f) => f.groupId === this.editingGroupId && f.id === 'customRange'
+        );
+        if (existingFilter?.customRange) {
+          this.selectedCustomRange = {
+            start: new Date(existingFilter.customRange.start!),
+            end: new Date(existingFilter.customRange.end!),
+          };
+          // Also set the option's custom range
+          option.customRange = this.selectedCustomRange;
+          option.active = true;
+          option.groupId = this.editingGroupId;
+        }
+      }
+
+      console.log('Selected custom range:', this.selectedCustomRange);
       this.showDateRangePicker = true;
       return;
     }
@@ -476,9 +501,16 @@ export class FilterComponent implements OnInit {
     if (customOption) {
       customOption.active = true;
       customOption.customRange = range;
+
+      // Store the custom range for this group
+      if (customOption.groupId) {
+        this.customRangesByGroup.set(customOption.groupId, range);
+      }
+
       this.selectedCustomRange = range;
       this.showDateRangePicker = false;
       this.updateActiveFilters();
+      this.close();
     }
   }
 }

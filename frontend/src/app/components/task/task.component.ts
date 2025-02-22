@@ -929,9 +929,22 @@ export class TaskComponent implements OnInit, OnDestroy {
     type: FilterType;
     groupId: string;
     event: MouseEvent;
+    customRange?: { start: Date | null; end: Date | null };
   }) {
+    console.log('Task component received event:', event);
     this.currentFilterView = event.type;
     this.editingGroupId = event.groupId;
+
+    if (event.customRange) {
+      console.log('Setting custom range:', event.customRange);
+      // Set the custom range before opening the filter popup
+      this.filterComponent.selectedCustomRange = {
+        start: new Date(event.customRange.start!),
+        end: new Date(event.customRange.end!),
+      };
+      this.filterComponent.showDateRangePicker = true;
+    }
+
     this.openFilterPopup(event.event);
   }
 

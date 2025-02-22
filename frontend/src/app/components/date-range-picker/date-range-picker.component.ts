@@ -14,10 +14,38 @@ export class DateRangePickerComponent extends CalendarComponent {
   }>();
   @Input() x: number = 0;
   @Input() y: number = 0;
+  @Input() fromActiveFilters: boolean = false;
+
+  @Input() selectedCustomRange: { start: Date | null; end: Date | null } = {
+    start: null,
+    end: null,
+  };
 
   selectingStart = true;
 
+  override ngOnInit() {
+    super.ngOnInit();
+    console.log(
+      'DateRangePicker Init - fromActiveFilters:',
+      this.fromActiveFilters
+    );
+    console.log('Initial dates:', { start: this.startDate, end: this.endDate });
+    console.log('Selected range:', this.selectedCustomRange);
+
+    // Use either the direct inputs or the selectedCustomRange
+    if (this.fromActiveFilters) {
+      this.startDate = this.startDate || this.selectedCustomRange.start;
+      this.endDate = this.endDate || this.selectedCustomRange.end;
+      this.selectingStart = false;
+    } else {
+      this.startDate = null;
+      this.endDate = null;
+      this.selectingStart = true;
+    }
+  }
+
   override selectDate(date: Date) {
+    console.log('Selecting date:', date);
     if (this.selectingStart) {
       this.startDate = date;
       this.selectingStart = false;
@@ -27,6 +55,7 @@ export class DateRangePickerComponent extends CalendarComponent {
         [this.startDate, this.endDate] = [this.endDate, this.startDate];
       }
     }
+    console.log('Current range:', { start: this.startDate, end: this.endDate });
   }
 
   cancel() {
