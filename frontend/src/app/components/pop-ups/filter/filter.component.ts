@@ -80,6 +80,9 @@ export class FilterComponent implements OnInit {
     end: null,
   };
 
+  dateRangeX = 0;
+  dateRangeY = 0;
+
   constructor() {}
 
   ngOnInit() {
@@ -99,6 +102,12 @@ export class FilterComponent implements OnInit {
 
   toggleFilter(option: FilterOption) {
     if (option.id === 'customRange') {
+      const filterElement = document.querySelector('.filter-container');
+      if (filterElement) {
+        const rect = filterElement.getBoundingClientRect();
+        this.dateRangeX = rect.right + 10;
+        this.dateRangeY = rect.top;
+      }
       this.showDateRangePicker = true;
       return;
     }
@@ -454,7 +463,12 @@ export class FilterComponent implements OnInit {
     this.updateActiveFilters();
   }
 
-  onRangeSelected(range: { start: Date; end: Date }) {
+  onRangeSelected(range: { start: Date | null; end: Date | null }) {
+    if (!range.start || !range.end) {
+      this.showDateRangePicker = false;
+      return;
+    }
+
     const customOption = this.filterGroups
       .find((g) => g.type === 'dueDate')
       ?.options.find((o) => o.id === 'customRange');
