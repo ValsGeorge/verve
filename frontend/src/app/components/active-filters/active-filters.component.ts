@@ -157,7 +157,8 @@ export class ActiveFiltersComponent {
       case 'dueDate':
       case 'labels':
       case 'status':
-        return (group?.operators || []).map((operator: FilterOperator) => ({
+        const operators = filter.operators || ['is'];
+        return operators.map((operator) => ({
           value: operator,
           label: operator,
         }));
