@@ -16,7 +16,18 @@
                 <span class="px-1 rounded hover:bg-hover"
                     (click)="handleFilterClick(group.value[0].type, group.value[0].groupId!, $event)">
                     <span *ngIf="group.value.length === 1">
-                        {{group.value[0].type === 'labels' ? getLabelName(group.value[0].id) : group.value[0].label}}
+                        <ng-container *ngIf="group.value[0].type === 'labels'">
+                            {{getLabelName(group.value[0].id)}}
+                        </ng-container>
+                        <ng-container
+                            *ngIf="group.value[0].type === 'dueDate' && group.value[0].id === 'customRange' && group.value[0].customRange">
+                            {{group.value[0].customRange.start | date:'shortDate'}} - {{group.value[0].customRange.end |
+                            date:'shortDate'}}
+                        </ng-container>
+                        <ng-container
+                            *ngIf="!(group.value[0].type === 'dueDate' && group.value[0].id === 'customRange') && group.value[0].type !== 'labels'">
+                            {{group.value[0].label}}
+                        </ng-container>
                     </span>
                     <span *ngIf="group.value.length > 1">
                         {{group.value.length}} options
