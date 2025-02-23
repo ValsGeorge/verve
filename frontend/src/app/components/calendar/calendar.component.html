@@ -44,7 +44,7 @@
                         class="w-[36px] h-[36px] flex items-center justify-center p-2 transition-colors duration-200 rounded-full cursor-pointer aspect-square"
                         [ngClass]="{
                             'ring-2 ring-color-accent': isSelected(date),
-                            'text-text-secondary': !isSameMonth(date),
+                            'text-text-faded': !isSameMonth(date),
                             'hover:bg-accent': !isSelected(date),
                             'bg-accent': isToday(date),
                             'invisible': !shouldShowDate(date, week)

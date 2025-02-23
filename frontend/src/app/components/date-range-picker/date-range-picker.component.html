@@ -14,17 +14,16 @@
     </div>
 
     <!-- Calendar Grid -->
-    <div class="grid grid-cols-7 gap-1">
+    <div class="grid grid-cols-7">
         <ng-container *ngFor="let week of weeks">
             <div *ngFor="let date of week" (click)="selectDate(date)"
-                class="flex items-center justify-center w-10 h-10 text-center transition-colors duration-200 rounded-full cursor-pointer"
+                class="flex items-center justify-center w-10 h-10 text-center transition-colors duration-200 cursor-pointer"
                 [ngClass]="{
-                    'bg-accent text-text': isSelected(date),
-                    'bg-hover/50': isInRange(date),
-                    'text-text-secondary': !isSameMonth(date),
-                    'ring-2 ring-accent': isSelected(date),
-                    'border-l border-2 border-accent': isRangeStart(date),
-                    'border-r border-2 border-accent': isRangeEnd(date)
+                    'bg-accent text-text rounded-full': isSelected(date) && (!startDate || !endDate),
+                    'bg-accent text-text rounded-l-full': isRangeStart(date),
+                    'bg-accent text-text rounded-r-full': isRangeEnd(date),
+                    'bg-accent text-text': isInRange(date),
+                    'text-text-faded': !isSameMonth(date)
                 }">
                 {{ date.getDate() }}
             </div>
