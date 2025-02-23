@@ -115,24 +115,61 @@ export class FilterComponent implements OnInit {
         this.dateRangeY = rect.top;
       }
 
+      // Find group by type
+      const group = this.filterGroups.find((g) => g.type === option.type);
+      if (!group) return;
+
+      // Generate or use existing groupId
       if (this.editingGroupId) {
         // Get the existing filter's custom range
         const existingFilter = this.currentFilters?.find(
           (f) => f.groupId === this.editingGroupId && f.id === 'customRange'
         );
         if (existingFilter?.customRange) {
-          this.selectedCustomRange = {
+          // Create a new option instance for editing to avoid modifying shared references
+          const newOption = { ...option };
+          newOption.groupId = this.editingGroupId;
+          newOption.customRange = {
             start: new Date(existingFilter.customRange.start!),
             end: new Date(existingFilter.customRange.end!),
           };
-          // Also set the option's custom range
-          option.customRange = this.selectedCustomRange;
-          option.active = true;
-          option.groupId = this.editingGroupId;
+          newOption.active = true;
+
+          // Update the group's options to use this new instance
+          const optionIndex = group.options.findIndex(
+            (o) => o.id === 'customRange'
+          );
+          if (optionIndex !== -1) {
+            group.options[optionIndex] = newOption;
+          }
+
+          this.selectedCustomRange = newOption.customRange;
+          group.id = this.editingGroupId;
         }
+      } else {
+        // Generate new ID for new filter
+        const newGroupId = `filter_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+
+        // Create a new option instance for the new filter
+        const newOption = { ...option };
+        newOption.groupId = newGroupId;
+        newOption.active = true;
+        newOption.customRange = { start: null, end: null };
+
+        // Update the group's options to use this new instance
+        const optionIndex = group.options.findIndex(
+          (o) => o.id === 'customRange'
+        );
+        if (optionIndex !== -1) {
+          group.options[optionIndex] = newOption;
+        }
+
+        group.id = newGroupId;
+        this.selectedCustomRange = { start: null, end: null };
       }
 
-      console.log('Selected custom range:', this.selectedCustomRange);
       this.showDateRangePicker = true;
       return;
     }
@@ -494,23 +531,45 @@ export class FilterComponent implements OnInit {
       return;
     }
 
-    const customOption = this.filterGroups
-      .find((g) => g.type === 'dueDate')
-      ?.options.find((o) => o.id === 'customRange');
+    const group = this.filterGroups.find((g) => g.type === 'dueDate');
+    if (!group) return;
 
-    if (customOption) {
-      customOption.active = true;
-      customOption.customRange = range;
+    const customOption = group.options.find((o) => o.id === 'customRange');
+    if (!customOption || !customOption.groupId) return;
 
-      // Store the custom range for this group
-      if (customOption.groupId) {
-        this.customRangesByGroup.set(customOption.groupId, range);
-      }
+    // Update the custom range for this specific filter group
+    customOption.active = true;
+    customOption.customRange = { ...range };
+    this.customRangesByGroup.set(customOption.groupId, { ...range });
 
-      this.selectedCustomRange = range;
-      this.showDateRangePicker = false;
-      this.updateActiveFilters();
-      this.close();
+    // Update or create the group's activeOptions
+    if (!group.activeOptions) {
+      group.activeOptions = [];
     }
+
+    // Create a new option instance to avoid reference issues
+    const updatedOption = { ...customOption };
+
+    const existingOptionIndex = group.activeOptions.findIndex(
+      (opt) => opt.id === 'customRange' && opt.groupId === customOption.groupId
+    );
+    if (existingOptionIndex !== -1) {
+      group.activeOptions[existingOptionIndex] = updatedOption;
+    } else {
+      group.activeOptions.push(updatedOption);
+    }
+
+    // Also update the option in the main options array
+    const mainOptionIndex = group.options.findIndex(
+      (o) => o.id === 'customRange'
+    );
+    if (mainOptionIndex !== -1) {
+      group.options[mainOptionIndex] = updatedOption;
+    }
+
+    this.selectedCustomRange = { ...range };
+    this.showDateRangePicker = false;
+    this.updateActiveFilters();
+    this.close();
   }
 }
