@@ -143,9 +143,7 @@ export class ActiveFiltersComponent {
   handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
     if (type === 'dueDate') {
       const filter = this.currentFilters?.find((f) => f.groupId === groupId);
-      console.log('Found filter:', filter);
       if (filter?.id === 'customRange' && filter.customRange) {
-        console.log('Custom range being emitted:', filter.customRange);
         this.filterClicked.emit({
           type,
           groupId,
@@ -184,7 +182,6 @@ export class ActiveFiltersComponent {
     event.preventDefault();
     event.stopPropagation();
 
-    console.log('onOperatorClick:', operator);
     if (this.selectedFilter) {
       // Update the operator locally first
       this.selectedFilter.operator = operator as FilterOperator;

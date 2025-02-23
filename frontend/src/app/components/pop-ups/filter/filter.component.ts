@@ -169,7 +169,6 @@ export class FilterComponent implements OnInit {
     }
     // Find group by type
     const group = this.filterGroups.find((g) => g.type === option.type);
-    console.log('Group:', group);
     if (!group) return;
 
     // Initialize activeOptions array if it doesn't exist
@@ -206,12 +205,6 @@ export class FilterComponent implements OnInit {
         if (opt.active) {
           opt.groupId = group.id;
           group.activeOptions = [{ ...opt }];
-          console.log(
-            'Single-select filter selected:',
-            opt.label,
-            'groupId:',
-            opt.groupId
-          );
         }
       });
     }
@@ -220,8 +213,6 @@ export class FilterComponent implements OnInit {
   }
 
   updateActiveFilters() {
-    console.log('Updating active filters...');
-
     // Get active filters from current groups
     const currentActiveFilters = this.filterGroups.flatMap((group) =>
       group.options
@@ -260,19 +251,12 @@ export class FilterComponent implements OnInit {
     );
 
     this.activeFilters = combinedFilters;
-    console.log('New active filters:', this.activeFilters);
     this.filterChange.emit(this.activeFilters);
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['visible']) {
       if (changes['visible'].currentValue === true) {
-        console.log('Filter opened with:', {
-          initialView: this.initialView,
-          editingGroupId: this.editingGroupId,
-          currentFilters: this.currentFilters,
-        });
-
         // Opening the filter
         this.currentView = this.initialView;
 
@@ -326,12 +310,6 @@ export class FilterComponent implements OnInit {
   }
 
   showView(view: FilterType | 'main') {
-    console.log('showView called with:', {
-      view,
-      editingGroupId: this.editingGroupId,
-      existingGroups: this.existingFilterGroups,
-    });
-
     // Clear editingGroupId if coming from main view
     if (this.currentView === 'main') {
       this.editingGroupId = null;
@@ -390,7 +368,6 @@ export class FilterComponent implements OnInit {
           // Add new group
           this.existingFilterGroups.push(groupCopy);
         }
-        console.log('Existing filter groups:', this.existingFilterGroups);
       }
     });
 
@@ -520,9 +497,6 @@ export class FilterComponent implements OnInit {
   }
 
   onRangeSelected(range: { start: Date | null; end: Date | null }) {
-    console.log('Range selected:', range);
-    console.log('Current editingGroupId:', this.editingGroupId);
-
     if (!range.start || !range.end) {
       this.showDateRangePicker = false;
       return;
@@ -530,12 +504,6 @@ export class FilterComponent implements OnInit {
 
     const group = this.filterGroups.find((g) => g.type === 'dueDate');
     if (!group) return;
-
-    console.log('Current filter group:', {
-      id: group.id,
-      options: group.options,
-      activeOptions: group.activeOptions,
-    });
 
     // Find or create the custom option with the correct groupId
     let customOption: FilterOption | undefined;
@@ -586,8 +554,6 @@ export class FilterComponent implements OnInit {
       operators: ['between' as FilterOperator],
     };
 
-    console.log('Updated option:', updatedOption);
-
     // Update the option in the group's options array
     group.options = group.options.map((opt) =>
       opt.id === 'customRange' ? updatedOption : { ...opt, active: false }
@@ -603,12 +569,6 @@ export class FilterComponent implements OnInit {
 
     // Store in the custom ranges map
     this.customRangesByGroup.set(groupId, { ...range });
-
-    console.log('Filter group after update:', {
-      id: group.id,
-      options: group.options,
-      activeOptions: group.activeOptions,
-    });
 
     this.selectedCustomRange = { ...range };
     this.showDateRangePicker = false;
@@ -631,12 +591,6 @@ export class FilterComponent implements OnInit {
     }
 
     this.updateActiveFilters();
-
-    console.log('Active filters after update:', this.activeFilters);
-    console.log(
-      'Custom ranges by group:',
-      Array.from(this.customRangesByGroup.entries())
-    );
 
     this.close();
   }

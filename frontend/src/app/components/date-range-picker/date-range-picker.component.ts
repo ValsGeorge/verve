@@ -25,12 +25,6 @@ export class DateRangePickerComponent extends CalendarComponent {
 
   override ngOnInit() {
     super.ngOnInit();
-    console.log(
-      'DateRangePicker Init - fromActiveFilters:',
-      this.fromActiveFilters
-    );
-    console.log('Initial dates:', { start: this.startDate, end: this.endDate });
-    console.log('Selected range:', this.selectedCustomRange);
 
     // Use either the direct inputs or the selectedCustomRange
     if (this.fromActiveFilters) {
@@ -45,7 +39,6 @@ export class DateRangePickerComponent extends CalendarComponent {
   }
 
   override selectDate(date: Date) {
-    console.log('Selecting date:', date);
     if (this.selectingStart) {
       this.startDate = date;
       this.selectingStart = false;
@@ -55,7 +48,6 @@ export class DateRangePickerComponent extends CalendarComponent {
         [this.startDate, this.endDate] = [this.endDate, this.startDate];
       }
     }
-    console.log('Current range:', { start: this.startDate, end: this.endDate });
   }
 
   cancel() {

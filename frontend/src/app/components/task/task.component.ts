@@ -100,7 +100,6 @@ export class TaskComponent implements OnInit, OnDestroy {
           const category = this.categories.find(
             (c) => c.id === data.task.category.id
           );
-          console.log('category:', category);
           if (category) {
             // Create a new Task object with all required properties
             const newTask: Task = {
@@ -119,15 +118,12 @@ export class TaskComponent implements OnInit, OnDestroy {
                 : null,
               labels: data.task.labels || [],
             };
-            console.log('newTask:', newTask);
             if (!category.tasks) {
               category.tasks = [];
             }
             category.tasks.push(newTask);
             // Sort tasks by order after adding new task
-            console.log('category.tasks:', category.tasks);
             category.tasks.sort((a, b) => a.order - b.order);
-            console.log('category.tasks after sorting:', category.tasks);
           }
         } else if (data.action === 'update') {
           // Update existing task
@@ -307,7 +303,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Data received should be categoryId and order | use this to update the order of the categories
     this.subscriptions.push(
       this.socketService.categoryReorder$.subscribe((data) => {
-        console.log('Category reorder received:', data);
         // Check the new order of the categories and update the order of the categories
         this.categories.forEach((category) => {
           const newOrder = data.categories.find(
@@ -650,7 +645,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.taskService.updateTaskCompletion(task).subscribe(
       (res) => {
         // Task completion status updated successfully
-        console.log('res:', res);
         this.socketService.emitTaskUpdate({
           action: 'update',
           task: res,
@@ -931,12 +925,10 @@ export class TaskComponent implements OnInit, OnDestroy {
     event: MouseEvent;
     customRange?: { start: Date | null; end: Date | null };
   }) {
-    console.log('Task component received event:', event);
     this.currentFilterView = event.type;
     this.editingGroupId = event.groupId;
 
     if (event.customRange) {
-      console.log('Setting custom range:', event.customRange);
       // Only show date range picker, not the filter popup
       this.filterComponent.showDateRangePicker = true;
       this.filterComponent.selectedCustomRange = {
