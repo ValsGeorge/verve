@@ -133,7 +133,8 @@ export class FilterComponent implements OnInit {
             start: new Date(existingFilter.customRange.start!),
             end: new Date(existingFilter.customRange.end!),
           };
-          newOption.active = true;
+          // Don't set active yet - wait for date range picker apply
+          newOption.active = false;
 
           // Update the group's options to use this new instance
           group.options = group.options.map((opt) =>
@@ -152,7 +153,8 @@ export class FilterComponent implements OnInit {
         // Create a new option instance for the new filter
         const newOption = { ...option };
         newOption.groupId = newGroupId;
-        newOption.active = true;
+        // Don't set active yet - wait for date range picker apply
+        newOption.active = false;
         newOption.customRange = { start: null, end: null };
 
         // Update the group's options to use this new instance
@@ -549,7 +551,7 @@ export class FilterComponent implements OnInit {
       ...customOption,
       groupId: groupId,
       customRange: { ...range },
-      active: true,
+      active: true, // Now we can set it to active since Apply was clicked
       operator: 'between' as FilterOperator,
       operators: ['between' as FilterOperator],
     };
@@ -590,8 +592,8 @@ export class FilterComponent implements OnInit {
       this.existingFilterGroups.push(groupCopy);
     }
 
+    // Now we can update active filters since Apply was clicked
     this.updateActiveFilters();
-
     this.close();
   }
 }

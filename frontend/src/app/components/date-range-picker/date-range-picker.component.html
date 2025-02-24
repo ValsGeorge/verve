@@ -19,10 +19,10 @@
             <div *ngFor="let date of week" (click)="selectDate(date)"
                 class="flex items-center justify-center w-10 h-10 text-center transition-colors duration-200 cursor-pointer"
                 [ngClass]="{
-                    'bg-accent text-text rounded-full': isSelected(date) && (!startDate || !endDate),
-                    'bg-accent text-text rounded-l-full': isRangeStart(date),
-                    'bg-accent text-text rounded-r-full': isRangeEnd(date),
-                    'bg-accent text-text': isInRange(date),
+                    'bg-accent': isRangeStart(date) || isRangeEnd(date) || isInRange(date),
+                    'text-text': isRangeStart(date) || isRangeEnd(date) || isInRange(date),
+                    'rounded-l-full': isRangeStart(date),
+                    'rounded-r-full': isRangeEnd(date),
                     'text-text-faded': !isSameMonth(date)
                 }">
                 {{ date.getDate() }}
