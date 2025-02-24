@@ -24,31 +24,21 @@ export class DateRangePickerComponent extends CalendarComponent {
   selectingStart = true;
 
   override ngOnInit() {
-    console.log(
-      'DateRangePicker Init - fromActiveFilters:',
-      this.fromActiveFilters
-    );
-
     // Initialize the calendar
     super.ngOnInit();
 
     // Use either the direct inputs or the selectedCustomRange
-    if (this.fromActiveFilters && this.selectedCustomRange) {
-      console.log('Initial dates:', this.selectedCustomRange);
-      if (this.selectedCustomRange.start) {
-        this.startDate = new Date(this.selectedCustomRange.start);
-        this.startDate.setHours(0, 0, 0, 0);
-      }
-      if (this.selectedCustomRange.end) {
-        this.endDate = new Date(this.selectedCustomRange.end);
-        this.endDate.setHours(0, 0, 0, 0);
-      }
-      console.log('Selected range:', {
-        start: this.startDate,
-        end: this.endDate,
-      });
+    if (
+      this.fromActiveFilters &&
+      this.selectedCustomRange?.start &&
+      this.selectedCustomRange?.end
+    ) {
+      this.startDate = new Date(this.selectedCustomRange.start);
+      this.startDate.setHours(0, 0, 0, 0);
+      this.endDate = new Date(this.selectedCustomRange.end);
+      this.endDate.setHours(0, 0, 0, 0);
       this.selectingStart = false;
-    } else {
+    } else if (!this.startDate && !this.endDate) {
       this.startDate = null;
       this.endDate = null;
       this.selectingStart = true;
@@ -63,7 +53,6 @@ export class DateRangePickerComponent extends CalendarComponent {
   }
 
   override selectDate(date: Date) {
-    console.log('Selecting date:', date);
     const selectedDate = new Date(date);
     selectedDate.setHours(0, 0, 0, 0);
 
@@ -103,8 +92,6 @@ export class DateRangePickerComponent extends CalendarComponent {
     this.startDate = selectedDate;
     this.endDate = null;
     this.selectingStart = false;
-
-    console.log('Current range:', { start: this.startDate, end: this.endDate });
   }
 
   override isSelected(date: Date): boolean {

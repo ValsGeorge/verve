@@ -45,10 +45,18 @@ export class FilterComponent implements OnInit {
     if (this._visible !== value) {
       this._visible = value;
       if (!value) {
-        // Reset view and editingGroupId when closing
+        // Reset view and editingGroupId when closing, but preserve selectedCustomRange
+        const savedRange = { ...this.selectedCustomRange };
         setTimeout(() => {
           this.currentView = 'main';
           this.editingGroupId = null;
+          // Restore the selectedCustomRange after resetting
+          if (savedRange.start && savedRange.end) {
+            this.selectedCustomRange = {
+              start: new Date(savedRange.start),
+              end: new Date(savedRange.end),
+            };
+          }
         }, 100);
       }
     }
@@ -434,6 +442,10 @@ export class FilterComponent implements OnInit {
         option.active = false;
         option.operator = option.operators?.[0] || 'is';
         option.groupId = undefined;
+        // Reset customRange if it exists
+        if (option.id === 'customRange') {
+          option.customRange = { start: null, end: null };
+        }
       });
     });
 
@@ -451,6 +463,17 @@ export class FilterComponent implements OnInit {
           option.active = true;
           option.operator = filter.operator;
           option.groupId = filter.groupId;
+          // Copy customRange if it exists
+          if (filter.customRange) {
+            option.customRange = {
+              start: filter.customRange.start
+                ? new Date(filter.customRange.start)
+                : null,
+              end: filter.customRange.end
+                ? new Date(filter.customRange.end)
+                : null,
+            };
+          }
 
           // Add to activeOptions
           if (!group.activeOptions) {
@@ -461,7 +484,31 @@ export class FilterComponent implements OnInit {
       }
     });
 
-    this.activeFilters = [...this.currentFilters];
+    this.activeFilters = this.currentFilters.map((filter) => ({
+      ...filter,
+      customRange: filter.customRange
+        ? {
+            start: filter.customRange.start
+              ? new Date(filter.customRange.start)
+              : null,
+            end: filter.customRange.end
+              ? new Date(filter.customRange.end)
+              : null,
+          }
+        : undefined,
+    }));
+
+    // Update customRangesByGroup map
+    this.currentFilters.forEach((filter) => {
+      if (filter.customRange && filter.groupId) {
+        this.customRangesByGroup.set(filter.groupId, {
+          start: filter.customRange.start
+            ? new Date(filter.customRange.start)
+            : null,
+          end: filter.customRange.end ? new Date(filter.customRange.end) : null,
+        });
+      }
+    });
   }
 
   @HostListener('document:click', ['$event'])
@@ -503,6 +550,15 @@ export class FilterComponent implements OnInit {
       this.showDateRangePicker = false;
       return;
     }
+
+    // Create the custom range with new Date objects first
+    const customRange = {
+      start: new Date(range.start),
+      end: new Date(range.end),
+    };
+
+    // Update selectedCustomRange immediately
+    this.selectedCustomRange = { ...customRange };
 
     const group = this.filterGroups.find((g) => g.type === 'dueDate');
     if (!group) return;
@@ -550,15 +606,17 @@ export class FilterComponent implements OnInit {
     const updatedOption: FilterOption = {
       ...customOption,
       groupId: groupId,
-      customRange: { ...range },
-      active: true, // Now we can set it to active since Apply was clicked
+      customRange: { ...customRange },
+      active: true,
       operator: 'between' as FilterOperator,
       operators: ['between' as FilterOperator],
     };
 
     // Update the option in the group's options array
     group.options = group.options.map((opt) =>
-      opt.id === 'customRange' ? updatedOption : { ...opt, active: false }
+      opt.id === 'customRange'
+        ? { ...updatedOption, customRange: { ...customRange } }
+        : { ...opt, active: false }
     );
 
     // Update or create the group's activeOptions
@@ -566,14 +624,13 @@ export class FilterComponent implements OnInit {
       group.activeOptions = [];
     }
 
-    group.activeOptions = [updatedOption];
+    group.activeOptions = [
+      { ...updatedOption, customRange: { ...customRange } },
+    ];
     group.id = groupId;
 
     // Store in the custom ranges map
-    this.customRangesByGroup.set(groupId, { ...range });
-
-    this.selectedCustomRange = { ...range };
-    this.showDateRangePicker = false;
+    this.customRangesByGroup.set(groupId, { ...customRange });
 
     // Save to existingFilterGroups
     const existingGroupIndex = this.existingFilterGroups.findIndex(
@@ -583,7 +640,7 @@ export class FilterComponent implements OnInit {
     const groupCopy: FilterGroup = {
       ...group,
       id: groupId,
-      activeOptions: [updatedOption],
+      activeOptions: [{ ...updatedOption, customRange: { ...customRange } }],
     };
 
     if (existingGroupIndex !== -1) {
@@ -592,8 +649,10 @@ export class FilterComponent implements OnInit {
       this.existingFilterGroups.push(groupCopy);
     }
 
-    // Now we can update active filters since Apply was clicked
     this.updateActiveFilters();
+
+    // Hide the date range picker before closing the filter
+    this.showDateRangePicker = false;
     this.close();
   }
 }
