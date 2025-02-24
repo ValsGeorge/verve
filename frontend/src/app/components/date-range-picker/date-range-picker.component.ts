@@ -67,28 +67,42 @@ export class DateRangePickerComponent extends CalendarComponent {
     const selectedDate = new Date(date);
     selectedDate.setHours(0, 0, 0, 0);
 
-    // If we have both dates, start new selection
+    // If we have both dates
     if (this.startDate && this.endDate) {
+      // If selected date is before start date, update start date
+      if (selectedDate < this.startDate) {
+        this.startDate = selectedDate;
+        return;
+      }
+      // If selected date is after end date, update end date
+      if (selectedDate > this.endDate) {
+        this.endDate = selectedDate;
+        return;
+      }
+      // If selected date is between start and end, start new selection
       this.startDate = selectedDate;
       this.endDate = null;
       this.selectingStart = false;
       return;
     }
 
-    if (this.selectingStart) {
-      this.startDate = selectedDate;
-      this.endDate = null;
-      this.selectingStart = false;
-    } else {
-      this.endDate = selectedDate;
-      // If end date is before start date, swap them
-      if (this.startDate && this.endDate < this.startDate) {
-        const temp = new Date(this.startDate);
-        this.startDate = new Date(this.endDate);
-        this.endDate = temp;
+    // If we only have start date
+    if (this.startDate && !this.endDate) {
+      // If selected date is before start date, update start date
+      if (selectedDate < this.startDate) {
+        this.startDate = selectedDate;
+        return;
       }
+      // Otherwise, set it as end date
+      this.endDate = selectedDate;
       this.selectingStart = true;
+      return;
     }
+
+    // If we have no dates or only end date, set as start date
+    this.startDate = selectedDate;
+    this.endDate = null;
+    this.selectingStart = false;
 
     console.log('Current range:', { start: this.startDate, end: this.endDate });
   }
