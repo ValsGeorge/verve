@@ -1,7 +1,7 @@
-<div class="flex items-center gap-2" *ngIf="currentFilters">
+<div class="flex flex-wrap items-center gap-2" *ngIf="currentFilters">
     <!-- Loop through filter groups -->
     <ng-container *ngFor="let group of filterGroups | keyvalue">
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 mb-1">
             <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
                 <!-- Type -->
                 <span class="px-1 rounded hover:bg-hover">

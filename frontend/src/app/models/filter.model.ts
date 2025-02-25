@@ -1,6 +1,12 @@
 import { Task } from './task.model';
 
-export type FilterType = 'labels' | 'dueDate' | 'status' | 'sortBy';
+export type FilterType =
+  | 'labels'
+  | 'dueDate'
+  | 'status'
+  | 'sortBy'
+  | 'createdAt'
+  | 'updatedAt';
 export type FilterOperator =
   | 'is'
   | 'is not'
@@ -8,7 +14,9 @@ export type FilterOperator =
   | 'after'
   | 'is any of'
   | 'all'
-  | 'between';
+  | 'between'
+  | 'within'
+  | 'not within';
 
 export interface FilterOption {
   id: string;
@@ -260,6 +268,304 @@ export const FILTER_GROUPS: FilterGroup[] = [
           return task.dueDate !== this.value;
         }
         return task.dueDate === this.value;
+      },
+    }),
+  },
+  {
+    type: 'createdAt',
+    label: 'Created Date',
+    multiSelect: false,
+    options: [
+      {
+        id: 'today',
+        label: 'Today',
+        type: 'createdAt',
+        value: 'today',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          if (!task.createdAt) return false;
+          const today = new Date();
+          const createdDate = new Date(task.createdAt);
+
+          if (this.operator === 'is not') {
+            return today.toDateString() !== createdDate.toDateString();
+          }
+          return today.toDateString() === createdDate.toDateString();
+        },
+      },
+      {
+        id: 'yesterday',
+        label: 'Yesterday',
+        type: 'createdAt',
+        value: 'yesterday',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          if (!task.createdAt) return false;
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const createdDate = new Date(task.createdAt);
+
+          if (this.operator === 'is not') {
+            return yesterday.toDateString() !== createdDate.toDateString();
+          }
+          return yesterday.toDateString() === createdDate.toDateString();
+        },
+      },
+      {
+        id: 'last7days',
+        label: 'Last 7 days',
+        type: 'createdAt',
+        value: 'last7days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.createdAt) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const sevenDaysAgo = new Date(today);
+          sevenDaysAgo.setDate(today.getDate() - 7);
+          const createdDate = new Date(task.createdAt);
+          createdDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'after') {
+            return createdDate > sevenDaysAgo;
+          }
+          return createdDate < sevenDaysAgo;
+        },
+      },
+      {
+        id: 'last30days',
+        label: 'Last 30 days',
+        type: 'createdAt',
+        value: 'last30days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.createdAt) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const thirtyDaysAgo = new Date(today);
+          thirtyDaysAgo.setDate(today.getDate() - 30);
+          const createdDate = new Date(task.createdAt);
+          createdDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'after') {
+            return createdDate > thirtyDaysAgo;
+          }
+          return createdDate < thirtyDaysAgo;
+        },
+      },
+      {
+        id: 'customRange',
+        label: 'Custom Range',
+        type: 'createdAt',
+        value: 'customRange',
+        active: false,
+        operators: ['between'],
+        customRange: {
+          start: null as Date | null,
+          end: null as Date | null,
+        },
+        apply: function (task: Task) {
+          if (
+            !task.createdAt ||
+            !this.customRange?.start ||
+            !this.customRange?.end
+          )
+            return false;
+          const createdDate = new Date(task.createdAt);
+          createdDate.setHours(0, 0, 0, 0);
+          const start = new Date(this.customRange.start);
+          const end = new Date(this.customRange.end);
+          return createdDate >= start && createdDate <= end;
+        },
+      },
+    ],
+    createFilterOption: (createdAt: any): FilterOption => ({
+      id: createdAt.id,
+      label: createdAt.name,
+      type: 'createdAt',
+      value: createdAt.value,
+      active: false,
+      operators: ['is', 'is not'],
+      apply: function (task: Task) {
+        if (!task.createdAt) return false;
+        const createdDate = new Date(task.createdAt);
+        const today = new Date();
+
+        if (this.value === 'today') {
+          return today.toDateString() === createdDate.toDateString();
+        }
+        if (this.value === 'yesterday') {
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
+          return yesterday.toDateString() === createdDate.toDateString();
+        }
+        if (this.value === 'last7days') {
+          const sevenDaysAgo = new Date(today);
+          sevenDaysAgo.setDate(today.getDate() - 7);
+          return createdDate >= sevenDaysAgo && createdDate <= today;
+        }
+        if (this.value === 'last30days') {
+          const thirtyDaysAgo = new Date(today);
+          thirtyDaysAgo.setDate(today.getDate() - 30);
+          return createdDate >= thirtyDaysAgo && createdDate <= today;
+        }
+        if (this.operator === 'is not') {
+          return task.createdAt !== this.value;
+        }
+        return task.createdAt === this.value;
+      },
+    }),
+  },
+  {
+    type: 'updatedAt',
+    label: 'Updated Date',
+    multiSelect: false,
+    options: [
+      {
+        id: 'today',
+        label: 'Today',
+        type: 'updatedAt',
+        value: 'today',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          if (!task.updatedAt) return false;
+          const today = new Date();
+          const updatedDate = new Date(task.updatedAt);
+
+          if (this.operator === 'is not') {
+            return today.toDateString() !== updatedDate.toDateString();
+          }
+          return today.toDateString() === updatedDate.toDateString();
+        },
+      },
+      {
+        id: 'yesterday',
+        label: 'Yesterday',
+        type: 'updatedAt',
+        value: 'yesterday',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          if (!task.updatedAt) return false;
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const updatedDate = new Date(task.updatedAt);
+
+          if (this.operator === 'is not') {
+            return yesterday.toDateString() !== updatedDate.toDateString();
+          }
+          return yesterday.toDateString() === updatedDate.toDateString();
+        },
+      },
+      {
+        id: 'last7days',
+        label: 'Last 7 days',
+        type: 'updatedAt',
+        value: 'last7days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.updatedAt) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const sevenDaysAgo = new Date(today);
+          sevenDaysAgo.setDate(today.getDate() - 7);
+          const updatedDate = new Date(task.updatedAt);
+          updatedDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'after') {
+            return updatedDate > sevenDaysAgo;
+          }
+          return updatedDate < sevenDaysAgo;
+        },
+      },
+      {
+        id: 'last30days',
+        label: 'Last 30 days',
+        type: 'updatedAt',
+        value: 'last30days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          if (!task.updatedAt) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const thirtyDaysAgo = new Date(today);
+          thirtyDaysAgo.setDate(today.getDate() - 30);
+          const updatedDate = new Date(task.updatedAt);
+          updatedDate.setHours(0, 0, 0, 0);
+
+          if (this.operator === 'after') {
+            return updatedDate > thirtyDaysAgo;
+          }
+          return updatedDate < thirtyDaysAgo;
+        },
+      },
+      {
+        id: 'customRange',
+        label: 'Custom Range',
+        type: 'updatedAt',
+        value: 'customRange',
+        active: false,
+        operators: ['between'],
+        customRange: {
+          start: null as Date | null,
+          end: null as Date | null,
+        },
+        apply: function (task: Task) {
+          if (
+            !task.updatedAt ||
+            !this.customRange?.start ||
+            !this.customRange?.end
+          )
+            return false;
+          const updatedDate = new Date(task.updatedAt);
+          updatedDate.setHours(0, 0, 0, 0);
+          const start = new Date(this.customRange.start);
+          const end = new Date(this.customRange.end);
+          return updatedDate >= start && updatedDate <= end;
+        },
+      },
+    ],
+    createFilterOption: (updatedAt: any): FilterOption => ({
+      id: updatedAt.id,
+      label: updatedAt.name,
+      type: 'updatedAt',
+      value: updatedAt.value,
+      active: false,
+      operators: ['is', 'is not'],
+      apply: function (task: Task) {
+        if (!task.updatedAt) return false;
+        const updatedDate = new Date(task.updatedAt);
+        const today = new Date();
+
+        if (this.value === 'today') {
+          return today.toDateString() === updatedDate.toDateString();
+        }
+        if (this.value === 'yesterday') {
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
+          return yesterday.toDateString() === updatedDate.toDateString();
+        }
+        if (this.value === 'last7days') {
+          const sevenDaysAgo = new Date(today);
+          sevenDaysAgo.setDate(today.getDate() - 7);
+          return updatedDate >= sevenDaysAgo && updatedDate <= today;
+        }
+        if (this.value === 'last30days') {
+          const thirtyDaysAgo = new Date(today);
+          thirtyDaysAgo.setDate(today.getDate() - 30);
+          return updatedDate >= thirtyDaysAgo && updatedDate <= today;
+        }
+        if (this.operator === 'is not') {
+          return task.updatedAt !== this.value;
+        }
+        return task.updatedAt === this.value;
       },
     }),
   },
