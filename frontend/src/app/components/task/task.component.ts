@@ -858,8 +858,14 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     const button = event.currentTarget as HTMLElement;
     const buttonRect = button.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const popupWidth = 240; // min-w-[240px] from filter.component.html
 
-    this.filterPopupX = buttonRect.left;
+    // Calculate the left position, ensuring the popup stays within viewport
+    this.filterPopupX = Math.min(
+      buttonRect.left,
+      viewportWidth - popupWidth - 20
+    ); // 20px padding from viewport edge
     this.filterPopupY = buttonRect.bottom + 5;
 
     // Check if the click came from the filter button (not from an active filter)
@@ -938,7 +944,14 @@ export class TaskComponent implements OnInit, OnDestroy {
 
       // Position the date range picker
       const rect = (event.event.target as HTMLElement).getBoundingClientRect();
-      this.filterComponent.dateRangeX = rect.right + 10;
+      const viewportWidth = window.innerWidth;
+      const dateRangeWidth = 300; // Width of date range picker
+
+      // Ensure the date range picker stays within viewport
+      this.filterComponent.dateRangeX = Math.min(
+        rect.right + 10,
+        viewportWidth - dateRangeWidth - 20
+      );
       this.filterComponent.dateRangeY = rect.top;
       return;
     }

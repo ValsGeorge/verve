@@ -119,7 +119,14 @@ export class FilterComponent implements OnInit {
       const filterElement = document.querySelector('.filter-container');
       if (filterElement) {
         const rect = filterElement.getBoundingClientRect();
-        this.dateRangeX = rect.right + 10;
+        const viewportWidth = window.innerWidth;
+        const dateRangeWidth = 300; // Width of date range picker
+
+        // Ensure the date range picker stays within viewport
+        this.dateRangeX = Math.min(
+          rect.right + 10,
+          viewportWidth - dateRangeWidth - 20
+        );
         this.dateRangeY = rect.top;
       }
 
