@@ -97,6 +97,17 @@ export class FilterComponent implements OnInit {
     { start: Date | null; end: Date | null }
   > = new Map();
 
+  // Helper methods to filter groups
+  getLabelGroups(): FilterGroup[] {
+    return this.filterGroups.filter((g) => g.type === 'labels');
+  }
+
+  getDateGroups(): FilterGroup[] {
+    return this.filterGroups.filter((g) =>
+      ['dueDate', 'createdAt', 'updatedAt'].includes(g.type)
+    );
+  }
+
   constructor() {}
 
   ngOnInit() {

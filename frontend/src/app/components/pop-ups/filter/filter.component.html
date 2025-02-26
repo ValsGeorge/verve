@@ -10,25 +10,44 @@
                 </button>
             </div>
 
-            <div class="flex flex-col gap-1">
-                <button *ngFor="let group of filterGroups" (click)="showView(group.type)"
-                    class="flex items-center justify-between p-1 rounded hover:bg-hover">
-                    <span>{{group.label}}</span>
-                    <div class="flex items-center gap-1">
-                        <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
-                            {{getActiveOptionsCount(group)}} selected
-                        </span>
-                        <app-svg iconName="arrow_right" [size]="16"></app-svg>
-                    </div>
-                </button>
+            <div class="flex flex-col">
+                <!-- Labels Section -->
+                <div class="mb-3">
+                    <div class="mb-2 text-xs text-text-faded">Labels</div>
+                    <button *ngFor="let group of getLabelGroups()" (click)="showView(group.type)"
+                        class="flex items-center justify-between w-full p-2 rounded hover:bg-hover">
+                        <span>{{group.label}}</span>
+                        <div class="flex items-center gap-1">
+                            <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
+                                {{getActiveOptionsCount(group)}} selected
+                            </span>
+                            <app-svg iconName="arrow_right" [size]="16"></app-svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Dates Section -->
+                <div class="pt-3 border-t border-accent">
+                    <div class="mb-2 text-xs text-text-faded">Dates</div>
+                    <button *ngFor="let group of getDateGroups()" (click)="showView(group.type)"
+                        class="flex items-center justify-between w-full p-2 rounded hover:bg-hover">
+                        <span>{{group.label}}</span>
+                        <div class="flex items-center gap-1">
+                            <span *ngIf="hasActiveOptions(group)" class="text-sm text-accent">
+                                {{getActiveOptionsCount(group)}} selected
+                            </span>
+                            <app-svg iconName="arrow_right" [size]="16"></app-svg>
+                        </div>
+                    </button>
+                </div>
             </div>
         </div>
 
         <!-- Filter Group View -->
         <div *ngFor="let group of filterGroups">
             <div *ngIf="currentView === group.type">
-                <div class="flex items-center gap-1 mb-1">
-                    <button (click)="goToMain()" class="text-text">
+                <div class="flex items-center gap-2 mb-4">
+                    <button (click)="goToMain()" class="p-1 rounded-full text-text hover:bg-hover">
                         <app-svg iconName="arrow_left" [size]="16"></app-svg>
                     </button>
                     <h2 class="font-medium">{{group.label}}</h2>
@@ -36,7 +55,7 @@
 
                 <div class="flex flex-col gap-2">
                     <div *ngFor="let option of group.options"
-                        class="flex items-center gap-1 p-1 rounded cursor-pointer hover:bg-hover"
+                        class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
                         (click)="toggleFilter(option)">
                         <input type="checkbox" [checked]="option.active" class="form-checkbox text-accent"
                             (click)="$event.stopPropagation()">
@@ -46,7 +65,6 @@
                         <span>{{option.label}}</span>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
