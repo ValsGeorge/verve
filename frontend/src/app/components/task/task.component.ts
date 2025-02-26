@@ -941,6 +941,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         start: new Date(event.customRange.start!),
         end: new Date(event.customRange.end!),
       };
+      this.filterComponent.currentView = event.type;
 
       // Position the date range picker
       const rect = (event.event.target as HTMLElement).getBoundingClientRect();

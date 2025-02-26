@@ -44,7 +44,7 @@ export class FilterComponent implements OnInit {
   @Input() set visible(value: boolean) {
     if (this._visible !== value) {
       this._visible = value;
-      if (!value) {
+      if (!value && !this.showDateRangePicker) {
         // Reset view and editingGroupId when closing, but preserve selectedCustomRange
         const savedRange = { ...this.selectedCustomRange };
         setTimeout(() => {
@@ -115,7 +115,10 @@ export class FilterComponent implements OnInit {
   }
 
   toggleFilter(option: FilterOption) {
-    if (option.id === 'customRange') {
+    if (
+      option.id === 'customRange' &&
+      ['dueDate', 'createdAt', 'updatedAt'].includes(option.type)
+    ) {
       const filterElement = document.querySelector('.filter-container');
       if (filterElement) {
         const rect = filterElement.getBoundingClientRect();
@@ -567,15 +570,19 @@ export class FilterComponent implements OnInit {
     // Update selectedCustomRange immediately
     this.selectedCustomRange = { ...customRange };
 
-    const group = this.filterGroups.find((g) => g.type === 'dueDate');
-    if (!group) return;
+    // Find the active date filter group (dueDate, createdAt, or updatedAt)
+    const group = this.filterGroups.find((g) => g.type === this.currentView);
+    if (!group || !['dueDate', 'createdAt', 'updatedAt'].includes(group.type)) {
+      console.error('Invalid group type:', this.currentView);
+      return;
+    }
 
     // Find or create the custom option with the correct groupId
     let customOption: FilterOption | undefined;
     const groupId = this.editingGroupId || group.id;
 
     if (!groupId) {
-      console.log('No valid groupId found');
+      console.error('No valid groupId found');
       return;
     }
 
@@ -605,7 +612,7 @@ export class FilterComponent implements OnInit {
     }
 
     if (!customOption) {
-      console.log('Could not find or create custom option');
+      console.error('Could not find or create custom option');
       return;
     }
 

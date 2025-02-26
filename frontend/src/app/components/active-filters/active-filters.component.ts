@@ -141,7 +141,7 @@ export class ActiveFiltersComponent {
   }
 
   handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
-    if (type === 'dueDate') {
+    if (['dueDate', 'createdAt', 'updatedAt'].includes(type)) {
       const filter = this.currentFilters?.find((f) => f.groupId === groupId);
       if (filter?.id === 'customRange' && filter.customRange) {
         this.filterClicked.emit({
