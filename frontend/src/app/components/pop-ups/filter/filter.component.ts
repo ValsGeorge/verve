@@ -97,6 +97,9 @@ export class FilterComponent implements OnInit {
     { start: Date | null; end: Date | null }
   > = new Map();
 
+  // Add this property to store temporary text value
+  private tempTextValue: string = '';
+
   // Helper methods to filter groups
   getContainGroups(): FilterGroup[] {
     return this.filterGroups.filter((g) => ['labels', 'text'].includes(g.type));
@@ -375,6 +378,13 @@ export class FilterComponent implements OnInit {
   }
 
   close() {
+    if (this.currentView === 'text') {
+      // Only apply text search if we have a temporary value
+      if (this.tempTextValue !== '') {
+        this.applyTextSearch();
+      }
+    }
+
     // Save all groups with active filters to existingFilterGroups
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.active);
@@ -401,6 +411,9 @@ export class FilterComponent implements OnInit {
         }
       }
     });
+
+    // Clear temporary text value
+    this.tempTextValue = '';
 
     // Emit current active filters
     this.updateActiveFilters();
@@ -683,20 +696,90 @@ export class FilterComponent implements OnInit {
 
   getTextSearchValue(): string {
     const textGroup = this.filterGroups.find((g) => g.type === 'text');
-    const textOption = textGroup?.options.find((o) => o.id === 'contains');
+    if (!textGroup) return '';
+
+    // If editing, try to find the existing value
+    if (this.editingGroupId) {
+      const existingGroup = this.existingFilterGroups.find(
+        (g) => g.id === this.editingGroupId
+      );
+      if (existingGroup?.activeOptions?.[0]) {
+        return existingGroup.activeOptions[0].value || '';
+      }
+    }
+
+    // Otherwise return the current value
+    const textOption = textGroup.options.find((o) => o.id === 'contains');
     return textOption?.value || '';
   }
 
   onTextSearchInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+    // Just store the value temporarily, don't apply the filter yet
+    this.tempTextValue = (event.target as HTMLInputElement).value;
+  }
+
+  applyTextSearch(): void {
     const textGroup = this.filterGroups.find((g) => g.type === 'text');
     if (!textGroup) return;
 
-    const textOption = textGroup.options[0];
-    textOption.value = value;
-    textOption.active = value.length > 0;
+    // Generate or use existing groupId
+    if (!textGroup.id || !this.editingGroupId) {
+      textGroup.id = `filter_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+    } else {
+      textGroup.id = this.editingGroupId;
+    }
 
-    this.updateFilters();
+    const textOption = textGroup.options[0];
+    textOption.value = this.tempTextValue;
+    textOption.active = this.tempTextValue.length > 0;
+    textOption.groupId = textGroup.id;
+
+    // Update activeOptions
+    if (!textGroup.activeOptions) {
+      textGroup.activeOptions = [];
+    }
+
+    if (this.tempTextValue.length > 0) {
+      textGroup.activeOptions = [{ ...textOption }];
+    } else {
+      textGroup.activeOptions = [];
+      // Remove from existingFilterGroups if value is empty
+      this.existingFilterGroups = this.existingFilterGroups.filter(
+        (g) => g.id !== textGroup.id
+      );
+    }
+
+    // Save to existingFilterGroups if we have a value
+    if (this.tempTextValue.length > 0) {
+      const existingGroupIndex = this.existingFilterGroups.findIndex(
+        (g) => g.id === textGroup.id
+      );
+      const groupCopy = {
+        ...textGroup,
+        activeOptions: [{ ...textOption }],
+      };
+
+      if (existingGroupIndex !== -1) {
+        this.existingFilterGroups[existingGroupIndex] = groupCopy;
+      } else {
+        this.existingFilterGroups.push(groupCopy);
+      }
+    }
+
+    this.updateActiveFilters();
+
+    // Clear the temporary value after applying
+    this.tempTextValue = '';
+  }
+
+  // Add method to handle Enter key
+  onTextSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      this.applyTextSearch();
+      this.close();
+    }
   }
 
   updateFilters(): void {
