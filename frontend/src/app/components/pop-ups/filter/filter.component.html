@@ -14,7 +14,7 @@
                 <!-- Labels Section -->
                 <div class="mb-3">
                     <div class="mb-2 text-xs text-text-faded">Labels</div>
-                    <button *ngFor="let group of getLabelGroups()" (click)="showView(group.type)"
+                    <button *ngFor="let group of getContainGroups()" (click)="showView(group.type)"
                         class="flex items-center justify-between w-full p-2 rounded hover:bg-hover">
                         <span>{{group.label}}</span>
                         <div class="flex items-center gap-1">
@@ -53,7 +53,15 @@
                     <h2 class="font-medium">{{group.label}}</h2>
                 </div>
 
-                <div class="flex flex-col gap-2">
+                <!-- Text Search Input -->
+                <div *ngIf="group.type === 'text'" class="mb-4">
+                    <input type="text" [value]="getTextSearchValue()" (input)="onTextSearchInput($event)"
+                        placeholder="Search in title and description"
+                        class="w-full p-2 bg-secondary border border-accent rounded focus:outline-none focus:border-accent-focus">
+                </div>
+
+                <!-- Regular Filter Options -->
+                <div *ngIf="group.type !== 'text'" class="flex flex-col gap-2">
                     <div *ngFor="let option of group.options"
                         class="flex items-center gap-2 p-2 rounded cursor-pointer hover:bg-hover"
                         (click)="toggleFilter(option)">

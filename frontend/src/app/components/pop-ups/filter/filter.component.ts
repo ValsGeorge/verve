@@ -98,8 +98,8 @@ export class FilterComponent implements OnInit {
   > = new Map();
 
   // Helper methods to filter groups
-  getLabelGroups(): FilterGroup[] {
-    return this.filterGroups.filter((g) => g.type === 'labels');
+  getContainGroups(): FilterGroup[] {
+    return this.filterGroups.filter((g) => ['labels', 'text'].includes(g.type));
   }
 
   getDateGroups(): FilterGroup[] {
@@ -679,5 +679,30 @@ export class FilterComponent implements OnInit {
     // Hide the date range picker before closing the filter
     this.showDateRangePicker = false;
     this.close();
+  }
+
+  getTextSearchValue(): string {
+    const textGroup = this.filterGroups.find((g) => g.type === 'text');
+    const textOption = textGroup?.options.find((o) => o.id === 'contains');
+    return textOption?.value || '';
+  }
+
+  onTextSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    const textGroup = this.filterGroups.find((g) => g.type === 'text');
+    if (!textGroup) return;
+
+    const textOption = textGroup.options[0];
+    textOption.value = value;
+    textOption.active = value.length > 0;
+
+    this.updateFilters();
+  }
+
+  updateFilters(): void {
+    const activeFilters = this.filterGroups
+      .flatMap((group) => group.options)
+      .filter((option) => option.active);
+    this.filterChange.emit(activeFilters);
   }
 }

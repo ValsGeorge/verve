@@ -6,7 +6,8 @@ export type FilterType =
   | 'status'
   | 'sortBy'
   | 'createdAt'
-  | 'updatedAt';
+  | 'updatedAt'
+  | 'text';
 export type FilterOperator =
   | 'is'
   | 'is not'
@@ -16,7 +17,9 @@ export type FilterOperator =
   | 'all'
   | 'between'
   | 'within'
-  | 'not within';
+  | 'not within'
+  | 'contains'
+  | 'does not contain';
 
 export interface FilterOption {
   id: string;
@@ -566,6 +569,43 @@ export const FILTER_GROUPS: FilterGroup[] = [
           return task.updatedAt !== this.value;
         }
         return task.updatedAt === this.value;
+      },
+    }),
+  },
+  {
+    type: 'text',
+    label: 'Text Search',
+    multiSelect: false,
+    options: [
+      {
+        id: 'contains',
+        label: 'Contains',
+        type: 'text',
+        value: '',
+        active: false,
+        operators: ['contains', 'does not contain'],
+        apply: function (task: Task) {
+          const searchText = this.value.toLowerCase();
+          return (
+            task.title.toLowerCase().includes(searchText) ||
+            (task.description?.toLowerCase() || '').includes(searchText)
+          );
+        },
+      },
+    ],
+    createFilterOption: (text: string): FilterOption => ({
+      id: 'contains',
+      label: 'Contains',
+      type: 'text',
+      value: text,
+      active: false,
+      operators: ['contains'],
+      apply: function (task: Task) {
+        const searchText = this.value.toLowerCase();
+        return (
+          task.title.toLowerCase().includes(searchText) ||
+          (task.description?.toLowerCase() || '').includes(searchText)
+        );
       },
     }),
   },

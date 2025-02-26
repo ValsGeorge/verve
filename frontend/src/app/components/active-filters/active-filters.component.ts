@@ -159,21 +159,29 @@ export class ActiveFiltersComponent {
   getAvailableOperators(
     filter: FilterOption
   ): { value: string; label: string }[] {
-    const group = FILTER_GROUPS.find(
-      (g: { type: FilterType }) => g.type === filter.type
-    );
+    // If the filter has defined operators, use those
+    if (filter.operators) {
+      return filter.operators.map((operator) => ({
+        value: operator,
+        label: this.formatOperatorLabel(operator),
+      }));
+    }
 
-    switch (filter.type) {
-      case 'dueDate':
-      case 'labels':
-      case 'status':
-        const operators = filter.operators || ['is'];
-        return operators.map((operator) => ({
-          value: operator,
-          label: operator,
-        }));
+    // Fallback to default 'is' operator
+    return [{ value: 'is', label: 'Is' }];
+  }
+
+  private formatOperatorLabel(operator: string): string {
+    // Convert operator to a more readable format
+    switch (operator) {
+      case 'is not':
+        return 'is not';
+      case 'is any of':
+        return 'is any of';
+      case 'does not contain':
+        return 'does not contain';
       default:
-        return [{ value: 'is', label: 'Is' }];
+        return operator;
     }
   }
 
