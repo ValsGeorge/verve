@@ -5,13 +5,13 @@ export interface Task {
   id: string;
   title: string;
   description: string;
-  createdAt: Date | null;
-  updatedAt: Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
   completedAt: Date | null;
-  dueDate: Date | null;
+  dueDate: string | Date | null;
   order: number;
   user: string;
   completed: boolean;
   category: Category;
-  labels: Label[]; // Changed from string[] to Label[]
+  labels: Label[];
 }

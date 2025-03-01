@@ -1,0 +1,48 @@
+<div class="fixed z-[60] p-4 bg-secondary border border-accent rounded-lg shadow-lg text-text date-range-picker"
+    [style.left.px]="x" [style.top.px]="y" (click)="$event.stopPropagation()">
+    <!-- Calendar Header -->
+    <div class="flex items-center justify-between mb-4">
+        <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
+            <app-svg iconName="previous" [size]="20"></app-svg>
+        </button>
+        <span class="text-lg font-semibold">
+            {{ months[currentMonth] }} {{ currentYear }}
+        </span>
+        <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="nextMonth()">
+            <app-svg iconName="next" [size]="20"></app-svg>
+        </button>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="grid grid-cols-7">
+        <ng-container *ngFor="let week of weeks">
+            <div *ngFor="let date of week" (click)="selectDate(date)"
+                class="flex items-center justify-center w-10 h-10 text-center transition-colors duration-200 cursor-pointer"
+                [ngClass]="{
+                    'bg-accent': isRangeStart(date) || isRangeEnd(date) || isInRange(date),
+                    'text-text': isRangeStart(date) || isRangeEnd(date) || isInRange(date),
+                    'rounded-l-full': isRangeStart(date),
+                    'rounded-r-full': isRangeEnd(date),
+                    'text-text-faded': !isSameMonth(date)
+                }">
+                {{ date.getDate() }}
+            </div>
+        </ng-container>
+    </div>
+
+    <div class="flex flex-col gap-2 mt-4">
+        <div class="text-sm">
+            <div>Start: {{startDate | date}}</div>
+            <div>End: {{endDate | date}}</div>
+        </div>
+        <div class="flex justify-end gap-2">
+            <button (click)="cancel()" class="px-3 py-1 text-sm rounded-md bg-hover hover:bg-accent">
+                Cancel
+            </button>
+            <button (click)="rangeSelected.emit({start: startDate!, end: endDate!})" [disabled]="!startDate || !endDate"
+                class="px-3 py-1 text-sm rounded-md bg-accent hover:bg-hover disabled:opacity-50">
+                Apply
+            </button>
+        </div>
+    </div>
+</div>

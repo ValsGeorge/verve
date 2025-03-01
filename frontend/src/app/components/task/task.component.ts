@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import {
@@ -14,6 +14,14 @@ import { SocketService } from '../../services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
+import { FilterOptions } from 'src/app/components/pop-ups/filter/filter.component';
+import {
+  FilterOption,
+  FilterGroup,
+  FILTER_GROUPS,
+  FilterType,
+} from 'src/app/models/filter.model';
+import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
 
 @Component({
   selector: 'app-task',
@@ -59,6 +67,19 @@ export class TaskComponent implements OnInit, OnDestroy {
   originalTasks: { [categoryId: string]: Task[] } = {};
   categoryFilters: { [categoryId: string]: string } = {};
 
+  showFilterPopup = false;
+  filterPopupX = 0;
+  filterPopupY = 0;
+  currentFilters: FilterOption[] | null = null;
+
+  currentFilterView: FilterType | 'main' | 'labels' | 'dueDate' = 'main';
+
+  filterGroups = FILTER_GROUPS;
+
+  editingGroupId: string | null = null;
+
+  @ViewChild('filterComponent') filterComponent!: FilterComponent;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -74,14 +95,11 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Subscribe to task updates
     this.subscriptions.push(
       this.socketService.taskUpdate$.subscribe((data) => {
-        console.log('Task update received:', data);
         if (data.action === 'create') {
-          console.log('data.task:', data.task);
           // Add new task to the appropriate category
           const category = this.categories.find(
             (c) => c.id === data.task.category.id
           );
-          console.log('category:', category);
           if (category) {
             // Create a new Task object with all required properties
             const newTask: Task = {
@@ -100,15 +118,12 @@ export class TaskComponent implements OnInit, OnDestroy {
                 : null,
               labels: data.task.labels || [],
             };
-            console.log('newTask:', newTask);
             if (!category.tasks) {
               category.tasks = [];
             }
             category.tasks.push(newTask);
             // Sort tasks by order after adding new task
-            console.log('category.tasks:', category.tasks);
             category.tasks.sort((a, b) => a.order - b.order);
-            console.log('category.tasks after sorting:', category.tasks);
           }
         } else if (data.action === 'update') {
           // Update existing task
@@ -288,7 +303,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Data received should be categoryId and order | use this to update the order of the categories
     this.subscriptions.push(
       this.socketService.categoryReorder$.subscribe((data) => {
-        console.log('Category reorder received:', data);
         // Check the new order of the categories and update the order of the categories
         this.categories.forEach((category) => {
           const newOrder = data.categories.find(
@@ -328,15 +342,22 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
 
     this.fetchCategories();
+    this.fetchLabels();
   }
 
   fetchCategories() {
-    // Get all categories
-    if (this.boardId) {
-      this.getCategories(this.boardId);
-    } else {
-      console.error('Board ID is null');
-    }
+    this.categoryService.getCategories(this.boardId).subscribe(
+      (categories) => {
+        this.categories = categories;
+        this.categories.sort((a, b) => a.order - b.order);
+
+        // Get tasks for each category
+        this.getTasks();
+      },
+      (error) => {
+        console.error('Error:', error);
+      }
+    );
   }
 
   drop(event: CdkDragDrop<Task[]>): void {
@@ -412,19 +433,18 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
-      (res: any) => {
-        console.log('res:', res);
+      (tasks: Task[]) => {
         this.categories.forEach((category) => {
-          category.tasks = res.filter(
-            (task: Task) => task.category.id === category.id
+          category.tasks = tasks.filter(
+            (task) => task.category.id === category.id
           );
           // Store original tasks for filtering
           this.originalTasks[category.id] = [...category.tasks];
           category.tasks.sort((a, b) => a.order - b.order);
         });
       },
-      (err) => {
-        console.error('err: ', err);
+      (error) => {
+        console.error('Error:', error);
       }
     );
   }
@@ -463,13 +483,15 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   getCategories(boardId: string) {
     this.categoryService.getCategories(boardId).subscribe(
-      (res: any) => {
-        this.categories = res;
+      (categories) => {
+        this.categories = categories;
         this.categories.sort((a, b) => a.order - b.order);
+
+        // Get tasks for each category
         this.getTasks();
       },
-      (err) => {
-        console.error('err: ', err);
+      (error) => {
+        console.error('Error:', error);
       }
     );
   }
@@ -623,7 +645,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.taskService.updateTaskCompletion(task).subscribe(
       (res) => {
         // Task completion status updated successfully
-        console.log('res:', res);
         this.socketService.emitTaskUpdate({
           action: 'update',
           task: res,
@@ -813,16 +834,144 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.showContextDialog = true;
   }
 
-  resetFilter(category: Category) {
-    this.categoryFilters[category.id] = '';
-    category.tasks = [...this.originalTasks[category.id]];
-    category.isFiltering = false;
+  fetchLabels() {
+    if (this.boardId) {
+      this.labelService.getLabelsByBoardId(this.boardId).subscribe(
+        (labels) => {
+          this.labels = labels;
+        },
+        (error) => {
+          console.error('Error fetching labels:', error);
+        }
+      );
+    }
   }
 
-  // Add method to handle escape key
-  handleFilterKeydown(event: KeyboardEvent, category: Category) {
-    if (event.key === 'Escape') {
-      this.resetFilter(category);
+  getLabelName(labelId: string): string {
+    const label = this.labels.find((l) => l.id === labelId);
+    return label?.name || '';
+  }
+
+  openFilterPopup(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const button = event.currentTarget as HTMLElement;
+    const buttonRect = button.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const popupWidth = 240; // min-w-[240px] from filter.component.html
+
+    // Calculate the left position, ensuring the popup stays within viewport
+    this.filterPopupX = Math.min(
+      buttonRect.left,
+      viewportWidth - popupWidth - 20
+    ); // 20px padding from viewport edge
+    this.filterPopupY = buttonRect.bottom + 5;
+
+    // Check if the click came from the filter button (not from an active filter)
+    const isFilterButton = (event.currentTarget as HTMLElement).hasAttribute(
+      'data-filter-trigger'
+    );
+    if (isFilterButton) {
+      this.currentFilterView = 'main';
+    }
+
+    this.showFilterPopup = true;
+  }
+
+  handleFilterChange(filters: FilterOption[]) {
+    // Only update if we have filters
+    if (filters && filters.length > 0) {
+      this.currentFilters = filters;
+
+      this.categories.forEach((category) => {
+        category.tasks = this.originalTasks[category.id].filter((task) => {
+          return filters.every((filter) => {
+            const result = filter.apply(task);
+            return result;
+          });
+        });
+        category.tasks.sort((a, b) => a.order - b.order); // Sort by order after filtering
+      });
+    } else {
+      this.clearAllFilters();
+    }
+  }
+
+  handleFilterRemove(groupId: string) {
+    // Get reference to filter component
+    const filterComponent = this.filterComponent;
+    if (filterComponent) {
+      filterComponent.removeFilterGroup(groupId);
+    }
+
+    if (this.currentFilters) {
+      this.currentFilters = this.currentFilters.filter(
+        (filter) => filter.groupId !== groupId
+      );
+      if (this.currentFilters.length === 0) {
+        this.clearAllFilters();
+      } else {
+        this.handleFilterChange(this.currentFilters);
+      }
+    }
+  }
+
+  clearAllFilters() {
+    this.currentFilters = null;
+    this.showFilterPopup = false; // Close the filter popup
+    // Reset all categories to show original tasks
+    this.categories.forEach((category) => {
+      category.tasks = [...this.originalTasks[category.id]];
+      category.tasks.sort((a, b) => a.order - b.order); // Sort by order when restoring
+    });
+  }
+
+  handleFilterClick(event: {
+    type: FilterType;
+    groupId: string;
+    event: MouseEvent;
+    customRange?: { start: Date | null; end: Date | null };
+  }) {
+    this.currentFilterView = event.type;
+    this.editingGroupId = event.groupId;
+
+    if (event.customRange) {
+      // Only show date range picker, not the filter popup
+      this.filterComponent.showDateRangePicker = true;
+      this.filterComponent.selectedCustomRange = {
+        start: new Date(event.customRange.start!),
+        end: new Date(event.customRange.end!),
+      };
+      this.filterComponent.currentView = event.type;
+
+      // Position the date range picker
+      const rect = (event.event.target as HTMLElement).getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const dateRangeWidth = 300; // Width of date range picker
+
+      // Ensure the date range picker stays within viewport
+      this.filterComponent.dateRangeX = Math.min(
+        rect.right + 10,
+        viewportWidth - dateRangeWidth - 20
+      );
+      this.filterComponent.dateRangeY = rect.top;
+      return;
+    }
+
+    this.openFilterPopup(event.event);
+  }
+
+  toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
+    if (!this.currentFilters) return;
+
+    const filter = this.currentFilters.find(
+      (f) => f.id === data.filter.id && f.groupId === data.filter.groupId
+    );
+
+    if (filter) {
+      filter.operator = data.filter.operator;
+      this.handleFilterChange(this.currentFilters);
     }
   }
 }

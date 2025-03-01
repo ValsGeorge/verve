@@ -1,0 +1,67 @@
+<div class="flex flex-wrap items-center gap-2" *ngIf="currentFilters">
+    <!-- Loop through filter groups -->
+    <ng-container *ngFor="let group of filterGroups | keyvalue">
+        <div class="flex items-center gap-1 mb-1">
+            <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+                <!-- Type -->
+                <span class="px-1 rounded hover:bg-hover">
+                    {{group.value[0].type}}
+                </span>
+                <!-- Operator -->
+                <span class="px-1 rounded hover:bg-hover" data-operator-button
+                    (click)="openOperatorPopup($event, group.value[0])">
+                    {{group.value[0].operator || 'is'}}
+                </span>
+                <!-- Value -->
+                <span class="px-1 rounded hover:bg-hover" data-active-filter
+                    (click)="handleFilterClick(group.value[0].type, group.value[0].groupId!, $event)">
+                    <span *ngIf="group.value.length === 1">
+                        <ng-container *ngIf="group.value[0].type === 'labels'">
+                            {{getLabelName(group.value[0].id)}}
+                        </ng-container>
+                        <ng-container
+                            *ngIf="(group.value[0].type === 'dueDate' || group.value[0].type === 'createdAt' || group.value[0].type === 'updatedAt') && group.value[0].id === 'customRange' && group.value[0].customRange">
+                            {{group.value[0].customRange.start | date:'dd/MM/yyyy'}} - {{group.value[0].customRange.end
+                            | date:'dd/MM/yyyy'}}
+                        </ng-container>
+                        <ng-container
+                            *ngIf="!((group.value[0].type === 'dueDate' || group.value[0].type === 'createdAt' || group.value[0].type === 'updatedAt') && group.value[0].id === 'customRange') && group.value[0].type !== 'labels'">
+                            {{group.value[0].label}}
+                        </ng-container>
+                    </span>
+                    <span *ngIf="group.value.length > 1">
+                        {{group.value.length}} options
+                    </span>
+                </span>
+                <app-svg iconName="close" [size]="12" otherClasses="text-text hover:text-hover"
+                    (click)="filterRemoved.emit(group.key)">
+                </app-svg>
+            </span>
+        </div>
+    </ng-container>
+
+    <!-- Clear All -->
+    <button *ngIf="currentFilters?.length" class="flex items-center px-2 py-1 ml-2 rounded hover:bg-hover"
+        (click)="clearAll.emit()">
+        <app-svg iconName="close" [size]="12" otherClasses="text-text"></app-svg>
+    </button>
+
+    <!-- Operator Popup -->
+    <div *ngIf="showOperatorPopup && selectedFilter" [style.left.px]="operatorPopupX" [style.top.px]="operatorPopupY"
+        data-operator-popup class="fixed z-50 border rounded-lg shadow-lg bg-primary border-accent">
+        <div class="flex flex-col p-2">
+            <div class="px-2 mb-2 text-xs text-text">
+                Change operator
+            </div>
+            <div class="flex flex-col gap-1">
+                <ng-container *ngFor="let op of getAvailableOperators(selectedFilter)">
+                    <div class="px-3 py-2 text-sm text-left rounded cursor-pointer hover:bg-hover"
+                        [class.bg-accent]="selectedFilter.operator?.includes(op.value)"
+                        (mousedown)="onOperatorClick($event, op.value)">
+                        {{op.label}}
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+</div>

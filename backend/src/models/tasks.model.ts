@@ -57,6 +57,11 @@ taskSchema.pre(/^find/, function () {
     this.populate("labels");
 });
 
+// Add populate to checklists
+// taskSchema.pre(/^find/, function () {
+//     this.populate("checklists");
+// });
+
 taskSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });

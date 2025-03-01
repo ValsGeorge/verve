@@ -1,0 +1,281 @@
+import { Task } from './task.model';
+
+export type FilterType =
+  | 'labels'
+  | 'dueDate'
+  | 'status'
+  | 'sortBy'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'text';
+export type FilterOperator =
+  | 'is'
+  | 'is not'
+  | 'before'
+  | 'after'
+  | 'is any of'
+  | 'all'
+  | 'between'
+  | 'within'
+  | 'not within'
+  | 'contains'
+  | 'does not contain'
+  | 'not between';
+
+export interface FilterOption {
+  id: string;
+  label: string;
+  type: FilterType;
+  value: any;
+  active: boolean;
+  operator?: FilterOperator;
+  operators?: FilterOperator[];
+  groupId?: string;
+  customRange?: {
+    start: Date | null;
+    end: Date | null;
+  };
+  apply: (task: Task) => boolean;
+}
+
+export interface FilterGroup {
+  id?: string;
+  type: FilterType;
+  label: string;
+  multiSelect: boolean;
+  options: FilterOption[];
+  activeOptions?: FilterOption[];
+  createFilterOption: (label: any) => FilterOption;
+}
+
+// Base class for date filters
+abstract class DateFilterBase {
+  static getDateFilterOptions(type: FilterType): FilterOption[] {
+    return [
+      {
+        id: 'today',
+        label: 'Today',
+        type,
+        value: 'today',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          const date = DateFilterBase.getDateFromTask(task, type);
+          if (!date) return false;
+          const today = new Date();
+          return this.operator === 'is not'
+            ? !DateFilterBase.isSameDay(today, date)
+            : DateFilterBase.isSameDay(today, date);
+        },
+      },
+      {
+        id: type === 'dueDate' ? 'tomorrow' : 'yesterday',
+        label: type === 'dueDate' ? 'Tomorrow' : 'Yesterday',
+        type,
+        value: type === 'dueDate' ? 'tomorrow' : 'yesterday',
+        active: false,
+        operators: ['is', 'is not'],
+        apply: function (task: Task) {
+          const date = DateFilterBase.getDateFromTask(task, type);
+          if (!date) return false;
+          const compareDate = new Date();
+          compareDate.setDate(
+            compareDate.getDate() + (type === 'dueDate' ? 1 : -1)
+          );
+          return this.operator === 'is not'
+            ? !DateFilterBase.isSameDay(compareDate, date)
+            : DateFilterBase.isSameDay(compareDate, date);
+        },
+      },
+      {
+        id: type === 'dueDate' ? 'next3days' : 'last7days',
+        label: type === 'dueDate' ? 'Next 3 days' : 'Last 7 days',
+        type,
+        value: type === 'dueDate' ? 'next3days' : 'last7days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          const date = DateFilterBase.getDateFromTask(task, type);
+          if (!date) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const compareDate = new Date(today);
+          compareDate.setDate(today.getDate() + (type === 'dueDate' ? 3 : -7));
+          return this.operator === (type === 'dueDate' ? 'before' : 'after')
+            ? date >= today && date <= compareDate
+            : date > compareDate;
+        },
+      },
+      {
+        id: type === 'dueDate' ? 'thisWeek' : 'last30days',
+        label: type === 'dueDate' ? 'Next 7 days' : 'Last 30 days',
+        type,
+        value: type === 'dueDate' ? 'thisWeek' : 'last30days',
+        active: false,
+        operators: ['before', 'after'],
+        apply: function (task: Task) {
+          const date = DateFilterBase.getDateFromTask(task, type);
+          if (!date) return false;
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const compareDate = new Date(today);
+          compareDate.setDate(today.getDate() + (type === 'dueDate' ? 7 : -30));
+          return this.operator === (type === 'dueDate' ? 'before' : 'after')
+            ? date >= today && date <= compareDate
+            : date > compareDate;
+        },
+      },
+      DateFilterBase.getCustomRangeOption(type),
+    ];
+  }
+
+  private static getCustomRangeOption(type: FilterType): FilterOption {
+    return {
+      id: 'customRange',
+      label: 'Custom Range',
+      type,
+      value: 'customRange',
+      active: false,
+      operators: ['between', 'not between'],
+      customRange: {
+        start: null,
+        end: null,
+      },
+      apply: function (task: Task) {
+        const date = DateFilterBase.getDateFromTask(task, type);
+        if (!date || !this.customRange?.start || !this.customRange?.end)
+          return false;
+        date.setHours(0, 0, 0, 0);
+        const start = new Date(this.customRange.start);
+        const end = new Date(this.customRange.end);
+        return this.operator === 'not between'
+          ? date < start || date > end
+          : date >= start && date <= end;
+      },
+    };
+  }
+
+  private static getDateFromTask(task: Task, type: FilterType): Date | null {
+    switch (type) {
+      case 'dueDate':
+        return task.dueDate ? new Date(task.dueDate) : null;
+      case 'createdAt':
+        return task.createdAt ? new Date(task.createdAt) : null;
+      case 'updatedAt':
+        return task.updatedAt ? new Date(task.updatedAt) : null;
+      default:
+        return null;
+    }
+  }
+
+  private static isSameDay(date1: Date, date2: Date): boolean {
+    return date1.toDateString() === date2.toDateString();
+  }
+}
+
+// Filter groups using the base classes
+export const FILTER_GROUPS: FilterGroup[] = [
+  {
+    type: 'labels',
+    label: 'Labels',
+    multiSelect: true,
+    options: [],
+    createFilterOption: (label: any): FilterOption => ({
+      id: label.id,
+      label: label.name,
+      type: 'labels',
+      value: label,
+      active: false,
+      operator: 'is',
+      operators: ['is', 'is not'],
+      apply: function (task: Task) {
+        const activeFilters = this.groupId
+          ? FILTER_GROUPS[0].activeOptions?.filter(
+              (opt) => opt.groupId === this.groupId
+            ) || []
+          : [];
+
+        this.operators =
+          activeFilters.length > 1
+            ? ['is any of', 'all', 'is not']
+            : ['is', 'is not'];
+        this.operator =
+          activeFilters.length > 1 && this.operator === 'is'
+            ? 'is any of'
+            : this.operator;
+
+        if (this.operator === 'is not')
+          return !task.labels.some((l) => l.id === this.id);
+        if (this.operator === 'all')
+          return activeFilters.every((filter) =>
+            task.labels.some((label) => label.id === filter.id)
+          );
+        return activeFilters.some((filter) =>
+          task.labels.some((label) => label.id === filter.id)
+        );
+      },
+    }),
+  },
+  {
+    type: 'dueDate',
+    label: 'Due Date',
+    multiSelect: false,
+    options: DateFilterBase.getDateFilterOptions('dueDate'),
+    createFilterOption: () => DateFilterBase.getDateFilterOptions('dueDate')[0],
+  },
+  {
+    type: 'createdAt',
+    label: 'Created Date',
+    multiSelect: false,
+    options: DateFilterBase.getDateFilterOptions('createdAt'),
+    createFilterOption: () =>
+      DateFilterBase.getDateFilterOptions('createdAt')[0],
+  },
+  {
+    type: 'updatedAt',
+    label: 'Updated Date',
+    multiSelect: false,
+    options: DateFilterBase.getDateFilterOptions('updatedAt'),
+    createFilterOption: () =>
+      DateFilterBase.getDateFilterOptions('updatedAt')[0],
+  },
+  {
+    type: 'text',
+    label: 'Text Search',
+    multiSelect: false,
+    options: [
+      {
+        id: 'contains',
+        label: 'Contains',
+        type: 'text',
+        value: '',
+        active: false,
+        operators: ['contains', 'does not contain'],
+        apply: function (task: Task) {
+          const searchText = this.value.toLowerCase();
+          const taskText = task.title.toLowerCase();
+          const descText = task.description?.toLowerCase() || '';
+          return this.operator === 'does not contain'
+            ? !taskText.includes(searchText) && !descText.includes(searchText)
+            : taskText.includes(searchText) || descText.includes(searchText);
+        },
+      },
+    ],
+    createFilterOption: (text: string): FilterOption => ({
+      id: 'contains',
+      label: 'Contains',
+      type: 'text',
+      value: text,
+      active: false,
+      operators: ['contains', 'does not contain'],
+      apply: function (task: Task) {
+        const searchText = this.value.toLowerCase();
+        const taskText = task.title.toLowerCase();
+        const descText = task.description?.toLowerCase() || '';
+        return this.operator === 'does not contain'
+          ? !taskText.includes(searchText) && !descText.includes(searchText)
+          : taskText.includes(searchText) || descText.includes(searchText);
+      },
+    }),
+  },
+];

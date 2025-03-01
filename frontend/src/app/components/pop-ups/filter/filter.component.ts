@@ -1,0 +1,811 @@
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  SimpleChanges,
+  HostListener,
+} from '@angular/core';
+import { Task } from 'src/app/models/task.model';
+import { Label } from 'src/app/models/label.model';
+import {
+  FilterOption,
+  FilterGroup,
+  FilterType,
+  FILTER_GROUPS,
+  FilterOperator,
+} from 'src/app/models/filter.model';
+
+export interface FilterOptions {
+  labels: string[];
+  dueDate: {
+    type:
+      | 'past'
+      | 'today'
+      | 'tomorrow'
+      | 'threeDays'
+      | 'week'
+      | 'custom'
+      | null;
+    customDate?: Date;
+  };
+  completed: boolean | null;
+  sortBy: 'createdAt' | 'updatedAt' | 'dueDate' | null;
+  sortDirection: 'asc' | 'desc';
+}
+
+@Component({
+  selector: 'app-filter',
+  templateUrl: './filter.component.html',
+  styleUrls: ['./filter.component.scss'],
+})
+export class FilterComponent implements OnInit {
+  @Input() set visible(value: boolean) {
+    if (this._visible !== value) {
+      this._visible = value;
+      if (!value && !this.showDateRangePicker) {
+        // Reset view and editingGroupId when closing, but preserve selectedCustomRange
+        const savedRange = { ...this.selectedCustomRange };
+        setTimeout(() => {
+          this.currentView = 'main';
+          this.editingGroupId = null;
+          // Restore the selectedCustomRange after resetting
+          if (savedRange.start && savedRange.end) {
+            this.selectedCustomRange = {
+              start: new Date(savedRange.start),
+              end: new Date(savedRange.end),
+            };
+          }
+        }, 100);
+      }
+    }
+  }
+  get visible(): boolean {
+    return this._visible;
+  }
+  private _visible: boolean = false;
+  @Input() x: number = 0;
+  @Input() y: number = 0;
+  @Input() availableLabels: Label[] = [];
+  @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() filterChange = new EventEmitter<FilterOption[]>();
+
+  filterGroups: FilterGroup[] = FILTER_GROUPS;
+  activeFilters: FilterOption[] = [];
+  currentView: FilterType | 'main' = 'main';
+
+  @Input() initialView: FilterType | 'main' = 'main';
+  @Input() currentFilters: FilterOption[] | null = null;
+
+  existingFilterGroups: FilterGroup[] = [];
+
+  @Input() editingGroupId: string | null = null;
+
+  showDateRangePicker = false;
+  selectedCustomRange: { start: Date | null; end: Date | null } = {
+    start: null,
+    end: null,
+  };
+
+  dateRangeX = 0;
+  dateRangeY = 0;
+
+  // Add a map to store custom ranges by group ID
+  private customRangesByGroup: Map<
+    string,
+    { start: Date | null; end: Date | null }
+  > = new Map();
+
+  // Add this property to store temporary text value
+  private tempTextValue: string = '';
+
+  // Helper methods to filter groups
+  getContainGroups(): FilterGroup[] {
+    return this.filterGroups.filter((g) => ['labels', 'text'].includes(g.type));
+  }
+
+  getDateGroups(): FilterGroup[] {
+    return this.filterGroups.filter((g) =>
+      ['dueDate', 'createdAt', 'updatedAt'].includes(g.type)
+    );
+  }
+
+  constructor() {}
+
+  ngOnInit() {
+    this.initializeLabelFilters();
+    this.syncFiltersFromInput();
+  }
+
+  initializeLabelFilters() {
+    const labelGroup = this.filterGroups.find((g) => g.type === 'labels');
+    if (labelGroup && this.availableLabels) {
+      labelGroup.options = this.availableLabels
+        .filter((label) => label.id)
+        .map((label) => labelGroup.createFilterOption?.(label))
+        .filter((option): option is FilterOption => option !== undefined);
+    }
+  }
+
+  toggleFilter(option: FilterOption) {
+    if (
+      option.id === 'customRange' &&
+      ['dueDate', 'createdAt', 'updatedAt'].includes(option.type)
+    ) {
+      const filterElement = document.querySelector('.filter-container');
+      if (filterElement) {
+        const rect = filterElement.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+        const dateRangeWidth = 300; // Width of date range picker
+
+        // Ensure the date range picker stays within viewport
+        this.dateRangeX = Math.min(
+          rect.right + 10,
+          viewportWidth - dateRangeWidth - 20
+        );
+        this.dateRangeY = rect.top;
+      }
+
+      // Find group by type
+      const group = this.filterGroups.find((g) => g.type === option.type);
+      if (!group) return;
+
+      // Generate or use existing groupId
+      if (this.editingGroupId) {
+        // Get the existing filter's custom range
+        const existingFilter = this.currentFilters?.find(
+          (f) => f.groupId === this.editingGroupId && f.id === 'customRange'
+        );
+        if (existingFilter?.customRange) {
+          // Create a new option instance for editing to avoid modifying shared references
+          const newOption = { ...option };
+          newOption.groupId = this.editingGroupId;
+          newOption.customRange = {
+            start: new Date(existingFilter.customRange.start!),
+            end: new Date(existingFilter.customRange.end!),
+          };
+          // Don't set active yet - wait for date range picker apply
+          newOption.active = false;
+
+          // Update the group's options to use this new instance
+          group.options = group.options.map((opt) =>
+            opt.id === 'customRange' ? newOption : { ...opt, active: false }
+          );
+
+          this.selectedCustomRange = newOption.customRange;
+          group.id = this.editingGroupId;
+        }
+      } else {
+        // Generate new ID for new filter
+        const newGroupId = `filter_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+
+        // Create a new option instance for the new filter
+        const newOption = { ...option };
+        newOption.groupId = newGroupId;
+        // Don't set active yet - wait for date range picker apply
+        newOption.active = false;
+        newOption.customRange = { start: null, end: null };
+
+        // Update the group's options to use this new instance
+        group.options = group.options.map((opt) =>
+          opt.id === 'customRange' ? newOption : { ...opt, active: false }
+        );
+
+        group.id = newGroupId;
+        this.selectedCustomRange = { start: null, end: null };
+      }
+
+      this.showDateRangePicker = true;
+      return;
+    }
+    // Find group by type
+    const group = this.filterGroups.find((g) => g.type === option.type);
+    if (!group) return;
+
+    // Initialize activeOptions array if it doesn't exist
+    if (!group.activeOptions) {
+      group.activeOptions = [];
+    }
+
+    // Use editingGroupId if we're editing an existing filter
+    if (this.editingGroupId) {
+      group.id = this.editingGroupId;
+    } else if (!group.id) {
+      // Only generate new ID if we don't have one and we're not editing
+      group.id = `filter_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+    }
+
+    // Now use the group's ID for all operations
+    if (group.multiSelect) {
+      option.active = !option.active;
+      option.groupId = group.id;
+
+      // Update activeOptions
+      if (option.active) {
+        group.activeOptions.push({ ...option });
+      } else {
+        group.activeOptions = group.activeOptions.filter(
+          (opt) => opt.id !== option.id
+        );
+      }
+    } else {
+      group.options.forEach((opt) => {
+        opt.active = opt === option;
+        if (opt.active) {
+          opt.groupId = group.id;
+          group.activeOptions = [{ ...opt }];
+        }
+      });
+    }
+
+    this.updateActiveFilters();
+  }
+
+  updateActiveFilters() {
+    // Get active filters from current groups
+    const currentActiveFilters = this.filterGroups.flatMap((group) =>
+      group.options
+        .filter((option) => option.active)
+        .map((option) => ({
+          ...option,
+          groupId: group.id,
+          operator: option.operator || 'is',
+        }))
+    );
+
+    // Get active filters from existing groups
+    const existingActiveFilters = this.existingFilterGroups.flatMap(
+      (group) =>
+        group.activeOptions?.map((option) => ({
+          ...option,
+          groupId: group.id,
+          operator: option.operator || 'is',
+        })) || []
+    );
+
+    // Only combine filters with different groupIds
+    const combinedFilters = [
+      ...existingActiveFilters.filter(
+        (existingFilter) =>
+          !currentActiveFilters.some(
+            (currentFilter) => currentFilter.groupId === existingFilter.groupId
+          )
+      ),
+      ...currentActiveFilters,
+    ];
+
+    // Remove any filters that have no active options
+    this.existingFilterGroups = this.existingFilterGroups.filter((group) =>
+      combinedFilters.some((filter) => filter.groupId === group.id)
+    );
+
+    this.activeFilters = combinedFilters;
+    this.filterChange.emit(this.activeFilters);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['visible']) {
+      if (changes['visible'].currentValue === true) {
+        // Opening the filter
+        this.currentView = this.initialView;
+
+        // If editing an existing filter, sync the active states
+        if (this.currentView !== 'main' && this.editingGroupId) {
+          this.syncOptionsFromExistingGroup(this.editingGroupId);
+        }
+      }
+    }
+
+    if (changes['currentFilters']) {
+      this.syncFiltersFromInput();
+    }
+
+    if (changes['availableLabels']?.currentValue) {
+      this.initializeLabelFilters();
+      this.syncFiltersFromInput();
+    }
+  }
+
+  private syncOptionsFromExistingGroup(groupId: string) {
+    // Find the existing group with this ID
+    const existingGroup = this.existingFilterGroups.find(
+      (g) => g.id === groupId
+    );
+
+    if (!existingGroup) {
+      console.log('No existing group found with ID:', groupId);
+      return;
+    }
+
+    // Find the current group of the same type
+    const currentGroup = this.filterGroups.find(
+      (g) => g.type === existingGroup.type
+    );
+    if (!currentGroup) return;
+
+    // Copy the ID and reset all options
+    currentGroup.id = existingGroup.id;
+    currentGroup.options.forEach((opt) => {
+      opt.active = false;
+    });
+
+    // Set active state for matching filters
+    existingGroup.activeOptions?.forEach((activeOpt) => {
+      const option = currentGroup.options.find((o) => o.id === activeOpt.id);
+      if (option) {
+        option.active = true;
+        option.operator = activeOpt.operator;
+        option.groupId = existingGroup.id;
+        // For text type, set the value
+        if (option.type === 'text') {
+          option.value = activeOpt.value;
+          this.tempTextValue = activeOpt.value;
+        }
+      }
+    });
+  }
+
+  showView(view: FilterType | 'main') {
+    // Clear editingGroupId if coming from main view
+    if (this.currentView === 'main') {
+      this.editingGroupId = null;
+    }
+
+    this.currentView = view;
+
+    if (view !== 'main') {
+      const group = this.filterGroups.find((g) => g.type === view);
+      if (group) {
+        if (this.editingGroupId) {
+          this.syncOptionsFromExistingGroup(this.editingGroupId);
+        } else {
+          // Reset all options when creating new filter
+          group.options.forEach((opt) => {
+            opt.active = false;
+            // Only clear text values when creating a new text filter
+            if (opt.type === 'text' && !this.editingGroupId) {
+              opt.value = '';
+              this.tempTextValue = '';
+            }
+          });
+          // Creating new filter - generate new ID
+          group.id = `filter_${Date.now()}_${Math.random()
+            .toString(36)
+            .substr(2, 9)}`;
+        }
+      }
+    }
+  }
+
+  applyFilters() {
+    this.filterChange.emit(this.activeFilters);
+  }
+
+  applyAndClose() {
+    this.applyFilters();
+    this.close();
+  }
+
+  close() {
+    if (this.currentView === 'text') {
+      // Only apply text search if we have a temporary value
+      if (this.tempTextValue !== '') {
+        this.applyTextSearch();
+      }
+    }
+
+    // Save all groups with active filters to existingFilterGroups
+    this.filterGroups.forEach((group) => {
+      const hasActiveFilters = group.options.some((opt) => opt.active);
+      if (hasActiveFilters) {
+        // Check if a group with this ID already exists
+        const existingGroupIndex = this.existingFilterGroups.findIndex(
+          (g) => g.id === group.id
+        );
+
+        // Create a copy of the group with its active options
+        const groupCopy = {
+          ...group,
+          activeOptions: group.options
+            .filter((opt) => opt.active)
+            .map((opt) => ({ ...opt })),
+        };
+
+        if (existingGroupIndex !== -1) {
+          // Update existing group
+          this.existingFilterGroups[existingGroupIndex] = groupCopy;
+        } else {
+          // Add new group
+          this.existingFilterGroups.push(groupCopy);
+        }
+      }
+    });
+
+    // Clear temporary text value
+    this.tempTextValue = '';
+
+    // Emit current active filters
+    this.updateActiveFilters();
+
+    this.visible = false;
+    this.visibleChange.emit(false);
+  }
+
+  goToMain() {
+    this.currentView = 'main';
+    // Clear editingGroupId when going back to main view
+    this.editingGroupId = null;
+  }
+
+  toggleLabel(labelId: string | undefined) {
+    if (!labelId) return;
+    const index = this.activeFilters.findIndex(
+      (filter) => filter.id === labelId
+    );
+    if (index === -1) {
+      this.activeFilters.push({
+        id: labelId,
+        label: labelId,
+        type: 'labels',
+        value: this.availableLabels.find((l) => l.id === labelId)!,
+        active: true,
+        apply: (task: Task) => {
+          return task.labels.some((l) => l.id === labelId);
+        },
+      });
+    } else {
+      this.activeFilters[index].active = !this.activeFilters[index].active;
+    }
+    this.updateActiveFilters();
+  }
+
+  selectDueDate(
+    type: 'past' | 'today' | 'tomorrow' | 'threeDays' | 'week' | 'custom'
+  ) {
+    const dueDateGroup = this.filterGroups.find((g) => g.type === 'dueDate');
+    if (dueDateGroup) {
+      dueDateGroup.options.forEach((opt) => (opt.active = opt.id === type));
+    }
+    this.updateActiveFilters();
+  }
+
+  hasActiveOptions(group: FilterGroup): boolean {
+    return group.options.some((opt) => opt.active);
+  }
+
+  getActiveOptionsCount(group: FilterGroup): number {
+    return group.options.filter((opt) => opt.active).length;
+  }
+
+  syncFiltersFromInput() {
+    // Reset all options and activeOptions
+    this.filterGroups.forEach((group) => {
+      group.activeOptions = [];
+      group.options.forEach((option) => {
+        option.active = false;
+        option.operator = option.operators?.[0] || 'is';
+        option.groupId = undefined;
+        // Reset customRange if it exists
+        if (option.id === 'customRange') {
+          option.customRange = { start: null, end: null };
+        }
+      });
+    });
+
+    if (!this.currentFilters) {
+      this.activeFilters = [];
+      return;
+    }
+
+    // Set active state and operator from currentFilters
+    this.currentFilters.forEach((filter) => {
+      const group = this.filterGroups.find((g) => g.type === filter.type);
+      if (group) {
+        const option = group.options.find((o) => o.id === filter.id);
+        if (option) {
+          option.active = true;
+          option.operator = filter.operator;
+          option.groupId = filter.groupId;
+          // Copy customRange if it exists
+          if (filter.customRange) {
+            option.customRange = {
+              start: filter.customRange.start
+                ? new Date(filter.customRange.start)
+                : null,
+              end: filter.customRange.end
+                ? new Date(filter.customRange.end)
+                : null,
+            };
+          }
+
+          // Add to activeOptions
+          if (!group.activeOptions) {
+            group.activeOptions = [];
+          }
+          group.activeOptions.push({ ...option });
+        }
+      }
+    });
+
+    this.activeFilters = this.currentFilters.map((filter) => ({
+      ...filter,
+      customRange: filter.customRange
+        ? {
+            start: filter.customRange.start
+              ? new Date(filter.customRange.start)
+              : null,
+            end: filter.customRange.end
+              ? new Date(filter.customRange.end)
+              : null,
+          }
+        : undefined,
+    }));
+
+    // Update customRangesByGroup map
+    this.currentFilters.forEach((filter) => {
+      if (filter.customRange && filter.groupId) {
+        this.customRangesByGroup.set(filter.groupId, {
+          start: filter.customRange.start
+            ? new Date(filter.customRange.start)
+            : null,
+          end: filter.customRange.end ? new Date(filter.customRange.end) : null,
+        });
+      }
+    });
+  }
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: MouseEvent) {
+    // Only handle clicks if the popup is visible
+    if (!this._visible) return;
+
+    // Get the clicked element
+    const clickedElement = event.target as HTMLElement;
+
+    // Check if the click was outside the filter component
+    if (
+      !clickedElement.closest('.filter-container') &&
+      !clickedElement.closest('[data-filter-trigger]')
+    ) {
+      this.close();
+    }
+  }
+
+  // Add a method to remove a filter group
+  removeFilterGroup(groupId: string) {
+    // Remove from existingFilterGroups
+    this.existingFilterGroups = this.existingFilterGroups.filter(
+      (group) => group.id !== groupId
+    );
+
+    // Reset any active options in filterGroups for this groupId
+    const group = this.filterGroups.find((g) => g.id === groupId);
+    if (group) {
+      group.options.forEach((opt) => (opt.active = false));
+      group.activeOptions = [];
+    }
+
+    this.updateActiveFilters();
+  }
+
+  onRangeSelected(range: { start: Date | null; end: Date | null }) {
+    if (!range.start || !range.end) {
+      this.showDateRangePicker = false;
+      return;
+    }
+
+    // Create the custom range with new Date objects first
+    const customRange = {
+      start: new Date(range.start),
+      end: new Date(range.end),
+    };
+
+    // Update selectedCustomRange immediately
+    this.selectedCustomRange = { ...customRange };
+
+    // Find the active date filter group (dueDate, createdAt, or updatedAt)
+    const group = this.filterGroups.find((g) => g.type === this.currentView);
+    if (!group || !['dueDate', 'createdAt', 'updatedAt'].includes(group.type)) {
+      console.error('Invalid group type:', this.currentView);
+      return;
+    }
+
+    // Find or create the custom option with the correct groupId
+    let customOption: FilterOption | undefined;
+    const groupId = this.editingGroupId || group.id;
+
+    if (!groupId) {
+      console.error('No valid groupId found');
+      return;
+    }
+
+    if (this.editingGroupId) {
+      // First try to find in current filters
+      customOption = this.currentFilters?.find(
+        (f) => f.groupId === this.editingGroupId && f.id === 'customRange'
+      );
+
+      // If not found in current filters, check group options
+      if (!customOption) {
+        customOption = group.options.find(
+          (o) => o.id === 'customRange' && o.groupId === this.editingGroupId
+        );
+      }
+
+      // If still not found, create new option based on template
+      if (!customOption) {
+        const template = group.options.find((o) => o.id === 'customRange');
+        if (template) {
+          customOption = { ...template };
+        }
+      }
+    } else {
+      // For new filters, use the template option
+      customOption = group.options.find((o) => o.id === 'customRange');
+    }
+
+    if (!customOption) {
+      console.error('Could not find or create custom option');
+      return;
+    }
+
+    // Create updated option with correct groupId and range
+    const updatedOption: FilterOption = {
+      ...customOption,
+      groupId: groupId,
+      customRange: { ...customRange },
+      active: true,
+      operator: 'between' as FilterOperator,
+      operators: ['between' as FilterOperator, 'not between' as FilterOperator],
+    };
+
+    // Update the option in the group's options array
+    group.options = group.options.map((opt) =>
+      opt.id === 'customRange'
+        ? { ...updatedOption, customRange: { ...customRange } }
+        : { ...opt, active: false }
+    );
+
+    // Update or create the group's activeOptions
+    if (!group.activeOptions) {
+      group.activeOptions = [];
+    }
+
+    group.activeOptions = [
+      { ...updatedOption, customRange: { ...customRange } },
+    ];
+    group.id = groupId;
+
+    // Store in the custom ranges map
+    this.customRangesByGroup.set(groupId, { ...customRange });
+
+    // Save to existingFilterGroups
+    const existingGroupIndex = this.existingFilterGroups.findIndex(
+      (g) => g.id === groupId
+    );
+
+    const groupCopy: FilterGroup = {
+      ...group,
+      id: groupId,
+      activeOptions: [{ ...updatedOption, customRange: { ...customRange } }],
+    };
+
+    if (existingGroupIndex !== -1) {
+      this.existingFilterGroups[existingGroupIndex] = groupCopy;
+    } else {
+      this.existingFilterGroups.push(groupCopy);
+    }
+
+    this.updateActiveFilters();
+
+    // Hide the date range picker before closing the filter
+    this.showDateRangePicker = false;
+    this.close();
+  }
+
+  getTextSearchValue(): string {
+    const textGroup = this.filterGroups.find((g) => g.type === 'text');
+    if (!textGroup) return '';
+
+    // If editing, try to find the existing value
+    if (this.editingGroupId) {
+      const existingGroup = this.existingFilterGroups.find(
+        (g) => g.id === this.editingGroupId
+      );
+      if (existingGroup?.activeOptions?.[0]) {
+        return existingGroup.activeOptions[0].value || '';
+      }
+    }
+
+    // Otherwise return the current value
+    const textOption = textGroup.options.find((o) => o.id === 'contains');
+    return textOption?.value || '';
+  }
+
+  onTextSearchInput(event: Event): void {
+    // Just store the value temporarily, don't apply the filter yet
+    this.tempTextValue = (event.target as HTMLInputElement).value;
+  }
+
+  applyTextSearch(): void {
+    const textGroup = this.filterGroups.find((g) => g.type === 'text');
+    if (!textGroup) return;
+
+    // Generate or use existing groupId
+    if (!textGroup.id || !this.editingGroupId) {
+      textGroup.id = `filter_${Date.now()}_${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
+    } else {
+      textGroup.id = this.editingGroupId;
+    }
+
+    const textOption = textGroup.options[0];
+    textOption.value = this.tempTextValue;
+    textOption.active = this.tempTextValue.length > 0;
+    textOption.groupId = textGroup.id;
+
+    // Update activeOptions
+    if (!textGroup.activeOptions) {
+      textGroup.activeOptions = [];
+    }
+
+    if (this.tempTextValue.length > 0) {
+      textGroup.activeOptions = [{ ...textOption }];
+    } else {
+      textGroup.activeOptions = [];
+      // Remove from existingFilterGroups if value is empty
+      this.existingFilterGroups = this.existingFilterGroups.filter(
+        (g) => g.id !== textGroup.id
+      );
+    }
+
+    // Save to existingFilterGroups if we have a value
+    if (this.tempTextValue.length > 0) {
+      const existingGroupIndex = this.existingFilterGroups.findIndex(
+        (g) => g.id === textGroup.id
+      );
+      const groupCopy = {
+        ...textGroup,
+        activeOptions: [{ ...textOption }],
+      };
+
+      if (existingGroupIndex !== -1) {
+        this.existingFilterGroups[existingGroupIndex] = groupCopy;
+      } else {
+        this.existingFilterGroups.push(groupCopy);
+      }
+    }
+
+    this.updateActiveFilters();
+
+    // Clear the temporary value after applying
+    this.tempTextValue = '';
+  }
+
+  // Add method to handle Enter key
+  onTextSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      // If we're editing an existing filter, just update it
+      if (this.editingGroupId) {
+        this.applyTextSearch();
+      } else {
+        // For new filters, apply and close
+        this.applyTextSearch();
+        this.close();
+      }
+    }
+  }
+
+  updateFilters(): void {
+    const activeFilters = this.filterGroups
+      .flatMap((group) => group.options)
+      .filter((option) => option.active);
+    this.filterChange.emit(activeFilters);
+  }
+}
