@@ -8,6 +8,6 @@ import { Title } from '@angular/platform-browser';
 })
 export class HomeComponent {
   constructor(private titleService: Title) {
-    this.titleService.setTitle('Biscord');
+    this.titleService.setTitle('Verve');
   }
 }
