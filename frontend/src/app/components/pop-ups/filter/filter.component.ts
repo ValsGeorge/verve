@@ -578,11 +578,14 @@ export class FilterComponent implements OnInit {
 
   // Add a method to remove a filter group
   removeFilterGroup(groupId: string) {
+    console.log('removeFilterGroup', groupId);
     // Remove from existingFilterGroups
-    this.existingFilterGroups = this.existingFilterGroups.filter(
-      (group) => group.id !== groupId
-    );
-
+    console.log('existingFilterGroups', this.existingFilterGroups);
+    this.existingFilterGroups = this.existingFilterGroups.filter((group) => {
+      console.log('group', group);
+      return group.id !== groupId;
+    });
+    console.log('existingFilterGroups', this.existingFilterGroups);
     // Reset any active options in filterGroups for this groupId
     const group = this.filterGroups.find((g) => g.id === groupId);
     if (group) {

@@ -996,12 +996,26 @@ export class TaskComponent implements OnInit, OnDestroy {
   handleFilterChange(filters: FilterOption[]) {
     // Only update if we have filters
     if (filters && filters.length > 0) {
-      this.currentFilters = filters;
+      // Merge new filters with existing ones
+      if (this.currentFilters) {
+        // Remove any existing filters with the same groupId as the new filters
+        const existingFilters = this.currentFilters.filter(
+          (existingFilter) =>
+            !filters.some(
+              (newFilter) => newFilter.groupId === existingFilter.groupId
+            )
+        );
+        // Combine existing and new filters
+        this.currentFilters = [...existingFilters, ...filters];
+      } else {
+        this.currentFilters = filters;
+      }
+
       this.saveFiltersToStorage(); // Save filters when they change
 
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
-          return filters.every((filter) => {
+          return this.currentFilters!.every((filter) => {
             const result = filter.apply(task);
             return result;
           });
@@ -1014,20 +1028,34 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
+    console.log('handleFilterRemove', groupId);
     // Get reference to filter component
     const filterComponent = this.filterComponent;
     if (filterComponent) {
+      console.log('filterComponent', filterComponent);
       filterComponent.removeFilterGroup(groupId);
     }
 
     if (this.currentFilters) {
+      // Remove the filter with the specified groupId
+      console.log('currentFilters', this.currentFilters);
       this.currentFilters = this.currentFilters.filter(
         (filter) => filter.groupId !== groupId
       );
+
       if (this.currentFilters.length === 0) {
         this.clearAllFilters();
       } else {
-        this.handleFilterChange(this.currentFilters);
+        // Update tasks with remaining filters
+        this.categories.forEach((category) => {
+          category.tasks = this.originalTasks[category.id].filter((task) => {
+            return this.currentFilters!.every((filter) => filter.apply(task));
+          });
+          category.tasks.sort((a, b) => a.order - b.order);
+        });
+
+        // Update localStorage with remaining filters
+        this.saveFiltersToStorage();
       }
     }
   }
