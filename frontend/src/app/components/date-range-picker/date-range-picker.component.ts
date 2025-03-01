@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  HostListener,
+} from '@angular/core';
 import { CalendarComponent } from '../calendar/calendar.component';
 
 @Component({
@@ -22,6 +28,23 @@ export class DateRangePickerComponent extends CalendarComponent {
   };
 
   selectingStart = true;
+  private initialized = false;
+
+  @HostListener('document:click', ['$event'])
+  handleClickOutside(event: MouseEvent) {
+    if (!this.initialized) {
+      this.initialized = true;
+      return;
+    }
+
+    const clickedElement = event.target as HTMLElement;
+    const dateRangePicker = clickedElement.closest('.date-range-picker');
+    const activeFilter = clickedElement.closest('[data-active-filter]');
+
+    if (!dateRangePicker && !activeFilter) {
+      this.cancel();
+    }
+  }
 
   override ngOnInit() {
     // Initialize the calendar

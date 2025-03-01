@@ -13,7 +13,7 @@
                     {{group.value[0].operator || 'is'}}
                 </span>
                 <!-- Value -->
-                <span class="px-1 rounded hover:bg-hover"
+                <span class="px-1 rounded hover:bg-hover" data-active-filter
                     (click)="handleFilterClick(group.value[0].type, group.value[0].groupId!, $event)">
                     <span *ngIf="group.value.length === 1">
                         <ng-container *ngIf="group.value[0].type === 'labels'">
