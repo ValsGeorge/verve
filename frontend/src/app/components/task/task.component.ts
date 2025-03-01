@@ -341,6 +341,106 @@ export class TaskComponent implements OnInit, OnDestroy {
       }
     });
 
+    // Load saved filters first
+    const savedFilters = localStorage.getItem('filters');
+    if (savedFilters) {
+      try {
+        const allFilters = JSON.parse(savedFilters);
+        const boardFilters = allFilters[this.boardId];
+        if (boardFilters) {
+          this.currentFilters = boardFilters.map((filter: any) => ({
+            ...filter,
+            active: true, // Ensure filters are active
+            customRange: filter.customRange
+              ? {
+                  start: filter.customRange.start
+                    ? new Date(filter.customRange.start)
+                    : null,
+                  end: filter.customRange.end
+                    ? new Date(filter.customRange.end)
+                    : null,
+                }
+              : undefined,
+            // Restore the apply function
+            apply: (task: Task) => {
+              if (filter.type === 'labels') {
+                const activeFilters = boardFilters.filter(
+                  (f: any) => f.groupId === filter.groupId
+                );
+                if (filter.operator === 'is not')
+                  return !task.labels.some((l) => l.id === filter.id);
+                if (filter.operator === 'all')
+                  return activeFilters.every((f: any) =>
+                    task.labels.some((label) => label.id === f.id)
+                  );
+                return activeFilters.some((f: any) =>
+                  task.labels.some((label) => label.id === f.id)
+                );
+              } else if (filter.type === 'text') {
+                const searchText = filter.value.toLowerCase();
+                const taskText = task.title.toLowerCase();
+                const descText = task.description?.toLowerCase() || '';
+                return filter.operator === 'does not contain'
+                  ? !taskText.includes(searchText) &&
+                      !descText.includes(searchText)
+                  : taskText.includes(searchText) ||
+                      descText.includes(searchText);
+              } else if (
+                ['dueDate', 'createdAt', 'updatedAt'].includes(filter.type)
+              ) {
+                let date;
+                switch (filter.type) {
+                  case 'dueDate':
+                    date = task.dueDate ? new Date(task.dueDate) : null;
+                    break;
+                  case 'createdAt':
+                    date = task.createdAt ? new Date(task.createdAt) : null;
+                    break;
+                  case 'updatedAt':
+                    date = task.updatedAt ? new Date(task.updatedAt) : null;
+                    break;
+                }
+                if (!date) return false;
+
+                if (filter.customRange) {
+                  const start = new Date(filter.customRange.start);
+                  const end = new Date(filter.customRange.end);
+                  return filter.operator === 'not between'
+                    ? date < start || date > end
+                    : date >= start && date <= end;
+                }
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                switch (filter.id) {
+                  case 'today':
+                    return filter.operator === 'is not'
+                      ? date.toDateString() !== today.toDateString()
+                      : date.toDateString() === today.toDateString();
+                  case 'tomorrow':
+                  case 'yesterday':
+                    const compareDate = new Date(today);
+                    compareDate.setDate(
+                      today.getDate() + (filter.type === 'dueDate' ? 1 : -1)
+                    );
+                    return filter.operator === 'is not'
+                      ? date.toDateString() !== compareDate.toDateString()
+                      : date.toDateString() === compareDate.toDateString();
+                  default:
+                    return true;
+                }
+              }
+              return true;
+            },
+          }));
+        }
+      } catch (error) {
+        console.error('Error restoring filters:', error);
+        localStorage.removeItem('filters');
+      }
+    }
+
     this.fetchCategories();
     this.fetchLabels();
   }
@@ -435,13 +535,27 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.taskService.getTasks(this.boardId).subscribe(
       (tasks: Task[]) => {
         this.categories.forEach((category) => {
-          category.tasks = tasks.filter(
-            (task) => task.category.id === category.id
-          );
-          // Store original tasks for filtering
-          this.originalTasks[category.id] = [...category.tasks];
-          category.tasks.sort((a, b) => a.order - b.order);
+          // Store original unfiltered tasks
+          this.originalTasks[category.id] = tasks
+            .filter((task) => task.category.id === category.id)
+            .sort((a, b) => a.order - b.order);
+
+          // Set initial tasks
+          category.tasks = [...this.originalTasks[category.id]];
         });
+
+        // Apply filters after all tasks are loaded
+        if (this.currentFilters && this.currentFilters.length > 0) {
+          this.categories.forEach((category) => {
+            category.tasks = this.originalTasks[category.id].filter((task) => {
+              return this.currentFilters!.every((filter) => {
+                const result = filter.apply(task);
+                return result;
+              });
+            });
+            category.tasks.sort((a, b) => a.order - b.order);
+          });
+        }
       },
       (error) => {
         console.error('Error:', error);
@@ -883,6 +997,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Only update if we have filters
     if (filters && filters.length > 0) {
       this.currentFilters = filters;
+      this.saveFiltersToStorage(); // Save filters when they change
 
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
@@ -891,7 +1006,7 @@ export class TaskComponent implements OnInit, OnDestroy {
             return result;
           });
         });
-        category.tasks.sort((a, b) => a.order - b.order); // Sort by order after filtering
+        category.tasks.sort((a, b) => a.order - b.order);
       });
     } else {
       this.clearAllFilters();
@@ -919,12 +1034,54 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   clearAllFilters() {
     this.currentFilters = null;
-    this.showFilterPopup = false; // Close the filter popup
-    // Reset all categories to show original tasks
+    this.showFilterPopup = false;
+
+    // Update localStorage
+    const savedFilters = localStorage.getItem('filters');
+    if (savedFilters) {
+      try {
+        const allFilters = JSON.parse(savedFilters);
+        delete allFilters[this.boardId];
+        localStorage.setItem('filters', JSON.stringify(allFilters));
+      } catch (error) {
+        console.error('Error updating filters:', error);
+      }
+    }
+
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];
-      category.tasks.sort((a, b) => a.order - b.order); // Sort by order when restoring
+      category.tasks.sort((a, b) => a.order - b.order);
     });
+  }
+
+  private saveFiltersToStorage() {
+    let allFilters: { [key: string]: any } = {};
+    const savedFilters = localStorage.getItem('filters');
+    if (savedFilters) {
+      try {
+        allFilters = JSON.parse(savedFilters);
+      } catch (error) {
+        console.error('Error parsing saved filters:', error);
+      }
+    }
+
+    if (this.currentFilters) {
+      const filtersToSave = this.currentFilters.map((filter) => ({
+        ...filter,
+        customRange: filter.customRange
+          ? {
+              start: filter.customRange.start?.toISOString(),
+              end: filter.customRange.end?.toISOString(),
+            }
+          : undefined,
+      }));
+      allFilters = { ...allFilters, [this.boardId]: filtersToSave };
+    } else {
+      // If no current filters, remove this board's filters
+      delete allFilters[this.boardId];
+    }
+
+    localStorage.setItem('filters', JSON.stringify(allFilters));
   }
 
   handleFilterClick(event: {
