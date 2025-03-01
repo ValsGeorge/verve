@@ -330,7 +330,9 @@ export class FilterComponent implements OnInit {
 
     // Copy the ID and reset all options
     currentGroup.id = existingGroup.id;
-    currentGroup.options.forEach((opt) => (opt.active = false));
+    currentGroup.options.forEach((opt) => {
+      opt.active = false;
+    });
 
     // Set active state for matching filters
     existingGroup.activeOptions?.forEach((activeOpt) => {
@@ -339,6 +341,11 @@ export class FilterComponent implements OnInit {
         option.active = true;
         option.operator = activeOpt.operator;
         option.groupId = existingGroup.id;
+        // For text type, set the value
+        if (option.type === 'text') {
+          option.value = activeOpt.value;
+          this.tempTextValue = activeOpt.value;
+        }
       }
     });
   }
@@ -358,7 +365,14 @@ export class FilterComponent implements OnInit {
           this.syncOptionsFromExistingGroup(this.editingGroupId);
         } else {
           // Reset all options when creating new filter
-          group.options.forEach((opt) => (opt.active = false));
+          group.options.forEach((opt) => {
+            opt.active = false;
+            // Only clear text values when creating a new text filter
+            if (opt.type === 'text' && !this.editingGroupId) {
+              opt.value = '';
+              this.tempTextValue = '';
+            }
+          });
           // Creating new filter - generate new ID
           group.id = `filter_${Date.now()}_${Math.random()
             .toString(36)
@@ -777,8 +791,14 @@ export class FilterComponent implements OnInit {
   // Add method to handle Enter key
   onTextSearchKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
-      this.applyTextSearch();
-      this.close();
+      // If we're editing an existing filter, just update it
+      if (this.editingGroupId) {
+        this.applyTextSearch();
+      } else {
+        // For new filters, apply and close
+        this.applyTextSearch();
+        this.close();
+      }
     }
   }
 
