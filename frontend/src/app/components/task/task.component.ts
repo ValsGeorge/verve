@@ -891,6 +891,7 @@ export class TaskComponent implements OnInit, OnDestroy {
             return result;
           });
         });
+        category.tasks.sort((a, b) => a.order - b.order); // Sort by order after filtering
       });
     } else {
       this.clearAllFilters();
@@ -922,6 +923,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Reset all categories to show original tasks
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];
+      category.tasks.sort((a, b) => a.order - b.order); // Sort by order when restoring
     });
   }
 
