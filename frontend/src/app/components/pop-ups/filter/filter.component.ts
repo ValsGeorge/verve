@@ -661,7 +661,7 @@ export class FilterComponent implements OnInit {
       customRange: { ...customRange },
       active: true,
       operator: 'between' as FilterOperator,
-      operators: ['between' as FilterOperator],
+      operators: ['between' as FilterOperator, 'not between' as FilterOperator],
     };
 
     // Update the option in the group's options array
