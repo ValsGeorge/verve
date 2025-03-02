@@ -356,7 +356,6 @@ export class TaskComponent implements OnInit, OnDestroy {
       }
     });
 
-    const savedFilters = localStorage.getItem('filters');
     // Load saved filters
     const savedFilters = this.filterService.loadFiltersFromStorage(
       this.boardId
