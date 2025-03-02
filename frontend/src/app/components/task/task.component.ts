@@ -319,8 +319,14 @@ export class TaskComponent implements OnInit, OnDestroy {
     //? Subscribe to filter updates
     this.subscriptions.push(
       this.filterService.filter$.subscribe((filters) => {
-        this.currentFilterGroups = filters;
-        console.log('this.currentFilterGroups: ', this.currentFilterGroups);
+        if (filters) {
+          this.currentFilterGroups = filters;
+          // Update currentFilters for backward compatibility
+          this.currentFilters = filters.flatMap(
+            (group) => group.activeOptions || []
+          );
+          this.handleFilterChange(filters);
+        }
       })
     );
   }
@@ -350,104 +356,14 @@ export class TaskComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Load saved filters first
     const savedFilters = localStorage.getItem('filters');
-    if (savedFilters) {
-      try {
-        const allFilters = JSON.parse(savedFilters);
-        const boardFilters = allFilters[this.boardId];
-        if (boardFilters) {
-          this.currentFilters = boardFilters.map((filter: any) => ({
-            ...filter,
-            active: true, // Ensure filters are active
-            customRange: filter.customRange
-              ? {
-                  start: filter.customRange.start
-                    ? new Date(filter.customRange.start)
-                    : null,
-                  end: filter.customRange.end
-                    ? new Date(filter.customRange.end)
-                    : null,
-                }
-              : undefined,
-            // Restore the apply function
-            apply: (task: Task) => {
-              if (filter.type === 'labels') {
-                const activeFilters = boardFilters.filter(
-                  (f: any) => f.groupId === filter.groupId
-                );
-                if (filter.operator === 'is not')
-                  return !task.labels.some((l) => l.id === filter.id);
-                if (filter.operator === 'all')
-                  return activeFilters.every((f: any) =>
-                    task.labels.some((label) => label.id === f.id)
-                  );
-                return activeFilters.some((f: any) =>
-                  task.labels.some((label) => label.id === f.id)
-                );
-              } else if (filter.type === 'text') {
-                const searchText = filter.value.toLowerCase();
-                const taskText = task.title.toLowerCase();
-                const descText = task.description?.toLowerCase() || '';
-                return filter.operator === 'does not contain'
-                  ? !taskText.includes(searchText) &&
-                      !descText.includes(searchText)
-                  : taskText.includes(searchText) ||
-                      descText.includes(searchText);
-              } else if (
-                ['dueDate', 'createdAt', 'updatedAt'].includes(filter.type)
-              ) {
-                let date;
-                switch (filter.type) {
-                  case 'dueDate':
-                    date = task.dueDate ? new Date(task.dueDate) : null;
-                    break;
-                  case 'createdAt':
-                    date = task.createdAt ? new Date(task.createdAt) : null;
-                    break;
-                  case 'updatedAt':
-                    date = task.updatedAt ? new Date(task.updatedAt) : null;
-                    break;
-                }
-                if (!date) return false;
-
-                if (filter.customRange) {
-                  const start = new Date(filter.customRange.start);
-                  const end = new Date(filter.customRange.end);
-                  return filter.operator === 'not between'
-                    ? date < start || date > end
-                    : date >= start && date <= end;
-                }
-
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-
-                switch (filter.id) {
-                  case 'today':
-                    return filter.operator === 'is not'
-                      ? date.toDateString() !== today.toDateString()
-                      : date.toDateString() === today.toDateString();
-                  case 'tomorrow':
-                  case 'yesterday':
-                    const compareDate = new Date(today);
-                    compareDate.setDate(
-                      today.getDate() + (filter.type === 'dueDate' ? 1 : -1)
-                    );
-                    return filter.operator === 'is not'
-                      ? date.toDateString() !== compareDate.toDateString()
-                      : date.toDateString() === compareDate.toDateString();
-                  default:
-                    return true;
-                }
-              }
-              return true;
-            },
-          }));
-        }
-      } catch (error) {
-        console.error('Error restoring filters:', error);
-        localStorage.removeItem('filters');
-      }
+    // Load saved filters
+    const savedFilters = this.filterService.loadFiltersFromStorage(
+      this.boardId
+    );
+    if (savedFilters !== null) {
+      this.currentFilterGroups = savedFilters;
+      this.handleFilterChange(savedFilters);
     }
 
     this.fetchCategories();
@@ -1002,31 +918,38 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.showFilterPopup = true;
   }
 
-  handleFilterChange(filters: FilterOption[]) {
+  handleFilterChange(filters: FilterGroup[]) {
     // Only update if we have filters
     if (filters && filters.length > 0) {
-      // Merge new filters with existing ones
-      if (this.currentFilters) {
-        // Remove any existing filters with the same groupId as the new filters
-        const existingFilters = this.currentFilters.filter(
-          (existingFilter) =>
-            !filters.some(
-              (newFilter) => newFilter.groupId === existingFilter.groupId
-            )
+      // Merge new filter groups with existing ones
+      if (this.currentFilterGroups) {
+        // Remove any existing groups with the same id
+        const existingGroups = this.currentFilterGroups.filter(
+          (existingGroup) =>
+            !filters.some((newGroup) => newGroup.id === existingGroup.id)
         );
-        // Combine existing and new filters
-        this.currentFilters = [...existingFilters, ...filters];
+        this.currentFilterGroups = [...existingGroups, ...filters];
       } else {
-        this.currentFilters = filters;
+        this.currentFilterGroups = filters;
       }
 
-      this.saveFiltersToStorage(); // Save filters when they change
+      // Update currentFilters for backward compatibility
+      this.currentFilters = this.currentFilterGroups.flatMap(
+        (group) => group.activeOptions || []
+      );
+
+      this.filterService.saveFiltersToStorage(
+        this.boardId,
+        this.currentFilterGroups
+      );
 
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
-          return this.currentFilters!.every((filter) => {
-            const result = filter.apply(task);
-            return result;
+          return this.currentFilterGroups!.every((group) => {
+            // If group has no active options, consider it passed
+            if (!group.activeOptions?.length) return true;
+            // Check if any active option in the group applies to the task
+            return group.activeOptions.some((option) => option.apply(task));
           });
         });
         category.tasks.sort((a, b) => a.order - b.order);
@@ -1037,88 +960,52 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
-    console.log('handleFilterRemove', groupId);
     // Get reference to filter component
     const filterComponent = this.filterComponent;
     if (filterComponent) {
-      console.log('filterComponent', filterComponent);
       filterComponent.removeFilterGroup(groupId);
     }
 
-    if (this.currentFilters) {
-      // Remove the filter with the specified groupId
-      console.log('currentFilters', this.currentFilters);
-      this.currentFilters = this.currentFilters.filter(
-        (filter) => filter.groupId !== groupId
+    // Update both currentFilters and currentFilterGroups
+    if (this.currentFilterGroups) {
+      this.currentFilterGroups = this.currentFilterGroups.filter(
+        (group) => group.id !== groupId
       );
 
-      if (this.currentFilters.length === 0) {
+      if (this.currentFilterGroups.length === 0) {
         this.clearAllFilters();
       } else {
         // Update tasks with remaining filters
         this.categories.forEach((category) => {
           category.tasks = this.originalTasks[category.id].filter((task) => {
-            return this.currentFilters!.every((filter) => filter.apply(task));
+            return this.currentFilterGroups!.every((group) => {
+              if (!group.activeOptions?.length) return true;
+              return group.activeOptions.some((option) => option.apply(task));
+            });
           });
           category.tasks.sort((a, b) => a.order - b.order);
         });
 
-        // Update localStorage with remaining filters
-        this.saveFiltersToStorage();
+        // Save updated filters
+        this.filterService.saveFiltersToStorage(
+          this.boardId,
+          this.currentFilterGroups
+        );
       }
     }
   }
 
   clearAllFilters() {
     this.currentFilters = null;
+    this.currentFilterGroups = null;
     this.showFilterPopup = false;
 
-    // Update localStorage
-    const savedFilters = localStorage.getItem('filters');
-    if (savedFilters) {
-      try {
-        const allFilters = JSON.parse(savedFilters);
-        delete allFilters[this.boardId];
-        localStorage.setItem('filters', JSON.stringify(allFilters));
-      } catch (error) {
-        console.error('Error updating filters:', error);
-      }
-    }
+    this.filterService.clearStoredFilters(this.boardId);
 
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];
       category.tasks.sort((a, b) => a.order - b.order);
     });
-  }
-
-  private saveFiltersToStorage() {
-    let allFilters: { [key: string]: any } = {};
-    const savedFilters = localStorage.getItem('filters');
-    if (savedFilters) {
-      try {
-        allFilters = JSON.parse(savedFilters);
-      } catch (error) {
-        console.error('Error parsing saved filters:', error);
-      }
-    }
-
-    if (this.currentFilters) {
-      const filtersToSave = this.currentFilters.map((filter) => ({
-        ...filter,
-        customRange: filter.customRange
-          ? {
-              start: filter.customRange.start?.toISOString(),
-              end: filter.customRange.end?.toISOString(),
-            }
-          : undefined,
-      }));
-      allFilters = { ...allFilters, [this.boardId]: filtersToSave };
-    } else {
-      // If no current filters, remove this board's filters
-      delete allFilters[this.boardId];
-    }
-
-    localStorage.setItem('filters', JSON.stringify(allFilters));
   }
 
   handleFilterClick(event: {
@@ -1157,15 +1044,19 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    if (!this.currentFilters) return;
+    if (!this.currentFilterGroups) return;
 
-    const filter = this.currentFilters.find(
-      (f) => f.id === data.filter.id && f.groupId === data.filter.groupId
+    const group = this.currentFilterGroups.find((g) =>
+      g.activeOptions?.some((opt) => opt.id === data.filter.id)
     );
-
-    if (filter) {
-      filter.operator = data.filter.operator;
-      this.handleFilterChange(this.currentFilters);
+    if (group && group.activeOptions) {
+      const option = group.activeOptions.find(
+        (opt) => opt.id === data.filter.id
+      );
+      if (option) {
+        option.operator = data.filter.operator;
+        this.handleFilterChange(this.currentFilterGroups);
+      }
     }
   }
 }

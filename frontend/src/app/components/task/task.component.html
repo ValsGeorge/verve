@@ -11,7 +11,7 @@
             </button>
         </div>
 
-        <app-active-filters [currentFilters]="currentFilters" [labels]="labels"
+        <app-active-filters [currentFilterGroups]="currentFilterGroups" [labels]="labels"
             (filterRemoved)="handleFilterRemove($event)" (clearAll)="clearAllFilters()"
             (filterClicked)="handleFilterClick($event)" (toggleOperator)="toggleFilterOperator($event)">
         </app-active-filters>
@@ -165,6 +165,5 @@
     [(visible)]="showContextDialog">
 </app-context-dialog>
 <app-filter #filterComponent [visible]="showFilterPopup" [availableLabels]="labels" [initialView]="currentFilterView"
-    [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup"
-    (filterChange)="handleFilterChange($event)">
+    [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup">
 </app-filter>
