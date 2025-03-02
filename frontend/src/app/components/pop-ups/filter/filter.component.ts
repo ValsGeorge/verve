@@ -166,7 +166,7 @@ export class FilterComponent implements OnInit {
             end: new Date(existingFilter.customRange.end!),
           };
           // Don't set active yet - wait for date range picker apply
-          newOption.active = false;
+          newOption.selected = false;
 
           // Update the group's options to use this new instance
           group.options = group.options.map((opt) =>
@@ -186,7 +186,7 @@ export class FilterComponent implements OnInit {
         const newOption = { ...option };
         newOption.groupId = newGroupId;
         // Don't set active yet - wait for date range picker apply
-        newOption.active = false;
+        newOption.selected = false;
         newOption.customRange = { start: null, end: null };
 
         // Update the group's options to use this new instance
@@ -222,11 +222,11 @@ export class FilterComponent implements OnInit {
 
     // Now use the group's ID for all operations
     if (group.multiSelect) {
-      option.active = !option.active;
+      option.selected = !option.selected;
       option.groupId = group.id;
 
       // Update activeOptions
-      if (option.active) {
+      if (option.selected) {
         group.activeOptions.push({ ...option });
       } else {
         group.activeOptions = group.activeOptions.filter(
@@ -235,8 +235,8 @@ export class FilterComponent implements OnInit {
       }
     } else {
       group.options.forEach((opt) => {
-        opt.active = opt === option;
-        if (opt.active) {
+        opt.selected = opt === option;
+        if (opt.selected) {
           opt.groupId = group.id;
           group.activeOptions = [{ ...opt }];
         }
@@ -250,7 +250,7 @@ export class FilterComponent implements OnInit {
     // Get active filters from current groups
     const currentActiveFilters = this.filterGroups.flatMap((group) =>
       group.options
-        .filter((option) => option.active)
+        .filter((option) => option.selected)
         .map((option) => ({
           ...option,
           groupId: group.id,
@@ -331,14 +331,14 @@ export class FilterComponent implements OnInit {
     // Copy the ID and reset all options
     currentGroup.id = existingGroup.id;
     currentGroup.options.forEach((opt) => {
-      opt.active = false;
+      opt.selected = false;
     });
 
     // Set active state for matching filters
     existingGroup.activeOptions?.forEach((activeOpt) => {
       const option = currentGroup.options.find((o) => o.id === activeOpt.id);
       if (option) {
-        option.active = true;
+        option.selected = true;
         option.operator = activeOpt.operator;
         option.groupId = existingGroup.id;
         // For text type, set the value
@@ -366,7 +366,7 @@ export class FilterComponent implements OnInit {
         } else {
           // Reset all options when creating new filter
           group.options.forEach((opt) => {
-            opt.active = false;
+            opt.selected = false;
             // Only clear text values when creating a new text filter
             if (opt.type === 'text' && !this.editingGroupId) {
               opt.value = '';
@@ -401,7 +401,7 @@ export class FilterComponent implements OnInit {
 
     // Save all groups with active filters to existingFilterGroups
     this.filterGroups.forEach((group) => {
-      const hasActiveFilters = group.options.some((opt) => opt.active);
+      const hasActiveFilters = group.options.some((opt) => opt.selected);
       if (hasActiveFilters) {
         // Check if a group with this ID already exists
         const existingGroupIndex = this.existingFilterGroups.findIndex(
@@ -412,7 +412,7 @@ export class FilterComponent implements OnInit {
         const groupCopy = {
           ...group,
           activeOptions: group.options
-            .filter((opt) => opt.active)
+            .filter((opt) => opt.selected)
             .map((opt) => ({ ...opt })),
         };
 
@@ -453,13 +453,13 @@ export class FilterComponent implements OnInit {
         label: labelId,
         type: 'labels',
         value: this.availableLabels.find((l) => l.id === labelId)!,
-        active: true,
+        selected: true,
         apply: (task: Task) => {
           return task.labels.some((l) => l.id === labelId);
         },
       });
     } else {
-      this.activeFilters[index].active = !this.activeFilters[index].active;
+      this.activeFilters[index].selected = !this.activeFilters[index].selected;
     }
     this.updateActiveFilters();
   }
@@ -469,17 +469,17 @@ export class FilterComponent implements OnInit {
   ) {
     const dueDateGroup = this.filterGroups.find((g) => g.type === 'dueDate');
     if (dueDateGroup) {
-      dueDateGroup.options.forEach((opt) => (opt.active = opt.id === type));
+      dueDateGroup.options.forEach((opt) => (opt.selected = opt.id === type));
     }
     this.updateActiveFilters();
   }
 
   hasActiveOptions(group: FilterGroup): boolean {
-    return group.options.some((opt) => opt.active);
+    return group.options.some((opt) => opt.selected);
   }
 
   getActiveOptionsCount(group: FilterGroup): number {
-    return group.options.filter((opt) => opt.active).length;
+    return group.options.filter((opt) => opt.selected).length;
   }
 
   syncFiltersFromInput() {
@@ -487,7 +487,7 @@ export class FilterComponent implements OnInit {
     this.filterGroups.forEach((group) => {
       group.activeOptions = [];
       group.options.forEach((option) => {
-        option.active = false;
+        option.selected = false;
         option.operator = option.operators?.[0] || 'is';
         option.groupId = undefined;
         // Reset customRange if it exists
@@ -508,7 +508,7 @@ export class FilterComponent implements OnInit {
       if (group) {
         const option = group.options.find((o) => o.id === filter.id);
         if (option) {
-          option.active = true;
+          option.selected = true;
           option.operator = filter.operator;
           option.groupId = filter.groupId;
           // Copy customRange if it exists
@@ -589,7 +589,7 @@ export class FilterComponent implements OnInit {
     // Reset any active options in filterGroups for this groupId
     const group = this.filterGroups.find((g) => g.id === groupId);
     if (group) {
-      group.options.forEach((opt) => (opt.active = false));
+      group.options.forEach((opt) => (opt.selected = false));
       group.activeOptions = [];
     }
 
@@ -662,7 +662,7 @@ export class FilterComponent implements OnInit {
       ...customOption,
       groupId: groupId,
       customRange: { ...customRange },
-      active: true,
+      selected: true,
       operator: 'between' as FilterOperator,
       operators: ['between' as FilterOperator, 'not between' as FilterOperator],
     };
@@ -671,7 +671,7 @@ export class FilterComponent implements OnInit {
     group.options = group.options.map((opt) =>
       opt.id === 'customRange'
         ? { ...updatedOption, customRange: { ...customRange } }
-        : { ...opt, active: false }
+        : { ...opt, selected: false }
     );
 
     // Update or create the group's activeOptions
@@ -750,7 +750,7 @@ export class FilterComponent implements OnInit {
 
     const textOption = textGroup.options[0];
     textOption.value = this.tempTextValue;
-    textOption.active = this.tempTextValue.length > 0;
+    textOption.selected = this.tempTextValue.length > 0;
     textOption.groupId = textGroup.id;
 
     // Update activeOptions
@@ -808,7 +808,7 @@ export class FilterComponent implements OnInit {
   updateFilters(): void {
     const activeFilters = this.filterGroups
       .flatMap((group) => group.options)
-      .filter((option) => option.active);
+      .filter((option) => option.selected);
     this.filterChange.emit(activeFilters);
   }
 }

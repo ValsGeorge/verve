@@ -27,7 +27,7 @@ export interface FilterOption {
   label: string;
   type: FilterType;
   value: any;
-  active: boolean;
+  selected: boolean;
   operator?: FilterOperator;
   operators?: FilterOperator[];
   groupId?: string;
@@ -57,7 +57,7 @@ abstract class DateFilterBase {
         label: 'Today',
         type,
         value: 'today',
-        active: false,
+        selected: false,
         operators: ['is', 'is not'],
         apply: function (task: Task) {
           const date = DateFilterBase.getDateFromTask(task, type);
@@ -73,7 +73,7 @@ abstract class DateFilterBase {
         label: type === 'dueDate' ? 'Tomorrow' : 'Yesterday',
         type,
         value: type === 'dueDate' ? 'tomorrow' : 'yesterday',
-        active: false,
+        selected: false,
         operators: ['is', 'is not'],
         apply: function (task: Task) {
           const date = DateFilterBase.getDateFromTask(task, type);
@@ -92,7 +92,7 @@ abstract class DateFilterBase {
         label: type === 'dueDate' ? 'Next 3 days' : 'Last 7 days',
         type,
         value: type === 'dueDate' ? 'next3days' : 'last7days',
-        active: false,
+        selected: false,
         operators: ['before', 'after'],
         apply: function (task: Task) {
           const date = DateFilterBase.getDateFromTask(task, type);
@@ -111,7 +111,7 @@ abstract class DateFilterBase {
         label: type === 'dueDate' ? 'Next 7 days' : 'Last 30 days',
         type,
         value: type === 'dueDate' ? 'thisWeek' : 'last30days',
-        active: false,
+        selected: false,
         operators: ['before', 'after'],
         apply: function (task: Task) {
           const date = DateFilterBase.getDateFromTask(task, type);
@@ -135,7 +135,7 @@ abstract class DateFilterBase {
       label: 'Custom Range',
       type,
       value: 'customRange',
-      active: false,
+      selected: false,
       operators: ['between', 'not between'],
       customRange: {
         start: null,
@@ -185,7 +185,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
       label: label.name,
       type: 'labels',
       value: label,
-      active: false,
+      selected: false,
       operator: 'is',
       operators: ['is', 'is not'],
       apply: function (task: Task) {
@@ -249,7 +249,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
         label: 'Contains',
         type: 'text',
         value: '',
-        active: false,
+        selected: false,
         operators: ['contains', 'does not contain'],
         apply: function (task: Task) {
           const searchText = this.value.toLowerCase();
@@ -266,7 +266,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
       label: 'Contains',
       type: 'text',
       value: text,
-      active: false,
+      selected: false,
       operators: ['contains', 'does not contain'],
       apply: function (task: Task) {
         const searchText = this.value.toLowerCase();
