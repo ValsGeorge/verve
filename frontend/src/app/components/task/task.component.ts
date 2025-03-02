@@ -472,8 +472,11 @@ export class TaskComponent implements OnInit, OnDestroy {
         if (this.currentFilters && this.currentFilters.length > 0) {
           this.categories.forEach((category) => {
             category.tasks = this.originalTasks[category.id].filter((task) => {
+              console.log('task: ', task);
               return this.currentFilters!.every((filter) => {
+                console.log('filter: ', filter);
                 const result = filter.apply(task);
+                console.log('result: ', result);
                 return result;
               });
             });

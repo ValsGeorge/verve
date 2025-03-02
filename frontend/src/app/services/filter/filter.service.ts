@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { FilterGroup } from 'src/app/models/filter.model';
+import { FilterGroup, FILTER_GROUPS } from 'src/app/models/filter.model';
 
 @Injectable({
   providedIn: 'root',
@@ -73,22 +73,51 @@ export class FilterService {
       const boardFilters = allFilters[boardId];
       if (!boardFilters) return null;
 
-      return boardFilters.map((group: any) => ({
-        ...group,
-        activeOptions: group.activeOptions?.map((option: any) => ({
-          ...option,
-          customRange: option.customRange
-            ? {
-                start: option.customRange.start
-                  ? new Date(option.customRange.start)
-                  : null,
-                end: option.customRange.end
-                  ? new Date(option.customRange.end)
-                  : null,
-              }
-            : undefined,
-        })),
-      }));
+      return boardFilters.map((group: any) => {
+        // Get the template group from FILTER_GROUPS
+        const templateGroup = FILTER_GROUPS.find((g) => g.type === group.type);
+        if (!templateGroup) return group;
+
+        return {
+          ...group,
+          activeOptions: group.activeOptions?.map((option: any) => {
+            let apply;
+
+            switch (group.type) {
+              case 'labels':
+                apply = templateGroup.createFilterOption(option.value).apply;
+                break;
+              case 'text':
+                apply = templateGroup.createFilterOption(option.value).apply;
+                break;
+              case 'dueDate':
+              case 'createdAt':
+              case 'updatedAt':
+                // For date filters, find the matching template option
+                const templateOption = templateGroup.options.find(
+                  (o) => o.id === option.id
+                );
+                apply = templateOption?.apply;
+                break;
+            }
+
+            return {
+              ...option,
+              apply,
+              customRange: option.customRange
+                ? {
+                    start: option.customRange.start
+                      ? new Date(option.customRange.start)
+                      : null,
+                    end: option.customRange.end
+                      ? new Date(option.customRange.end)
+                      : null,
+                  }
+                : undefined,
+            };
+          }),
+        };
+      });
     } catch (error) {
       console.error('Error loading filters:', error);
       localStorage.removeItem('filters');
