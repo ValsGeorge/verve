@@ -4,6 +4,7 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  OnInit,
 } from '@angular/core';
 import {
   FilterOperator,
@@ -14,12 +15,14 @@ import {
 } from 'src/app/models/filter.model';
 import { Label } from 'src/app/models/label.model';
 import { Task } from 'src/app/models/task.model';
+import { FilterService } from 'src/app/services/filter/filter.service';
 
 @Component({
   selector: 'app-active-filters',
   templateUrl: './active-filters.component.html',
 })
-export class ActiveFiltersComponent {
+export class ActiveFiltersComponent implements OnInit {
+  @Input() boardId: string = '';
   @Input() set currentFilterGroups(value: FilterGroup[] | null) {
     this._currentFilterGroups = value;
   }
@@ -46,6 +49,18 @@ export class ActiveFiltersComponent {
   operatorPopupX = 0;
   operatorPopupY = 0;
   selectedFilter: FilterOption | null = null;
+
+  constructor(private filterService: FilterService) {}
+
+  ngOnInit() {
+    // Load saved filters from storage
+    const savedFilters = this.filterService.loadFiltersFromStorage(
+      this.boardId
+    );
+    if (savedFilters !== null) {
+      this.currentFilterGroups = savedFilters;
+    }
+  }
 
   getLabelFilters(): FilterOption[] {
     return (
