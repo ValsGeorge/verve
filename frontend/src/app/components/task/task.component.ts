@@ -22,7 +22,7 @@ import {
   FilterType,
 } from 'src/app/models/filter.model';
 import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
-
+import { FilterService } from 'src/app/services/filter/filter.service';
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -71,7 +71,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   filterPopupX = 0;
   filterPopupY = 0;
   currentFilters: FilterOption[] | null = null;
-
+  currentFilterGroups: FilterGroup[] | null = null;
   currentFilterView: FilterType | 'main' | 'labels' | 'dueDate' = 'main';
 
   filterGroups = FILTER_GROUPS;
@@ -87,7 +87,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     private boardNameService: BoardNameService,
     private socketService: SocketService,
     private toastService: ToastService,
-    private labelService: LabelService
+    private labelService: LabelService,
+    private filterService: FilterService
   ) {
     if (this.route.snapshot.paramMap.get('boardId'))
       this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
@@ -312,6 +313,14 @@ export class TaskComponent implements OnInit, OnDestroy {
           // force the categories to be sorted by order
           this.categories.sort((a, b) => a.order - b.order);
         });
+      })
+    );
+
+    //? Subscribe to filter updates
+    this.subscriptions.push(
+      this.filterService.filter$.subscribe((filters) => {
+        this.currentFilterGroups = filters;
+        console.log('this.currentFilterGroups: ', this.currentFilterGroups);
       })
     );
   }
