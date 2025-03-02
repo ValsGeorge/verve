@@ -78,6 +78,9 @@ export class FilterService {
         const templateGroup = FILTER_GROUPS.find((g) => g.type === group.type);
         if (!templateGroup) return group;
 
+        console.log('Group type:', group.type);
+        console.log('Active options before:', group.activeOptions);
+
         return {
           ...group,
           activeOptions: group.activeOptions?.map((option: any) => {
@@ -85,23 +88,60 @@ export class FilterService {
 
             switch (group.type) {
               case 'labels':
-                apply = templateGroup.createFilterOption(option.value).apply;
+                console.log('Label option value:', option.value);
+                console.log('Label option operator:', option.operator);
+                const labelOption = templateGroup.createFilterOption(
+                  option.value
+                );
+                console.log('Created label option:', labelOption);
+
+                type LabelContext = {
+                  value: { id: string };
+                  operator: string;
+                };
+
+                // Create a custom apply function for labels
+                apply = function (this: LabelContext, task: any) {
+                  console.log('Checking task labels:', task.labels);
+                  console.log('Against filter label:', this.value.id);
+                  if (this.operator === 'is not') {
+                    return !task.labels.some(
+                      (l: any) => l.id === this.value.id
+                    );
+                  }
+                  return task.labels.some((l: any) => l.id === this.value.id);
+                }.bind({
+                  value: option.value,
+                  operator: option.operator,
+                });
                 break;
               case 'text':
-                apply = templateGroup.createFilterOption(option.value).apply;
+                const textOption = templateGroup.createFilterOption(
+                  option.value
+                );
+                apply = textOption.apply.bind({
+                  ...textOption,
+                  ...option,
+                  operator: option.operator,
+                });
                 break;
               case 'dueDate':
               case 'createdAt':
               case 'updatedAt':
-                // For date filters, find the matching template option
                 const templateOption = templateGroup.options.find(
                   (o) => o.id === option.id
                 );
-                apply = templateOption?.apply;
+                if (templateOption) {
+                  apply = templateOption.apply.bind({
+                    ...templateOption,
+                    ...option,
+                    operator: option.operator,
+                  });
+                }
                 break;
             }
 
-            return {
+            const result = {
               ...option,
               apply,
               customRange: option.customRange
@@ -115,6 +155,12 @@ export class FilterService {
                   }
                 : undefined,
             };
+
+            if (group.type === 'labels') {
+              console.log('Final label option:', result);
+            }
+
+            return result;
           }),
         };
       });
