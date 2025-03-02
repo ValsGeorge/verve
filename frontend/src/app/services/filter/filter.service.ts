@@ -73,13 +73,20 @@ export class FilterService {
       const boardFilters = allFilters[boardId];
       if (!boardFilters) return null;
 
-      return boardFilters.map((group: any) => {
-        // Get the template group from FILTER_GROUPS
+      // First, process all groups to set up FILTER_GROUPS correctly
+      const processedGroups = boardFilters.map((group: any) => {
         const templateGroup = FILTER_GROUPS.find((g) => g.type === group.type);
         if (!templateGroup) return group;
 
-        console.log('Group type:', group.type);
-        console.log('Active options before:', group.activeOptions);
+        // If this is a labels group, update FILTER_GROUPS[0].activeOptions
+        if (group.type === 'labels' && group.activeOptions) {
+          FILTER_GROUPS[0].activeOptions = group.activeOptions.map(
+            (option: any) => ({
+              ...option,
+              id: option.value.id,
+            })
+          );
+        }
 
         return {
           ...group,
@@ -88,42 +95,34 @@ export class FilterService {
 
             switch (group.type) {
               case 'labels':
-                console.log('Label option value:', option.value);
-                console.log('Label option operator:', option.operator);
                 const labelOption = templateGroup.createFilterOption(
                   option.value
                 );
-                console.log('Created label option:', labelOption);
-
-                type LabelContext = {
-                  value: { id: string };
-                  operator: string;
-                };
-
-                // Create a custom apply function for labels
-                apply = function (this: LabelContext, task: any) {
-                  console.log('Checking task labels:', task.labels);
-                  console.log('Against filter label:', this.value.id);
-                  if (this.operator === 'is not') {
-                    return !task.labels.some(
-                      (l: any) => l.id === this.value.id
-                    );
-                  }
-                  return task.labels.some((l: any) => l.id === this.value.id);
-                }.bind({
+                console.log(
+                  'Label template apply:',
+                  labelOption.apply.toString()
+                );
+                apply = labelOption.apply.bind({
+                  id: option.value.id,
                   value: option.value,
                   operator: option.operator,
+                  groupId: option.groupId,
                 });
+                console.log('Final label apply:', apply.toString());
                 break;
               case 'text':
                 const textOption = templateGroup.createFilterOption(
                   option.value
                 );
+                console.log(
+                  'Text template apply:',
+                  textOption.apply.toString()
+                );
                 apply = textOption.apply.bind({
-                  ...textOption,
-                  ...option,
+                  value: option.value,
                   operator: option.operator,
                 });
+                console.log('Final text apply:', apply.toString());
                 break;
               case 'dueDate':
               case 'createdAt':
@@ -132,16 +131,20 @@ export class FilterService {
                   (o) => o.id === option.id
                 );
                 if (templateOption) {
+                  console.log(
+                    'Date template apply:',
+                    templateOption.apply.toString()
+                  );
                   apply = templateOption.apply.bind({
-                    ...templateOption,
                     ...option,
                     operator: option.operator,
                   });
+                  console.log('Final date apply:', apply.toString());
                 }
                 break;
             }
 
-            const result = {
+            return {
               ...option,
               apply,
               customRange: option.customRange
@@ -155,15 +158,11 @@ export class FilterService {
                   }
                 : undefined,
             };
-
-            if (group.type === 'labels') {
-              console.log('Final label option:', result);
-            }
-
-            return result;
           }),
         };
       });
+
+      return processedGroups;
     } catch (error) {
       console.error('Error loading filters:', error);
       localStorage.removeItem('filters');
