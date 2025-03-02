@@ -319,7 +319,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     //? Subscribe to filter updates
     this.subscriptions.push(
       this.filterService.filter$.subscribe((filters) => {
-        if (filters) {
+        if (filters && filters.length > 0) {
           this.currentFilterGroups = filters;
           // Update currentFilters for backward compatibility
           this.currentFilters = filters.flatMap(
@@ -478,6 +478,7 @@ export class TaskComponent implements OnInit, OnDestroy {
               });
             });
             category.tasks.sort((a, b) => a.order - b.order);
+            console.log('category.tasks: ', category.tasks);
           });
         }
       },
@@ -941,7 +942,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.boardId,
         this.currentFilterGroups
       );
-
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
           return this.currentFilterGroups!.every((group) => {
@@ -953,8 +953,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
         category.tasks.sort((a, b) => a.order - b.order);
       });
-    } else {
-      this.clearAllFilters();
     }
   }
 
@@ -972,6 +970,7 @@ export class TaskComponent implements OnInit, OnDestroy {
       );
 
       if (this.currentFilterGroups.length === 0) {
+        console.log('Clearing all filters');
         this.clearAllFilters();
       } else {
         // Update tasks with remaining filters
@@ -998,7 +997,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.currentFilters = null;
     this.currentFilterGroups = null;
     this.showFilterPopup = false;
-
+    console.log('Clearing all filters');
     this.filterService.clearStoredFilters(this.boardId);
 
     this.categories.forEach((category) => {

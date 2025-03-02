@@ -64,6 +64,7 @@ export class FilterService {
   }
 
   loadFiltersFromStorage(boardId: string): FilterGroup[] | null {
+    console.log('Loading filters from storage');
     const savedFilters = localStorage.getItem('filters');
     if (!savedFilters) return null;
 
@@ -96,6 +97,7 @@ export class FilterService {
   }
 
   clearStoredFilters(boardId: string) {
+    console.log('Clearing filters from storage');
     const savedFilters = localStorage.getItem('filters');
     if (savedFilters) {
       try {
