@@ -13,7 +13,12 @@ export class FilterService {
   constructor() {}
 
   addFilter(filters: FilterGroup[]) {
-    this.filters = [...filters];
+    // Merge new filters with existing ones, preserving existing filters that don't conflict
+    const existingFilters = this.filters.filter(
+      (existingGroup) =>
+        !filters.some((newGroup) => newGroup.id === existingGroup.id)
+    );
+    this.filters = [...existingFilters, ...filters];
     this.filterSubject.next(this.filters);
   }
 
@@ -43,19 +48,30 @@ export class FilterService {
     }
 
     if (filters.length > 0) {
-      const filtersToSave = filters.map((group) => ({
-        ...group,
-        activeOptions: group.activeOptions?.map((option) => ({
-          ...option,
-          customRange: option.customRange
-            ? {
-                start: option.customRange.start?.toISOString(),
-                end: option.customRange.end?.toISOString(),
-              }
-            : undefined,
+      // Get existing filters for this board
+      const existingBoardFilters = allFilters[boardId] || [];
+
+      // Merge filters, removing any existing ones with same ID
+      const mergedFilters = [
+        ...existingBoardFilters.filter(
+          (existingGroup: any) =>
+            !filters.some((newGroup) => newGroup.id === existingGroup.id)
+        ),
+        ...filters.map((group) => ({
+          ...group,
+          activeOptions: group.activeOptions?.map((option) => ({
+            ...option,
+            customRange: option.customRange
+              ? {
+                  start: option.customRange.start?.toISOString(),
+                  end: option.customRange.end?.toISOString(),
+                }
+              : undefined,
+          })),
         })),
-      }));
-      allFilters = { ...allFilters, [boardId]: filtersToSave };
+      ];
+
+      allFilters = { ...allFilters, [boardId]: mergedFilters };
     } else {
       delete allFilters[boardId];
     }
@@ -105,11 +121,13 @@ export class FilterService {
   loadFiltersFromStorage(boardId: string): FilterGroup[] | null {
     console.log('Loading filters from storage');
     const savedFilters = localStorage.getItem('filters');
+    console.log('Saved filters:', savedFilters);
     if (!savedFilters) return null;
 
     try {
       const allFilters = JSON.parse(savedFilters);
       const boardFilters = allFilters[boardId];
+      console.log('Board filters:', JSON.stringify(boardFilters, null, 2));
       if (!boardFilters) return null;
 
       // First, process all groups to set up FILTER_GROUPS correctly
@@ -163,6 +181,10 @@ export class FilterService {
           }),
         };
       });
+
+      // Update the service's state with the loaded filters
+      this.filters = processedGroups;
+      this.filterSubject.next(this.filters);
 
       return processedGroups;
     } catch (error) {
