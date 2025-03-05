@@ -960,20 +960,25 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
-    // Get reference to filter component
+    console.log('Removing filter group:', groupId);
+
+    // Remove from filter component
     const filterComponent = this.filterComponent;
     if (filterComponent) {
       filterComponent.removeFilterGroup(groupId);
     }
 
-    // Update both currentFilters and currentFilterGroups
+    // Remove from service
+    this.filterService.removeFilter(groupId);
+
+    // Update local state
     if (this.currentFilterGroups) {
       this.currentFilterGroups = this.currentFilterGroups.filter(
         (group) => group.id !== groupId
       );
 
       if (this.currentFilterGroups.length === 0) {
-        console.log('Clearing all filters');
+        console.log('No filters left, clearing all');
         this.clearAllFilters();
       } else {
         // Update tasks with remaining filters
@@ -1000,8 +1005,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.currentFilters = null;
     this.currentFilterGroups = null;
     this.showFilterPopup = false;
-    console.log('Clearing all filters');
-    this.filterService.clearStoredFilters(this.boardId);
+    this.filterService.clearFilters(); // Clear service state first
+    this.filterService.clearStoredFilters(this.boardId); // Then clear storage
 
     this.categories.forEach((category) => {
       category.tasks = [...this.originalTasks[category.id]];

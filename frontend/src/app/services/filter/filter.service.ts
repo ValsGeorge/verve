@@ -22,14 +22,24 @@ export class FilterService {
     this.filterSubject.next(this.filters);
   }
 
-  removeFilter(filter: FilterGroup) {
-    this.filters = this.filters.filter((f) => f !== filter);
+  removeFilter(groupId: string) {
+    this.filters = this.filters.filter((f) => f.id !== groupId);
     this.filterSubject.next(this.filters);
   }
 
   clearFilters() {
     this.filters = [];
     this.filterSubject.next(this.filters);
+    // Reset any active options in FILTER_GROUPS
+    FILTER_GROUPS.forEach((group) => {
+      group.activeOptions = [];
+      group.options?.forEach((option) => {
+        option.selected = false;
+        if (option.customRange) {
+          option.customRange = { start: null, end: null };
+        }
+      });
+    });
   }
 
   getFilters() {
