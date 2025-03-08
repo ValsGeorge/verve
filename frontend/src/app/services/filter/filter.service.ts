@@ -86,7 +86,7 @@ export class FilterService {
         const templateGroup = FILTER_GROUPS.find(
           (g) => g.type === filterGroup.type
         );
-        let templateOption;
+        let templateOption: any;
 
         if (templateGroup) {
           if (
@@ -98,12 +98,37 @@ export class FilterService {
           } else {
             templateOption = templateGroup.createFilterOption(option.value);
           }
-        }
 
-        // Update the operator and rebind the apply function
-        if (templateOption) {
-          option.operator = filter.operator;
-          option.apply = templateOption.apply.bind(option);
+          // For labels type, handle multiple filters case
+          if (filterGroup.type === 'labels') {
+            const activeFilters = filterGroup.activeOptions || [];
+
+            // Update operators based on number of active filters
+            option.operators =
+              activeFilters.length > 1
+                ? ['is any of', 'all', 'is not']
+                : ['is', 'is not'];
+
+            // Set operator
+            option.operator = filter.operator;
+
+            // Update all active options in the group to have the same operator
+            filterGroup.activeOptions?.forEach((opt) => {
+              opt.operator = filter.operator;
+              opt.operators = option.operators;
+
+              // Rebind the apply function with the updated context
+              if (templateOption) {
+                opt.apply = templateOption.apply.bind(opt);
+              }
+            });
+          } else {
+            // For non-label filters, just update the operator
+            option.operator = filter.operator;
+            if (templateOption) {
+              option.apply = templateOption.apply.bind(option);
+            }
+          }
         }
       }
       this.filterSubject.next(this.filters);

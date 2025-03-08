@@ -196,24 +196,54 @@ export const FILTER_GROUPS: FilterGroup[] = [
             ) || []
           : [];
 
+        // Set available operators based on number of filters
         this.operators =
           activeFilters.length > 1
             ? ['is any of', 'all', 'is not']
             : ['is', 'is not'];
+
+        // Default to 'is any of' if multiple filters and current operator is 'is'
         this.operator =
           activeFilters.length > 1 && this.operator === 'is'
             ? 'is any of'
             : this.operator;
 
-        if (this.operator === 'is not')
-          return !task.labels.some((l) => l.id === this.id);
-        if (this.operator === 'all')
-          return activeFilters.every((filter) =>
-            task.labels.some((label) => label.id === filter.id)
-          );
-        return activeFilters.some((filter) =>
-          task.labels.some((label) => label.id === filter.id)
-        );
+        // Single filter cases
+        if (activeFilters.length === 1) {
+          if (this.operator === 'is') {
+            // Return tasks that have this label
+            return task.labels.some((l) => l.id === activeFilters[0].id);
+          }
+          if (this.operator === 'is not') {
+            // Return tasks that don't have this label
+            return !task.labels.some((l) => l.id === activeFilters[0].id);
+          }
+        }
+
+        // Multiple filter cases
+        if (activeFilters.length > 1) {
+          if (this.operator === 'is any of') {
+            // Return tasks that have any of the selected labels
+            console.log('is any of', task.labels, activeFilters);
+            return task.labels.some((taskLabel) =>
+              activeFilters.some((filter) => filter.id === taskLabel.id)
+            );
+          }
+          if (this.operator === 'all') {
+            // Return tasks that have all selected labels
+            return activeFilters.every((filter) =>
+              task.labels.some((taskLabel) => taskLabel.id === filter.id)
+            );
+          }
+          if (this.operator === 'is not') {
+            // Return tasks that have none of the selected labels
+            return !task.labels.some((taskLabel) =>
+              activeFilters.some((filter) => filter.id === taskLabel.id)
+            );
+          }
+        }
+
+        return false;
       },
     }),
   },
