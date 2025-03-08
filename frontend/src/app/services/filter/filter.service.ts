@@ -22,9 +22,19 @@ export class FilterService {
     this.filterSubject.next(this.filters);
   }
 
-  removeFilter(groupId: string) {
+  removeFilter(groupId: string, boardId: string) {
     this.filters = this.filters.filter((f) => f.id !== groupId);
     this.filterSubject.next(this.filters);
+
+    // remove the filter from the local storage
+    const savedFilters = localStorage.getItem('filters');
+    if (savedFilters) {
+      const allFilters = JSON.parse(savedFilters);
+      allFilters[boardId] = allFilters[boardId].filter(
+        (group: any) => group.id !== groupId
+      );
+      localStorage.setItem('filters', JSON.stringify(allFilters));
+    }
   }
 
   clearFilters() {

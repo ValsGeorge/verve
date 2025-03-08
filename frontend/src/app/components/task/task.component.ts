@@ -973,7 +973,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     }
 
     // Remove from service
-    this.filterService.removeFilter(groupId);
+    this.filterService.removeFilter(groupId, this.boardId);
 
     // Update local state
     if (this.currentFilterGroups) {
