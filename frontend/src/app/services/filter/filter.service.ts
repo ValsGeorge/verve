@@ -12,13 +12,29 @@ export class FilterService {
 
   constructor() {}
 
+  private getFilterTimestamp(groupId: string): number {
+    const timestamp = groupId.split('_')[1];
+    return timestamp ? parseInt(timestamp) : 0;
+  }
+
   addFilter(filters: FilterGroup[]) {
+    // Sort filters by creation timestamp
+    const sortedFilters = filters.sort((a, b) => {
+      if (!a.id || !b.id) return 0;
+      return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
+    });
+
     // Merge new filters with existing ones, preserving existing filters that don't conflict
     const existingFilters = this.filters.filter(
       (existingGroup) =>
-        !filters.some((newGroup) => newGroup.id === existingGroup.id)
+        !sortedFilters.some((newGroup) => newGroup.id === existingGroup.id)
     );
-    this.filters = [...existingFilters, ...filters];
+
+    this.filters = [...existingFilters, ...sortedFilters].sort((a, b) => {
+      if (!a.id || !b.id) return 0;
+      return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
+    });
+
     this.filterSubject.next(this.filters);
   }
 
@@ -148,8 +164,14 @@ export class FilterService {
       const boardFilters = allFilters[boardId];
       if (!boardFilters) return null;
 
+      // Sort board filters by creation timestamp
+      const sortedBoardFilters = boardFilters.sort((a: any, b: any) => {
+        if (!a.id || !b.id) return 0;
+        return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
+      });
+
       // First, process all groups to set up FILTER_GROUPS correctly
-      const processedGroups = boardFilters.map((group: any) => {
+      const processedGroups = sortedBoardFilters.map((group: any) => {
         const templateGroup = FILTER_GROUPS.find((g) => g.type === group.type);
         if (!templateGroup) return group;
 
@@ -195,7 +217,7 @@ export class FilterService {
         };
       });
 
-      // Update the service's state with the loaded filters
+      // Update the service's state with the sorted filters
       this.filters = processedGroups;
       this.filterSubject.next(this.filters);
 

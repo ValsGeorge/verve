@@ -115,7 +115,19 @@ export class FilterComponent implements OnInit {
 
   ngOnInit() {
     this.initializeLabelFilters();
-    this.syncFiltersFromInput();
+    if (this.currentFilters) {
+      this.existingFilterGroups = this.filterGroups
+        .filter((group) =>
+          this.currentFilters!.some((filter) => filter.type === group.type)
+        )
+        .map((group) => ({
+          ...group,
+          id: this.currentFilters!.find((f) => f.type === group.type)?.groupId,
+          activeOptions: this.currentFilters!.filter(
+            (f) => f.type === group.type
+          ),
+        }));
+    }
   }
 
   initializeLabelFilters() {
@@ -305,9 +317,9 @@ export class FilterComponent implements OnInit {
 
   private syncOptionsFromExistingGroup(groupId: string) {
     // Find the existing group with this ID
-    const existingGroup = this.existingFilterGroups.find(
-      (g) => g.id === groupId
-    );
+    const existingGroup =
+      this.existingFilterGroups.find((g) => g.id === groupId) ||
+      this.filterService.getFilters().find((g) => g.id === groupId);
 
     if (!existingGroup) {
       console.log('No existing group found with ID:', groupId);
