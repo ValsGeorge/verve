@@ -44,7 +44,7 @@ export interface FilterGroup {
   label: string;
   multiSelect: boolean;
   options: FilterOption[];
-  activeOptions?: FilterOption[];
+  activeOptions: FilterOption[];
   createFilterOption: (label: any) => FilterOption;
 }
 
@@ -180,6 +180,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     label: 'Labels',
     multiSelect: true,
     options: [],
+    activeOptions: [],
     createFilterOption: (label: any): FilterOption => ({
       id: label.id,
       label: label.name,
@@ -222,6 +223,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     multiSelect: false,
     options: DateFilterBase.getDateFilterOptions('dueDate'),
     createFilterOption: () => DateFilterBase.getDateFilterOptions('dueDate')[0],
+    activeOptions: [],
   },
   {
     type: 'createdAt',
@@ -230,6 +232,7 @@ export const FILTER_GROUPS: FilterGroup[] = [
     options: DateFilterBase.getDateFilterOptions('createdAt'),
     createFilterOption: () =>
       DateFilterBase.getDateFilterOptions('createdAt')[0],
+    activeOptions: [],
   },
   {
     type: 'updatedAt',
@@ -238,11 +241,13 @@ export const FILTER_GROUPS: FilterGroup[] = [
     options: DateFilterBase.getDateFilterOptions('updatedAt'),
     createFilterOption: () =>
       DateFilterBase.getDateFilterOptions('updatedAt')[0],
+    activeOptions: [],
   },
   {
     type: 'text',
     label: 'Text Search',
     multiSelect: false,
+    activeOptions: [],
     options: [
       {
         id: 'contains',

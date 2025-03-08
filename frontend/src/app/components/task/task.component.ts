@@ -330,6 +330,7 @@ export class TaskComponent implements OnInit, OnDestroy {
           this.currentFilters = filters.flatMap(
             (group) => group.activeOptions || []
           );
+          console.log('currentFilters', this.currentFilters);
           this.handleFilterChange(filters);
         }
       })
@@ -1053,19 +1054,22 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
+    console.log('toggleFilterOperator', data);
     if (!this.currentFilterGroups) return;
 
-    const group = this.currentFilterGroups.find((g) =>
-      g.activeOptions?.some((opt) => opt.id === data.filter.id)
-    );
-    if (group && group.activeOptions) {
-      const option = group.activeOptions.find(
-        (opt) => opt.id === data.filter.id
-      );
-      if (option) {
-        option.operator = data.filter.operator;
-        this.handleFilterChange(this.currentFilterGroups);
-      }
-    }
+    this.filterService.toggleFilterOperator(data.filter);
+
+    // const group = this.currentFilterGroups.find((g) =>
+    //   g.activeOptions?.some((opt) => opt.id === data.filter.id)
+    // );
+    // if (group && group.activeOptions) {
+    //   const option = group.activeOptions.find(
+    //     (opt) => opt.id === data.filter.id
+    //   );
+    //   if (option) {
+    //     option.operator = data.filter.operator;
+    //     this.handleFilterChange(this.currentFilterGroups);
+    //   }
+    // }
   }
 }

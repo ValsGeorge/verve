@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { FilterGroup, FILTER_GROUPS } from 'src/app/models/filter.model';
+import {
+  FilterGroup,
+  FILTER_GROUPS,
+  FilterOperator,
+  FilterOption,
+} from 'src/app/models/filter.model';
 
 @Injectable({
   providedIn: 'root',
@@ -70,6 +75,39 @@ export class FilterService {
 
   getFilters() {
     return this.filters;
+  }
+
+  toggleFilterOperator(filter: FilterOption) {
+    const filterGroup = this.filters.find((f) => f.id === filter.groupId);
+    if (filterGroup) {
+      const option = filterGroup.activeOptions?.find((o) => o.id === filter.id);
+      if (option) {
+        // Find the template group and option to get the correct apply function
+        const templateGroup = FILTER_GROUPS.find(
+          (g) => g.type === filterGroup.type
+        );
+        let templateOption;
+
+        if (templateGroup) {
+          if (
+            ['dueDate', 'createdAt', 'updatedAt'].includes(filterGroup.type)
+          ) {
+            templateOption = templateGroup.options.find(
+              (o) => o.id === option.id
+            );
+          } else {
+            templateOption = templateGroup.createFilterOption(option.value);
+          }
+        }
+
+        // Update the operator and rebind the apply function
+        if (templateOption) {
+          option.operator = filter.operator;
+          option.apply = templateOption.apply.bind(option);
+        }
+      }
+      this.filterSubject.next(this.filters);
+    }
   }
 
   saveFiltersToStorage(boardId: string, filters: FilterGroup[]) {
@@ -179,41 +217,38 @@ export class FilterService {
         const templateIndex = FILTER_GROUPS.findIndex(
           (g) => g.type === group.type
         );
-        if (templateIndex !== -1 && group.activeOptions) {
-          // Process active options for the template group
-          FILTER_GROUPS[templateIndex].activeOptions = group.activeOptions.map(
-            (option: any) => this.processFilterOption(option, group.type)
-          );
+
+        // Process active options for the template group
+        const processedOptions = group.activeOptions?.map((option: any) => {
+          const processedOption = this.processFilterOption(option, group.type);
+
+          // Get the appropriate template option based on filter type
+          let templateOption;
+          if (['dueDate', 'createdAt', 'updatedAt'].includes(group.type)) {
+            templateOption = templateGroup.options.find(
+              (o) => o.id === option.id
+            );
+          } else {
+            templateOption = templateGroup.createFilterOption(option.value);
+          }
+
+          // Bind the apply function from the template
+          if (templateOption) {
+            return {
+              ...processedOption,
+              apply: templateOption.apply.bind(processedOption),
+            };
+          }
+          return processedOption;
+        });
+
+        if (templateIndex !== -1) {
+          FILTER_GROUPS[templateIndex].activeOptions = processedOptions;
         }
 
         return {
           ...group,
-          activeOptions: group.activeOptions?.map((option: any) => {
-            let apply;
-            const processedOption = this.processFilterOption(
-              option,
-              group.type
-            );
-
-            // Get the appropriate template option based on filter type
-            let templateOption;
-            if (['dueDate', 'createdAt', 'updatedAt'].includes(group.type)) {
-              templateOption = templateGroup.options.find(
-                (o) => o.id === option.id
-              );
-            } else {
-              templateOption = templateGroup.createFilterOption(option.value);
-            }
-
-            if (templateOption) {
-              apply = templateOption.apply.bind(processedOption);
-            }
-
-            return {
-              ...processedOption,
-              apply,
-            };
-          }),
+          activeOptions: processedOptions,
         };
       });
 
