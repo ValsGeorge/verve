@@ -129,15 +129,13 @@ export class FilterService {
   }
 
   loadFiltersFromStorage(boardId: string): FilterGroup[] | null {
-    console.log('Loading filters from storage');
+    this.filters = [];
     const savedFilters = localStorage.getItem('filters');
-    console.log('Saved filters:', savedFilters);
     if (!savedFilters) return null;
 
     try {
       const allFilters = JSON.parse(savedFilters);
       const boardFilters = allFilters[boardId];
-      console.log('Board filters:', JSON.stringify(boardFilters, null, 2));
       if (!boardFilters) return null;
 
       // First, process all groups to set up FILTER_GROUPS correctly
@@ -176,12 +174,7 @@ export class FilterService {
             }
 
             if (templateOption) {
-              console.log(
-                `${group.type} template apply:`,
-                templateOption.apply.toString()
-              );
               apply = templateOption.apply.bind(processedOption);
-              console.log(`Final ${group.type} apply:`, apply.toString());
             }
 
             return {
@@ -205,7 +198,6 @@ export class FilterService {
   }
 
   clearStoredFilters(boardId: string) {
-    console.log('Clearing filters from storage');
     const savedFilters = localStorage.getItem('filters');
     if (savedFilters) {
       try {

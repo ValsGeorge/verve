@@ -90,8 +90,13 @@ export class TaskComponent implements OnInit, OnDestroy {
     private labelService: LabelService,
     private filterService: FilterService
   ) {
-    if (this.route.snapshot.paramMap.get('boardId'))
-      this.boardId = this.route.snapshot.paramMap.get('boardId') as string;
+    this.subscriptions.push(
+      this.route.params.subscribe((params) => {
+        const boardId = params['boardId'];
+        this.boardId = boardId;
+        // Handle boardId change here
+      })
+    );
 
     // Subscribe to task updates
     this.subscriptions.push(
@@ -472,16 +477,12 @@ export class TaskComponent implements OnInit, OnDestroy {
         if (this.currentFilters && this.currentFilters.length > 0) {
           this.categories.forEach((category) => {
             category.tasks = this.originalTasks[category.id].filter((task) => {
-              console.log('task: ', task);
               return this.currentFilters!.every((filter) => {
-                console.log('filter: ', filter);
                 const result = filter.apply(task);
-                console.log('result: ', result);
                 return result;
               });
             });
             category.tasks.sort((a, b) => a.order - b.order);
-            console.log('category.tasks: ', category.tasks);
           });
         }
       },
@@ -661,13 +662,18 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   closeEditDialog() {
-    console.log('closing edit dialog');
     this.taskBeingEdited = null;
   }
 
   ngOnDestroy() {
     // Clear board name on component destruction
     this.boardNameService.clearBoardName();
+
+    // Clear filters when leaving the board
+    this.filterService.clearFilters();
+
+    // Clean up subscriptions
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   dragTask(value: boolean) {
@@ -960,8 +966,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterRemove(groupId: string) {
-    console.log('Removing filter group:', groupId);
-
     // Remove from filter component
     const filterComponent = this.filterComponent;
     if (filterComponent) {
@@ -978,7 +982,6 @@ export class TaskComponent implements OnInit, OnDestroy {
       );
 
       if (this.currentFilterGroups.length === 0) {
-        console.log('No filters left, clearing all');
         this.clearAllFilters();
       } else {
         // Update tasks with remaining filters
