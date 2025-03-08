@@ -7,7 +7,10 @@ module.exports = {
   theme: {
     extend: {
       fontSize: {
-        "extra-small": ["0.625rem", { lineHeight: "1rem" }],
+        "extra-small": ["0.625rem", { lineHeight: "1rem" }], // 10px
+        sm: ["0.75rem", { lineHeight: "1.125rem" }], // 12px
+        base: ["0.8125rem", { lineHeight: "1.25rem" }], // 13px
+        md: ["0.875rem", { lineHeight: "1.25rem" }], // 14px
       },
       fontFamily: {
         "font-disc": ["Fragment Mono"],

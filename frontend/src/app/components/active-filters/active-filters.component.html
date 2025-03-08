@@ -1,8 +1,8 @@
-<div class="flex flex-wrap items-center gap-2" *ngIf="currentFilterGroups">
+<div class="flex flex-wrap items-center gap-2 " *ngIf="currentFilterGroups">
     <!-- Loop through filter groups -->
     <ng-container *ngFor="let group of currentFilterGroups">
         <div class="flex items-center gap-1 mb-1" *ngIf="group.activeOptions && group.activeOptions.length > 0">
-            <span class="flex items-center gap-2 px-2 py-1 text-xs rounded cursor-pointer bg-accent">
+            <span class="flex items-center gap-2 px-2 py-1 rounded cursor-pointer bg-accent">
                 <!-- Type -->
                 <span class="px-1 rounded hover:bg-hover">
                     {{group.type}}
@@ -51,7 +51,7 @@
     <div *ngIf="showOperatorPopup && selectedFilter" [style.left.px]="operatorPopupX" [style.top.px]="operatorPopupY"
         data-operator-popup class="fixed z-50 border rounded-lg shadow-lg bg-primary border-accent">
         <div class="flex flex-col p-2">
-            <div class="px-2 mb-2 text-xs text-text">
+            <div class="px-2 mb-2 text-text">
                 Change operator
             </div>
             <div class="flex flex-col gap-1">
