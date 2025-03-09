@@ -298,11 +298,12 @@ export const FILTER_GROUPS: FilterGroup[] = [
     ],
     createFilterOption: (text: string): FilterOption => ({
       id: 'contains',
-      label: 'Contains',
+      label: text,
       type: 'text',
       value: text,
       selected: false,
       operators: ['contains', 'does not contain'],
+      operator: 'contains',
       apply: function (task: Task) {
         const searchText = this.value.toLowerCase();
         const taskText = task.title.toLowerCase();

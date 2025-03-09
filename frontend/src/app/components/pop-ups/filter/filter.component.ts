@@ -264,7 +264,20 @@ export class FilterComponent implements OnInit {
       .filter((group) => group.options.some((option) => option.selected))
       .map((group) => ({
         ...group,
-        activeOptions: group.options.filter((option) => option.selected),
+        activeOptions: group.options
+          .filter((option) => option.selected)
+          .map((option) => {
+            // Special handling for text search
+            if (option.type === 'text') {
+              return {
+                ...option,
+                operator: option.operator || 'contains',
+                value: this.tempTextValue, // Use the actual text value
+                label: this.tempTextValue, // Update label to show the search text
+              };
+            }
+            return option;
+          }),
       }));
 
     // Only combine groups with different groupIds
@@ -284,7 +297,8 @@ export class FilterComponent implements OnInit {
         group.activeOptions?.map((option) => ({
           ...option,
           groupId: group.id,
-          operator: option.operator || 'is',
+          operator:
+            option.type === 'text' ? 'contains' : option.operator || 'is',
         })) || []
     );
 
@@ -758,25 +772,16 @@ export class FilterComponent implements OnInit {
       textGroup.id = this.editingGroupId;
     }
 
-    const textOption = textGroup.options[0];
-    textOption.value = this.tempTextValue;
-    textOption.selected = this.tempTextValue.length > 0;
-    textOption.groupId = textGroup.id;
+    // Instead of modifying the template option, create a new one
+    const newTextOption = textGroup.createFilterOption(this.tempTextValue);
+    newTextOption.selected = true;
+    newTextOption.groupId = textGroup.id;
+    console.log('Created new text option:', newTextOption);
 
     // Update activeOptions
-    if (!textGroup.activeOptions) {
-      textGroup.activeOptions = [];
-    }
-
-    if (this.tempTextValue.length > 0) {
-      textGroup.activeOptions = [{ ...textOption }];
-    } else {
-      textGroup.activeOptions = [];
-      // Remove from existingFilterGroups if value is empty
-      this.existingFilterGroups = this.existingFilterGroups.filter(
-        (g) => g.id !== textGroup.id
-      );
-    }
+    textGroup.activeOptions =
+      this.tempTextValue.length > 0 ? [newTextOption] : [];
+    console.log('Updated text group:', textGroup);
 
     // Save to existingFilterGroups if we have a value
     if (this.tempTextValue.length > 0) {
@@ -785,7 +790,7 @@ export class FilterComponent implements OnInit {
       );
       const groupCopy = {
         ...textGroup,
-        activeOptions: [{ ...textOption }],
+        activeOptions: [newTextOption],
       };
 
       if (existingGroupIndex !== -1) {
@@ -793,6 +798,12 @@ export class FilterComponent implements OnInit {
       } else {
         this.existingFilterGroups.push(groupCopy);
       }
+      console.log('Updated existingFilterGroups:', this.existingFilterGroups);
+    } else {
+      // Remove from existingFilterGroups if value is empty
+      this.existingFilterGroups = this.existingFilterGroups.filter(
+        (g) => g.id !== textGroup.id
+      );
     }
 
     this.updateActiveFilters();
