@@ -22,6 +22,13 @@ export class FilterService {
     return timestamp ? parseInt(timestamp) : 0;
   }
 
+  /**
+   * The function `addFilter` sorts and merges new filters with existing ones while preserving
+   * non-conflicting filters.
+   * @param {FilterGroup[]} filters - An array of FilterGroup objects that you want to add to the
+   * existing filters. Each FilterGroup object typically contains an id and other properties related to
+   * filtering data.
+   */
   addFilter(filters: FilterGroup[]) {
     // Sort filters by creation timestamp
     const sortedFilters = filters.sort((a, b) => {
@@ -43,6 +50,15 @@ export class FilterService {
     this.filterSubject.next(this.filters);
   }
 
+  /**
+   * The `removeFilter` function removes a filter group based on its ID from both the application state
+   * and local storage.
+   * @param {string} groupId - The `groupId` parameter in the `removeFilter` function represents the
+   * unique identifier of the filter group that needs to be removed.
+   * @param {string} boardId - The `boardId` parameter in the `removeFilter` function represents the
+   * unique identifier of the board from which you want to remove a filter. This identifier is used to
+   * locate and update the filters associated with that specific board in the local storage.
+   */
   removeFilter(groupId: string, boardId: string) {
     this.filters = this.filters.filter((f) => f.id !== groupId);
     this.filterSubject.next(this.filters);
@@ -58,6 +74,9 @@ export class FilterService {
     }
   }
 
+  /**
+   * The `clearFilters` function resets all filters and active options in FILTER_GROUPS.
+   */
   clearFilters() {
     this.filters = [];
     this.filterSubject.next(this.filters);
@@ -77,6 +96,14 @@ export class FilterService {
     return this.filters;
   }
 
+  /**
+   * The function `toggleFilterOperator` updates the operator and apply function for a given filter
+   * option within a filter group.
+   * @param {FilterOption} filter - The `filter` parameter in the `toggleFilterOperator` function
+   * represents a specific filter option that needs to be updated. It contains information such as the
+   * `id` of the filter option, the `groupId` of the filter group to which it belongs, the `operator`
+   * that needs to be applied
+   */
   toggleFilterOperator(filter: FilterOption) {
     const filterGroup = this.filters.find((f) => f.id === filter.groupId);
     if (filterGroup) {
@@ -135,6 +162,16 @@ export class FilterService {
     }
   }
 
+  /**
+   * The function `saveFiltersToStorage` saves filter groups for a specific board to local storage,
+   * merging new filters and updating existing ones.
+   * @param {string} boardId - A string representing the ID of the board for which the filters are
+   * being saved.
+   * @param {FilterGroup[]} filters - The `filters` parameter in the `saveFiltersToStorage` function is
+   * an array of `FilterGroup` objects. Each `FilterGroup` object typically contains information about
+   * a group of filters that a user has applied or saved. These filters can include various options
+   * such as filter ID, active options,
+   */
   saveFiltersToStorage(boardId: string, filters: FilterGroup[]) {
     let allFilters: { [key: string]: any } = {};
     const savedFilters = localStorage.getItem('filters');
@@ -217,6 +254,17 @@ export class FilterService {
     }
   }
 
+  /**
+   * The function `loadFiltersFromStorage` retrieves and processes saved filters from local storage for
+   * a specific board, updating the service's state with the sorted filters.
+   * @param {string} boardId - The `loadFiltersFromStorage` function takes a `boardId` parameter as
+   * input. This parameter is used to identify the specific board for which the filters need to be
+   * loaded from the storage. The function retrieves the saved filters from the local storage based on
+   * the `boardId` provided.
+   * @returns The `loadFiltersFromStorage` function returns an array of `FilterGroup` objects after
+   * processing and sorting the filters retrieved from local storage. If there are no saved filters or
+   * if an error occurs during the process, the function returns `null`.
+   */
   loadFiltersFromStorage(boardId: string): FilterGroup[] | null {
     this.filters = [];
     const savedFilters = localStorage.getItem('filters');
@@ -289,6 +337,12 @@ export class FilterService {
     }
   }
 
+  /**
+   * The function `clearStoredFilters` removes filters associated with a specific board from local
+   * storage in TypeScript.
+   * @param {string} boardId - The `boardId` parameter is a string that represents the identifier of a
+   * specific board for which the filters need to be cleared from the localStorage.
+   */
   clearStoredFilters(boardId: string) {
     const savedFilters = localStorage.getItem('filters');
     if (savedFilters) {
