@@ -1,7 +1,6 @@
-<div class="flex flex-col h-full test text-text">
+<div class="flex flex-col h-full text-base test text-text">
     <!-- Fixed top bar -->
-    <div
-        class="flex flex-row items-center justify-between py-1 mx-4 text-xs border rounded-lg bg-primary border-accent">
+    <div class="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-accent">
         <div class="flex items-center">
             <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)" data-filter-trigger>
                 <div class="flex items-center">
@@ -11,9 +10,9 @@
             </button>
         </div>
 
-        <app-active-filters [currentFilters]="currentFilters" [labels]="labels"
-            (filterRemoved)="handleFilterRemove($event)" (clearAll)="clearAllFilters()"
-            (filterClicked)="handleFilterClick($event)" (toggleOperator)="toggleFilterOperator($event)">
+        <app-active-filters [currentFilterGroups]="currentFilterGroups" [labels]="labels" [boardId]="boardId"
+            (filterRemoved)="handleFilterRemove($event)" (filterClicked)="handleFilterClick($event)"
+            (toggleOperator)="toggleFilterOperator($event)" (clearAll)="clearAllFilters()">
         </app-active-filters>
 
         <button class="p-1 rounded-md bg-accent hover:bg-hover">
@@ -165,6 +164,5 @@
     [(visible)]="showContextDialog">
 </app-context-dialog>
 <app-filter #filterComponent [visible]="showFilterPopup" [availableLabels]="labels" [initialView]="currentFilterView"
-    [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup"
-    (filterChange)="handleFilterChange($event)">
+    [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup">
 </app-filter>

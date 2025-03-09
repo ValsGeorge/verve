@@ -4,31 +4,32 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  OnInit,
 } from '@angular/core';
 import {
   FilterOperator,
   FilterOption,
   FilterType,
+  FilterGroup,
   FILTER_GROUPS,
 } from 'src/app/models/filter.model';
 import { Label } from 'src/app/models/label.model';
 import { Task } from 'src/app/models/task.model';
+import { FilterService } from 'src/app/services/filter/filter.service';
 
 @Component({
   selector: 'app-active-filters',
   templateUrl: './active-filters.component.html',
 })
-export class ActiveFiltersComponent {
-  @Input() set currentFilters(value: FilterOption[] | null) {
-    this._currentFilters = value;
-    this.filterGroups = this.calculateFilterGroups();
+export class ActiveFiltersComponent implements OnInit {
+  @Input() boardId: string = '';
+  @Input() set currentFilterGroups(value: FilterGroup[] | null) {
+    this._currentFilterGroups = value;
   }
-  get currentFilters(): FilterOption[] | null {
-    return this._currentFilters;
+  get currentFilterGroups(): FilterGroup[] | null {
+    return this._currentFilterGroups;
   }
-  private _currentFilters: FilterOption[] | null = null;
-
-  filterGroups: { [groupId: string]: FilterOption[] } = {};
+  private _currentFilterGroups: FilterGroup[] | null = null;
 
   @Input() labels: Label[] = [];
   @Output() filterRemoved = new EventEmitter<string>();
@@ -49,33 +50,36 @@ export class ActiveFiltersComponent {
   operatorPopupY = 0;
   selectedFilter: FilterOption | null = null;
 
-  private calculateFilterGroups(): { [groupId: string]: FilterOption[] } {
-    if (!this._currentFilters) return {};
+  constructor(private filterService: FilterService) {}
 
-    return this._currentFilters.reduce(
-      (groups: { [groupId: string]: FilterOption[] }, filter) => {
-        if (filter.groupId) {
-          if (!groups[filter.groupId]) {
-            groups[filter.groupId] = [];
-          }
-          groups[filter.groupId].push(filter);
-        }
-        return groups;
-      },
-      {}
+  ngOnInit() {
+    // Load saved filters from storage
+    const savedFilters = this.filterService.loadFiltersFromStorage(
+      this.boardId
     );
+    if (savedFilters !== null) {
+      this.currentFilterGroups = savedFilters;
+    }
   }
 
   getLabelFilters(): FilterOption[] {
-    return this.currentFilters?.filter((f) => f.type === 'labels') || [];
+    return (
+      this.currentFilterGroups
+        ?.flatMap((g) => g.activeOptions || [])
+        .filter((f) => f.type === 'labels') || []
+    );
   }
 
   getDueDateFilter(): FilterOption | undefined {
-    return this.currentFilters?.find((f) => f.type === 'dueDate');
+    return this.currentFilterGroups
+      ?.flatMap((g) => g.activeOptions || [])
+      .find((f) => f.type === 'dueDate');
   }
 
   getStatusFilter(): FilterOption | undefined {
-    return this.currentFilters?.find((f) => f.type === 'status');
+    return this.currentFilterGroups
+      ?.flatMap((g) => g.activeOptions || [])
+      .find((f) => f.type === 'status');
   }
 
   getLabelName(labelId: string): string {
@@ -142,7 +146,9 @@ export class ActiveFiltersComponent {
 
   handleFilterClick(type: FilterType, groupId: string, event: MouseEvent) {
     if (['dueDate', 'createdAt', 'updatedAt'].includes(type)) {
-      const filter = this.currentFilters?.find((f) => f.groupId === groupId);
+      const filter = this.currentFilterGroups
+        ?.find((g) => g.id === groupId)
+        ?.activeOptions?.find((f) => f.type === type);
       if (filter?.id === 'customRange' && filter.customRange) {
         this.filterClicked.emit({
           type,
@@ -185,7 +191,6 @@ export class ActiveFiltersComponent {
     }
   }
 
-  // Add a new method to handle operator selection
   onOperatorClick(event: MouseEvent, operator: string) {
     event.preventDefault();
     event.stopPropagation();
