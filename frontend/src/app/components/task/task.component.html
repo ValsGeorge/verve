@@ -15,16 +15,20 @@
             (toggleOperator)="toggleFilterOperator($event)" (clearAll)="clearAllFilters()">
         </app-active-filters>
 
-        <button class="p-1 rounded-md bg-accent hover:bg-hover">
-            <div class="flex items-center">
-                <app-svg iconName="preference_vertical" [size]="16" otherClasses="text-text mr-1"></app-svg>
-                Display
-            </div>
-        </button>
+        <div class="flex items-center space-x-2">
+            <button class="p-1 rounded-md bg-accent hover:bg-hover" (click)="openDisplayPopup($event)"
+                data-display-trigger>
+                <div class="flex items-center">
+                    <app-svg [iconName]="currentView === 'board' ? 'board' : 'list'" [size]="16"
+                        otherClasses="text-text mr-1"></app-svg>
+                    Display
+                </div>
+            </button>
+        </div>
     </div>
 
-    <!-- Scrollable content -->
-    <div class="flex-1 overflow-x-auto overflow-y-hidden" (click)="closeContextMenu()">
+    <!-- Board View -->
+    <div *ngIf="currentView === 'board'" class="flex-1 overflow-x-auto overflow-y-hidden" (click)="closeContextMenu()">
         <div class="flex flex-row items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
@@ -155,6 +159,61 @@
             </div>
         </div>
     </div>
+
+    <!-- List View -->
+    <div *ngIf="currentView === 'list'" class="flex-1 overflow-y-auto">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="space-y-4">
+                <div *ngFor="let category of categories" class="bg-primary rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">{{ category.name }}</h3>
+                        <button class="p-1 rounded-md bg-accent hover:bg-hover"
+                            (click)="openCategoryContextMenu($event, category)">
+                            <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div *ngFor="let task of category.tasks"
+                            class="flex items-center justify-between p-3 border rounded-lg bg-accent border-neutral hover:bg-hover cursor-pointer"
+                            [class.py-2]="showCompactView" (click)="openEditDialog(task)"
+                            (contextmenu)="openTaskContextMenu($event, task)">
+                            <div class="flex items-center space-x-2 flex-1">
+                                <div class="flex">
+                                    <div *ngFor="let label of task.labels" class="w-1 h-6"
+                                        [style.backgroundColor]="label.color">
+                                    </div>
+                                </div>
+                                <span [class.line-through]="task.completed" class="flex-1">{{ task.title }}</span>
+                            </div>
+                            <div class="flex items-center space-x-4 ml-4">
+                                <div *ngIf="task.description" class="relative group">
+                                    <app-svg iconName="note_edit" [size]="20" otherClasses="text-text"></app-svg>
+                                    <span
+                                        class="absolute hidden group-hover:block -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                        {{ task.description }}
+                                    </span>
+                                </div>
+                                <div *ngIf="task.dueDate" class="relative group">
+                                    <div class="flex items-center rounded px-2"
+                                        [ngStyle]="{ 'background-color': getTaskColor(task) }">
+                                        <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
+                                        {{ task.dueDate | customDate:'onlyDate' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="w-full p-2 mt-2 text-center rounded-md hover:bg-hover"
+                            (click)="createTask(category)">
+                            <div class="flex items-center justify-center">
+                                <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
+                                Add Task
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="contextMenuTask?.labels || []"
@@ -166,3 +225,13 @@
 <app-filter #filterComponent [visible]="showFilterPopup" [availableLabels]="labels" [initialView]="currentFilterView"
     [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup">
 </app-filter>
+
+<app-task-pop-up *ngFor="let category of categories" [visible]="showTaskPopUp === category.id" [category]="category"
+    [boardId]="boardId" (modalClosed)="closeModal()">
+</app-task-pop-up>
+<app-edit-task-dialog *ngIf="taskBeingEdited" [visible]="true" (modalClosed)="closeEditDialog()"
+    [task]="taskBeingEdited" [boardId]="boardId">
+</app-edit-task-dialog>
+
+<app-display [visible]="showDisplayPopup" [x]="displayPopupX" [y]="displayPopupY" [(visible)]="showDisplayPopup">
+</app-display>

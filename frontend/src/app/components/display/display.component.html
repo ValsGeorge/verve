@@ -1,0 +1,46 @@
+<div *ngIf="visible" class="fixed z-50 text-base text-text display-container" [style.left.px]="x" [style.top.px]="y">
+    <div class="w-64 p-4 border rounded-lg shadow-lg bg-secondary border-accent">
+        <div class="mb-4">
+            <h3 class="mb-2 text-sm font-medium text-text">View Type</h3>
+            <div class="space-y-1">
+                <div class="flex flex-row gap-1">
+                    <button
+                        class="flex items-center justify-between w-full p-1 border rounded-md hover:bg-accent border-accent"
+                        [class.bg-accent]="currentView === 'board'" (click)="setView('board')">
+                        <div class="flex items-center" [class.color-accent]="currentView === 'board'">
+                            <app-svg iconName="board" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                            <span>Board</span>
+                        </div>
+                    </button>
+                    <button
+                        class="flex items-center justify-between w-full p-1 border rounded-md hover:bg-accent border-accent"
+                        [class.bg-accent]="currentView === 'list'" (click)="setView('list')">
+                        <div class="flex items-center" [class.color-accent]="currentView === 'list'">
+                            <app-svg iconName="list" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                            <span>List</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-4 border-b border-accent"></div>
+
+        <div class="mb-4">
+            <h3 class="mb-2 text-sm font-medium text-text">Density</h3>
+            <div class="flex items-center justify-between p-2 rounded-md hover:bg-hover">
+                <div class="flex items-center">
+                    <app-svg iconName="compact" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                    <span>Compact View</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" [checked]="showCompactView" (change)="toggleCompactView()"
+                        class="sr-only peer">
+                    <div
+                        class="w-9 h-5 bg-accent peer-focus:outline-none rounded-full peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-hover">
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>

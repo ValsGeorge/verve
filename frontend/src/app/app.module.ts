@@ -60,6 +60,7 @@ import { RecoverUsernameComponent } from './components/pop-ups/recover-username/
 import { FilterComponent } from './components/pop-ups/filter/filter.component';
 import { ActiveFiltersComponent } from './components/active-filters/active-filters.component';
 import { DateRangePickerComponent } from './components/date-range-picker/date-range-picker.component';
+import { DisplayComponent } from './components/display/display.component';
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -112,6 +113,7 @@ export function initializeAuthFactory(
     FilterComponent,
     ActiveFiltersComponent,
     DateRangePickerComponent,
+    DisplayComponent,
   ],
   imports: [
     BrowserModule,
