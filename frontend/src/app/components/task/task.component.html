@@ -1,4 +1,4 @@
-<div class="flex flex-col h-full text-base test text-text">
+<div class="flex flex-col h-[92vh] text-base test text-text">
     <!-- Fixed top bar -->
     <div class="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-accent">
         <div class="flex items-center">
@@ -162,9 +162,9 @@
 
     <!-- List View -->
     <div *ngIf="currentView === 'list'" class="flex-1 overflow-y-auto">
-        <div class="max-w-5xl mx-auto px-4">
+        <div class="max-w-5xl px-4 mx-auto">
             <div class="space-y-4">
-                <div *ngFor="let category of categories" class="bg-primary rounded-lg p-4">
+                <div *ngFor="let category of categories" class="p-4 rounded-lg bg-primary">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold">{{ category.name }}</h3>
                         <button class="p-1 rounded-md bg-accent hover:bg-hover"
@@ -174,10 +174,10 @@
                     </div>
                     <div class="space-y-2">
                         <div *ngFor="let task of category.tasks"
-                            class="flex items-center justify-between p-3 border rounded-lg bg-accent border-neutral hover:bg-hover cursor-pointer"
+                            class="flex items-center justify-between p-3 border rounded-lg cursor-pointer bg-accent border-neutral hover:bg-hover"
                             [class.py-2]="showCompactView" (click)="openEditDialog(task)"
                             (contextmenu)="openTaskContextMenu($event, task)">
-                            <div class="flex items-center space-x-2 flex-1">
+                            <div class="flex items-center flex-1 space-x-2">
                                 <div class="flex">
                                     <div *ngFor="let label of task.labels" class="w-1 h-6"
                                         [style.backgroundColor]="label.color">
@@ -185,7 +185,7 @@
                                 </div>
                                 <span [class.line-through]="task.completed" class="flex-1">{{ task.title }}</span>
                             </div>
-                            <div class="flex items-center space-x-4 ml-4">
+                            <div class="flex items-center ml-4 space-x-4">
                                 <div *ngIf="task.description" class="relative group">
                                     <app-svg iconName="note_edit" [size]="20" otherClasses="text-text"></app-svg>
                                     <span
@@ -194,7 +194,7 @@
                                     </span>
                                 </div>
                                 <div *ngIf="task.dueDate" class="relative group">
-                                    <div class="flex items-center rounded px-2"
+                                    <div class="flex items-center px-2 rounded"
                                         [ngStyle]="{ 'background-color': getTaskColor(task) }">
                                         <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
                                         {{ task.dueDate | customDate:'onlyDate' }}
