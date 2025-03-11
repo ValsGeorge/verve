@@ -1,31 +1,43 @@
 <!-- navbar.component.html -->
-<nav class="p-4 bg-transparent border-b text-text border-accent">
-    <div class="flex items-center justify-between -m-2 ">
-        <!-- Menu button for small screens (mobile) -->
-        <button (click)="toggleSidePanel()" id="menuToggle" class="md:hidden">
-            <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
-        </button>
+<nav class="py-1 pb-0 bg-transparent border-b text-text border-accent">
+    <div class="max-w-[1400px] mx-auto px-4">
+        <div class="flex items-center gap-4">
+            <!-- Logo/Brand -->
+            <div class="md:hidden">
+                <button (click)="toggleSidePanel()" id="menuToggle">
+                    <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
+                </button>
+            </div>
 
+            <!-- Desktop Navigation -->
+            <div class="items-center hidden gap-2 md:flex">
+                <ng-container *ngFor="let link of navLinks">
+                    <div *ngIf="link.show" [routerLink]="link.routerLink"
+                        class="px-3 py-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card"
+                        tabindex="0">
+                        <div *ngIf="!link.action" class="flex items-center">{{ link.label }}</div>
+                    </div>
+                </ng-container>
+            </div>
 
-        <!-- Navigation links for larger screens (medium and above) -->
-        <div class="flex-row justify-start hidden w-full md:flex">
-            <ng-container *ngFor="let link of navLinks">
-                <div *ngIf="link.show" [routerLink]="link.routerLink"
-                    class="relative flex flex-col justify-around p-1 mx-2 -mt-1 transition-colors duration-300 rounded-lg cursor-pointer board-card hover:bg-accent"
-                    tabindex="0">
-                    <!-- Conditional action or router link -->
-                    <div *ngIf="!link.action">{{ link.label }}</div>
-                </div>
-            </ng-container>
+            <!-- Board Title -->
+            <div class="absolute -translate-x-1/2 left-1/2" *ngIf="boardName">
+                <app-board-title-name></app-board-title-name>
+            </div>
 
+            <!-- User Profile -->
+            <div class="flex items-center">
+                <app-user-info *ngIf="user.username" class="rounded-full cursor-pointer" tabindex="0">
+                </app-user-info>
+            </div>
         </div>
     </div>
 
-    <!-- Side panel for small screens (mobile) -->
+    <!-- Mobile Navigation -->
     <div *ngIf="isSidePanelOpen" #sidePanel
-        class="md:hidden fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-[2000]">
+        class="fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-[2000] md:hidden">
         <div class="h-full backdrop-filter backdrop-blur-md">
-            <div class="flex flex-row p-4 pt-10">
+            <div class="flex items-center p-4 pt-10">
                 <p class="text-xl font-bold">Verve</p>
                 <button (click)="toggleSidePanel()" class="ml-auto">
                     <app-svg iconName="close" [size]="24" otherClasses="text-text"></app-svg>
@@ -34,22 +46,14 @@
 
             <div class="mx-4 border-b border-text-faded"></div>
 
-            <!-- Side panel links -->
             <div class="flex flex-col p-4 space-y-4">
                 <ng-container *ngFor="let link of navLinks">
                     <div *ngIf="link.show" [routerLink]="link.routerLink"
-                        class="relative flex flex-col justify-around p-1 mx-2 -mt-1 transition-colors duration-300 rounded-lg cursor-pointer board-card hover:bg-accent"
-                        tabindex="0">
-                        <!-- Conditional action or router link -->
+                        class="p-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card" tabindex="0">
                         <div *ngIf="!link.action">{{ link.label }}</div>
                     </div>
                 </ng-container>
             </div>
         </div>
     </div>
-    <div class="flex items-center justify-center w-full" *ngIf="boardName">
-        <app-board-title-name></app-board-title-name>
-    </div>
-    <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer" tabindex="0">
-    </app-user-info>
 </nav>
