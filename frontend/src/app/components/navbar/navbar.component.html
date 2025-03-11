@@ -17,11 +17,7 @@
                     <div *ngIf="!link.action">{{ link.label }}</div>
                 </div>
             </ng-container>
-            <div class="flex items-center justify-center w-full" *ngIf="boardName">
-                <app-board-title-name></app-board-title-name>
-            </div>
-            <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer" tabindex="0">
-            </app-user-info>
+
         </div>
     </div>
 
@@ -40,10 +36,20 @@
 
             <!-- Side panel links -->
             <div class="flex flex-col p-4 space-y-4">
-                <a routerLink="#" class="font-bold hover:underline hover:text-text">Home</a>
-                <a routerLink="/register" class="hover:underline hover:text-text">Register</a>
-                <a routerLink="/login" class="hover:underline hover:text-text">Login</a>
+                <ng-container *ngFor="let link of navLinks">
+                    <div *ngIf="link.show" [routerLink]="link.routerLink"
+                        class="relative flex flex-col justify-around p-1 mx-2 -mt-1 transition-colors duration-300 rounded-lg cursor-pointer board-card hover:bg-accent"
+                        tabindex="0">
+                        <!-- Conditional action or router link -->
+                        <div *ngIf="!link.action">{{ link.label }}</div>
+                    </div>
+                </ng-container>
             </div>
         </div>
     </div>
+    <div class="flex items-center justify-center w-full" *ngIf="boardName">
+        <app-board-title-name></app-board-title-name>
+    </div>
+    <app-user-info *ngIf="user.username" class="ml-auto rounded-full cursor-pointer" tabindex="0">
+    </app-user-info>
 </nav>
