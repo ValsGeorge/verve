@@ -32,7 +32,7 @@
         <div class="flex flex-row items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
             <!-- Loop through each category -->
-            <div class="flex flex-col self-start p-2 m-1 border-2 rounded-lg shadow w-72 shrink-0 bg-primary text-text border-neutral"
+            <div class="flex flex-col self-start p-2 m-1 text-base border-2 rounded-lg shadow w-72 shrink-0 bg-primary text-text border-neutral"
                 [ngClass]="{ 'backdrop-blur-sm': !(taskBeingEdited || showTaskPopUp) }"
                 *ngFor="let category of categories" cdkDrag>
                 <!-- Display the category name -->
@@ -71,7 +71,7 @@
                         class="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
+                        <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             [ngClass]="{ 'backdrop-blur': !(taskBeingEdited || showTaskPopUp) }"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
@@ -163,20 +163,23 @@
     <!--? List View -->
     <div *ngIf="currentView === 'list'" class="flex-1 overflow-y-auto">
         <div class="max-w-5xl px-4 mx-auto">
-            <div class="space-y-4">
-                <div *ngFor="let category of categories" class="p-4 border-2 rounded-lg bg-primary border-accent">
-                    <div class="flex items-center justify-between mb-4">
+            <div class="space-y-4" cdkDropList cdkDropListOrientation="vertical" cdkDropListGroup
+                [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
+                <div *ngFor="let category of categories"
+                    class="p-4 text-base border-2 rounded-lg bg-primary text-text border-accent" cdkDrag>
+                    <div class="flex items-center justify-between mb-4" cdkDragHandle>
                         <h3 class="text-lg font-semibold">{{ category.name }}</h3>
                         <button class="p-1 rounded-md bg-accent hover:bg-hover"
                             (click)="openCategoryContextMenu($event, category)">
                             <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
                     </div>
-                    <div class="space-y-2">
+                    <div class="space-y-2" cdkDropList [cdkDropListData]="category.tasks"
+                        (cdkDropListDropped)="drop($event)">
                         <div *ngFor="let task of category.tasks"
-                            class="flex items-center justify-between p-3 border rounded-lg cursor-pointer bg-accent border-neutral hover:bg-hover"
+                            class="flex items-center justify-between p-3 text-base border rounded-lg cursor-move bg-accent border-neutral text-text hover:bg-hover"
                             [class.py-2]="showCompactView" (click)="openEditDialog(task)"
-                            (contextmenu)="openTaskContextMenu($event, task)">
+                            (contextmenu)="openTaskContextMenu($event, task)" cdkDrag>
                             <div class="flex items-center flex-1 space-x-2">
                                 <div class="flex">
                                     <div *ngFor="let label of task.labels" class="w-1 h-6"
