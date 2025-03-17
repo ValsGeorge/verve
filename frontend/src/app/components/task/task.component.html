@@ -43,7 +43,6 @@
                             (click)="openCategoryContextMenu($event, category)">
                             <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
-
                     </ng-container>
                     <ng-container *ngIf="category.isEditing">
                         <form class="w-full">
@@ -70,10 +69,11 @@
                         class="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
                         <!-- Loop through tasks within the category -->
-                        <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
+                        <div class="flex flex-row justify-between h-auto overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
-                            (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()">
+                            (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
+                            [ngClass]="{'my-0.5': showCompactView, 'my-1': !showCompactView}">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
@@ -81,7 +81,8 @@
                                 </div>
                             </div>
                             <!-- Task content -->
-                            <div class="flex-1 p-2" [ngClass]="{'pl-4': task.labels.length > 0}">
+                            <div class="flex-1"
+                                [ngClass]="{'pl-4': task.labels.length > 0, 'p-2': !showCompactView, 'p-1': showCompactView}">
                                 <div class="text-text">
                                     {{ task.title }}
                                 </div>
@@ -91,7 +92,7 @@
                                             <app-svg iconName="note_edit" [size]="20"
                                                 otherClasses="text-text"></app-svg>
                                             <span
-                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-white bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
                                                 Description: {{ task.description }}
                                             </span>
                                         </div>
@@ -124,7 +125,7 @@
                                                 </label>
                                             </div>
                                             <span
-                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-white bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
                                                 Due date: {{ task.dueDate | customDate }}
                                             </span>
                                         </div>
@@ -133,7 +134,7 @@
                             </div>
                         </div>
                     </div>
-                    <button class="flex flex-row justify-center add-btn hover:bg-text" (click)="createTask(category)">
+                    <button class="flex flex-row justify-center add-btn hover:bg-hover" (click)="createTask(category)">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                         Add Task
                     </button>
@@ -145,7 +146,7 @@
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"
                     class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-accent duration-100 transition-all mx-auto block">
-                <button class="flex flex-row justify-center shrink-0 w-72 add-btn hover:bg-text"
+                <button class="flex flex-row justify-center shrink-0 w-72 add-btn hover:bg-hover"
                     (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Add Category
@@ -177,7 +178,8 @@
                         <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
-                            (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()">
+                            (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
+                            [ngClass]="{'-p-1': showCompactView}">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
@@ -195,7 +197,7 @@
                                             <app-svg iconName="note_edit" [size]="20"
                                                 otherClasses="text-text"></app-svg>
                                             <span
-                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-white bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
                                                 Description: {{ task.description }}
                                             </span>
                                         </div>
@@ -228,7 +230,7 @@
                                                 </label>
                                             </div>
                                             <span
-                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-white bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
                                                 Due date: {{ task.dueDate | customDate }}
                                             </span>
                                         </div>

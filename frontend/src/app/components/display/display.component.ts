@@ -40,7 +40,9 @@ export class DisplayComponent implements OnInit {
     this.displayService.viewType$.subscribe((viewType) => {
       this.currentView = viewType;
     });
-    this.showCompactView = localStorage.getItem('compactView') === 'true';
+    this.displayService.compactView$.subscribe((isCompact) => {
+      this.showCompactView = isCompact;
+    });
   }
 
   setView(view: ViewType) {
@@ -49,7 +51,7 @@ export class DisplayComponent implements OnInit {
 
   toggleCompactView() {
     this.showCompactView = !this.showCompactView;
-    localStorage.setItem('compactView', this.showCompactView.toString());
+    this.displayService.setCompactView(this.showCompactView);
   }
 
   close() {

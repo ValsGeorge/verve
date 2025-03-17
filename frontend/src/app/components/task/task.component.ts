@@ -355,6 +355,13 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
+    // Subscribe to compact view changes
+    this.subscriptions.push(
+      this.displayService.compactView$.subscribe((isCompact) => {
+        this.showCompactView = isCompact;
+      })
+    );
+
     // Load compact view preference
     this.showCompactView = localStorage.getItem('compactView') === 'true';
   }
