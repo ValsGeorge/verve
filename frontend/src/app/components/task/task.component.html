@@ -187,7 +187,7 @@
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
-                            [ngClass]="{'-p-1': showCompactView}">
+                            [ngClass]="{'-p-1': showCompactView, 'my-0.5': showCompactView, 'my-1': !showCompactView}">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
@@ -195,13 +195,13 @@
                                 </div>
                             </div>
                             <!-- Task content -->
-                            <div class="flex-1 p-2" [ngClass]="{'pl-4': task.labels.length > 0}">
-                                <div class="text-text">
-                                    {{ task.title }}
-                                </div>
-                                <div class="flex flex-row justify-end">
-                                    <div class="flex flex-row justify-end mt-1 text-text" *ngIf="task.description">
-                                        <div class="relative mr-1 group">
+                            <div class="flex-1"
+                                [ngClass]="{'pl-4': task.labels.length > 0, 'p-2': !showCompactView, 'p-1': showCompactView}">
+                                <div class="flex flex-row items-center justify-between text-text">
+                                    <div>{{ task.title }}</div>
+                                    <div class="flex flex-row items-center gap-2">
+                                        <!-- Description icon -->
+                                        <div *ngIf="task.description" class="relative group">
                                             <app-svg iconName="note_edit" [size]="20"
                                                 otherClasses="text-text"></app-svg>
                                             <span
@@ -209,9 +209,8 @@
                                                 Description: {{ task.description }}
                                             </span>
                                         </div>
-                                    </div>
-                                    <div class="flex flex-row justify-end mt-1 text-sm text-text" *ngIf="task.dueDate">
-                                        <div class="relative rounded group">
+                                        <!-- Due date -->
+                                        <div *ngIf="task.dueDate" class="relative rounded group">
                                             <div class="flex items-center rounded group-hover:hidden"
                                                 [ngStyle]="{ 'background-color': getTaskColor(task) }">
                                                 <app-svg iconName="clock" [size]="20"
@@ -219,8 +218,8 @@
                                                 {{ task.dueDate | customDate:'onlyDate' }}
                                             </div>
                                             <div class="items-center hidden rounded group-hover:flex"
-                                                (click)="$event.stopPropagation()" [ngStyle]="{
-                                                    'background-color': getTaskColor(task) }">
+                                                (click)="$event.stopPropagation()"
+                                                [ngStyle]="{ 'background-color': getTaskColor(task) }">
                                                 <label class="flex items-center cursor-pointer">
                                                     <input type="checkbox" [checked]="task.completed"
                                                         (change)="toggleTaskCompletion(task, $event)" class="hidden">
