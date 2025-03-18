@@ -91,6 +91,10 @@ export class TaskComponent implements OnInit, OnDestroy {
   displayPopupY = 0;
   showCompactView = false;
 
+  taskAddonsPopupTask: Task | null = null;
+  taskAddonsPopupX = 0;
+  taskAddonsPopupY = 0;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -1119,5 +1123,26 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.displayPopupY = buttonRect.bottom + 5;
 
     this.showDisplayPopup = true;
+  }
+
+  openTaskAddonsPopup(event: MouseEvent, task: Task) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const button = event.currentTarget as HTMLElement;
+    const buttonRect = button.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const popupWidth = 200; // Approximate width of the popup
+
+    this.taskAddonsPopupX = Math.min(
+      buttonRect.right + 5,
+      viewportWidth - popupWidth - 20
+    );
+    this.taskAddonsPopupY = buttonRect.top;
+    this.taskAddonsPopupTask = task;
+  }
+
+  closeTaskAddonsPopup() {
+    this.taskAddonsPopupTask = null;
   }
 }

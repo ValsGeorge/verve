@@ -1,0 +1,42 @@
+<div *ngIf="visible" class="fixed z-50 bg-primary border border-accent rounded-lg shadow-lg p-2" [style.left.px]="x"
+    [style.top.px]="y" clickOutside (clickOutside)="onClickOutside()">
+    <div class="flex flex-row gap-2">
+        <!-- Description icon -->
+        <div *ngIf="task.description" class="relative group">
+            <app-svg iconName="note_edit" [size]="20" otherClasses="text-text"></app-svg>
+            <span
+                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                Description: {{ task.description }}
+            </span>
+        </div>
+
+        <!-- Due date icon -->
+        <div *ngIf="task.dueDate" class="relative rounded group">
+            <div class="flex items-center rounded group-hover:hidden"
+                [ngStyle]="{ 'background-color': getTaskColor(task) }">
+                <app-svg iconName="clock" [size]="20" otherClasses="text-text mr-1"></app-svg>
+                {{ task.dueDate | customDate:'onlyDate' }}
+            </div>
+            <div class="items-center hidden rounded group-hover:flex" (click)="$event.stopPropagation()"
+                [ngStyle]="{ 'background-color': getTaskColor(task) }">
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" [checked]="task.completed"
+                        (change)="toggleCompletion.emit({task: task, event: $event})" class="hidden">
+                    <div class="relative w-5 h-5 mr-1 border rounded border-neutral">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <app-svg iconName="check_box_marked" [size]="20" otherClasses="text-text"
+                                *ngIf="task.completed"></app-svg>
+                            <app-svg iconName="check_box_unmarked" [size]="20" otherClasses="text-text"
+                                *ngIf="!task.completed"></app-svg>
+                        </div>
+                    </div>
+                    {{ task.dueDate | customDate:'onlyDate' }}
+                </label>
+            </div>
+            <span
+                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                Due date: {{ task.dueDate | customDate }}
+            </span>
+        </div>
+    </div>
+</div>
