@@ -9,7 +9,6 @@ import {
 import {
   DisplayService,
   ViewType,
-  SortType,
 } from '../../services/display/display.service';
 
 @Component({
@@ -34,15 +33,6 @@ export class DisplayComponent implements OnInit {
 
   currentView: ViewType = 'board';
   showCompactView: boolean = false;
-  currentSort: SortType = 'none';
-
-  sortOptions: { value: SortType; label: string }[] = [
-    { value: 'none', label: 'None' },
-    { value: 'dueDate', label: 'Due Date' },
-    { value: 'labels', label: 'Labels' },
-    { value: 'owner', label: 'Owner' },
-    { value: 'completed', label: 'Completion Status' },
-  ];
 
   constructor(private displayService: DisplayService) {}
 
@@ -53,9 +43,6 @@ export class DisplayComponent implements OnInit {
     this.displayService.compactView$.subscribe((isCompact) => {
       this.showCompactView = isCompact;
     });
-    this.displayService.sortType$.subscribe((sortType) => {
-      this.currentSort = sortType;
-    });
   }
 
   setView(view: ViewType) {
@@ -65,10 +52,6 @@ export class DisplayComponent implements OnInit {
   toggleCompactView() {
     this.showCompactView = !this.showCompactView;
     this.displayService.setCompactView(this.showCompactView);
-  }
-
-  setSort(sort: SortType) {
-    this.displayService.setSortType(sort);
   }
 
   close() {
