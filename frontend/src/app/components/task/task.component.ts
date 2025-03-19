@@ -26,6 +26,7 @@ import { FilterService } from 'src/app/services/filter/filter.service';
 import {
   DisplayService,
   ViewType,
+  SortType,
 } from '../../services/display/display.service';
 @Component({
   selector: 'app-task',
@@ -366,6 +367,13 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
+    // Subscribe to sort type changes
+    this.subscriptions.push(
+      this.displayService.sortType$.subscribe((sortType) => {
+        this.applySorting(sortType);
+      })
+    );
+
     // Load compact view preference
     this.showCompactView = localStorage.getItem('compactView') === 'true';
   }
@@ -507,7 +515,7 @@ export class TaskComponent implements OnInit, OnDestroy {
           category.tasks = [...this.originalTasks[category.id]];
         });
 
-        // Apply filters after all tasks are loaded
+        // Apply filters if any
         if (this.currentFilters && this.currentFilters.length > 0) {
           this.categories.forEach((category) => {
             category.tasks = this.originalTasks[category.id].filter((task) => {
@@ -516,9 +524,12 @@ export class TaskComponent implements OnInit, OnDestroy {
                 return result;
               });
             });
-            category.tasks.sort((a, b) => a.order - b.order);
           });
         }
+
+        // Apply current sort
+        const currentSort = this.displayService.getSortType();
+        this.applySorting(currentSort);
       },
       (error) => {
         console.error('Error:', error);
@@ -962,21 +973,8 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   handleFilterChange(filters: FilterGroup[]) {
-    // Only update if we have filters
     if (filters && filters.length > 0) {
-      // Merge new filter groups with existing ones
-      if (this.currentFilterGroups) {
-        // Remove any existing groups with the same id
-        const existingGroups = this.currentFilterGroups.filter(
-          (existingGroup) =>
-            !filters.some((newGroup) => newGroup.id === existingGroup.id)
-        );
-        this.currentFilterGroups = [...existingGroups, ...filters];
-      } else {
-        this.currentFilterGroups = filters;
-      }
-
-      // Update currentFilters for backward compatibility
+      this.currentFilterGroups = filters;
       this.currentFilters = this.currentFilterGroups.flatMap(
         (group) => group.activeOptions || []
       );
@@ -985,17 +983,19 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.boardId,
         this.currentFilterGroups
       );
+
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
           return this.currentFilterGroups!.every((group) => {
-            // If group has no active options, consider it passed
             if (!group.activeOptions?.length) return true;
-            // Check if any active option in the group applies to the task
             return group.activeOptions.some((option) => option.apply(task));
           });
         });
-        category.tasks.sort((a, b) => a.order - b.order);
       });
+
+      // Maintain current sort after filtering
+      const currentSort = this.displayService.getSortType();
+      this.applySorting(currentSort);
     }
   }
 
@@ -1144,5 +1144,65 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   closeTaskAddonsPopup() {
     this.taskAddonsPopupTask = null;
+  }
+
+  /**
+   * The function `applySorting` sorts tasks within categories based on different criteria such as due
+   * date, labels, owner, and completion status.
+   * @param {SortType} sortType - The `sortType` parameter in the `applySorting` method determines how
+   * the tasks within each category should be sorted. The possible values for `sortType` are:
+   */
+  private applySorting(sortType: SortType) {
+    this.categories.forEach((category) => {
+      switch (sortType) {
+        case 'none':
+          // Default sorting by order
+          category.tasks.sort((a, b) => a.order - b.order);
+          break;
+
+        case 'dueDate':
+          category.tasks.sort((a, b) => {
+            if (!a.dueDate && !b.dueDate) return a.order - b.order;
+            if (!a.dueDate) return 1;
+            if (!b.dueDate) return -1;
+            return (
+              new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+            );
+          });
+          break;
+
+        case 'labels':
+          category.tasks.sort((a, b) => {
+            if (!a.labels.length && !b.labels.length) return a.order - b.order;
+            if (!a.labels.length) return 1;
+            if (!b.labels.length) return -1;
+            // Sort by first label name, fallback to order if names are undefined
+            const aName = a.labels[0]?.name || '';
+            const bName = b.labels[0]?.name || '';
+            return aName.localeCompare(bName);
+          });
+          break;
+
+        case 'owner':
+          category.tasks.sort((a, b) => {
+            if (!a.user && !b.user) return a.order - b.order;
+            if (!a.user) return 1;
+            if (!b.user) return -1;
+            return a.user.localeCompare(b.user);
+          });
+          break;
+
+        case 'completed':
+          category.tasks.sort((a, b) => {
+            if (a.completed === b.completed) {
+              // If completion status is the same, maintain original order
+              return a.order - b.order;
+            }
+            // Put completed tasks at the bottom
+            return a.completed ? 1 : -1;
+          });
+          break;
+      }
+    });
   }
 }
