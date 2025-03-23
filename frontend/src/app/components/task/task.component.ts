@@ -90,6 +90,11 @@ export class TaskComponent implements OnInit, OnDestroy {
   displayPopupX = 0;
   displayPopupY = 0;
   showCompactView = false;
+  taskAddonsVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+  };
 
   taskAddonsPopupTask: Task | null = null;
   taskAddonsPopupX = 0;
@@ -363,6 +368,13 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.displayService.compactView$.subscribe((isCompact) => {
         this.showCompactView = isCompact;
+      })
+    );
+
+    // Subscribe to task addon visibility changes
+    this.subscriptions.push(
+      this.displayService.taskAddons$.subscribe((addons) => {
+        this.taskAddonsVisibility = addons;
       })
     );
 

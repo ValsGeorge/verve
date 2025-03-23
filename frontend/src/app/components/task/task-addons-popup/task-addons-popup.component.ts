@@ -1,5 +1,9 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
+import {
+  DisplayService,
+  TaskAddonVisibility,
+} from 'src/app/services/display/display.service';
 
 @Component({
   selector: 'app-task-addons-popup',
@@ -13,6 +17,18 @@ export class TaskAddonsPopupComponent {
   @Input() visible: boolean = false;
   @Output() toggleCompletion = new EventEmitter<{ task: Task; event: Event }>();
   @Output() close = new EventEmitter<void>();
+
+  taskAddonsVisibility: TaskAddonVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+  };
+
+  constructor(private displayService: DisplayService) {
+    this.displayService.taskAddons$.subscribe((addons) => {
+      this.taskAddonsVisibility = addons;
+    });
+  }
 
   onClickOutside() {
     this.close.emit();

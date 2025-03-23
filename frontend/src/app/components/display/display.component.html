@@ -1,44 +1,40 @@
-<div *ngIf="visible" class="fixed z-50 text-base text-text display-container" [style.left.px]="x" [style.top.px]="y">
-    <div class="w-64 p-4 border rounded-lg shadow-lg bg-secondary border-neutral">
-        <div class="mb-4">
-            <h3 class="mb-2 text-sm font-medium text-text">View Type</h3>
-            <div class="space-y-1">
-                <div class="flex flex-row gap-1">
-                    <button
-                        class="flex items-center justify-between w-full p-1 border rounded-md hover:bg-neutral border-neutral"
-                        [class.bg-neutral]="currentView === 'board'" (click)="setView('board')">
-                        <div class="flex items-center" [class.color-neutral]="currentView === 'board'">
-                            <app-svg iconName="board" [size]="16" otherClasses="text-text mr-2"></app-svg>
-                            <span>Board</span>
-                        </div>
-                    </button>
-                    <button
-                        class="flex items-center justify-between w-full p-1 border rounded-md hover:bg-neutral border-neutral"
-                        [class.bg-neutral]="currentView === 'list'" (click)="setView('list')">
-                        <div class="flex items-center" [class.color-neutral]="currentView === 'list'">
-                            <app-svg iconName="list" [size]="16" otherClasses="text-text mr-2"></app-svg>
-                            <span>List</span>
-                        </div>
-                    </button>
-                </div>
+<div *ngIf="visible" class="fixed z-50 p-4 border rounded-lg shadow-lg bg-primary border-accent display-container"
+    [style.left.px]="x" [style.top.px]="y">
+    <div class="flex flex-col gap-4">
+        <!-- View Type -->
+        <div>
+            <h3 class="mb-2 font-semibold text-text">View Type</h3>
+            <div class="flex gap-2">
+                <button class="px-3 py-1 rounded-md"
+                    [ngClass]="{'bg-accent text-white': currentView === 'board', 'bg-accent text-text hover:bg-hover': currentView !== 'board'}"
+                    (click)="setView('board')">Board</button>
+                <button class="px-3 py-1 rounded-md"
+                    [ngClass]="{'bg-accent text-white': currentView === 'list', 'bg-accent text-text hover:bg-hover': currentView !== 'list'}"
+                    (click)="setView('list')">List</button>
             </div>
         </div>
 
-        <div class="my-4 border-b border-neutral"></div>
-
-        <div class="mb-4">
-            <h3 class="mb-2 text-sm font-medium text-text">Density</h3>
-            <div class="flex items-center justify-between p-2 rounded-md hover:bg-hover">
-                <div class="flex items-center">
-                    <span>Compact View</span>
+        <!-- Compact View -->
+        <div>
+            <h3 class="mb-2 font-semibold text-text">Compact View</h3>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" [checked]="showCompactView" (change)="toggleCompactView()" class="sr-only peer">
+                <div
+                    class="w-9 h-5 bg-accent peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-text after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500">
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" [checked]="showCompactView" (change)="toggleCompactView()"
-                        class="sr-only peer">
-                    <div
-                        class="w-9 h-5 bg-neutral rounded-full peer peer-focus:ring-2 peer-focus:ring-blue-500 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-text after:rounded-full after:h-4 after:w-4 after:transition-all after:duration-300 peer-checked:bg-blue-500">
-                    </div>
-                </label>
+            </label>
+        </div>
+
+        <!-- Task Addons -->
+        <div>
+            <h3 class="mb-2 font-semibold text-text">Task Properties</h3>
+            <div class="flex flex-wrap gap-2">
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.description}"
+                    (click)="toggleTaskAddon('description')">Description</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.dueDate}"
+                    (click)="toggleTaskAddon('dueDate')">Due Date</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.labels}"
+                    (click)="toggleTaskAddon('labels')">Labels</button>
             </div>
         </div>
     </div>

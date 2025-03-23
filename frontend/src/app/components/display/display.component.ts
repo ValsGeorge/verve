@@ -9,6 +9,7 @@ import {
 import {
   DisplayService,
   ViewType,
+  TaskAddonVisibility,
 } from '../../services/display/display.service';
 
 @Component({
@@ -33,6 +34,11 @@ export class DisplayComponent implements OnInit {
 
   currentView: ViewType = 'board';
   showCompactView: boolean = false;
+  taskAddons: TaskAddonVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+  };
 
   constructor(private displayService: DisplayService) {}
 
@@ -43,6 +49,9 @@ export class DisplayComponent implements OnInit {
     this.displayService.compactView$.subscribe((isCompact) => {
       this.showCompactView = isCompact;
     });
+    this.displayService.taskAddons$.subscribe((addons) => {
+      this.taskAddons = addons;
+    });
   }
 
   setView(view: ViewType) {
@@ -52,6 +61,14 @@ export class DisplayComponent implements OnInit {
   toggleCompactView() {
     this.showCompactView = !this.showCompactView;
     this.displayService.setCompactView(this.showCompactView);
+  }
+
+  toggleTaskAddon(addon: keyof TaskAddonVisibility) {
+    const updatedAddons = {
+      ...this.taskAddons,
+      [addon]: !this.taskAddons[addon],
+    };
+    this.displayService.setTaskAddonVisibility(updatedAddons);
   }
 
   close() {
