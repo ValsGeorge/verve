@@ -13,10 +13,10 @@
         </ng-template>
     </button>
 
-    <div *ngIf="showCalendar"
-        class="absolute z-50 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 overflow-y-auto h-[410px] w-[300px]"
-        tabindex="0" [attr.tabindex]="showCalendar ? 0 : -1" (keydown.enter)="saveDate(); $event.stopPropagation()">
-        <div class="w-full h-full p-4 rounded-lg shadow-lg bg-secondary">
+    <div *ngIf="showCalendar" class="fixed z-50 overflow-auto bg-secondary rounded-lg shadow-lg w-[300px] max-h-[450px]"
+        [style.top]="'50%'" [style.left]="'50%'" [style.transform]="'translate(-50%, -50%)'" tabindex="0"
+        [attr.tabindex]="showCalendar ? 0 : -1" (keydown.enter)="saveDate(); $event.stopPropagation()">
+        <div class="p-4">
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
                 <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
