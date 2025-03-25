@@ -90,15 +90,15 @@ export class TaskComponent implements OnInit, OnDestroy {
   displayPopupX = 0;
   displayPopupY = 0;
   showCompactView = false;
-  taskAddonsVisibility = {
+  taskPropertiesVisibility = {
     description: true,
     dueDate: true,
     labels: true,
   };
 
-  taskAddonsPopupTask: Task | null = null;
-  taskAddonsPopupX = 0;
-  taskAddonsPopupY = 0;
+  taskPropertiesPopupTask: Task | null = null;
+  taskPropertiesPopupX = 0;
+  taskPropertiesPopupY = 0;
 
   constructor(
     private taskService: TaskService,
@@ -373,8 +373,8 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     // Subscribe to task addon visibility changes
     this.subscriptions.push(
-      this.displayService.taskAddons$.subscribe((addons) => {
-        this.taskAddonsVisibility = addons;
+      this.displayService.taskProperties$.subscribe((properties) => {
+        this.taskPropertiesVisibility = properties;
       })
     );
 
@@ -1137,7 +1137,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.showDisplayPopup = true;
   }
 
-  openTaskAddonsPopup(event: MouseEvent, task: Task) {
+  openTaskPropertiesPopup(event: MouseEvent, task: Task) {
     event.preventDefault();
     event.stopPropagation();
 
@@ -1146,15 +1146,15 @@ export class TaskComponent implements OnInit, OnDestroy {
     const viewportWidth = window.innerWidth;
     const popupWidth = 200; // Approximate width of the popup
 
-    this.taskAddonsPopupX = Math.min(
+    this.taskPropertiesPopupX = Math.min(
       buttonRect.right + 5,
       viewportWidth - popupWidth - 20
     );
-    this.taskAddonsPopupY = buttonRect.top;
-    this.taskAddonsPopupTask = task;
+    this.taskPropertiesPopupY = buttonRect.top;
+    this.taskPropertiesPopupTask = task;
   }
 
-  closeTaskAddonsPopup() {
-    this.taskAddonsPopupTask = null;
+  closeTaskPropertiesPopup() {
+    this.taskPropertiesPopupTask = null;
   }
 }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export type ViewType = 'board' | 'list';
-export interface TaskAddonVisibility {
+export interface TaskPropertiesVisibility {
   description: boolean;
   dueDate: boolean;
   labels: boolean;
@@ -18,12 +18,14 @@ export class DisplayService {
   private compactViewSubject = new BehaviorSubject<boolean>(false);
   compactView$ = this.compactViewSubject.asObservable();
 
-  private taskAddonsSubject = new BehaviorSubject<TaskAddonVisibility>({
-    description: true,
-    dueDate: true,
-    labels: true,
-  });
-  taskAddons$ = this.taskAddonsSubject.asObservable();
+  private taskPropertiesSubject = new BehaviorSubject<TaskPropertiesVisibility>(
+    {
+      description: true,
+      dueDate: true,
+      labels: true,
+    }
+  );
+  taskProperties$ = this.taskPropertiesSubject.asObservable();
 
   constructor() {
     // Try to load saved view type from localStorage
@@ -37,9 +39,9 @@ export class DisplayService {
     this.compactViewSubject.next(compactView);
 
     // Load task addon visibility preferences
-    const savedTaskAddons = localStorage.getItem('taskAddons');
-    if (savedTaskAddons) {
-      this.taskAddonsSubject.next(JSON.parse(savedTaskAddons));
+    const savedTaskProperties = localStorage.getItem('taskProperties');
+    if (savedTaskProperties) {
+      this.taskPropertiesSubject.next(JSON.parse(savedTaskProperties));
     }
   }
 
@@ -61,12 +63,12 @@ export class DisplayService {
     return this.compactViewSubject.value;
   }
 
-  setTaskAddonVisibility(addons: TaskAddonVisibility) {
-    this.taskAddonsSubject.next(addons);
-    localStorage.setItem('taskAddons', JSON.stringify(addons));
+  setTaskPropertyVisibility(properties: TaskPropertiesVisibility) {
+    this.taskPropertiesSubject.next(properties);
+    localStorage.setItem('taskProperties', JSON.stringify(properties));
   }
 
-  getTaskAddonVisibility(): TaskAddonVisibility {
-    return this.taskAddonsSubject.value;
+  getTaskPropertyVisibility(): TaskPropertiesVisibility {
+    return this.taskPropertiesSubject.value;
   }
 }

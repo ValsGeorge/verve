@@ -2,15 +2,15 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import {
   DisplayService,
-  TaskAddonVisibility,
+  TaskPropertiesVisibility,
 } from 'src/app/services/display/display.service';
 
 @Component({
-  selector: 'app-task-addons-popup',
-  templateUrl: './task-addons-popup.component.html',
-  styleUrls: ['./task-addons-popup.component.css'],
+  selector: 'app-task-properties-popup',
+  templateUrl: './task-properties-popup.component.html',
+  styleUrls: ['./task-properties-popup.component.css'],
 })
-export class TaskAddonsPopupComponent {
+export class TaskPropertiesPopupComponent {
   @Input() task!: Task;
   @Input() x: number = 0;
   @Input() y: number = 0;
@@ -18,15 +18,15 @@ export class TaskAddonsPopupComponent {
   @Output() toggleCompletion = new EventEmitter<{ task: Task; event: Event }>();
   @Output() close = new EventEmitter<void>();
 
-  taskAddonsVisibility: TaskAddonVisibility = {
+  taskPropertiesVisibility: TaskPropertiesVisibility = {
     description: true,
     dueDate: true,
     labels: true,
   };
 
   constructor(private displayService: DisplayService) {
-    this.displayService.taskAddons$.subscribe((addons) => {
-      this.taskAddonsVisibility = addons;
+    this.displayService.taskProperties$.subscribe((properties) => {
+      this.taskPropertiesVisibility = properties;
     });
   }
 

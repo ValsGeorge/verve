@@ -30,12 +30,12 @@
         <div>
             <h3 class="mb-2 font-semibold text-text">Task Properties</h3>
             <div class="flex flex-wrap gap-2">
-                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.description}"
-                    (click)="toggleTaskAddon('description')">Description</button>
-                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.dueDate}"
-                    (click)="toggleTaskAddon('dueDate')">Due Date</button>
-                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskAddons.labels}"
-                    (click)="toggleTaskAddon('labels')">Labels</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskProperties.description}"
+                    (click)="toggleTaskProperty('description')">Description</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskProperties.dueDate}"
+                    (click)="toggleTaskProperty('dueDate')">Due Date</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskProperties.labels}"
+                    (click)="toggleTaskProperty('labels')">Labels</button>
             </div>
         </div>
     </div>

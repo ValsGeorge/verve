@@ -75,28 +75,28 @@
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
                             [ngClass]="{'my-0.5': showCompactView, 'my-1': !showCompactView}">
                             <!-- Label bars - show multiple -->
-                            <div class="flex flex-row" *ngIf="taskAddonsVisibility.labels">
+                            <div class="flex flex-row" *ngIf="taskPropertiesVisibility.labels">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
                                     [style.backgroundColor]="label.color">
                                 </div>
                             </div>
                             <!-- Task content -->
                             <div class="flex-1"
-                                [ngClass]="{'pl-4': task.labels.length > 0 && taskAddonsVisibility.labels, 'p-2': !showCompactView, 'p-1': showCompactView}">
+                                [ngClass]="{'pl-4': task.labels.length > 0 && taskPropertiesVisibility.labels, 'p-2': !showCompactView, 'p-1': showCompactView}">
                                 <div class="flex flex-row items-center justify-between text-text">
                                     <div>{{ task.title }}</div>
                                     <div class="flex flex-row items-center"
-                                        *ngIf="showCompactView && ((task.description && taskAddonsVisibility.description) || (task.dueDate && taskAddonsVisibility.dueDate))">
+                                        *ngIf="showCompactView && ((task.description && taskPropertiesVisibility.description) || (task.dueDate && taskPropertiesVisibility.dueDate))">
                                         <div class="relative mr-1 group">
                                             <app-svg iconName="expand" [size]="20"
                                                 otherClasses="text-text cursor-pointer"
-                                                (click)="openTaskAddonsPopup($event, task)"></app-svg>
+                                                (click)="openTaskPropertiesPopup($event, task)"></app-svg>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="flex flex-row justify-end" *ngIf="!showCompactView">
                                     <div class="flex flex-row justify-end mt-1 text-text"
-                                        *ngIf="task.description && taskAddonsVisibility.description">
+                                        *ngIf="task.description && taskPropertiesVisibility.description">
                                         <div class="relative mr-1 group">
                                             <app-svg iconName="note_edit" [size]="20"
                                                 otherClasses="text-text"></app-svg>
@@ -107,7 +107,7 @@
                                         </div>
                                     </div>
                                     <div class="flex flex-row justify-end mt-1 text-sm text-text"
-                                        *ngIf="task.dueDate && taskAddonsVisibility.dueDate">
+                                        *ngIf="task.dueDate && taskPropertiesVisibility.dueDate">
                                         <div class="relative rounded group">
                                             <div class="flex items-center rounded group-hover:hidden"
                                                 [ngStyle]="{ 'background-color': getTaskColor(task) }">
@@ -191,19 +191,19 @@
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
                             [ngClass]="{'-p-1': showCompactView, 'my-0.5': showCompactView, 'my-1': !showCompactView}">
                             <!-- Label bars - show multiple -->
-                            <div class="flex flex-row" *ngIf="taskAddonsVisibility.labels">
+                            <div class="flex flex-row" *ngIf="taskPropertiesVisibility.labels">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
                                     [style.backgroundColor]="label.color">
                                 </div>
                             </div>
                             <!-- Task content -->
                             <div class="flex-1"
-                                [ngClass]="{'pl-4': task.labels.length > 0 && taskAddonsVisibility.labels, 'p-2': !showCompactView, 'p-1': showCompactView}">
+                                [ngClass]="{'pl-4': task.labels.length > 0 && taskPropertiesVisibility.labels, 'p-2': !showCompactView, 'p-1': showCompactView}">
                                 <div class="flex flex-row items-center justify-between text-text">
                                     <div>{{ task.title }}</div>
                                     <div class="flex flex-row items-center gap-2">
                                         <!-- Description icon -->
-                                        <div *ngIf="task.description && taskAddonsVisibility.description"
+                                        <div *ngIf="task.description && taskPropertiesVisibility.description"
                                             class="relative group">
                                             <app-svg iconName="note_edit" [size]="20"
                                                 otherClasses="text-text"></app-svg>
@@ -213,7 +213,7 @@
                                             </span>
                                         </div>
                                         <!-- Due date -->
-                                        <div *ngIf="task.dueDate && taskAddonsVisibility.dueDate"
+                                        <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate"
                                             class="relative rounded group">
                                             <div class="flex items-center rounded group-hover:hidden"
                                                 [ngStyle]="{ 'background-color': getTaskColor(task) }">
@@ -282,7 +282,7 @@
 <app-display [visible]="showDisplayPopup" [x]="displayPopupX" [y]="displayPopupY" [(visible)]="showDisplayPopup">
 </app-display>
 
-<app-task-addons-popup *ngIf="taskAddonsPopupTask" [task]="taskAddonsPopupTask" [x]="taskAddonsPopupX"
-    [y]="taskAddonsPopupY" [visible]="true" (toggleCompletion)="toggleTaskCompletion($event.task, $event.event)"
-    (close)="closeTaskAddonsPopup()">
-</app-task-addons-popup>
+<app-task-properties-popup *ngIf="taskPropertiesPopupTask" [task]="taskPropertiesPopupTask" [x]="taskPropertiesPopupX"
+    [y]="taskPropertiesPopupY" [visible]="true" (toggleCompletion)="toggleTaskCompletion($event.task, $event.event)"
+    (close)="closeTaskPropertiesPopup()">
+</app-task-properties-popup>
