@@ -279,10 +279,11 @@
     [task]="taskBeingEdited" [boardId]="boardId">
 </app-edit-task-dialog>
 
-<app-display [visible]="showDisplayPopup" [x]="displayPopupX" [y]="displayPopupY" [(visible)]="showDisplayPopup">
+<app-display [visible]="showDisplayPopup" [x]="displayPopupX" [y]="displayPopupY" [(visible)]="showDisplayPopup"
+    [boardId]="boardId">
 </app-display>
 
-<app-task-properties-popup *ngIf="taskPropertiesPopupTask" [task]="taskPropertiesPopupTask" [x]="taskPropertiesPopupX"
-    [y]="taskPropertiesPopupY" [visible]="true" (toggleCompletion)="toggleTaskCompletion($event.task, $event.event)"
-    (close)="closeTaskPropertiesPopup()">
+<app-task-properties-popup *ngIf="taskPropertiesPopupTask" [boardId]="boardId" [task]="taskPropertiesPopupTask"
+    [x]="taskPropertiesPopupX" [y]="taskPropertiesPopupY" [visible]="true"
+    (toggleCompletion)="toggleTaskCompletion($event.task, $event.event)" (close)="closeTaskPropertiesPopup()">
 </app-task-properties-popup>

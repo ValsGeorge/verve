@@ -32,6 +32,8 @@ export class DisplayComponent implements OnInit {
   @Input() y: number = 0;
   @Output() visibleChange = new EventEmitter<boolean>();
 
+  @Input() boardId: string = '';
+
   currentView: ViewType = 'board';
   showCompactView: boolean = false;
   taskProperties: TaskPropertiesVisibility = {
@@ -43,24 +45,29 @@ export class DisplayComponent implements OnInit {
   constructor(private displayService: DisplayService) {}
 
   ngOnInit() {
-    this.displayService.viewType$.subscribe((viewType) => {
-      this.currentView = viewType;
-    });
-    this.displayService.compactView$.subscribe((isCompact) => {
-      this.showCompactView = isCompact;
-    });
-    this.displayService.taskProperties$.subscribe((properties) => {
-      this.taskProperties = properties;
+    this.displayService.displaySettings$.subscribe((settings) => {
+      const boardSettings = settings[this.boardId] || {
+        viewType: 'board',
+        compactView: false,
+        taskProperties: {
+          description: true,
+          dueDate: true,
+          labels: true,
+        },
+      };
+      this.currentView = boardSettings.viewType;
+      this.showCompactView = boardSettings.compactView;
+      this.taskProperties = boardSettings.taskProperties;
     });
   }
 
   setView(view: ViewType) {
-    this.displayService.setViewType(view);
+    this.displayService.setViewType(view, this.boardId);
   }
 
   toggleCompactView() {
     this.showCompactView = !this.showCompactView;
-    this.displayService.setCompactView(this.showCompactView);
+    this.displayService.setCompactView(this.showCompactView, this.boardId);
   }
 
   toggleTaskProperty(property: keyof TaskPropertiesVisibility) {
@@ -68,7 +75,10 @@ export class DisplayComponent implements OnInit {
       ...this.taskProperties,
       [property]: !this.taskProperties[property],
     };
-    this.displayService.setTaskPropertyVisibility(updatedProperties);
+    this.displayService.setTaskPropertyVisibility(
+      updatedProperties,
+      this.boardId
+    );
   }
 
   close() {

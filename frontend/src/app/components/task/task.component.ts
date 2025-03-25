@@ -359,25 +359,23 @@ export class TaskComponent implements OnInit, OnDestroy {
 
     // Subscribe to view type changes
     this.subscriptions.push(
-      this.displayService.viewType$.subscribe((viewType) => {
-        this.currentView = viewType;
+      this.displayService.displaySettings$.subscribe((settings) => {
+        const boardSettings = settings[this.boardId] || {
+          viewType: 'board',
+          compactView: false,
+          taskProperties: {
+            description: true,
+            dueDate: true,
+            labels: true,
+          },
+        };
+        this.currentView = boardSettings.viewType;
+        this.showCompactView = boardSettings.compactView;
+        this.taskPropertiesVisibility = boardSettings.taskProperties;
       })
     );
 
-    // Subscribe to compact view changes
-    this.subscriptions.push(
-      this.displayService.compactView$.subscribe((isCompact) => {
-        this.showCompactView = isCompact;
-      })
-    );
-
-    // Subscribe to task addon visibility changes
-    this.subscriptions.push(
-      this.displayService.taskProperties$.subscribe((properties) => {
-        this.taskPropertiesVisibility = properties;
-      })
-    );
-
+    // Remove old subscriptions since we now get all settings from displaySettings$
     // Load compact view preference
     this.showCompactView = localStorage.getItem('compactView') === 'true';
   }

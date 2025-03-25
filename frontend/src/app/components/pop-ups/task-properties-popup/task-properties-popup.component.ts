@@ -15,6 +15,7 @@ export class TaskPropertiesPopupComponent {
   @Input() x: number = 0;
   @Input() y: number = 0;
   @Input() visible: boolean = false;
+  @Input() boardId: string = '';
   @Output() toggleCompletion = new EventEmitter<{ task: Task; event: Event }>();
   @Output() close = new EventEmitter<void>();
 
@@ -25,8 +26,17 @@ export class TaskPropertiesPopupComponent {
   };
 
   constructor(private displayService: DisplayService) {
-    this.displayService.taskProperties$.subscribe((properties) => {
-      this.taskPropertiesVisibility = properties;
+    this.displayService.displaySettings$.subscribe((settings) => {
+      const boardSettings = settings[this.boardId] || {
+        viewType: 'board',
+        compactView: false,
+        taskProperties: {
+          description: true,
+          dueDate: true,
+          labels: true,
+        },
+      };
+      this.taskPropertiesVisibility = boardSettings.taskProperties;
     });
   }
 
