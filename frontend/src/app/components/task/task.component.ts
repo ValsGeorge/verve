@@ -23,6 +23,10 @@ import {
 } from 'src/app/models/filter.model';
 import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
 import { FilterService } from 'src/app/services/filter/filter.service';
+import {
+  DisplayService,
+  ViewType,
+} from '../../services/display/display.service';
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -80,6 +84,22 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   @ViewChild('filterComponent') filterComponent!: FilterComponent;
 
+  currentView: ViewType = 'board';
+
+  showDisplayPopup = false;
+  displayPopupX = 0;
+  displayPopupY = 0;
+  showCompactView = false;
+  taskPropertiesVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+  };
+
+  taskPropertiesPopupTask: Task | null = null;
+  taskPropertiesPopupX = 0;
+  taskPropertiesPopupY = 0;
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -88,7 +108,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     private socketService: SocketService,
     private toastService: ToastService,
     private labelService: LabelService,
-    private filterService: FilterService
+    private filterService: FilterService,
+    private displayService: DisplayService
   ) {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
@@ -335,6 +356,28 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       })
     );
+
+    // Subscribe to view type changes
+    this.subscriptions.push(
+      this.displayService.displaySettings$.subscribe((settings) => {
+        const boardSettings = settings[this.boardId] || {
+          viewType: 'board',
+          compactView: false,
+          taskProperties: {
+            description: true,
+            dueDate: true,
+            labels: true,
+          },
+        };
+        this.currentView = boardSettings.viewType;
+        this.showCompactView = boardSettings.compactView;
+        this.taskPropertiesVisibility = boardSettings.taskProperties;
+      })
+    );
+
+    // Remove old subscriptions since we now get all settings from displaySettings$
+    // Load compact view preference
+    this.showCompactView = localStorage.getItem('compactView') === 'true';
   }
 
   ngOnInit() {
@@ -1071,5 +1114,45 @@ export class TaskComponent implements OnInit, OnDestroy {
     //     this.handleFilterChange(this.currentFilterGroups);
     //   }
     // }
+  }
+
+  openDisplayPopup(event: MouseEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const button = event.currentTarget as HTMLElement;
+    const buttonRect = button.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const popupWidth = 256; // w-64 = 16rem = 256px
+
+    // Calculate position to avoid going off screen
+    this.displayPopupX = Math.min(
+      buttonRect.left,
+      viewportWidth - popupWidth - 20
+    );
+    this.displayPopupY = buttonRect.bottom + 5;
+
+    this.showDisplayPopup = true;
+  }
+
+  openTaskPropertiesPopup(event: MouseEvent, task: Task) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const button = event.currentTarget as HTMLElement;
+    const buttonRect = button.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const popupWidth = 200; // Approximate width of the popup
+
+    this.taskPropertiesPopupX = Math.min(
+      buttonRect.right + 5,
+      viewportWidth - popupWidth - 20
+    );
+    this.taskPropertiesPopupY = buttonRect.top;
+    this.taskPropertiesPopupTask = task;
+  }
+
+  closeTaskPropertiesPopup() {
+    this.taskPropertiesPopupTask = null;
   }
 }
