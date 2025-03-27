@@ -1,0 +1,19 @@
+<div *ngIf="visible"
+    class="members-popup fixed z-[9999] rounded-lg shadow-lg bg-primary border border-neutral w-72 text-text flex flex-col max-h-[400px] cursor-auto"
+    [style.left.px]="position.x" [style.top.px]="position.y" (click)="$event.stopPropagation()"
+    (mousedown)="$event.stopPropagation()" (mousemove)="$event.stopPropagation()" (mouseup)="$event.stopPropagation()"
+    (dragstart)="$event.stopPropagation(); $event.preventDefault()">
+    <div class="flex items-center justify-between">
+        <h3 class="text-lg font-medium">Members</h3>
+        <button class="pr-2 -mt-6 rounded hover:bg-accent" (click)="closePopup()">
+            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+        </button>
+    </div>
+
+    <div class="flex flex-col gap-2 p-2" *ngFor="let member of members">
+        <div class="flex items-center p-1 rounded-md bg-accent">
+            <img [src]="member.profilePicture" alt="Profile Picture" class="w-6 h-6 rounded-full">
+            <p>{{member.username}}</p>
+        </div>
+    </div>
+</div>

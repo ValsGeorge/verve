@@ -159,6 +159,11 @@
                 </div>
             </div>
             <div class="h-full w-[220px] shrink-0">
+                <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
+                    (click)="openMembersPopup($event)">
+                    <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                    <span class="text-text">Add Members</span>
+                </button>
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
                     <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
@@ -195,3 +200,7 @@
 <app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="editableTask.labels"
     [boardId]="boardId" [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
 </app-labels>
+
+<app-members *ngIf="showMembersPopup" [visible]="showMembersPopup" [board]="board"
+    [position]="{ x: membersPopupX, y: membersPopupY }" (close)="closeMembersPopup()">
+</app-members>

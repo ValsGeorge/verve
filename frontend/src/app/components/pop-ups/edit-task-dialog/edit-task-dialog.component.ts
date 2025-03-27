@@ -7,6 +7,8 @@ import { HostListener } from '@angular/core';
 import { Label } from 'src/app/models/label.model';
 import { ChecklistService } from 'src/app/services/checklist/checklist.service';
 import { Checklist } from 'src/app/models/checklist.model';
+import { BoardService } from 'src/app/services/board.service';
+import { Board } from 'src/app/models/board.model';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -16,7 +18,8 @@ import { Checklist } from 'src/app/models/checklist.model';
 export class EditTaskDialogComponent implements OnChanges {
   constructor(
     private taskService: TaskService,
-    private checklistService: ChecklistService
+    private checklistService: ChecklistService,
+    private boardService: BoardService
   ) {}
 
   saveTask() {
@@ -73,6 +76,28 @@ export class EditTaskDialogComponent implements OnChanges {
   showChecklistSection = false;
   isAddingChecklist = false;
 
+  showMembersPopup = false;
+  membersPopupX = 0;
+  membersPopupY = 0;
+
+  board: Board = {
+    id: '',
+    name: '',
+    description: '',
+    code: '',
+    order: 0,
+    members: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    owner: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
+  };
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };
@@ -234,6 +259,28 @@ export class EditTaskDialogComponent implements OnChanges {
     this.showLabelsPopup = true;
   }
 
+  openMembersPopup(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.boardService.getBoard(this.boardId).subscribe((board) => {
+      this.board = board;
+      console.log('board: ', this.board);
+
+      this.showMembersPopup = true;
+      // Calculate position to avoid going off screen
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const popupWidth = 288; // w-72 = 18rem = 288px
+      const popupHeight = 400; // approximate height
+
+      this.membersPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
+      this.membersPopupY = Math.min(
+        event.clientY + window.scrollY,
+        viewportHeight - popupHeight
+      );
+    });
+  }
   updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
     this.hasChanges = true;
@@ -269,5 +316,9 @@ export class EditTaskDialogComponent implements OnChanges {
     return `${this.checklists.filter((c) => c.completed).length}/${
       this.checklists.length
     }`;
+  }
+
+  closeMembersPopup(): void {
+    this.showMembersPopup = false;
   }
 }
