@@ -29,6 +29,7 @@ export class MembersComponent implements OnInit {
     },
   };
   @Output() close = new EventEmitter<void>();
+  @Output() memberAdded = new EventEmitter<User>();
 
   members: User[] = [];
 
@@ -41,5 +42,10 @@ export class MembersComponent implements OnInit {
   ngOnInit(): void {
     this.members = this.board.members;
     console.log('members:', this.members);
+  }
+
+  addMember(member: User) {
+    this.memberAdded.emit(member);
+    this.closePopup();
   }
 }

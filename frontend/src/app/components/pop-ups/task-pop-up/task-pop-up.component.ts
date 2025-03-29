@@ -29,6 +29,7 @@ export class TaskPopUpComponent {
     dueDate: null,
     order: 0,
     user: '',
+    members: [],
     completed: false,
     completedAt: null,
     category: {
@@ -75,6 +76,7 @@ export class TaskPopUpComponent {
           dueDate: null,
           order: 0,
           user: '',
+          members: [],
           completed: false,
           category: this.category,
           completedAt: null,

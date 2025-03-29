@@ -9,6 +9,7 @@ import { ChecklistService } from 'src/app/services/checklist/checklist.service';
 import { Checklist } from 'src/app/models/checklist.model';
 import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
+import { User } from 'src/app/models/user.model';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -23,8 +24,10 @@ export class EditTaskDialogComponent implements OnChanges {
   ) {}
 
   saveTask() {
+    console.log('editableTask: ', this.editableTask);
     this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
       next: (res) => {
+        console.log('res: ', res);
         this.closeDialog();
       },
       error: (err) => {
@@ -55,6 +58,7 @@ export class EditTaskDialogComponent implements OnChanges {
       isFiltering: false,
     },
     labels: [],
+    members: [],
   };
 
   @Input() boardId: string = '';
@@ -105,6 +109,7 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   ngOnInit() {
+    console.log('task: ', this.task);
     if (this.task.id) {
       this.loadChecklists();
     }
@@ -319,6 +324,20 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   closeMembersPopup(): void {
+    this.showMembersPopup = false;
+  }
+
+  handleMemberAdded(member: User): void {
+    if (!this.editableTask.members) {
+      this.editableTask.members = [];
+    }
+
+    // Check if member is already in the list
+    if (!this.editableTask.members.some((m) => m.id === member.id)) {
+      this.editableTask.members.push(member);
+      this.hasChanges = true;
+    }
+
     this.showMembersPopup = false;
   }
 }

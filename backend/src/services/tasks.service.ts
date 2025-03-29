@@ -45,7 +45,9 @@ class TaskService {
     public async findTaskById(taskId: string): Promise<Task> {
         if (isEmpty(taskId)) throw new HttpException(400, "TaskId is empty");
 
-        const findTask: Task = await this.tasks.findOne({ _id: taskId });
+        const findTask: Task = await this.tasks
+            .findOne({ _id: taskId })
+            .populate("members");
         if (!findTask) throw new HttpException(409, "Task not found");
 
         return findTask;

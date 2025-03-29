@@ -138,6 +138,7 @@ export class TaskComponent implements OnInit, OnDestroy {
               order: data.task.order,
               completed: data.task.completed || false,
               user: data.task.user,
+              members: data.task.members || [],
               createdAt: new Date(data.task.createdAt),
               updatedAt: new Date(data.task.updatedAt),
               completedAt: data.task.completedAt

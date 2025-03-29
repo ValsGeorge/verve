@@ -69,6 +69,7 @@ export class TaskService {
       dueDate: task.dueDate,
       completed: task.completed,
       labels: task.labels.map((label) => label.id),
+      members: task.members?.map((member) => member.id) || [],
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(

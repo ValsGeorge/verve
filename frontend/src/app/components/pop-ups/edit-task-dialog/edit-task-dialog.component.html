@@ -76,6 +76,17 @@
 
                                     </div>
                                 </div>
+                                <div class="flex flex-col m-1" *ngIf="editableTask.members.length > 0">
+                                    <label for="members" class="text-text">Members</label>
+                                    <div class="flex flex-wrap cursor-pointer members-trigger">
+                                        <div *ngFor="let member of editableTask.members"
+                                            class="flex items-center p-1 rounded-md bg-accent">
+                                            <img [src]="member.profilePicture" alt="Profile Picture"
+                                                class="w-6 h-6 rounded-full mr-2">
+                                            <span class="text-text">{{member.username}}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="">
@@ -202,5 +213,6 @@
 </app-labels>
 
 <app-members *ngIf="showMembersPopup" [visible]="showMembersPopup" [board]="board"
-    [position]="{ x: membersPopupX, y: membersPopupY }" (close)="closeMembersPopup()">
+    [position]="{ x: membersPopupX, y: membersPopupY }" (close)="closeMembersPopup()"
+    (memberAdded)="handleMemberAdded($event)">
 </app-members>

@@ -79,6 +79,10 @@ taskSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
 });
 
+taskSchema.pre(/^find/, function () {
+    this.populate("members");
+});
+
 // Ensure virtual fields are serialised.
 taskSchema.set("toJSON", {
     virtuals: true,
