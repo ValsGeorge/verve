@@ -277,6 +277,53 @@ export class FilterComponent implements OnInit {
           (opt) => opt.id !== option.id
         );
       }
+
+      // Update operators based on number of active options
+      const activeCount = group.activeOptions.length;
+      if (activeCount === 1) {
+        // If only one option is active, set appropriate operator
+        const singleOption = group.activeOptions[0];
+        if (['members', 'labels'].includes(group.type)) {
+          if (
+            singleOption.operator === 'is any of' ||
+            singleOption.operator === 'all'
+          ) {
+            singleOption.operator = 'is';
+          }
+          singleOption.operators = ['is', 'is not'] as FilterOperator[];
+          // Update all options to maintain consistency
+          group.options.forEach((opt) => {
+            if (opt.selected) {
+              opt.operator = singleOption.operator;
+              opt.operators = singleOption.operators;
+            }
+          });
+        }
+      } else if (activeCount > 1) {
+        // If multiple options are active, ensure operators are appropriate
+        if (['members', 'labels'].includes(group.type)) {
+          const multiOperators: FilterOperator[] = [
+            'is any of',
+            'all',
+            'is not',
+          ];
+          group.activeOptions.forEach((opt) => {
+            opt.operators = multiOperators;
+            if (opt.operator === 'is') {
+              opt.operator = 'is any of'; // Default to 'is any of' when switching to multi
+            }
+          });
+          // Update all options to maintain consistency
+          group.options.forEach((opt) => {
+            if (opt.selected) {
+              opt.operators = multiOperators;
+              if (opt.operator === 'is') {
+                opt.operator = 'is any of';
+              }
+            }
+          });
+        }
+      }
     } else {
       group.options.forEach((opt) => {
         opt.selected = opt === option;
