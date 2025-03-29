@@ -268,8 +268,9 @@
 <app-context-dialog [options]="contextDialogOptions" [x]="contextDialogX" [y]="contextDialogY"
     [(visible)]="showContextDialog">
 </app-context-dialog>
-<app-filter #filterComponent [visible]="showFilterPopup" [availableLabels]="labels" [initialView]="currentFilterView"
-    [editingGroupId]="editingGroupId" [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup">
+<app-filter #filterComponent [visible]="showFilterPopup" [availableLabels]="labels"
+    [boardMembers]="board?.members || []" [initialView]="currentFilterView" [editingGroupId]="editingGroupId"
+    [x]="filterPopupX" [y]="filterPopupY" [(visible)]="showFilterPopup">
 </app-filter>
 
 <app-task-pop-up *ngFor="let category of categories" [visible]="showTaskPopUp === category.id" [category]="category"

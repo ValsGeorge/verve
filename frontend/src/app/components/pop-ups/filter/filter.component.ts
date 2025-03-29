@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
+import { User } from 'src/app/models/user.model';
 import {
   FilterOption,
   FilterGroup,
@@ -68,6 +69,17 @@ export class FilterComponent implements OnInit {
   @Input() x: number = 0;
   @Input() y: number = 0;
   @Input() availableLabels: Label[] = [];
+  @Input() set boardMembers(value: User[]) {
+    this._boardMembers = value;
+    // Re-initialize member filters whenever board members change
+    if (value && value.length > 0) {
+      this.initializeMemberFilters();
+    }
+  }
+  get boardMembers(): User[] {
+    return this._boardMembers;
+  }
+  private _boardMembers: User[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() filterChange = new EventEmitter<FilterOption[]>();
 
@@ -102,7 +114,9 @@ export class FilterComponent implements OnInit {
 
   // Helper methods to filter groups
   getContainGroups(): FilterGroup[] {
-    return this.filterGroups.filter((g) => ['labels', 'text'].includes(g.type));
+    return this.filterGroups.filter((g) =>
+      ['labels', 'text', 'members'].includes(g.type)
+    );
   }
 
   getDateGroups(): FilterGroup[] {
@@ -115,6 +129,7 @@ export class FilterComponent implements OnInit {
 
   ngOnInit() {
     this.initializeLabelFilters();
+    this.initializeMemberFilters();
     if (this.currentFilters) {
       this.existingFilterGroups = this.filterGroups
         .filter((group) =>
@@ -128,6 +143,7 @@ export class FilterComponent implements OnInit {
           ),
         }));
     }
+    console.log('boardMembers: ', this.boardMembers);
   }
 
   initializeLabelFilters() {
@@ -137,6 +153,22 @@ export class FilterComponent implements OnInit {
         .filter((label) => label.id)
         .map((label) => labelGroup.createFilterOption?.(label))
         .filter((option): option is FilterOption => option !== undefined);
+    }
+  }
+
+  initializeMemberFilters() {
+    const memberGroup = this.filterGroups.find((g) => g.type === 'members');
+    if (memberGroup && this._boardMembers && this._boardMembers.length > 0) {
+      // Clear existing options to avoid duplicates
+      memberGroup.options = this._boardMembers
+        .filter((member) => member.id)
+        .map((member) => memberGroup.createFilterOption?.(member))
+        .filter((option): option is FilterOption => option !== undefined);
+
+      console.log(
+        'Member filter options initialized:',
+        memberGroup.options.length
+      );
     }
   }
 
@@ -326,6 +358,13 @@ export class FilterComponent implements OnInit {
     if (changes['availableLabels']?.currentValue) {
       this.initializeLabelFilters();
       this.syncFiltersFromInput();
+    }
+
+    if (
+      changes['boardMembers']?.currentValue &&
+      changes['boardMembers'].currentValue.length > 0
+    ) {
+      this.initializeMemberFilters();
     }
   }
 

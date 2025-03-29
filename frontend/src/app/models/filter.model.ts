@@ -7,7 +7,8 @@ export type FilterType =
   | 'sortBy'
   | 'createdAt'
   | 'updatedAt'
-  | 'text';
+  | 'text'
+  | 'members';
 export type FilterOperator =
   | 'is'
   | 'is not'
@@ -239,6 +240,82 @@ export const FILTER_GROUPS: FilterGroup[] = [
             // Return tasks that have none of the selected labels
             return !task.labels.some((taskLabel) =>
               activeFilters.some((filter) => filter.id === taskLabel.id)
+            );
+          }
+        }
+
+        return false;
+      },
+    }),
+  },
+  {
+    type: 'members',
+    label: 'Members',
+    multiSelect: true,
+    options: [],
+    activeOptions: [],
+    createFilterOption: (member: any): FilterOption => ({
+      id: member.id,
+      label: member.username,
+      type: 'members',
+      value: member,
+      selected: false,
+      operator: 'is',
+      operators: ['is', 'is not'],
+      apply: function (task: Task) {
+        const activeFilters = this.groupId
+          ? FILTER_GROUPS.find(
+              (g) => g.type === 'members'
+            )?.activeOptions?.filter((opt) => opt.groupId === this.groupId) ||
+            []
+          : [];
+
+        // Set available operators based on number of filters
+        this.operators =
+          activeFilters.length > 1
+            ? ['is any of', 'all', 'is not']
+            : ['is', 'is not'];
+
+        // Default to 'is any of' if multiple filters and current operator is 'is'
+        this.operator =
+          activeFilters.length > 1 && this.operator === 'is'
+            ? 'is any of'
+            : this.operator;
+
+        // Single filter cases
+        if (activeFilters.length === 1) {
+          if (this.operator === 'is') {
+            // Return tasks that have this member
+            return (
+              task.members?.some((m) => m.id === activeFilters[0].id) || false
+            );
+          }
+          if (this.operator === 'is not') {
+            // Return tasks that don't have this member
+            return !task.members?.some((m) => m.id === activeFilters[0].id);
+          }
+        }
+
+        // Multiple filter cases
+        if (activeFilters.length > 1) {
+          if (this.operator === 'is any of') {
+            // Return tasks that have any of the selected members
+            return (
+              task.members?.some((taskMember) =>
+                activeFilters.some((filter) => filter.id === taskMember.id)
+              ) || false
+            );
+          }
+          if (this.operator === 'all') {
+            // Return tasks that have all selected members
+            return activeFilters.every((filter) =>
+              task.members?.some((taskMember) => taskMember.id === filter.id)
+            );
+          }
+          if (this.operator === 'is not') {
+            // Return tasks that have none of the selected members
+            return !task.members?.some((taskMember) =>
+              activeFilters.some((filter) => filter.id === taskMember.id)
             );
           }
         }

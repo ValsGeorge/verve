@@ -27,6 +27,8 @@ import {
   DisplayService,
   ViewType,
 } from '../../services/display/display.service';
+import { Board } from 'src/app/models/board.model';
+import { BoardService } from 'src/app/services/board.service';
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -48,6 +50,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   contextMenuY = 0;
 
   boardId: string = '';
+  board: Board | null = null;
 
   taskDragged: boolean = false;
 
@@ -109,13 +112,20 @@ export class TaskComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private labelService: LabelService,
     private filterService: FilterService,
-    private displayService: DisplayService
+    private displayService: DisplayService,
+    private boardService: BoardService
   ) {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
         const boardId = params['boardId'];
         this.boardId = boardId;
-        // Handle boardId change here
+        this.fetchLabels();
+        this.getCategories(this.boardId);
+
+        // Fetch board to get members
+        this.boardService.getBoard(this.boardId).subscribe((board) => {
+          this.board = board;
+        });
       })
     );
 
@@ -949,27 +959,24 @@ export class TaskComponent implements OnInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
 
-    const button = event.currentTarget as HTMLElement;
-    const buttonRect = button.getBoundingClientRect();
+    // Calculate position
+    const buttonElement = event.target as HTMLElement;
+    const rect = buttonElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const popupWidth = 240; // min-w-[240px] from filter.component.html
+    const popupWidth = 320; // Approximate width
 
-    // Calculate the left position, ensuring the popup stays within viewport
-    this.filterPopupX = Math.min(
-      buttonRect.left,
-      viewportWidth - popupWidth - 20
-    ); // 20px padding from viewport edge
-    this.filterPopupY = buttonRect.bottom + 5;
+    this.filterPopupX = Math.min(rect.left, viewportWidth - popupWidth - 20);
+    this.filterPopupY = rect.bottom + 10;
 
-    // Check if the click came from the filter button (not from an active filter)
-    const isFilterButton = (event.currentTarget as HTMLElement).hasAttribute(
-      'data-filter-trigger'
-    );
-    if (isFilterButton) {
-      this.currentFilterView = 'main';
+    // Make sure we have board data before opening filter
+    if (!this.board || !this.board.members || this.board.members.length === 0) {
+      this.boardService.getBoard(this.boardId).subscribe((board) => {
+        this.board = board;
+        this.showFilterPopup = true;
+      });
+    } else {
+      this.showFilterPopup = true;
     }
-
-    this.showFilterPopup = true;
   }
 
   handleFilterChange(filters: FilterGroup[]) {
