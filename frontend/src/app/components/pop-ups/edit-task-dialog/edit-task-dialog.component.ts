@@ -337,7 +337,12 @@ export class EditTaskDialogComponent implements OnChanges {
       this.editableTask.members.push(member);
       this.hasChanges = true;
     }
+  }
 
-    this.showMembersPopup = false;
+  handleMemberRemoved(member: User): void {
+    this.editableTask.members = this.editableTask.members.filter(
+      (m) => m.id !== member.id
+    );
+    this.hasChanges = true;
   }
 }

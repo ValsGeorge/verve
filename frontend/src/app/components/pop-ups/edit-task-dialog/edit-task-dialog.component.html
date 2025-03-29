@@ -80,7 +80,7 @@
                                     <label for="members" class="text-text">Members</label>
                                     <div class="flex flex-wrap cursor-pointer members-trigger">
                                         <div *ngFor="let member of editableTask.members"
-                                            class="flex items-center p-1 rounded-md bg-accent">
+                                            class="flex items-center p-1 m-1 rounded-md bg-accent">
                                             <img [src]="member.profilePicture" alt="Profile Picture"
                                                 class="w-6 h-6 rounded-full mr-2">
                                             <span class="text-text">{{member.username}}</span>
@@ -212,7 +212,7 @@
     [boardId]="boardId" [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
 </app-labels>
 
-<app-members *ngIf="showMembersPopup" [visible]="showMembersPopup" [board]="board"
+<app-members *ngIf="showMembersPopup" [visible]="showMembersPopup" [board]="board" [task]="editableTask"
     [position]="{ x: membersPopupX, y: membersPopupY }" (close)="closeMembersPopup()"
-    (memberAdded)="handleMemberAdded($event)">
+    (memberAdded)="handleMemberAdded($event)" (memberRemoved)="handleMemberRemoved($event)">
 </app-members>

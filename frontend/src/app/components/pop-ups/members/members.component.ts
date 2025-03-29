@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Board } from 'src/app/models/board.model';
+import { Task } from 'src/app/models/task.model';
 import { User } from 'src/app/models/user.model';
 
 @Component({
@@ -28,10 +29,35 @@ export class MembersComponent implements OnInit {
       profilePicture: '',
     },
   };
+
+  @Input() task: Task = {
+    id: '',
+    title: '',
+    description: '',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    completedAt: null,
+    dueDate: null,
+    order: 0,
+    user: '',
+    completed: false,
+    category: {
+      id: '',
+      name: '',
+      tasks: [],
+      order: 0,
+      isEditing: false,
+      isFiltering: false,
+    },
+    labels: [],
+    members: [],
+  };
   @Output() close = new EventEmitter<void>();
   @Output() memberAdded = new EventEmitter<User>();
+  @Output() memberRemoved = new EventEmitter<User>();
 
   members: User[] = [];
+  existingMembers: User[] = [];
 
   constructor() {}
 
@@ -41,11 +67,34 @@ export class MembersComponent implements OnInit {
 
   ngOnInit(): void {
     this.members = this.board.members;
-    console.log('members:', this.members);
+    this.existingMembers = this.task.members;
+  }
+
+  toggleMember(member: User) {
+    if (this.isMemberExisting(member)) {
+      this.removeMember(member);
+    } else {
+      this.addMember(member);
+    }
   }
 
   addMember(member: User) {
+    this.existingMembers.push(member);
     this.memberAdded.emit(member);
-    this.closePopup();
+  }
+
+  removeMember(member: User) {
+    this.existingMembers = this.existingMembers.filter(
+      (m) => m.id !== member.id
+    );
+    this.memberRemoved.emit(member);
+  }
+
+  isMemberExisting(member: User): boolean {
+    return this.existingMembers.some((existing) => existing.id === member.id);
+  }
+
+  getAvailableMembers(): User[] {
+    return this.members.filter((member) => !this.isMemberExisting(member));
   }
 }
