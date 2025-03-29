@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  HostListener,
+} from '@angular/core';
 import { Board } from 'src/app/models/board.model';
 import { Task } from 'src/app/models/task.model';
 import { User } from 'src/app/models/user.model';
@@ -96,5 +103,20 @@ export class MembersComponent implements OnInit {
 
   getAvailableMembers(): User[] {
     return this.members.filter((member) => !this.isMemberExisting(member));
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  handleClickOutside(event: Event) {
+    if (!this.visible) return;
+
+    const target = event.target as HTMLElement;
+    const membersPopup = target.closest('.members-popup');
+    const membersTrigger = target.closest('.members-trigger');
+
+    // Close if click is outside members popup and not on the trigger
+    if (!membersPopup && !membersTrigger) {
+      event.stopPropagation();
+      this.closePopup();
+    }
   }
 }

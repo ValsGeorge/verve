@@ -268,23 +268,28 @@ export class EditTaskDialogComponent implements OnChanges {
     event.preventDefault();
     event.stopPropagation();
 
-    this.boardService.getBoard(this.boardId).subscribe((board) => {
-      this.board = board;
-      console.log('board: ', this.board);
+    // Calculate position to avoid going off screen
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const popupWidth = 288; // w-72 = 18rem = 288px
+    const popupHeight = 400; // approximate height
 
+    this.membersPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
+    this.membersPopupY = Math.min(
+      event.clientY + window.scrollY,
+      viewportHeight - popupHeight
+    );
+
+    if (!this.board?.id) {
+      // Only fetch board if we don't have it already
+      this.boardService.getBoard(this.boardId).subscribe((board) => {
+        this.board = board;
+        this.showMembersPopup = true;
+      });
+    } else {
+      // If we already have the board, just show the popup
       this.showMembersPopup = true;
-      // Calculate position to avoid going off screen
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const popupWidth = 288; // w-72 = 18rem = 288px
-      const popupHeight = 400; // approximate height
-
-      this.membersPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
-      this.membersPopupY = Math.min(
-        event.clientY + window.scrollY,
-        viewportHeight - popupHeight
-      );
-    });
+    }
   }
   updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
@@ -299,6 +304,13 @@ export class EditTaskDialogComponent implements OnChanges {
       !target.closest('.labels-trigger')
     ) {
       this.showLabelsPopup = false;
+    }
+    if (
+      this.showMembersPopup &&
+      !target.closest('.members-popup') &&
+      !target.closest('.members-trigger')
+    ) {
+      this.showMembersPopup = false;
     }
   }
 
