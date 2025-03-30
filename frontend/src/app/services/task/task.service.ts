@@ -30,6 +30,7 @@ export class TaskService {
           return res.map((task) => ({
             ...task,
             labels: task.labels || [],
+            members: task.members || [],
           }));
         }
         return res;

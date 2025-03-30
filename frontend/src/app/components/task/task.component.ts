@@ -29,6 +29,14 @@ import {
 } from '../../services/display/display.service';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
+
+interface TaskPropertiesVisibility {
+  description: boolean;
+  dueDate: boolean;
+  labels: boolean;
+  members: boolean;
+}
+
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -93,10 +101,11 @@ export class TaskComponent implements OnInit, OnDestroy {
   displayPopupX = 0;
   displayPopupY = 0;
   showCompactView = false;
-  taskPropertiesVisibility = {
+  taskPropertiesVisibility: TaskPropertiesVisibility = {
     description: true,
     dueDate: true,
     labels: true,
+    members: true,
   };
 
   taskPropertiesPopupTask: Task | null = null;
@@ -518,6 +527,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
       (tasks: Task[]) => {
+        console.log('tasks: ', tasks);
         this.categories.forEach((category) => {
           // Store original unfiltered tasks
           this.originalTasks[category.id] = tasks

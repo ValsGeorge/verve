@@ -23,6 +23,7 @@ export class TaskPropertiesPopupComponent {
     description: true,
     dueDate: true,
     labels: true,
+    members: true,
   };
 
   constructor(private displayService: DisplayService) {
