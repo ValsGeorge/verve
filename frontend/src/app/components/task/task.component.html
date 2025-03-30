@@ -86,7 +86,7 @@
                                 <div class="flex flex-row items-center justify-between text-text">
                                     <div>{{ task.title }}</div>
                                     <div class="flex flex-row items-center"
-                                        *ngIf="showCompactView && ((task.description && taskPropertiesVisibility.description) || (task.dueDate && taskPropertiesVisibility.dueDate))">
+                                        *ngIf="showCompactView && ((task.description && taskPropertiesVisibility.description) || (task.dueDate && taskPropertiesVisibility.dueDate) || (task.members.length > 0 && taskPropertiesVisibility.members))">
                                         <div class="relative mr-1 group">
                                             <app-svg iconName="expand" [size]="20"
                                                 otherClasses="text-text cursor-pointer"
