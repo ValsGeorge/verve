@@ -11,7 +11,6 @@ import {
   styleUrls: ['./task-properties-popup.component.css'],
 })
 export class TaskPropertiesPopupComponent {
-  @Input() task!: Task;
   @Input() x: number = 0;
   @Input() y: number = 0;
   @Input() visible: boolean = false;
@@ -25,6 +24,40 @@ export class TaskPropertiesPopupComponent {
     labels: true,
     members: true,
   };
+
+  private _task: Task = {
+    id: '',
+    title: '',
+    description: '',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    completedAt: null,
+    dueDate: null,
+    order: 0,
+    user: '',
+    completed: false,
+    category: {
+      id: '',
+      name: '',
+      tasks: [],
+      order: 0,
+      isEditing: false,
+      isFiltering: false,
+    },
+    labels: [],
+    members: [],
+  };
+
+  @Input()
+  set task(value: Task) {
+    console.log('TaskPropertiesPopup received task:', value);
+    console.log('TaskPropertiesPopup members:', value?.members);
+    this._task = value;
+  }
+
+  get task(): Task {
+    return this._task;
+  }
 
   constructor(private displayService: DisplayService) {
     this.displayService.displaySettings$.subscribe((settings) => {
