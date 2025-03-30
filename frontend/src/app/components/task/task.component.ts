@@ -394,10 +394,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.taskPropertiesVisibility = boardSettings.taskProperties;
       })
     );
-
-    // Remove old subscriptions since we now get all settings from displaySettings$
-    // Load compact view preference
-    this.showCompactView = localStorage.getItem('compactView') === 'true';
   }
 
   ngOnInit() {
