@@ -394,6 +394,45 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.taskPropertiesVisibility = boardSettings.taskProperties;
       })
     );
+
+    // Subscribe to attachment updates
+    this.subscriptions.push(
+      this.socketService.taskAttachment$.subscribe((data) => {
+        this.categories.forEach((category) => {
+          const taskIndex = category.tasks.findIndex(
+            (t) => t.id === data.task.id
+          );
+          if (taskIndex !== -1) {
+            // Make sure task has attachments array
+            if (!category.tasks[taskIndex].attachments) {
+              category.tasks[taskIndex].attachments = [];
+            }
+
+            if (data.action === 'add') {
+              // Add new attachment
+              category.tasks[taskIndex].attachments!.push(data.attachment);
+            } else if (data.action === 'delete') {
+              // Remove attachment
+              category.tasks[taskIndex].attachments = category.tasks[
+                taskIndex
+              ].attachments!.filter(
+                (attachment) =>
+                  attachment.public_id !== data.attachment.public_id
+              );
+            }
+
+            // Update other task properties
+            category.tasks[taskIndex] = {
+              ...category.tasks[taskIndex],
+              ...data.task,
+              dueDate: data.task.dueDate ? new Date(data.task.dueDate) : null,
+              createdAt: new Date(data.task.createdAt),
+              updatedAt: new Date(data.task.updatedAt),
+            };
+          }
+        });
+      })
+    );
   }
 
   ngOnInit() {

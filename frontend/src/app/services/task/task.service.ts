@@ -169,4 +169,8 @@ export class TaskService {
     )}`;
     return this.http.delete<any>(url, { withCredentials: true });
   }
+
+  emitTaskAttachmentUpdate(data: any): void {
+    this.socketService.emitTaskAttachmentUpdate(data);
+  }
 }

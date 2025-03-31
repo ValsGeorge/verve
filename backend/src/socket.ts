@@ -261,6 +261,15 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
             categories: data.categories,
         });
     });
+
+    socket.on("taskAttachmentUpdate", async (data) => {
+        console.log("taskAttachmentUpdate: ", data);
+        io.to(`board:${data.board}`).emit("taskAttachmentUpdate", {
+            action: data.action,
+            task: data.task,
+            attachment: data.attachment,
+        });
+    });
 };
 
 const handleDisconnect = (socket: ISocket, io: Server, userId: string) => {

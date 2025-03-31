@@ -65,6 +65,9 @@ export class SocketService implements OnDestroy {
   private categoryReorderSubject = new Subject<any>();
   categoryReorder$ = this.categoryReorderSubject.asObservable();
 
+  private taskAttachmentSubject = new Subject<any>();
+  taskAttachment$ = this.taskAttachmentSubject.asObservable();
+
   setupSocketConnection(): void {
     // Unsubscribe from any existing subscription
     if (this.authSubscription) {
@@ -174,6 +177,10 @@ export class SocketService implements OnDestroy {
       this.socket.on('categoryReorder', (data: any) => {
         this.categoryReorderSubject.next(data);
       });
+
+      this.socket.on('taskAttachmentUpdate', (data: any) => {
+        this.taskAttachmentSubject.next(data);
+      });
     } catch (error) {
       console.error('Error setting up socket connection:', error);
       this.socketConnectionSubject.next(false);
@@ -222,6 +229,12 @@ export class SocketService implements OnDestroy {
   emitCategoryReorder(data: any) {
     if (this.socket) {
       this.socket.emit('categoryReorder', data);
+    }
+  }
+
+  emitTaskAttachmentUpdate(data: any) {
+    if (this.socket) {
+      this.socket.emit('taskAttachmentUpdate', data);
     }
   }
 }

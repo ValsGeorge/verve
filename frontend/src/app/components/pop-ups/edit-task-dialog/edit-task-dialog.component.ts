@@ -399,6 +399,23 @@ export class EditTaskDialogComponent implements OnChanges {
           this.selectedFile = null;
           this.isUploading = false;
           this.hasChanges = true;
+
+          // Save the task and notify other users
+          this.taskService
+            .updateTask(this.editableTask, this.boardId)
+            .subscribe({
+              next: (updatedTask) => {
+                // Update the task reference
+                Object.assign(this.task, updatedTask);
+                // Emit socket event to notify other users
+                this.taskService.emitTaskAttachmentUpdate({
+                  action: 'add',
+                  task: updatedTask,
+                  board: this.boardId,
+                  attachment: event.body.attachment,
+                });
+              },
+            });
         }
       },
       error: (error) => {
@@ -412,6 +429,11 @@ export class EditTaskDialogComponent implements OnChanges {
   deleteAttachment(publicId: string): void {
     this.taskService.deleteAttachment(this.task.id, publicId).subscribe({
       next: () => {
+        // Store the attachment being deleted for the socket event
+        const deletedAttachment = this.editableTask.attachments?.find(
+          (attachment) => attachment.public_id === publicId
+        );
+
         // Remove the attachment from the task
         if (this.editableTask.attachments) {
           this.editableTask.attachments = this.editableTask.attachments.filter(
@@ -425,6 +447,16 @@ export class EditTaskDialogComponent implements OnChanges {
           next: (updatedTask) => {
             // Update the task reference so it's updated when reopened
             Object.assign(this.task, updatedTask);
+
+            // Emit socket event to notify other users
+            if (deletedAttachment) {
+              this.taskService.emitTaskAttachmentUpdate({
+                action: 'delete',
+                task: updatedTask,
+                board: this.boardId,
+                attachment: deletedAttachment,
+              });
+            }
           },
           error: (err) => {
             console.error('Error saving task after attachment deletion:', err);
