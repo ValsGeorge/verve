@@ -10,6 +10,7 @@ import { Checklist } from 'src/app/models/checklist.model';
 import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
 import { User } from 'src/app/models/user.model';
+import { HttpEventType } from '@angular/common/http';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -102,6 +103,11 @@ export class EditTaskDialogComponent implements OnChanges {
       profilePicture: '',
     },
   };
+
+  selectedFile: File | null = null;
+  isUploading = false;
+  uploadProgress = 0;
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };
@@ -356,5 +362,67 @@ export class EditTaskDialogComponent implements OnChanges {
       (m) => m.id !== member.id
     );
     this.hasChanges = true;
+  }
+
+  // Method to handle file selection
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFile = input.files[0];
+    }
+  }
+
+  // Method to upload file
+  uploadAttachment(): void {
+    if (!this.selectedFile) return;
+
+    this.isUploading = true;
+    this.uploadProgress = 0;
+
+    const formData = new FormData();
+    formData.append('attachment', this.selectedFile);
+
+    this.taskService.uploadAttachment(this.task.id, formData).subscribe({
+      next: (event: any) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          if (event.total) {
+            this.uploadProgress = Math.round(
+              (100 * event.loaded) / event.total
+            );
+          }
+        } else if (event.type === HttpEventType.Response) {
+          // Add the new attachment to the task
+          if (!this.editableTask.attachments) {
+            this.editableTask.attachments = [];
+          }
+          this.editableTask.attachments.push(event.body.attachment);
+          this.selectedFile = null;
+          this.isUploading = false;
+          this.hasChanges = true;
+        }
+      },
+      error: (error) => {
+        console.error('Error uploading file:', error);
+        this.isUploading = false;
+      },
+    });
+  }
+
+  // Method to delete attachment
+  deleteAttachment(publicId: string): void {
+    this.taskService.deleteAttachment(this.task.id, publicId).subscribe({
+      next: () => {
+        // Remove the attachment from the task
+        if (this.editableTask.attachments) {
+          this.editableTask.attachments = this.editableTask.attachments.filter(
+            (attachment) => attachment.public_id !== publicId
+          );
+        }
+        this.hasChanges = true;
+      },
+      error: (error) => {
+        console.error('Error deleting attachment:', error);
+      },
+    });
   }
 }

@@ -48,6 +48,20 @@ class TasksRoute implements Routes {
             authMiddleware,
             this.tasksController.deleteTask
         );
+
+        // Add new routes for file uploads
+        this.router.post(
+            `${this.path}/:id/attachment`,
+            authMiddleware,
+            this.tasksController.upload.single("attachment"),
+            this.tasksController.uploadTaskAttachment
+        );
+
+        this.router.delete(
+            `${this.path}/:id/attachment/:publicId`,
+            authMiddleware,
+            this.tasksController.deleteTaskAttachment
+        );
     }
 }
 

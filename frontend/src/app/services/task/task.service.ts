@@ -153,4 +153,18 @@ export class TaskService {
       )
     );
   }
+
+  uploadAttachment(taskId: string, formData: FormData): Observable<any> {
+    const url = `${this.backUrl}/${taskId}/attachment`;
+    return this.http.post<any>(url, formData, {
+      withCredentials: true,
+      reportProgress: true,
+      observe: 'events',
+    });
+  }
+
+  deleteAttachment(taskId: string, publicId: string): Observable<any> {
+    const url = `${this.backUrl}/${taskId}/attachment/${publicId}`;
+    return this.http.delete<any>(url, { withCredentials: true });
+  }
 }

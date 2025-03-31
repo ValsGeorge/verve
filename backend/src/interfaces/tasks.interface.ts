@@ -13,4 +13,11 @@ export interface Task {
     category: Categories;
     completed: boolean;
     labels: string[]; // Array of label colors
+    members?: any[]; // Array of user ids
+    completedAt?: Date;
+    attachments?: Array<{
+        url: string;
+        public_id: string;
+        filename: string;
+    }>;
 }

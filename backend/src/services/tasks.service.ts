@@ -253,6 +253,62 @@ class TaskService {
 
         return deleteTaskById;
     }
+
+    public async addTaskAttachment(
+        taskId: string,
+        attachmentData: any
+    ): Promise<Task> {
+        if (isEmpty(taskId)) throw new HttpException(400, "TaskId is empty");
+
+        const updateTaskById: Task = await this.tasks.findById(taskId);
+        if (!updateTaskById) throw new HttpException(409, "Task not found");
+
+        // Add the new attachment to the array
+        if (!updateTaskById.attachments) {
+            updateTaskById.attachments = [];
+        }
+
+        updateTaskById.attachments.push(attachmentData);
+
+        const updatedTask = await this.tasks.findByIdAndUpdate(
+            { _id: updateTaskById.id },
+            { attachments: updateTaskById.attachments, updatedAt: new Date() },
+            { new: true }
+        );
+
+        return updatedTask;
+    }
+
+    public async removeTaskAttachment(
+        taskId: string,
+        publicId: string
+    ): Promise<Task> {
+        if (isEmpty(taskId)) throw new HttpException(400, "TaskId is empty");
+
+        const task: Task = await this.tasks.findById(taskId);
+        if (!task) throw new HttpException(409, "Task not found");
+
+        // Remove the attachment with the given public_id
+        if (!task.attachments) {
+            throw new HttpException(404, "Attachment not found");
+        }
+
+        const filteredAttachments = task.attachments.filter(
+            (attachment) => attachment.public_id !== publicId
+        );
+
+        if (filteredAttachments.length === task.attachments.length) {
+            throw new HttpException(404, "Attachment not found");
+        }
+
+        const updatedTask = await this.tasks.findByIdAndUpdate(
+            { _id: task.id },
+            { attachments: filteredAttachments, updatedAt: new Date() },
+            { new: true }
+        );
+
+        return updatedTask;
+    }
 }
 
 export default TaskService;

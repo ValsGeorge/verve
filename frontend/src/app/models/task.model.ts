@@ -16,4 +16,9 @@ export interface Task {
   category: Category;
   labels: Label[];
   members: User[];
+  attachments?: Array<{
+    url: string;
+    public_id: string;
+    filename: string;
+  }>;
 }
