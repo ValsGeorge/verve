@@ -983,6 +983,10 @@ export class TaskComponent implements OnInit, OnDestroy {
     } else {
       this.showFilterPopup = true;
     }
+    // Add this line to reset the view after opening the popup
+    setTimeout(() => {
+      this.currentFilterView = 'main';
+    }, 0);
   }
 
   handleFilterChange(filters: FilterGroup[]) {
