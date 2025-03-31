@@ -419,6 +419,17 @@ export class EditTaskDialogComponent implements OnChanges {
           );
         }
         this.hasChanges = true;
+
+        // Save the updated task to persist changes
+        this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
+          next: (updatedTask) => {
+            // Update the task reference so it's updated when reopened
+            Object.assign(this.task, updatedTask);
+          },
+          error: (err) => {
+            console.error('Error saving task after attachment deletion:', err);
+          },
+        });
       },
       error: (error) => {
         console.error('Error deleting attachment:', error);

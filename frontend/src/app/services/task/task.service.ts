@@ -164,7 +164,9 @@ export class TaskService {
   }
 
   deleteAttachment(taskId: string, publicId: string): Observable<any> {
-    const url = `${this.backUrl}/${taskId}/attachment/${publicId}`;
+    const url = `${this.backUrl}/${taskId}/attachment/${encodeURIComponent(
+      publicId
+    )}`;
     return this.http.delete<any>(url, { withCredentials: true });
   }
 }

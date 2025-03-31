@@ -182,7 +182,7 @@ class TasksController {
     ) => {
         try {
             const taskId: string = req.params.id;
-            const public_id: string = req.params.publicId;
+            const public_id: string = decodeURIComponent(req.params.publicId);
 
             const updateTaskData = await this.taskService.removeTaskAttachment(
                 taskId,
