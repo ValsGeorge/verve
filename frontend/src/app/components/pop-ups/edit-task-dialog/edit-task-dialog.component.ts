@@ -11,6 +11,7 @@ import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
 import { User } from 'src/app/models/user.model';
 import { HttpEventType } from '@angular/common/http';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -21,7 +22,8 @@ export class EditTaskDialogComponent implements OnChanges {
   constructor(
     private taskService: TaskService,
     private checklistService: ChecklistService,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private toastService: ToastService
   ) {}
 
   saveTask() {
@@ -376,96 +378,126 @@ export class EditTaskDialogComponent implements OnChanges {
   uploadAttachment(): void {
     if (!this.selectedFile) return;
 
-    this.isUploading = true;
-    this.uploadProgress = 0;
-
     const formData = new FormData();
     formData.append('attachment', this.selectedFile);
 
-    this.taskService.uploadAttachment(this.task.id, formData).subscribe({
-      next: (event: any) => {
-        if (event.type === HttpEventType.UploadProgress) {
-          if (event.total) {
+    this.isUploading = true;
+    this.uploadProgress = 0;
+
+    this.taskService
+      .uploadAttachment(this.editableTask.id, formData)
+      .subscribe({
+        next: (event: any) => {
+          if (event.type === HttpEventType.UploadProgress) {
             this.uploadProgress = Math.round(
               (100 * event.loaded) / event.total
             );
-          }
-        } else if (event.type === HttpEventType.Response) {
-          // Add the new attachment to the task
-          if (!this.editableTask.attachments) {
-            this.editableTask.attachments = [];
-          }
-          this.editableTask.attachments.push(event.body.attachment);
-          this.selectedFile = null;
-          this.isUploading = false;
-          this.hasChanges = true;
+          } else if (event.type === HttpEventType.Response) {
+            // Upload completed successfully
+            const attachment = event.body.attachment;
+            if (this.editableTask.attachments) {
+              this.editableTask.attachments.push(attachment);
+            } else {
+              this.editableTask.attachments = [attachment];
+            }
 
-          // Save the task and notify other users
-          this.taskService
-            .updateTask(this.editableTask, this.boardId)
-            .subscribe({
-              next: (updatedTask) => {
-                // Update the task reference
-                Object.assign(this.task, updatedTask);
-                // Emit socket event to notify other users
-                this.taskService.emitTaskAttachmentUpdate({
-                  action: 'add',
-                  task: updatedTask,
-                  board: this.boardId,
-                  attachment: event.body.attachment,
-                });
-              },
-            });
-        }
-      },
-      error: (error) => {
-        console.error('Error uploading file:', error);
-        this.isUploading = false;
-      },
-    });
+            // Save the updated task to persist changes
+            this.taskService
+              .updateTask(this.editableTask, this.boardId)
+              .subscribe({
+                next: (updatedTask) => {
+                  // Update the task reference so it's updated when reopened
+                  Object.assign(this.task, updatedTask);
+
+                  // Show success toast
+                  this.toastService.showToast(
+                    'success-toast',
+                    'Upload Successful',
+                    `File "${this.selectedFile?.name}" has been uploaded successfully.`
+                  );
+
+                  // Reset upload state
+                  this.selectedFile = null;
+                  this.isUploading = false;
+                  this.uploadProgress = 0;
+                  this.hasChanges = true;
+
+                  // Emit socket event to notify other users
+                  this.taskService.emitTaskAttachmentUpdate({
+                    action: 'add',
+                    task: updatedTask,
+                    board: this.boardId,
+                    attachment: attachment,
+                  });
+                },
+                error: (err) => {
+                  console.error('Error saving task after upload:', err);
+                  this.toastService.showToast(
+                    'error-toast',
+                    'Upload Failed',
+                    'Failed to save task after file upload. Please try again.'
+                  );
+                  this.isUploading = false;
+                },
+              });
+          }
+        },
+        error: (err) => {
+          console.error('Error uploading file:', err);
+          this.toastService.showToast(
+            'error-toast',
+            'Upload Failed',
+            `Failed to upload "${this.selectedFile?.name}". ${err.error.message}`
+          );
+          this.isUploading = false;
+          this.selectedFile = null;
+        },
+      });
   }
 
   // Method to delete attachment
   deleteAttachment(publicId: string): void {
-    this.taskService.deleteAttachment(this.task.id, publicId).subscribe({
-      next: () => {
-        // Store the attachment being deleted for the socket event
-        const deletedAttachment = this.editableTask.attachments?.find(
-          (attachment) => attachment.public_id === publicId
-        );
+    const attachment = this.editableTask.attachments?.find(
+      (a) => a.public_id === publicId
+    );
+    if (!attachment) return;
 
-        // Remove the attachment from the task
-        if (this.editableTask.attachments) {
-          this.editableTask.attachments = this.editableTask.attachments.filter(
-            (attachment) => attachment.public_id !== publicId
+    this.taskService
+      .deleteAttachment(this.editableTask.id, publicId)
+      .subscribe({
+        next: (updatedTask) => {
+          // Update the task's attachments
+          this.editableTask.attachments = this.editableTask.attachments?.filter(
+            (a) => a.public_id !== publicId
           );
-        }
-        this.hasChanges = true;
 
-        // Save the updated task to persist changes
-        this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
-          next: (updatedTask) => {
-            // Update the task reference so it's updated when reopened
-            Object.assign(this.task, updatedTask);
+          // Update the task reference
+          Object.assign(this.task, updatedTask);
+          this.hasChanges = true;
 
-            // Emit socket event to notify other users
-            if (deletedAttachment) {
-              this.taskService.emitTaskAttachmentUpdate({
-                action: 'delete',
-                task: updatedTask,
-                board: this.boardId,
-                attachment: deletedAttachment,
-              });
-            }
-          },
-          error: (err) => {
-            console.error('Error saving task after attachment deletion:', err);
-          },
-        });
-      },
-      error: (error) => {
-        console.error('Error deleting attachment:', error);
-      },
-    });
+          // Show success toast
+          this.toastService.showToast(
+            'success-toast',
+            'Attachment Deleted',
+            `File "${attachment.filename}" has been deleted successfully.`
+          );
+
+          // Emit socket event to notify other users
+          this.taskService.emitTaskAttachmentUpdate({
+            action: 'delete',
+            task: updatedTask,
+            board: this.boardId,
+            attachment: attachment,
+          });
+        },
+        error: (err) => {
+          console.error('Error deleting attachment:', err);
+          this.toastService.showToast(
+            'error-toast',
+            'Delete Failed',
+            `Failed to delete "${attachment.filename}". Please try again.`
+          );
+        },
+      });
   }
 }
