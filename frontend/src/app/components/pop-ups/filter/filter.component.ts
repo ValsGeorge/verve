@@ -143,7 +143,6 @@ export class FilterComponent implements OnInit {
           ),
         }));
     }
-    console.log('boardMembers: ', this.boardMembers);
   }
 
   initializeLabelFilters() {
@@ -164,11 +163,6 @@ export class FilterComponent implements OnInit {
         .filter((member) => member.id)
         .map((member) => memberGroup.createFilterOption?.(member))
         .filter((option): option is FilterOption => option !== undefined);
-
-      console.log(
-        'Member filter options initialized:',
-        memberGroup.options.length
-      );
     }
   }
 
@@ -688,14 +682,10 @@ export class FilterComponent implements OnInit {
 
   // Add a method to remove a filter group
   removeFilterGroup(groupId: string) {
-    console.log('removeFilterGroup', groupId);
     // Remove from existingFilterGroups
-    console.log('existingFilterGroups', this.existingFilterGroups);
     this.existingFilterGroups = this.existingFilterGroups.filter((group) => {
-      console.log('group', group);
       return group.id !== groupId;
     });
-    console.log('existingFilterGroups', this.existingFilterGroups);
     // Reset any active options in filterGroups for this groupId
     const group = this.filterGroups.find((g) => g.id === groupId);
     if (group) {
@@ -862,12 +852,10 @@ export class FilterComponent implements OnInit {
     const newTextOption = textGroup.createFilterOption(this.tempTextValue);
     newTextOption.selected = true;
     newTextOption.groupId = textGroup.id;
-    console.log('Created new text option:', newTextOption);
 
     // Update activeOptions
     textGroup.activeOptions =
       this.tempTextValue.length > 0 ? [newTextOption] : [];
-    console.log('Updated text group:', textGroup);
 
     // Save to existingFilterGroups if we have a value
     if (this.tempTextValue.length > 0) {
@@ -884,7 +872,6 @@ export class FilterComponent implements OnInit {
       } else {
         this.existingFilterGroups.push(groupCopy);
       }
-      console.log('Updated existingFilterGroups:', this.existingFilterGroups);
     } else {
       // Remove from existingFilterGroups if value is empty
       this.existingFilterGroups = this.existingFilterGroups.filter(

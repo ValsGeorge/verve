@@ -371,7 +371,6 @@ export class TaskComponent implements OnInit, OnDestroy {
           this.currentFilters = filters.flatMap(
             (group) => group.activeOptions || []
           );
-          console.log('currentFilters', this.currentFilters);
           this.handleFilterChange(filters);
         }
       })
@@ -562,7 +561,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
       (tasks: Task[]) => {
-        console.log('tasks: ', tasks);
         this.categories.forEach((category) => {
           // Store original unfiltered tasks
           this.originalTasks[category.id] = tasks
@@ -674,9 +672,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.categoryService
       .updateCategoryOrders(categories, this.boardId)
       .subscribe(
-        (res) => {
-          console.log('Category orders updated:', res);
-        },
+        (res) => {},
         (err) => {
           console.error('Error updating category orders:', err);
         }
@@ -1154,7 +1150,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    console.log('toggleFilterOperator', data);
     if (!this.currentFilterGroups) return;
 
     this.filterService.toggleFilterOperator(data.filter);

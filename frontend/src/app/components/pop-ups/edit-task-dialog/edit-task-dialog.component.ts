@@ -27,10 +27,8 @@ export class EditTaskDialogComponent implements OnChanges {
   ) {}
 
   saveTask() {
-    console.log('editableTask: ', this.editableTask);
     this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
       next: (res) => {
-        console.log('res: ', res);
         this.closeDialog();
       },
       error: (err) => {
@@ -117,7 +115,6 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   ngOnInit() {
-    console.log('task: ', this.task);
     if (this.task.id) {
       this.loadChecklists();
     }

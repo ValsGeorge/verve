@@ -50,7 +50,6 @@ export class TaskPropertiesPopupComponent {
 
   @Input()
   set task(value: Task) {
-    console.log('TaskPropertiesPopup received task:', value);
     console.log('TaskPropertiesPopup members:', value?.members);
     this._task = value;
   }

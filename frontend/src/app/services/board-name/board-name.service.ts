@@ -16,7 +16,6 @@ export class BoardNameService {
   constructor(private http: HttpClient) {}
 
   updateBoardName(boardId: string, newName: string) {
-    console.log('updateBoardName: ', newName);
     return this.http.put(`${this.url}/${boardId}`, { name: newName }).pipe(
       tap((response: any) => {
         this.boardName.next(response.name);

@@ -72,7 +72,6 @@ export class TimerService {
   }
 
   updateBoardTimer(data: Timer) {
-    console.log('data: ', data);
     const url = `${this.baseUrl}/board/${data.id}`;
 
     return this.http.put(url, data, { withCredentials: true }).pipe(

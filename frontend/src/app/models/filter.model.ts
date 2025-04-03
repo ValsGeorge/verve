@@ -225,7 +225,6 @@ export const FILTER_GROUPS: FilterGroup[] = [
         if (activeFilters.length > 1) {
           if (this.operator === 'is any of') {
             // Return tasks that have any of the selected labels
-            console.log('is any of', task.labels, activeFilters);
             return task.labels.some((taskLabel) =>
               activeFilters.some((filter) => filter.id === taskLabel.id)
             );

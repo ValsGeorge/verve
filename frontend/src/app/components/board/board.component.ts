@@ -180,9 +180,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     this.boards.forEach((board, index) => {
       board.order = index;
     });
-    this.boardService.updateBoardOrders(board).subscribe((response) => {
-      console.log('Response:', response);
-    });
+    this.boardService.updateBoardOrders(board).subscribe((response) => {});
   }
 
   //* Spotlight effect section
