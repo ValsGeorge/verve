@@ -6,6 +6,7 @@ export interface TaskPropertiesVisibility {
   description: boolean;
   dueDate: boolean;
   labels: boolean;
+  members: boolean;
 }
 
 export interface DisplaySettings {
@@ -51,6 +52,7 @@ export class DisplayService {
         description: true,
         dueDate: true,
         labels: true,
+        members: true,
       },
     };
   }

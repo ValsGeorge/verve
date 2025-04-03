@@ -62,6 +62,7 @@ import { ActiveFiltersComponent } from './components/active-filters/active-filte
 import { DateRangePickerComponent } from './components/date-range-picker/date-range-picker.component';
 import { DisplayComponent } from './components/display/display.component';
 import { TaskPropertiesPopupComponent } from './components/pop-ups/task-properties-popup/task-properties-popup.component';
+import { MembersComponent } from './components/pop-ups/members/members.component';
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -116,6 +117,7 @@ export function initializeAuthFactory(
     DateRangePickerComponent,
     DisplayComponent,
     TaskPropertiesPopupComponent,
+    MembersComponent,
   ],
   imports: [
     BrowserModule,

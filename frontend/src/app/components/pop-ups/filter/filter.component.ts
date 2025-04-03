@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
+import { User } from 'src/app/models/user.model';
 import {
   FilterOption,
   FilterGroup,
@@ -68,6 +69,17 @@ export class FilterComponent implements OnInit {
   @Input() x: number = 0;
   @Input() y: number = 0;
   @Input() availableLabels: Label[] = [];
+  @Input() set boardMembers(value: User[]) {
+    this._boardMembers = value;
+    // Re-initialize member filters whenever board members change
+    if (value && value.length > 0) {
+      this.initializeMemberFilters();
+    }
+  }
+  get boardMembers(): User[] {
+    return this._boardMembers;
+  }
+  private _boardMembers: User[] = [];
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() filterChange = new EventEmitter<FilterOption[]>();
 
@@ -102,7 +114,9 @@ export class FilterComponent implements OnInit {
 
   // Helper methods to filter groups
   getContainGroups(): FilterGroup[] {
-    return this.filterGroups.filter((g) => ['labels', 'text'].includes(g.type));
+    return this.filterGroups.filter((g) =>
+      ['labels', 'text', 'members'].includes(g.type)
+    );
   }
 
   getDateGroups(): FilterGroup[] {
@@ -115,6 +129,7 @@ export class FilterComponent implements OnInit {
 
   ngOnInit() {
     this.initializeLabelFilters();
+    this.initializeMemberFilters();
     if (this.currentFilters) {
       this.existingFilterGroups = this.filterGroups
         .filter((group) =>
@@ -136,6 +151,17 @@ export class FilterComponent implements OnInit {
       labelGroup.options = this.availableLabels
         .filter((label) => label.id)
         .map((label) => labelGroup.createFilterOption?.(label))
+        .filter((option): option is FilterOption => option !== undefined);
+    }
+  }
+
+  initializeMemberFilters() {
+    const memberGroup = this.filterGroups.find((g) => g.type === 'members');
+    if (memberGroup && this._boardMembers && this._boardMembers.length > 0) {
+      // Clear existing options to avoid duplicates
+      memberGroup.options = this._boardMembers
+        .filter((member) => member.id)
+        .map((member) => memberGroup.createFilterOption?.(member))
         .filter((option): option is FilterOption => option !== undefined);
     }
   }
@@ -245,6 +271,53 @@ export class FilterComponent implements OnInit {
           (opt) => opt.id !== option.id
         );
       }
+
+      // Update operators based on number of active options
+      const activeCount = group.activeOptions.length;
+      if (activeCount === 1) {
+        // If only one option is active, set appropriate operator
+        const singleOption = group.activeOptions[0];
+        if (['members', 'labels'].includes(group.type)) {
+          if (
+            singleOption.operator === 'is any of' ||
+            singleOption.operator === 'all'
+          ) {
+            singleOption.operator = 'is';
+          }
+          singleOption.operators = ['is', 'is not'] as FilterOperator[];
+          // Update all options to maintain consistency
+          group.options.forEach((opt) => {
+            if (opt.selected) {
+              opt.operator = singleOption.operator;
+              opt.operators = singleOption.operators;
+            }
+          });
+        }
+      } else if (activeCount > 1) {
+        // If multiple options are active, ensure operators are appropriate
+        if (['members', 'labels'].includes(group.type)) {
+          const multiOperators: FilterOperator[] = [
+            'is any of',
+            'all',
+            'is not',
+          ];
+          group.activeOptions.forEach((opt) => {
+            opt.operators = multiOperators;
+            if (opt.operator === 'is') {
+              opt.operator = 'is any of'; // Default to 'is any of' when switching to multi
+            }
+          });
+          // Update all options to maintain consistency
+          group.options.forEach((opt) => {
+            if (opt.selected) {
+              opt.operators = multiOperators;
+              if (opt.operator === 'is') {
+                opt.operator = 'is any of';
+              }
+            }
+          });
+        }
+      }
     } else {
       group.options.forEach((opt) => {
         opt.selected = opt === option;
@@ -326,6 +399,13 @@ export class FilterComponent implements OnInit {
     if (changes['availableLabels']?.currentValue) {
       this.initializeLabelFilters();
       this.syncFiltersFromInput();
+    }
+
+    if (
+      changes['boardMembers']?.currentValue &&
+      changes['boardMembers'].currentValue.length > 0
+    ) {
+      this.initializeMemberFilters();
     }
   }
 
@@ -602,14 +682,10 @@ export class FilterComponent implements OnInit {
 
   // Add a method to remove a filter group
   removeFilterGroup(groupId: string) {
-    console.log('removeFilterGroup', groupId);
     // Remove from existingFilterGroups
-    console.log('existingFilterGroups', this.existingFilterGroups);
     this.existingFilterGroups = this.existingFilterGroups.filter((group) => {
-      console.log('group', group);
       return group.id !== groupId;
     });
-    console.log('existingFilterGroups', this.existingFilterGroups);
     // Reset any active options in filterGroups for this groupId
     const group = this.filterGroups.find((g) => g.id === groupId);
     if (group) {
@@ -776,12 +852,10 @@ export class FilterComponent implements OnInit {
     const newTextOption = textGroup.createFilterOption(this.tempTextValue);
     newTextOption.selected = true;
     newTextOption.groupId = textGroup.id;
-    console.log('Created new text option:', newTextOption);
 
     // Update activeOptions
     textGroup.activeOptions =
       this.tempTextValue.length > 0 ? [newTextOption] : [];
-    console.log('Updated text group:', textGroup);
 
     // Save to existingFilterGroups if we have a value
     if (this.tempTextValue.length > 0) {
@@ -798,7 +872,6 @@ export class FilterComponent implements OnInit {
       } else {
         this.existingFilterGroups.push(groupCopy);
       }
-      console.log('Updated existingFilterGroups:', this.existingFilterGroups);
     } else {
       // Remove from existingFilterGroups if value is empty
       this.existingFilterGroups = this.existingFilterGroups.filter(

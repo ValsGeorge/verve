@@ -4,6 +4,11 @@ import { CreateTaskDto, UpdateTaskDto } from "@dtos/tasks.dto";
 import { Routes } from "@interfaces/routes.interface";
 import validationMiddleware from "@middlewares/validation.middleware";
 import authMiddleware from "@/middlewares/auth.middleware";
+import {
+    uploadLimiter,
+    handleRateLimit,
+} from "@/middlewares/rateLimit.middleware";
+import { validateFile } from "@/middlewares/fileValidation.middleware";
 
 class TasksRoute implements Routes {
     public path = "/tasks";
@@ -34,7 +39,6 @@ class TasksRoute implements Routes {
         this.router.put(
             `${this.path}/update-order`,
             authMiddleware,
-            // validationMiddleware(UpdateTaskDto, "body", true),
             this.tasksController.updateTaskOrder
         );
         this.router.put(
@@ -47,6 +51,25 @@ class TasksRoute implements Routes {
             `${this.path}/:id`,
             authMiddleware,
             this.tasksController.deleteTask
+        );
+
+        // Add new routes for file uploads with security middleware
+        this.router.post(
+            `${this.path}/:id/attachment`,
+            authMiddleware,
+            uploadLimiter,
+            handleRateLimit,
+            this.tasksController.upload.single("attachment"),
+            validateFile,
+            this.tasksController.uploadTaskAttachment
+        );
+
+        this.router.delete(
+            `${this.path}/:id/attachment/:publicId`,
+            authMiddleware,
+            uploadLimiter,
+            handleRateLimit,
+            this.tasksController.deleteTaskAttachment
         );
     }
 }

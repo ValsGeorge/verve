@@ -4,6 +4,7 @@ import { CreateUserDto, LoginUserDto } from "@dtos/users.dto";
 import { Routes } from "@interfaces/routes.interface";
 import authMiddleware from "@middlewares/auth.middleware";
 import validationMiddleware from "@middlewares/validation.middleware";
+import { authLimiter } from "@/middlewares/rateLimit.middleware";
 
 class AuthRoute implements Routes {
     public path = "/auth";
@@ -23,6 +24,7 @@ class AuthRoute implements Routes {
         this.router.post(
             `${this.path}/login`,
             validationMiddleware(LoginUserDto, "body"),
+            authLimiter,
             this.authController.logIn
         );
         this.router.post(

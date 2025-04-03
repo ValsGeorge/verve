@@ -94,7 +94,6 @@ export class LabelsComponent implements OnInit {
   ngOnInit() {
     this.labelService.getLabelsByBoardId(this.boardId).subscribe((labels) => {
       this.labels = labels;
-      console.log('labels: ', this.labels);
     });
   }
 

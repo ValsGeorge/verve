@@ -7,6 +7,11 @@ import { HostListener } from '@angular/core';
 import { Label } from 'src/app/models/label.model';
 import { ChecklistService } from 'src/app/services/checklist/checklist.service';
 import { Checklist } from 'src/app/models/checklist.model';
+import { BoardService } from 'src/app/services/board.service';
+import { Board } from 'src/app/models/board.model';
+import { User } from 'src/app/models/user.model';
+import { HttpEventType } from '@angular/common/http';
+import { ToastService } from 'src/app/services/toast/toast.service';
 
 @Component({
   selector: 'app-edit-task-dialog',
@@ -16,7 +21,9 @@ import { Checklist } from 'src/app/models/checklist.model';
 export class EditTaskDialogComponent implements OnChanges {
   constructor(
     private taskService: TaskService,
-    private checklistService: ChecklistService
+    private checklistService: ChecklistService,
+    private boardService: BoardService,
+    private toastService: ToastService
   ) {}
 
   saveTask() {
@@ -52,6 +59,7 @@ export class EditTaskDialogComponent implements OnChanges {
       isFiltering: false,
     },
     labels: [],
+    members: [],
   };
 
   @Input() boardId: string = '';
@@ -72,6 +80,33 @@ export class EditTaskDialogComponent implements OnChanges {
   newChecklistName: string = '';
   showChecklistSection = false;
   isAddingChecklist = false;
+
+  showMembersPopup = false;
+  membersPopupX = 0;
+  membersPopupY = 0;
+
+  board: Board = {
+    id: '',
+    name: '',
+    description: '',
+    code: '',
+    order: 0,
+    members: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    owner: {
+      id: '',
+      username: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
+      profilePicture: '',
+    },
+  };
+
+  selectedFile: File | null = null;
+  isUploading = false;
+  uploadProgress = 0;
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
@@ -234,6 +269,33 @@ export class EditTaskDialogComponent implements OnChanges {
     this.showLabelsPopup = true;
   }
 
+  openMembersPopup(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    // Calculate position to avoid going off screen
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const popupWidth = 288; // w-72 = 18rem = 288px
+    const popupHeight = 400; // approximate height
+
+    this.membersPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
+    this.membersPopupY = Math.min(
+      event.clientY + window.scrollY,
+      viewportHeight - popupHeight
+    );
+
+    if (!this.board?.id) {
+      // Only fetch board if we don't have it already
+      this.boardService.getBoard(this.boardId).subscribe((board) => {
+        this.board = board;
+        this.showMembersPopup = true;
+      });
+    } else {
+      // If we already have the board, just show the popup
+      this.showMembersPopup = true;
+    }
+  }
   updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
     this.hasChanges = true;
@@ -247,6 +309,13 @@ export class EditTaskDialogComponent implements OnChanges {
       !target.closest('.labels-trigger')
     ) {
       this.showLabelsPopup = false;
+    }
+    if (
+      this.showMembersPopup &&
+      !target.closest('.members-popup') &&
+      !target.closest('.members-trigger')
+    ) {
+      this.showMembersPopup = false;
     }
   }
 
@@ -269,5 +338,163 @@ export class EditTaskDialogComponent implements OnChanges {
     return `${this.checklists.filter((c) => c.completed).length}/${
       this.checklists.length
     }`;
+  }
+
+  closeMembersPopup(): void {
+    this.showMembersPopup = false;
+  }
+
+  handleMemberAdded(member: User): void {
+    if (!this.editableTask.members) {
+      this.editableTask.members = [];
+    }
+
+    // Check if member is already in the list
+    if (!this.editableTask.members.some((m) => m.id === member.id)) {
+      this.editableTask.members.push(member);
+      this.hasChanges = true;
+    }
+  }
+
+  handleMemberRemoved(member: User): void {
+    this.editableTask.members = this.editableTask.members.filter(
+      (m) => m.id !== member.id
+    );
+    this.hasChanges = true;
+  }
+
+  // Method to handle file selection
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFile = input.files[0];
+    }
+  }
+
+  // Method to upload file
+  uploadAttachment(): void {
+    if (!this.selectedFile) return;
+
+    const formData = new FormData();
+    formData.append('attachment', this.selectedFile);
+
+    this.isUploading = true;
+    this.uploadProgress = 0;
+
+    this.taskService
+      .uploadAttachment(this.editableTask.id, formData)
+      .subscribe({
+        next: (event: any) => {
+          if (event.type === HttpEventType.UploadProgress) {
+            this.uploadProgress = Math.round(
+              (100 * event.loaded) / event.total
+            );
+          } else if (event.type === HttpEventType.Response) {
+            // Upload completed successfully
+            const attachment = event.body.attachment;
+            if (this.editableTask.attachments) {
+              this.editableTask.attachments.push(attachment);
+            } else {
+              this.editableTask.attachments = [attachment];
+            }
+
+            // Save the updated task to persist changes
+            this.taskService
+              .updateTask(this.editableTask, this.boardId)
+              .subscribe({
+                next: (updatedTask) => {
+                  // Update the task reference so it's updated when reopened
+                  Object.assign(this.task, updatedTask);
+
+                  // Show success toast
+                  this.toastService.showToast(
+                    'success-toast',
+                    'Upload Successful',
+                    `File "${this.selectedFile?.name}" has been uploaded successfully.`
+                  );
+
+                  // Reset upload state
+                  this.selectedFile = null;
+                  this.isUploading = false;
+                  this.uploadProgress = 0;
+                  this.hasChanges = true;
+
+                  // Emit socket event to notify other users
+                  this.taskService.emitTaskAttachmentUpdate({
+                    action: 'add',
+                    task: updatedTask,
+                    board: this.boardId,
+                    attachment: attachment,
+                  });
+                },
+                error: (err) => {
+                  console.error('Error saving task after upload:', err);
+                  this.toastService.showToast(
+                    'error-toast',
+                    'Upload Failed',
+                    'Failed to save task after file upload. Please try again.'
+                  );
+                  this.isUploading = false;
+                },
+              });
+          }
+        },
+        error: (err) => {
+          console.error('Error uploading file:', err);
+          this.toastService.showToast(
+            'error-toast',
+            'Upload Failed',
+            `Failed to upload "${this.selectedFile?.name}". ${err.error.message}`
+          );
+          this.isUploading = false;
+          this.selectedFile = null;
+        },
+      });
+  }
+
+  // Method to delete attachment
+  deleteAttachment(publicId: string): void {
+    const attachment = this.editableTask.attachments?.find(
+      (a) => a.public_id === publicId
+    );
+    if (!attachment) return;
+
+    this.taskService
+      .deleteAttachment(this.editableTask.id, publicId)
+      .subscribe({
+        next: (updatedTask) => {
+          // Update the task's attachments
+          this.editableTask.attachments = this.editableTask.attachments?.filter(
+            (a) => a.public_id !== publicId
+          );
+
+          // Update the task reference
+          Object.assign(this.task, updatedTask);
+          this.hasChanges = true;
+
+          // Show success toast
+          this.toastService.showToast(
+            'success-toast',
+            'Attachment Deleted',
+            `File "${attachment.filename}" has been deleted successfully.`
+          );
+
+          // Emit socket event to notify other users
+          this.taskService.emitTaskAttachmentUpdate({
+            action: 'delete',
+            task: updatedTask,
+            board: this.boardId,
+            attachment: attachment,
+          });
+        },
+        error: (err) => {
+          console.error('Error deleting attachment:', err);
+          this.toastService.showToast(
+            'error-toast',
+            'Delete Failed',
+            `Failed to delete "${attachment.filename}". Please try again.`
+          );
+        },
+      });
   }
 }

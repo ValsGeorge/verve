@@ -127,14 +127,27 @@ export class FilterService {
           }
 
           // For labels type, handle multiple filters case
-          if (filterGroup.type === 'labels') {
+          if (['labels', 'members'].includes(filterGroup.type)) {
             const activeFilters = filterGroup.activeOptions || [];
 
             // Update operators based on number of active filters
-            option.operators =
-              activeFilters.length > 1
-                ? ['is any of', 'all', 'is not']
-                : ['is', 'is not'];
+            if (activeFilters.length > 1) {
+              option.operators = [
+                'is any of',
+                'all',
+                'is not',
+              ] as FilterOperator[];
+            } else {
+              option.operators = ['is', 'is not'] as FilterOperator[];
+
+              // Reset to single-filter operator if needed
+              if (
+                filter.operator &&
+                ['is any of', 'all'].includes(filter.operator)
+              ) {
+                filter.operator = 'is';
+              }
+            }
 
             // Set operator
             option.operator = filter.operator;

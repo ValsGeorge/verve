@@ -38,5 +38,16 @@
                 Due date: {{ task.dueDate | customDate }}
             </span>
         </div>
+
+        <!-- Members icon -->
+        <div *ngIf="task.members && task.members.length > 0" class="relative group">
+            <div class="flex flex-row items-center">
+                <div *ngFor="let member of task.members"
+                    class="h-[20px] w-[20px] overflow-hidden rounded-full ml-1 border border-accent"
+                    [title]="member.username">
+                    <img [src]="member.profilePicture" alt="Member" class="object-cover w-full h-full">
+                </div>
+            </div>
+        </div>
     </div>
 </div>

@@ -42,6 +42,19 @@ const taskSchema: Schema = new Schema({
         type: Boolean,
         required: false,
     },
+    members: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+        },
+    ],
+    attachments: [
+        {
+            url: { type: String, required: false },
+            public_id: { type: String, required: false },
+            filename: { type: String, required: false },
+        },
+    ],
     labels: [
         {
             type: Schema.Types.ObjectId,
@@ -64,6 +77,10 @@ taskSchema.pre(/^find/, function () {
 
 taskSchema.virtual("id").get(function (this: Document) {
     return this._id.toHexString();
+});
+
+taskSchema.pre(/^find/, function () {
+    this.populate("members");
 });
 
 // Ensure virtual fields are serialised.

@@ -33,6 +33,10 @@ export class CreateTaskDto {
     @IsOptional()
     @IsArray()
     public labels?: Labels[];
+
+    @IsOptional()
+    @IsArray()
+    public members?: string[];
 }
 
 export class UpdateTaskDto {
@@ -69,4 +73,8 @@ export class UpdateTaskDto {
     @IsOptional()
     @IsArray()
     public labels?: Labels[];
+
+    @IsOptional()
+    @IsArray()
+    public members?: string[];
 }

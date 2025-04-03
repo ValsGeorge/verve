@@ -76,6 +76,8 @@
                         <span *ngIf="group.type === 'labels'" [style.backgroundColor]="option.value.color"
                             class="w-4 h-4 rounded">
                         </span>
+                        <img *ngIf="group.type === 'members'" [src]="option.value.profilePicture" alt="Profile Picture"
+                            class="w-6 h-6 rounded-full">
                         <span>{{option.label}}</span>
                     </div>
                 </div>

@@ -1,0 +1,42 @@
+<div *ngIf="visible"
+    class="members-popup fixed z-[9999] rounded-lg shadow-lg bg-primary border border-neutral w-72 text-text flex flex-col max-h-[400px] cursor-auto p-2"
+    [style.left.px]="position.x" [style.top.px]="position.y" (click)="$event.stopPropagation()"
+    (mousedown)="$event.stopPropagation()" (mousemove)="$event.stopPropagation()" (mouseup)="$event.stopPropagation()"
+    (dragstart)="$event.stopPropagation(); $event.preventDefault()">
+    <div class="flex items-center justify-between">
+        <h3 class="text-lg font-medium">Members</h3>
+        <button class="pr-2 -mt-6 rounded hover:bg-accent" (click)="closePopup()">
+            <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
+        </button>
+    </div>
+
+    <!-- Existing Members -->
+    <div class="mt-2" *ngIf="existingMembers.length > 0">
+        <h4 class="text-sm font-medium mb-1 px-2">Task Members</h4>
+        <div class="flex flex-col gap-1">
+            <div *ngFor="let member of existingMembers"
+                class="flex items-center justify-between p-1 mx-2 rounded-md bg-accent">
+                <div class="flex items-center">
+                    <img [src]="member.profilePicture" alt="Profile Picture" class="w-6 h-6 rounded-full mr-2">
+                    <p>{{member.username}}</p>
+                </div>
+                <button class="p-1 rounded hover:bg-red-500" (click)="removeMember(member)">
+                    <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Members -->
+    <div class="mt-2">
+        <h4 class="text-sm font-medium mb-1 px-2">Available Members</h4>
+        <div class="flex flex-col gap-1">
+            <div *ngFor="let member of getAvailableMembers()"
+                class="flex items-center p-1 mx-2 rounded-md bg-accent cursor-pointer hover:bg-hover"
+                (click)="addMember(member)">
+                <img [src]="member.profilePicture" alt="Profile Picture" class="w-6 h-6 rounded-full mr-2">
+                <p>{{member.username}}</p>
+            </div>
+        </div>
+    </div>
+</div>

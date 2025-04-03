@@ -30,6 +30,7 @@ export class TaskService {
           return res.map((task) => ({
             ...task,
             labels: task.labels || [],
+            members: task.members || [],
           }));
         }
         return res;
@@ -69,6 +70,7 @@ export class TaskService {
       dueDate: task.dueDate,
       completed: task.completed,
       labels: task.labels.map((label) => label.id),
+      members: task.members?.map((member) => member.id) || [],
     };
 
     return this.http.put(url, body, { withCredentials: true }).pipe(
@@ -150,5 +152,25 @@ export class TaskService {
         }
       )
     );
+  }
+
+  uploadAttachment(taskId: string, formData: FormData): Observable<any> {
+    const url = `${this.backUrl}/${taskId}/attachment`;
+    return this.http.post<any>(url, formData, {
+      withCredentials: true,
+      reportProgress: true,
+      observe: 'events',
+    });
+  }
+
+  deleteAttachment(taskId: string, publicId: string): Observable<any> {
+    const url = `${this.backUrl}/${taskId}/attachment/${encodeURIComponent(
+      publicId
+    )}`;
+    return this.http.delete<any>(url, { withCredentials: true });
+  }
+
+  emitTaskAttachmentUpdate(data: any): void {
+    this.socketService.emitTaskAttachmentUpdate(data);
   }
 }

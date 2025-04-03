@@ -18,6 +18,7 @@
     },
     "dependencies": {
         "@swc/cli": "^0.5.2",
+        "@types/express-rate-limit": "^6.0.2",
         "bcrypt": "^5.0.1",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.1",
@@ -30,6 +31,7 @@
         "envalid": "^7.3.1",
         "execa": "^9.5.2",
         "express": "^4.18.1",
+        "express-rate-limit": "^7.5.0",
         "faker": "^5.5.3",
         "helmet": "^5.1.1",
         "hpp": "^0.2.3",

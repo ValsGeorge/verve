@@ -1,5 +1,6 @@
 import { Category } from './category.model';
 import { Label } from './label.model';
+import { User } from './user.model';
 
 export interface Task {
   id: string;
@@ -14,4 +15,10 @@ export interface Task {
   completed: boolean;
   category: Category;
   labels: Label[];
+  members: User[];
+  attachments?: Array<{
+    url: string;
+    public_id: string;
+    filename: string;
+  }>;
 }

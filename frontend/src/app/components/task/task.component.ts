@@ -27,6 +27,16 @@ import {
   DisplayService,
   ViewType,
 } from '../../services/display/display.service';
+import { Board } from 'src/app/models/board.model';
+import { BoardService } from 'src/app/services/board.service';
+
+interface TaskPropertiesVisibility {
+  description: boolean;
+  dueDate: boolean;
+  labels: boolean;
+  members: boolean;
+}
+
 @Component({
   selector: 'app-task',
   templateUrl: './task.component.html',
@@ -48,6 +58,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   contextMenuY = 0;
 
   boardId: string = '';
+  board: Board | null = null;
 
   taskDragged: boolean = false;
 
@@ -90,10 +101,11 @@ export class TaskComponent implements OnInit, OnDestroy {
   displayPopupX = 0;
   displayPopupY = 0;
   showCompactView = false;
-  taskPropertiesVisibility = {
+  taskPropertiesVisibility: TaskPropertiesVisibility = {
     description: true,
     dueDate: true,
     labels: true,
+    members: true,
   };
 
   taskPropertiesPopupTask: Task | null = null;
@@ -109,13 +121,20 @@ export class TaskComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private labelService: LabelService,
     private filterService: FilterService,
-    private displayService: DisplayService
+    private displayService: DisplayService,
+    private boardService: BoardService
   ) {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
         const boardId = params['boardId'];
         this.boardId = boardId;
-        // Handle boardId change here
+        this.fetchLabels();
+        this.getCategories(this.boardId);
+
+        // Fetch board to get members
+        this.boardService.getBoard(this.boardId).subscribe((board) => {
+          this.board = board;
+        });
       })
     );
 
@@ -138,6 +157,7 @@ export class TaskComponent implements OnInit, OnDestroy {
               order: data.task.order,
               completed: data.task.completed || false,
               user: data.task.user,
+              members: data.task.members || [],
               createdAt: new Date(data.task.createdAt),
               updatedAt: new Date(data.task.updatedAt),
               completedAt: data.task.completedAt
@@ -351,7 +371,6 @@ export class TaskComponent implements OnInit, OnDestroy {
           this.currentFilters = filters.flatMap(
             (group) => group.activeOptions || []
           );
-          console.log('currentFilters', this.currentFilters);
           this.handleFilterChange(filters);
         }
       })
@@ -375,9 +394,44 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
-    // Remove old subscriptions since we now get all settings from displaySettings$
-    // Load compact view preference
-    this.showCompactView = localStorage.getItem('compactView') === 'true';
+    // Subscribe to attachment updates
+    this.subscriptions.push(
+      this.socketService.taskAttachment$.subscribe((data) => {
+        this.categories.forEach((category) => {
+          const taskIndex = category.tasks.findIndex(
+            (t) => t.id === data.task.id
+          );
+          if (taskIndex !== -1) {
+            // Make sure task has attachments array
+            if (!category.tasks[taskIndex].attachments) {
+              category.tasks[taskIndex].attachments = [];
+            }
+
+            if (data.action === 'add') {
+              // Add new attachment
+              category.tasks[taskIndex].attachments!.push(data.attachment);
+            } else if (data.action === 'delete') {
+              // Remove attachment
+              category.tasks[taskIndex].attachments = category.tasks[
+                taskIndex
+              ].attachments!.filter(
+                (attachment) =>
+                  attachment.public_id !== data.attachment.public_id
+              );
+            }
+
+            // Update other task properties
+            category.tasks[taskIndex] = {
+              ...category.tasks[taskIndex],
+              ...data.task,
+              dueDate: data.task.dueDate ? new Date(data.task.dueDate) : null,
+              createdAt: new Date(data.task.createdAt),
+              updatedAt: new Date(data.task.updatedAt),
+            };
+          }
+        });
+      })
+    );
   }
 
   ngOnInit() {
@@ -618,9 +672,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.categoryService
       .updateCategoryOrders(categories, this.boardId)
       .subscribe(
-        (res) => {
-          console.log('Category orders updated:', res);
-        },
+        (res) => {},
         (err) => {
           console.error('Error updating category orders:', err);
         }
@@ -948,27 +1000,28 @@ export class TaskComponent implements OnInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
 
-    const button = event.currentTarget as HTMLElement;
-    const buttonRect = button.getBoundingClientRect();
+    // Calculate position
+    const buttonElement = event.target as HTMLElement;
+    const rect = buttonElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const popupWidth = 240; // min-w-[240px] from filter.component.html
+    const popupWidth = 320; // Approximate width
 
-    // Calculate the left position, ensuring the popup stays within viewport
-    this.filterPopupX = Math.min(
-      buttonRect.left,
-      viewportWidth - popupWidth - 20
-    ); // 20px padding from viewport edge
-    this.filterPopupY = buttonRect.bottom + 5;
+    this.filterPopupX = Math.min(rect.left, viewportWidth - popupWidth - 20);
+    this.filterPopupY = rect.bottom + 10;
 
-    // Check if the click came from the filter button (not from an active filter)
-    const isFilterButton = (event.currentTarget as HTMLElement).hasAttribute(
-      'data-filter-trigger'
-    );
-    if (isFilterButton) {
-      this.currentFilterView = 'main';
+    // Make sure we have board data before opening filter
+    if (!this.board || !this.board.members || this.board.members.length === 0) {
+      this.boardService.getBoard(this.boardId).subscribe((board) => {
+        this.board = board;
+        this.showFilterPopup = true;
+      });
+    } else {
+      this.showFilterPopup = true;
     }
-
-    this.showFilterPopup = true;
+    // Add this line to reset the view after opening the popup
+    setTimeout(() => {
+      this.currentFilterView = 'main';
+    }, 0);
   }
 
   handleFilterChange(filters: FilterGroup[]) {
@@ -1097,7 +1150,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    console.log('toggleFilterOperator', data);
     if (!this.currentFilterGroups) return;
 
     this.filterService.toggleFilterOperator(data.filter);

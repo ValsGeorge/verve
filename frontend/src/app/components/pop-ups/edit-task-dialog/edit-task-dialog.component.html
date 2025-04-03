@@ -76,6 +76,17 @@
 
                                     </div>
                                 </div>
+                                <div class="flex flex-col m-1" *ngIf="editableTask.members.length > 0">
+                                    <label for="members" class="text-text">Members</label>
+                                    <div class="flex flex-wrap cursor-pointer members-trigger">
+                                        <div *ngFor="let member of editableTask.members"
+                                            class="flex items-center p-1 m-1 rounded-md bg-accent">
+                                            <img [src]="member.profilePicture" alt="Profile Picture"
+                                                class="w-6 h-6 mr-2 rounded-full">
+                                            <span class="text-text">{{member.username}}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="">
@@ -154,11 +165,97 @@
                             </div>
                         </div>
 
+                        <!-- Attachments section -->
+                        <div class="mt-4">
+                            <div class="flex items-center mb-2">
+                                <app-svg iconName="attachment" [size]="20"
+                                    otherClasses="text-text mr-2 -mt-4"></app-svg>
+                                <h3 class="text-lg font-medium">Attachments</h3>
+                            </div>
+
+                            <!-- Display existing attachments -->
+                            <div class="space-y-2"
+                                *ngIf="editableTask.attachments && editableTask.attachments.length > 0">
+                                <div *ngFor="let attachment of editableTask.attachments"
+                                    class="flex items-center p-2 border rounded border-accent group">
+
+                                    <!-- Show image preview for image files -->
+                                    <div *ngIf="attachment.url.includes('.jpg') || attachment.url.includes('.jpeg') || 
+                                                attachment.url.includes('.png')" class="w-12 h-12 mr-2">
+                                        <img [src]="attachment.url" alt="Attachment"
+                                            class="object-cover w-full h-full rounded">
+                                    </div>
+
+                                    <!-- Show document icon for other file types -->
+                                    <div *ngIf="!(attachment.url.includes('.jpg') || attachment.url.includes('.jpeg') || 
+                                                attachment.url.includes('.png'))"
+                                        class="flex items-center justify-center w-12 h-12 mr-2">
+                                        <app-svg iconName="document" [size]="32" otherClasses="text-text"></app-svg>
+                                    </div>
+
+                                    <!-- Attachment name and link -->
+                                    <div class="flex-grow">
+                                        <a [href]="attachment.url" target="_blank" class="text-text hover:underline">
+                                            {{ attachment.filename }}
+                                        </a>
+                                    </div>
+
+                                    <!-- Delete button -->
+                                    <button (click)="deleteAttachment(attachment.public_id)"
+                                        class="hidden p-1 rounded-md group-hover:block hover:bg-red-500">
+                                        <app-svg iconName="trash" [size]="16" otherClasses="text-text"></app-svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Upload new attachment -->
+                            <div class="flex items-center mt-2" *ngIf="!selectedFile">
+                                <label
+                                    class="flex items-center px-4 py-2 rounded-md cursor-pointer bg-secondary hover:bg-hover">
+                                    <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                                    <span class="text-text">Add attachment</span>
+                                    <input type="file" (change)="onFileSelected($event)" class="hidden">
+                                </label>
+                            </div>
+
+                            <!-- File selected, ready to upload -->
+                            <div class="flex items-center mt-2" *ngIf="selectedFile && !isUploading">
+                                <span class="flex-grow mr-2 truncate text-text">{{ selectedFile.name }}</span>
+                                <div class="flex gap-2">
+                                    <button (click)="uploadAttachment()"
+                                        class="px-4 py-2 border rounded-md bg-secondary border-accent hover:bg-hover">
+                                        Upload
+                                    </button>
+                                    <button (click)="selectedFile = null"
+                                        class="px-4 py-2 border rounded-md bg-secondary border-accent hover:bg-hover">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Upload in progress -->
+                            <div class="mt-2" *ngIf="isUploading">
+                                <div class="w-full h-2 rounded-full bg-secondary">
+                                    <div class="h-full transition-all duration-300 bg-green-500 rounded-full"
+                                        [style.width]="uploadProgress + '%'">
+                                    </div>
+                                </div>
+                                <div class="mt-1 text-sm text-text">
+                                    Uploading {{ selectedFile?.name }}...
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
             </div>
             <div class="h-full w-[220px] shrink-0">
+                <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
+                    (click)="openMembersPopup($event)">
+                    <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                    <span class="text-text">Add Members</span>
+                </button>
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
                     <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
@@ -195,3 +292,8 @@
 <app-labels *ngIf="showLabelsPopup" [(visible)]="showLabelsPopup" [selectedLabels]="editableTask.labels"
     [boardId]="boardId" [position]="{ x: labelsPopupX, y: labelsPopupY }" (labelsChange)="updateTaskLabels($event)">
 </app-labels>
+
+<app-members *ngIf="showMembersPopup" [visible]="showMembersPopup" [board]="board" [task]="editableTask"
+    [position]="{ x: membersPopupX, y: membersPopupY }" (close)="closeMembersPopup()"
+    (memberAdded)="handleMemberAdded($event)" (memberRemoved)="handleMemberRemoved($event)">
+</app-members>
