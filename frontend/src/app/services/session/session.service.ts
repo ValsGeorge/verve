@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map } from 'rxjs';
 import { Session } from 'src/app/models/session.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SessionService {
-  baseUrl = 'http://localhost:8000/sessions';
+  baseUrl = `${environment.baseUrl}/sessions`;
 
   constructor(private http: HttpClient) {}
 
