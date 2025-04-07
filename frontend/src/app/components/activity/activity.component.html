@@ -1,0 +1,40 @@
+<div class="activity-container">
+    <div *ngFor="let activity of activities" class="activity-item flex items-start p-2 hover:bg-hover rounded-lg mb-2">
+        <!-- User Avatar -->
+        <img [src]="activity.performedBy.profilePicture" [alt]="activity.performedBy.username"
+            class="w-8 h-8 rounded-full mr-3">
+
+        <!-- Activity Content -->
+        <div class="flex flex-col flex-1">
+            <div class="text-sm text-text">
+                {{ getActivityText(activity) }}
+            </div>
+
+            <!-- Changes if any -->
+            <div *ngIf="activity.changes?.length" class="text-xs text-neutral mt-1 ml-2">
+                <div *ngFor="let change of activity.changes">
+                    <ng-container *ngIf="change.oldValue || change.newValue">
+                        Changed {{ change.field }}:
+                        <span *ngIf="change.oldValue" class="line-through">
+                            {{ change.oldValue }}
+                        </span>
+                        <span *ngIf="change.oldValue && change.newValue"> → </span>
+                        <span *ngIf="change.newValue">
+                            {{ change.newValue }}
+                        </span>
+                    </ng-container>
+                </div>
+            </div>
+
+            <!-- Timestamp -->
+            <span class="text-xs text-neutral mt-1">
+                {{ activity.createdAt | date:'MMM d, y, h:mm a' }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!activities.length" class="text-center text-neutral py-4">
+        No activity recorded yet
+    </div>
+</div>

@@ -1,0 +1,51 @@
+import { model, Schema, Document } from "mongoose";
+import { Activities, ActivityType } from "@/interfaces/activities.interface";
+
+const activitySchema: Schema = new Schema(
+    {
+        task: {
+            type: Schema.Types.ObjectId,
+            ref: "Task",
+            required: true,
+        },
+        type: {
+            type: String,
+            enum: Object.values(ActivityType),
+            required: true,
+        },
+        performedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+        changes: {
+            type: [Object],
+            required: false,
+        },
+    },
+    { timestamps: true }
+);
+
+activitySchema.virtual("id").get(function (this: Document) {
+    return this._id.toHexString();
+});
+
+activitySchema.virtual("performedByDetails", {
+    ref: "User",
+    localField: "performedBy",
+    foreignField: "_id",
+    justOne: true,
+});
+
+activitySchema.virtual("taskDetails", {
+    ref: "Task",
+    localField: "task",
+    foreignField: "_id",
+    justOne: true,
+});
+
+activitySchema.index({ task: 1, type: 1, performedBy: 1 }, { unique: true });
+
+const activityModel = model<Activities & Document>("Activity", activitySchema);
+
+export default activityModel;

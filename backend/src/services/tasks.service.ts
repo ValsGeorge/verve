@@ -9,9 +9,12 @@ import userService from "@services/users.service";
 import { Categories } from "@/interfaces/categories.interface";
 import { Boards } from "@/interfaces/boards.interface";
 import boardsService from "./boards.service";
+import activityModel from "@/models/activities.model";
+import { ActivityType } from "@/interfaces/activities.interface";
 
 class TaskService {
     public tasks = taskModel;
+    public activities = activityModel;
 
     public categoryService = categoryService;
     public userService = userService;
@@ -88,12 +91,20 @@ class TaskService {
             ...creationValues,
         });
 
+        // Create activity for task creation
+        await this.activities.create({
+            task: createTaskData.id,
+            type: ActivityType.TASK_CREATED,
+            performedBy: new Types.ObjectId(userID),
+        });
+
         return createTaskData;
     }
 
     public async updateTask(
         taskId: string,
-        taskData: CreateTaskDto
+        taskData: CreateTaskDto,
+        userId: string
     ): Promise<Task> {
         if (isEmpty(taskData))
             throw new HttpException(400, "Task data is empty");
@@ -101,21 +112,70 @@ class TaskService {
         const updateTaskById: Task = await this.tasks.findById(taskId);
         if (!updateTaskById) throw new HttpException(409, "Task not found");
 
+        // Track changes for activity log
+        const changes = [];
+
+        if (taskData.title !== updateTaskById.title) {
+            changes.push({
+                field: "title",
+                oldValue: updateTaskById.title,
+                newValue: taskData.title,
+            });
+        }
+
+        if (taskData.description !== updateTaskById.description) {
+            changes.push({
+                field: "description",
+                oldValue: updateTaskById.description,
+                newValue: taskData.description,
+            });
+        }
+
+        if (taskData.dueDate !== updateTaskById.dueDate?.toISOString()) {
+            changes.push({
+                field: "dueDate",
+                oldValue: updateTaskById.dueDate,
+                newValue: taskData.dueDate ? new Date(taskData.dueDate) : null,
+            });
+        }
+
+        // Handle completion status change
+        if (taskData.completed !== updateTaskById.completed) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: taskData.completed
+                    ? ActivityType.TASK_COMPLETED
+                    : ActivityType.TASK_UNCOMPLETED,
+                performedBy: new Types.ObjectId(userId),
+            });
+        }
+
+        let updatedTask;
         if (taskData.completed) {
             const completedAt = new Date();
-            const updatedTask = await this.tasks.findByIdAndUpdate(
+            updatedTask = await this.tasks.findByIdAndUpdate(
                 { _id: updateTaskById.id },
                 { ...taskData, completedAt, updatedAt: new Date() },
                 { new: true }
             );
-            return updatedTask;
+        } else {
+            updatedTask = await this.tasks.findByIdAndUpdate(
+                { _id: updateTaskById.id },
+                { ...taskData, updatedAt: new Date() },
+                { new: true }
+            );
         }
 
-        const updatedTask = await this.tasks.findByIdAndUpdate(
-            { _id: updateTaskById.id },
-            { ...taskData, updatedAt: new Date() },
-            { new: true }
-        );
+        // Create activity for task update if there are changes
+        if (changes.length > 0) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: ActivityType.TASK_UPDATED,
+                performedBy: new Types.ObjectId(userId),
+                changes: changes,
+            });
+        }
+
         return updatedTask;
     }
 
