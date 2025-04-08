@@ -23,7 +23,25 @@ const activitySchema: Schema = new Schema(
             required: false,
         },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+        toJSON: {
+            virtuals: true,
+            versionKey: false,
+            transform: function (doc: any, ret: any) {
+                ret.id = ret._id;
+                delete ret._id;
+            },
+        },
+        toObject: {
+            virtuals: true,
+            versionKey: false,
+            transform: function (doc: any, ret: any) {
+                ret.id = ret._id;
+                delete ret._id;
+            },
+        },
+    }
 );
 
 activitySchema.virtual("id").get(function (this: Document) {
@@ -44,7 +62,8 @@ activitySchema.virtual("taskDetails", {
     justOne: true,
 });
 
-activitySchema.index({ task: 1, type: 1, performedBy: 1 }, { unique: true });
+// Create a non-unique index for better query performance
+activitySchema.index({ task: 1, type: 1, performedBy: 1 });
 
 const activityModel = model<Activities & Document>("Activity", activitySchema);
 

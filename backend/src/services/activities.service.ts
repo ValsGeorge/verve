@@ -44,9 +44,11 @@ class ActivityService {
         const findTask: Task = await new taskService().findTaskById(taskId);
         if (!findTask) throw new HttpException(404, "Task not found");
 
-        const findActivity: Activities[] = await this.activities.find({
-            task: new Types.ObjectId(taskId),
-        });
+        const findActivity: Activities[] = await this.activities
+            .find({
+                task: new Types.ObjectId(taskId),
+            })
+            .populate("performedBy");
         if (!findActivity) throw new HttpException(404, "Activity not found");
         return findActivity;
     }
