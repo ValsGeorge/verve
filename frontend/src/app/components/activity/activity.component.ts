@@ -51,23 +51,50 @@ export class ActivityComponent implements OnInit {
     switch (activity.type) {
       case ActivityType.TASK_CREATED:
         return `${username} created this task`;
+
       case ActivityType.TASK_UPDATED:
         if (activity.changes?.[0]) {
-          return `${username} updated ${activity.changes[0].field}`;
+          const change = activity.changes[0];
+          if (change.field === 'description') {
+            if (change.newValue === '(removed)') {
+              return `${username} removed the description`;
+            } else if (change.oldValue === '(empty)') {
+              return `${username} added a description`;
+            }
+            return `${username} updated the description`;
+          }
+          return `${username} updated ${change.field}`;
         }
         return `${username} updated the task`;
+
       case ActivityType.TASK_COMPLETED:
         return `${username} marked this task as complete`;
+
       case ActivityType.TASK_UNCOMPLETED:
         return `${username} marked this task as incomplete`;
+
       case ActivityType.LABEL_ADDED:
-        return `${username} added a label`;
+        const addedLabel = activity.changes?.[0]?.newValue;
+        return `${username} added label "${addedLabel}"`;
+
       case ActivityType.LABEL_REMOVED:
-        return `${username} removed a label`;
+        const removedLabel = activity.changes?.[0]?.oldValue;
+        return `${username} removed label "${removedLabel}"`;
+
       case ActivityType.MEMBER_ADDED:
-        return `${username} added a member`;
+        const addedMember = activity.changes?.[0]?.newValue;
+        return `${username} added ${addedMember} to the task`;
+
       case ActivityType.MEMBER_REMOVED:
-        return `${username} removed a member`;
+        const removedMember = activity.changes?.[0]?.oldValue;
+        return `${username} removed ${removedMember} from the task`;
+
+      case ActivityType.DUE_DATE_SET:
+        return `${username} set the due date`;
+
+      case ActivityType.DUE_DATE_CHANGED:
+        return `${username} changed the due date`;
+
       default:
         return `${username} modified the task`;
     }

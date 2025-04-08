@@ -1,5 +1,6 @@
 import { User } from "./users.interface";
 import { Categories } from "./categories.interface";
+import { Labels } from "./labels.interface";
 
 export interface Task {
     id: string;
@@ -12,7 +13,7 @@ export interface Task {
     user: User;
     category: Categories;
     completed: boolean;
-    labels: string[]; // Array of label colors
+    labels: Labels[]; // Changed from string[] to Labels[]
     members?: any[]; // Array of user ids
     completedAt?: Date;
     attachments?: Array<{
