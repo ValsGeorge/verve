@@ -82,11 +82,15 @@ export class ActivityComponent implements OnInit {
         return `${username} removed label "${removedLabel}"`;
 
       case ActivityType.MEMBER_ADDED:
-        const addedMember = activity.changes?.[0]?.newValue;
+        const addedMember =
+          activity.changes?.[0]?.displayValue ||
+          activity.changes?.[0]?.newValue;
         return `${username} added ${addedMember} to the task`;
 
       case ActivityType.MEMBER_REMOVED:
-        const removedMember = activity.changes?.[0]?.oldValue;
+        const removedMember =
+          activity.changes?.[0]?.displayValue ||
+          activity.changes?.[0]?.oldValue;
         return `${username} removed ${removedMember} from the task`;
 
       case ActivityType.DUE_DATE_SET:

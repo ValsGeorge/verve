@@ -27,5 +27,6 @@ export interface Activities {
     field: string;
     oldValue: any;
     newValue: any;
+    displayValue?: string;
   }[];
 }

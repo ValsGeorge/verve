@@ -116,142 +116,12 @@ class TaskService {
             .populate("labels members");
         if (!updateTaskById) throw new HttpException(409, "Task not found");
 
-        // Track changes for activity log
-        const changes = [];
-
-        if (taskData.title !== updateTaskById.title) {
-            changes.push({
-                field: "title",
-                oldValue: updateTaskById.title,
-                newValue: taskData.title,
-            });
-        }
-
-        // Handle description changes with special cases for empty/removed
-        if (taskData.description !== updateTaskById.description) {
-            changes.push({
-                field: "description",
-                oldValue: updateTaskById.description || "(empty)",
-                newValue: taskData.description || "(removed)",
-            });
-        }
-
-        if (taskData.dueDate !== updateTaskById.dueDate?.toISOString()) {
-            changes.push({
-                field: "dueDate",
-                oldValue: updateTaskById.dueDate,
-                newValue: taskData.dueDate ? new Date(taskData.dueDate) : null,
-            });
-        }
-
-        // Handle label changes
+        // Store old values for activity logging
         const oldLabelIds = updateTaskById.labels.map((label: any) => label.id);
-        const newLabelIds = taskData.labels || [];
-
-        const addedLabels = newLabelIds.filter(
-            (id) => !oldLabelIds.includes(id)
-        );
-        const removedLabels = oldLabelIds.filter(
-            (id) => !newLabelIds.includes(id)
-        );
-
-        // Get label details for activities
-        const labels = await this.labels.find({
-            _id: { $in: [...addedLabels, ...removedLabels] },
-        });
-
-        for (const labelId of addedLabels) {
-            const labelName =
-                labels.find((l) => l.id === labelId)?.name || labelId;
-            await this.activities.create({
-                task: new Types.ObjectId(taskId),
-                type: ActivityType.LABEL_ADDED,
-                performedBy: new Types.ObjectId(userId),
-                changes: [
-                    {
-                        field: "label",
-                        oldValue: null,
-                        newValue: labelName,
-                    },
-                ],
-            });
-        }
-
-        for (const labelId of removedLabels) {
-            const labelName =
-                labels.find((l) => l.id === labelId)?.name || labelId;
-            await this.activities.create({
-                task: new Types.ObjectId(taskId),
-                type: ActivityType.LABEL_REMOVED,
-                performedBy: new Types.ObjectId(userId),
-                changes: [
-                    {
-                        field: "label",
-                        oldValue: labelName,
-                        newValue: null,
-                    },
-                ],
-            });
-        }
-
-        // Handle member changes
         const oldMemberIds = updateTaskById.members.map((member) => member.id);
-        const newMemberIds = taskData.members || [];
+        const wasCompleted = updateTaskById.completed;
 
-        const addedMembers = newMemberIds.filter(
-            (id) => !oldMemberIds.includes(id)
-        );
-        const removedMembers = oldMemberIds.filter(
-            (id) => !newMemberIds.includes(id)
-        );
-
-        for (const memberId of addedMembers) {
-            await this.activities.create({
-                task: new Types.ObjectId(taskId),
-                type: ActivityType.MEMBER_ADDED,
-                performedBy: new Types.ObjectId(userId),
-                changes: [
-                    {
-                        field: "member",
-                        oldValue: null,
-                        newValue:
-                            updateTaskById.members.find(
-                                (m) => m.id === memberId
-                            )?.username || memberId,
-                    },
-                ],
-            });
-        }
-
-        for (const memberId of removedMembers) {
-            await this.activities.create({
-                task: new Types.ObjectId(taskId),
-                type: ActivityType.MEMBER_REMOVED,
-                performedBy: new Types.ObjectId(userId),
-                changes: [
-                    {
-                        field: "member",
-                        oldValue:
-                            updateTaskById.members.find(
-                                (m) => m.id === memberId
-                            )?.username || memberId,
-                        newValue: null,
-                    },
-                ],
-            });
-        }
-
-        // Handle completion status change
-        if (taskData.completed !== updateTaskById.completed) {
-            await this.activities.create({
-                task: new Types.ObjectId(taskId),
-                type: taskData.completed
-                    ? ActivityType.TASK_COMPLETED
-                    : ActivityType.TASK_UNCOMPLETED,
-                performedBy: new Types.ObjectId(userId),
-            });
-        }
-
+        // Update the task first
         let updatedTask;
         if (taskData.completed) {
             const completedAt = new Date();
@@ -268,13 +138,117 @@ class TaskService {
             );
         }
 
-        // Create activity for task update if there are changes
+        // Log activities after successful update
+        const newLabelIds = taskData.labels || [];
+        const newMemberIds = taskData.members || [];
+
+        // Track basic changes
+        const changes = [];
+        if (taskData.title !== updateTaskById.title) {
+            changes.push({
+                field: "title",
+                oldValue: updateTaskById.title,
+                newValue: taskData.title,
+            });
+        }
+
+        if (taskData.description !== updateTaskById.description) {
+            changes.push({
+                field: "description",
+                oldValue: updateTaskById.description || "(empty)",
+                newValue: taskData.description || "(removed)",
+            });
+        }
+
+        // Fix due date comparison
+        const oldDueDate = updateTaskById.dueDate?.toISOString() || null;
+        const newDueDate = taskData.dueDate || null;
+        if (oldDueDate !== newDueDate) {
+            changes.push({
+                field: "dueDate",
+                oldValue: updateTaskById.dueDate,
+                newValue: taskData.dueDate ? new Date(taskData.dueDate) : null,
+            });
+        }
+
+        // Log general changes if any
         if (changes.length > 0) {
             await this.activities.create({
                 task: new Types.ObjectId(taskId),
                 type: ActivityType.TASK_UPDATED,
                 performedBy: new Types.ObjectId(userId),
                 changes: changes,
+            });
+        }
+
+        // Log label changes
+        const addedLabels = newLabelIds.filter(
+            (id) => !oldLabelIds.includes(id)
+        );
+        const removedLabels = oldLabelIds.filter(
+            (id) => !newLabelIds.includes(id)
+        );
+
+        for (const labelId of addedLabels) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: ActivityType.LABEL_ADDED,
+                performedBy: new Types.ObjectId(userId),
+                changes: [
+                    { field: "label", oldValue: null, newValue: labelId },
+                ],
+            });
+        }
+
+        for (const labelId of removedLabels) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: ActivityType.LABEL_REMOVED,
+                performedBy: new Types.ObjectId(userId),
+                changes: [
+                    { field: "label", oldValue: labelId, newValue: null },
+                ],
+            });
+        }
+
+        // Log member changes
+        const addedMembers = newMemberIds.filter(
+            (id) => !oldMemberIds.includes(id)
+        );
+        const removedMembers = oldMemberIds.filter(
+            (id) => !newMemberIds.includes(id)
+        );
+
+        for (const memberId of addedMembers) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: ActivityType.MEMBER_ADDED,
+                performedBy: new Types.ObjectId(userId),
+                changes: [
+                    { field: "member", oldValue: null, newValue: memberId },
+                ],
+            });
+        }
+
+        for (const memberId of removedMembers) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: ActivityType.MEMBER_REMOVED,
+                performedBy: new Types.ObjectId(userId),
+                changes: [
+                    { field: "member", oldValue: memberId, newValue: null },
+                ],
+            });
+        }
+
+        // Log completion status change
+        if (taskData.completed !== wasCompleted) {
+            await this.activities.create({
+                task: new Types.ObjectId(taskId),
+                type: taskData.completed
+                    ? ActivityType.TASK_COMPLETED
+                    : ActivityType.TASK_UNCOMPLETED,
+                performedBy: new Types.ObjectId(userId),
             });
         }
 
