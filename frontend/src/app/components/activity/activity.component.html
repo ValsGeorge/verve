@@ -1,5 +1,5 @@
 <div class="flex items-center mb-2">
-    <app-svg iconName="activity" [size]=" 20" otherClasses="text-text mr-2 -mt-4"></app-svg>
+    <app-svg iconName="history" [size]="20" otherClasses="text-text mr-2 -mt-4"></app-svg>
     <h3 class="text-lg font-medium">Activity</h3>
 </div>
 <div class="activity-container">
@@ -10,24 +10,14 @@
 
         <!-- Activity Content -->
         <div class="flex flex-col flex-1">
-            <div class="text-sm text-text">
-                {{ getActivityText(activity) }}
+            <!-- Title -->
+            <div class="text-sm font-medium text-text">
+                {{ getActivityTitle(activity) }}
             </div>
 
-            <!-- Changes if any -->
-            <div *ngIf="activity.changes?.length" class="text-xs text-text-faded mt-1 ml-2">
-                <div *ngFor="let change of activity.changes">
-                    <ng-container *ngIf="change.oldValue || change.newValue">
-                        Changed {{ change.field }}:
-                        <span *ngIf="change.oldValue" class="line-through">
-                            {{ change.oldValue }}
-                        </span>
-                        <span *ngIf="change.oldValue && change.newValue"> → </span>
-                        <span *ngIf="change.newValue">
-                            {{ change.newValue }}
-                        </span>
-                    </ng-container>
-                </div>
+            <!-- Detailed Text -->
+            <div class="text-sm text-text-faded">
+                {{ getActivityText(activity) }}
             </div>
 
             <!-- Timestamp -->
