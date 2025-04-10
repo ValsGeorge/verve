@@ -4,6 +4,11 @@ import { ActivityService } from '../../services/activity/activity.service';
 import { SocketService } from '../../services/socket/socket.service';
 import { CustomDatePipe } from '../../models/customDate.datepipe';
 
+interface ProcessedActivity extends Activities {
+  displayTitle: string;
+  displayText: string;
+  displayTime: string;
+}
 @Component({
   selector: 'app-activity',
   templateUrl: './activity.component.html',
@@ -14,6 +19,8 @@ export class ActivityComponent implements OnInit {
   @Input() taskId!: string;
   activities: Activities[] = [];
 
+  displayedActivities: ProcessedActivity[] = [];
+
   constructor(
     private activityService: ActivityService,
     private socketService: SocketService,
@@ -21,7 +28,6 @@ export class ActivityComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    console.log('ngOnInit');
     this.loadActivities();
     this.setupSocketListener();
   }
@@ -35,6 +41,15 @@ export class ActivityComponent implements OnInit {
           (a, b) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
+        this.displayedActivities = this.activities.map((activity) => ({
+          ...activity,
+          displayTitle: this.getActivityTitle(activity),
+          displayText: this.getActivityText(activity),
+          displayTime: this.customDatePipe.transform(
+            activity.createdAt,
+            'MMM d, y, h:mm a'
+          ),
+        }));
       },
       (error) => console.error('Error loading activities:', error)
     );
@@ -43,7 +58,12 @@ export class ActivityComponent implements OnInit {
   private setupSocketListener() {
     this.socketService.taskUpdate$.subscribe((data) => {
       if (data.activity && data.task.id === this.taskId) {
-        this.activities.unshift(data.activity);
+        const processedActivity = {
+          ...data.activity,
+          displayTitle: this.getActivityTitle(data.activity),
+          displayText: this.getActivityText(data.activity),
+        };
+        this.displayedActivities.unshift(processedActivity);
       }
     });
   }
