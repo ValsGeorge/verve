@@ -162,28 +162,20 @@ export class ActivityComponent implements OnInit {
         return 'Marked this task as incomplete';
 
       case ActivityType.LABEL_ADDED:
-        const addedLabel =
-          activity.changes?.[0]?.displayValue ||
-          activity.changes?.[0]?.newValue;
-        return `Added label "${addedLabel}"`;
+        const addedLabel = activity.changes?.[0]?.newValue;
+        return `Added label "${addedLabel.name}" (${addedLabel.color})`;
 
       case ActivityType.LABEL_REMOVED:
-        const removedLabel =
-          activity.changes?.[0]?.displayValue ||
-          activity.changes?.[0]?.oldValue;
-        return `Removed label "${removedLabel}"`;
+        const removedLabel = activity.changes?.[0]?.oldValue;
+        return `Removed label "${removedLabel.name}" (${removedLabel.color})`;
 
       case ActivityType.MEMBER_ADDED:
-        const addedMember =
-          activity.changes?.[0]?.displayValue ||
-          activity.changes?.[0]?.newValue;
-        return `Added ${addedMember} to the task`;
+        const addedMember = activity.changes?.[0]?.newValue;
+        return `Added ${addedMember.username} (${addedMember.email}) to the task`;
 
       case ActivityType.MEMBER_REMOVED:
-        const removedMember =
-          activity.changes?.[0]?.displayValue ||
-          activity.changes?.[0]?.oldValue;
-        return `Removed ${removedMember} from the task`;
+        const removedMember = activity.changes?.[0]?.oldValue;
+        return `Removed ${removedMember.username} (${removedMember.email}) from the task`;
 
       case ActivityType.DUE_DATE_SET:
         const dueDate = this.customDatePipe.transform(

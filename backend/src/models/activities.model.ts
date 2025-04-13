@@ -18,10 +18,28 @@ const activitySchema: Schema = new Schema(
             ref: "User",
             required: true,
         },
-        changes: {
-            type: [Object],
-            required: false,
-        },
+        changes: [
+            {
+                field: {
+                    type: String,
+                    required: true,
+                },
+                oldValue: {
+                    type: Schema.Types.Mixed,
+                    required: false,
+                    refPath: "changes.field",
+                },
+                newValue: {
+                    type: Schema.Types.Mixed,
+                    required: false,
+                    refPath: "changes.field",
+                },
+                displayValue: {
+                    type: String,
+                    required: false,
+                },
+            },
+        ],
     },
     {
         timestamps: true,

@@ -51,45 +51,53 @@ class ActivityService {
                 task: new Types.ObjectId(taskId),
             })
             .populate("performedBy")
+            .populate({
+                path: "task",
+                populate: {
+                    path: "category labels members",
+                },
+            })
             .lean();
 
-        // Populate details for member and label activities
+        // Populate references in changes array
         for (const activity of findActivity) {
             if (!activity.changes?.length) continue;
 
-            switch (activity.type) {
-                case "member_added":
-                case "member_removed": {
-                    const memberId =
-                        activity.type === "member_added"
-                            ? activity.changes[0].newValue
-                            : activity.changes[0].oldValue;
-
-                    if (memberId) {
-                        const memberUser = await new userService().findUserById(
-                            memberId
-                        );
-                        if (memberUser) {
-                            activity.changes[0].displayValue =
-                                memberUser.username;
-                        }
-                    }
-                    break;
-                }
-                case "label_added":
-                case "label_removed": {
-                    const labelId =
-                        activity.type === "label_added"
-                            ? activity.changes[0].newValue
-                            : activity.changes[0].oldValue;
-
-                    if (labelId) {
-                        const label = await this.labels.findById(labelId);
+            for (const change of activity.changes) {
+                if (change.field === "label") {
+                    if (change.newValue) {
+                        const label = await this.labels
+                            .findById(change.newValue)
+                            .lean();
                         if (label) {
-                            activity.changes[0].displayValue = label.name;
+                            change.newValue = label;
                         }
                     }
-                    break;
+                    if (change.oldValue) {
+                        const label = await this.labels
+                            .findById(change.oldValue)
+                            .lean();
+                        if (label) {
+                            change.oldValue = label;
+                        }
+                    }
+                } else if (change.field === "member") {
+                    if (change.newValue) {
+                        const member = await new userService().findUserById(
+                            change.newValue
+                        );
+                        if (member) {
+                            change.newValue = member;
+                        }
+                    }
+                    if (change.oldValue) {
+                        const member = await new userService().findUserById(
+                            change.oldValue
+                        );
+                        if (member) {
+                            change.oldValue = member;
+                        }
+                    }
                 }
             }
         }
