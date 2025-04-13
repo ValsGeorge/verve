@@ -3,10 +3,11 @@ import { Activities, ActivityType } from '../../models/activities.model';
 import { ActivityService } from '../../services/activity/activity.service';
 import { SocketService } from '../../services/socket/socket.service';
 import { CustomDatePipe } from '../../models/customDate.datepipe';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 interface ProcessedActivity extends Activities {
   displayTitle: string;
-  displayText: string;
+  displayText: SafeHtml;
   displayTime: string;
 }
 @Component({
@@ -24,7 +25,8 @@ export class ActivityComponent implements OnInit {
   constructor(
     private activityService: ActivityService,
     private socketService: SocketService,
-    private customDatePipe: CustomDatePipe
+    private customDatePipe: CustomDatePipe,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit() {
@@ -44,7 +46,9 @@ export class ActivityComponent implements OnInit {
         this.displayedActivities = this.activities.map((activity) => ({
           ...activity,
           displayTitle: this.getActivityTitle(activity),
-          displayText: this.getActivityText(activity),
+          displayText: this.sanitizer.bypassSecurityTrustHtml(
+            this.getActivityText(activity)
+          ),
           displayTime: this.customDatePipe.transform(
             activity.createdAt,
             'MMM d, y, h:mm a'
@@ -61,7 +65,9 @@ export class ActivityComponent implements OnInit {
         const processedActivity = {
           ...data.activity,
           displayTitle: this.getActivityTitle(data.activity),
-          displayText: this.getActivityText(data.activity),
+          displayText: this.sanitizer.bypassSecurityTrustHtml(
+            this.getActivityText(data.activity)
+          ),
         };
         this.displayedActivities.unshift(processedActivity);
       }
@@ -163,11 +169,11 @@ export class ActivityComponent implements OnInit {
 
       case ActivityType.LABEL_ADDED:
         const addedLabel = activity.changes?.[0]?.newValue;
-        return `Added label "${addedLabel.name}" (${addedLabel.color})`;
+        return `Added label "${addedLabel.name}" <span style="display: inline-block; width: 12px; height: 12px; background-color: ${addedLabel.color}; margin: 0 4px; vertical-align: middle; border-radius: 2px;"></span>`;
 
       case ActivityType.LABEL_REMOVED:
         const removedLabel = activity.changes?.[0]?.oldValue;
-        return `Removed label "${removedLabel.name}" (${removedLabel.color})`;
+        return `Removed label "${removedLabel.name}" <span style="display: inline-block; width: 12px; height: 12px; background-color: ${removedLabel.color}; margin: 0 4px; vertical-align: middle; border-radius: 2px;"></span>`;
 
       case ActivityType.MEMBER_ADDED:
         const addedMember = activity.changes?.[0]?.newValue;
