@@ -63,6 +63,14 @@ const taskSchema: Schema = new Schema({
             default: [],
         },
     ],
+    checklist: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "Checklist",
+            required: false,
+            default: [],
+        },
+    ],
 });
 
 // Add populate to labels

@@ -9,6 +9,8 @@ import userService from "@/services/users.service";
 import taskService from "@/services/tasks.service";
 import { isEmpty } from "class-validator";
 import { Types } from "mongoose";
+import checklistService from "./checklist.service";
+import checklistModel from "@/models/checklist.model";
 
 class ActivityService {
     public activities = activityModel;
@@ -16,6 +18,9 @@ class ActivityService {
 
     public userService = userService;
     public taskService = taskService;
+
+    public checklistService = checklistService;
+    public checklistModel = checklistModel;
 
     public async findAllActivitiesByUserId(
         userId: string
@@ -54,7 +59,7 @@ class ActivityService {
             .populate({
                 path: "task",
                 populate: {
-                    path: "category labels members",
+                    path: "category labels members checklist",
                 },
             })
             .lean();
@@ -96,6 +101,22 @@ class ActivityService {
                         );
                         if (member) {
                             change.oldValue = member;
+                        }
+                    }
+                } else if (change.field === "checklist") {
+                    if (change.newValue) {
+                        const checklist = await this.checklistModel.findById(
+                            change.newValue
+                        );
+                        if (checklist) {
+                            change.newValue = checklist;
+                        }
+                    } else if (change.oldValue) {
+                        const checklist = await this.checklistModel.findById(
+                            change.oldValue
+                        );
+                        if (checklist) {
+                            change.oldValue = checklist;
                         }
                     }
                 }

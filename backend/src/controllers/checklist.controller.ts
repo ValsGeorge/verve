@@ -30,7 +30,10 @@ class ChecklistsController {
         try {
             const checklistData: CreateChecklistDto = req.body;
             const createChecklistData: Checklist =
-                await this.checklistService.createChecklist(checklistData);
+                await this.checklistService.createChecklist(
+                    checklistData,
+                    req.user.id
+                );
             res.status(201).json(createChecklistData);
         } catch (error) {
             next(error);
@@ -48,7 +51,8 @@ class ChecklistsController {
             const updateChecklistData: Checklist =
                 await this.checklistService.updateChecklist(
                     checklistId,
-                    checklistData
+                    checklistData,
+                    req.user.id
                 );
             res.status(200).json(updateChecklistData);
         } catch (error) {
@@ -64,7 +68,10 @@ class ChecklistsController {
         try {
             const checklistId: string = req.params.id;
             const deleteChecklistData: Checklist =
-                await this.checklistService.deleteChecklist(checklistId);
+                await this.checklistService.deleteChecklist(
+                    checklistId,
+                    req.user.id
+                );
             res.status(200).json(deleteChecklistData);
         } catch (error) {
             next(error);

@@ -118,6 +118,18 @@ export class ActivityComponent implements OnInit {
       case ActivityType.DUE_DATE_CHANGED:
         return `${username} changed due date`;
 
+      case ActivityType.CHECKLIST_ADDED:
+        return `${username} added checklist`;
+
+      case ActivityType.CHECKLIST_REMOVED:
+        return `${username} removed checklist`;
+
+      case ActivityType.CHECKLIST_COMPLETED:
+        return `${username} completed checklist`;
+
+      case ActivityType.CHECKLIST_UNCOMPLETED:
+        return `${username} uncompleted checklist`;
+
       default:
         return `${username} modified task`;
     }
@@ -206,6 +218,22 @@ export class ActivityComponent implements OnInit {
           return `Removed due date (was ${oldDate})`;
         }
         return `Changed due date from ${oldDate} to ${newDate}`;
+
+      case ActivityType.CHECKLIST_ADDED:
+        const addedChecklist = activity.changes?.[0]?.newValue;
+        return `Added checklist "${addedChecklist.name}"`;
+
+      case ActivityType.CHECKLIST_REMOVED:
+        const removedChecklist = activity.changes?.[0]?.oldValue;
+        return `Removed checklist "${removedChecklist.name}"`;
+
+      case ActivityType.CHECKLIST_COMPLETED:
+        const completedChecklist = activity.changes?.[0]?.newValue;
+        return `Completed checklist "${completedChecklist.name}"`;
+
+      case ActivityType.CHECKLIST_UNCOMPLETED:
+        const uncompletedChecklist = activity.changes?.[0]?.newValue;
+        return `Uncompleted checklist "${uncompletedChecklist.name}"`;
 
       default:
         return 'Modified the task';

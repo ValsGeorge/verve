@@ -28,4 +28,8 @@ export enum ActivityType {
     DUE_DATE_CHANGED = "due_date_changed",
     TASK_COMPLETED = "task_completed",
     TASK_UNCOMPLETED = "task_uncompleted",
+    CHECKLIST_ADDED = "checklist_added",
+    CHECKLIST_REMOVED = "checklist_removed",
+    CHECKLIST_COMPLETED = "checklist_completed",
+    CHECKLIST_UNCOMPLETED = "checklist_uncompleted",
 }
