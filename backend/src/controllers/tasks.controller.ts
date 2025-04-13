@@ -118,7 +118,7 @@ class TasksController {
         try {
             const tasksData: Task = req.body;
             const updateTaskOrderData: Task[] =
-                await this.taskService.updateTaskOrder(tasksData);
+                await this.taskService.updateTaskOrder(tasksData, req.user.id);
 
             res.status(200).json(updateTaskOrderData);
         } catch (error) {

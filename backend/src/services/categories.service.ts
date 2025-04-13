@@ -23,6 +23,9 @@ class CategoryService {
     }
 
     public async findCategoryById(categoryId: string): Promise<Categories> {
+        console.log("categoryId:", categoryId);
+        console.log("typeof categoryId:", typeof categoryId);
+        console.log("isEmpty(categoryId):", isEmpty(categoryId));
         if (isEmpty(categoryId))
             throw new HttpException(400, "Categories Id is empty");
 

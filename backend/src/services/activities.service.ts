@@ -11,7 +11,7 @@ import { isEmpty } from "class-validator";
 import { Types } from "mongoose";
 import checklistService from "./checklist.service";
 import checklistModel from "@/models/checklist.model";
-
+import categoryService from "./categories.service";
 class ActivityService {
     public activities = activityModel;
     public labels = labelModel;
@@ -21,6 +21,8 @@ class ActivityService {
 
     public checklistService = checklistService;
     public checklistModel = checklistModel;
+
+    public categoryService = categoryService;
 
     public async findAllActivitiesByUserId(
         userId: string
@@ -117,6 +119,27 @@ class ActivityService {
                         );
                         if (checklist) {
                             change.oldValue = checklist;
+                        }
+                    }
+                } else if (change.field === "category") {
+                    console.log("change.newValue:", change.newValue);
+                    console.log("change.oldValue:", change.oldValue);
+                    if (change.newValue) {
+                        const category =
+                            await new categoryService().findCategoryById(
+                                change.newValue.toString()
+                            );
+                        if (category) {
+                            change.newValue = category;
+                        }
+                    }
+                    if (change.oldValue) {
+                        const category =
+                            await new categoryService().findCategoryById(
+                                change.oldValue.toString()
+                            );
+                        if (category) {
+                            change.oldValue = category;
                         }
                     }
                 }

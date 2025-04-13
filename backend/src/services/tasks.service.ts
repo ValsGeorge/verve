@@ -262,7 +262,7 @@ class TaskService {
      * If the category is different, I have to update the order of all the tasks from the old category to -1 and update the order of all the tasks from the new category to +1.
      */
 
-    public async updateTaskOrder(taskData: any): Promise<any> {
+    public async updateTaskOrder(taskData: any, userId: string): Promise<any> {
         const { taskId, order, sourceCategory, targetCategory } = taskData;
 
         const task = await this.tasks.findById(taskId);
@@ -285,6 +285,25 @@ class TaskService {
                     .lean()
                     .exec();
 
+                // Create activity for task reorder
+                await this.activities.create({
+                    task: new Types.ObjectId(taskId),
+                    type: ActivityType.TASK_MOVED,
+                    performedBy: new Types.ObjectId(userId),
+                    changes: [
+                        {
+                            field: "order",
+                            oldValue: task.order,
+                            newValue: order,
+                        },
+                        {
+                            field: "category",
+                            oldValue: task.category,
+                            newValue: targetCategory,
+                        },
+                    ],
+                });
+
                 return { sourceTasks: updatedTasks, targetTasks: updatedTasks };
             } else {
                 // Different category reorder
@@ -305,6 +324,25 @@ class TaskService {
                         .lean()
                         .exec(),
                 ]);
+
+                // Create activity for task reorder
+                await this.activities.create({
+                    task: new Types.ObjectId(taskId),
+                    type: ActivityType.TASK_MOVED,
+                    performedBy: new Types.ObjectId(userId),
+                    changes: [
+                        {
+                            field: "order",
+                            oldValue: task.order,
+                            newValue: order,
+                        },
+                        {
+                            field: "category",
+                            oldValue: task.category,
+                            newValue: targetCategory,
+                        },
+                    ],
+                });
 
                 return { sourceTasks, targetTasks };
             }

@@ -130,6 +130,9 @@ export class ActivityComponent implements OnInit {
       case ActivityType.CHECKLIST_UNCOMPLETED:
         return `${username} uncompleted checklist`;
 
+      case ActivityType.TASK_MOVED:
+        return `${username} moved task`;
+
       default:
         return `${username} modified task`;
     }
@@ -234,6 +237,18 @@ export class ActivityComponent implements OnInit {
       case ActivityType.CHECKLIST_UNCOMPLETED:
         const uncompletedChecklist = activity.changes?.[0]?.newValue;
         return `Uncompleted checklist "${uncompletedChecklist.name}"`;
+
+      case ActivityType.TASK_MOVED:
+        const categoryChange = activity.changes?.find(
+          (change) => change.field === 'category'
+        );
+        const oldCategory = categoryChange?.oldValue;
+        const newCategory = categoryChange?.newValue;
+
+        if (oldCategory.id === newCategory.id) {
+          return `Moved task within "${oldCategory.name}"`;
+        }
+        return `Moved task from "${oldCategory.name}" to "${newCategory.name}"`;
 
       default:
         return 'Modified the task';
