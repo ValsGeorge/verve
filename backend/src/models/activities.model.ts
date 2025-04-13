@@ -34,10 +34,6 @@ const activitySchema: Schema = new Schema(
                     required: false,
                     refPath: "changes.field",
                 },
-                displayValue: {
-                    type: String,
-                    required: false,
-                },
             },
         ],
     },
