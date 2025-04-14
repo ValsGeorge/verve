@@ -30,10 +30,11 @@
     <!--? Board View -->
     <div *ngIf="currentView === 'board'" class="flex-1 overflow-x-auto overflow-y-hidden" (click)="closeContextMenu()">
         <div class="flex flex-row items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
-            cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)">
+            cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)"
+            [cdkDropListSortPredicate]="sortPredicate">
             <!-- Loop through each category -->
             <div class="flex flex-col self-start p-2 m-1 text-base border-2 rounded-lg shadow w-72 shrink-0 bg-primary text-text border-neutral"
-                *ngFor="let category of categories" cdkDrag>
+                *ngFor="let category of categories" cdkDrag [cdkDragData]="category">
                 <!-- Display the category name -->
                 <div class="name-wrapper">
                     <ng-container *ngIf="!category.isEditing && !category.isFiltering">
@@ -67,13 +68,14 @@
                 <div class="flex-1 rounded-lg">
                     <div cdkDropList [cdkDropListData]="category.tasks"
                         class="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
-                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
+                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
+                        [cdkDropListSortPredicate]="sortTaskPredicate">
                         <!-- Loop through tasks within the category -->
                         <div class="flex flex-row justify-between h-auto overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
-                            [ngClass]="{'my-0.5': showCompactView, 'my-1': !showCompactView}">
+                            [ngClass]="{'my-0.5': showCompactView, 'my-1': !showCompactView}" [cdkDragData]="task">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row" *ngIf="taskPropertiesVisibility.labels">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"
@@ -178,8 +180,9 @@
     <div *ngIf="currentView === 'list'" class="flex-1 overflow-y-auto">
         <div class="max-w-5xl px-4 mx-auto">
             <div class="" cdkDropList cdkDropListOrientation="vertical" cdkDropListGroup [cdkDropListData]="categories"
-                (cdkDropListDropped)="dropCategory($event)">
-                <div *ngFor="let category of categories" class="p-2 text-base rounded-lg bg-primary text-text" cdkDrag>
+                (cdkDropListDropped)="dropCategory($event)" [cdkDropListSortPredicate]="sortPredicate">
+                <div *ngFor="let category of categories" class="p-2 text-base rounded-lg bg-primary text-text" cdkDrag
+                    [cdkDragData]="category">
                     <div class="flex items-center justify-between py-2" cdkDragHandle>
                         <div class="flex items-center flex-1 gap-4">
                             <h3 class="my-auto text-lg font-semibold">{{ category.name }}</h3>
@@ -192,13 +195,15 @@
                     </div>
                     <div cdkDropList [cdkDropListData]="category.tasks"
                         class="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
-                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }">
+                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
+                        [cdkDropListSortPredicate]="sortTaskPredicate">
                         <!-- Loop through tasks within the category -->
                         <div class="flex flex-row justify-between h-auto mt-2 mb-2 overflow-hidden text-base border rounded-lg cursor-move bg-accent align-items-start text-text border-neutral hover:bg-hover"
                             *ngFor="let task of category.tasks; let i = index" cdkDrag (cdkDragStarted)="dragTask(true)"
                             (cdkDragEnded)="dragTask(false)" (contextmenu)="openTaskContextMenu($event, task)"
                             (mousedown)="closeContextMenu()" (click)="openEditDialog(task); closeContextMenu()"
-                            [ngClass]="{'-p-1': showCompactView, 'my-0.5': showCompactView, 'my-1': !showCompactView}">
+                            [ngClass]="{'-p-1': showCompactView, 'my-0.5': showCompactView, 'my-1': !showCompactView}"
+                            [cdkDragData]="task">
                             <!-- Label bars - show multiple -->
                             <div class="flex flex-row" *ngIf="taskPropertiesVisibility.labels">
                                 <div *ngFor="let label of task.labels" class="w-1 min-h-full"

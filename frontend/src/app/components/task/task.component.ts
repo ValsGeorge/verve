@@ -1,10 +1,18 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import {
   CdkDragDrop,
   moveItemInArray,
   transferArrayItem,
+  CdkDrag,
 } from '@angular/cdk/drag-drop';
 import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
@@ -41,6 +49,7 @@ interface TaskPropertiesVisibility {
   selector: 'app-task',
   templateUrl: './task.component.html',
   styleUrls: ['./task.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskComponent implements OnInit, OnDestroy {
   showTaskPopUp: string | null = null;
@@ -112,6 +121,16 @@ export class TaskComponent implements OnInit, OnDestroy {
   taskPropertiesPopupX = 0;
   taskPropertiesPopupY = 0;
 
+  // Optimized predicate for category sorting
+  sortPredicate = (index: number, item: CdkDrag<Category>) => {
+    return true; // Allow all moves but use minimal calculation
+  };
+
+  // Optimized predicate for task sorting
+  sortTaskPredicate = (index: number, item: CdkDrag<Task>) => {
+    return true; // Allow all moves but use minimal calculation
+  };
+
   constructor(
     private taskService: TaskService,
     private categoryService: CategoryService,
@@ -122,7 +141,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     private labelService: LabelService,
     private filterService: FilterService,
     private displayService: DisplayService,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private cdr: ChangeDetectorRef
   ) {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
@@ -456,8 +476,24 @@ export class TaskComponent implements OnInit, OnDestroy {
             };
           }
         });
+        this.cdr.detectChanges();
       }
     });
+
+    // Initialize display settings for this board if needed
+    if (!this.displayService.getViewType(this.boardId)) {
+      this.displayService.setViewType('board', this.boardId);
+      this.displayService.setCompactView(false, this.boardId);
+      this.displayService.setTaskPropertyVisibility(
+        {
+          description: true,
+          dueDate: true,
+          labels: true,
+          members: true,
+        },
+        this.boardId
+      );
+    }
 
     // Load saved filters
     const savedFilters = this.filterService.loadFiltersFromStorage(
@@ -480,6 +516,9 @@ export class TaskComponent implements OnInit, OnDestroy {
 
         // Get tasks for each category
         this.getTasks();
+
+        // Manually trigger change detection
+        this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error:', error);
@@ -583,6 +622,9 @@ export class TaskComponent implements OnInit, OnDestroy {
             category.tasks.sort((a, b) => a.order - b.order);
           });
         }
+
+        // Manually trigger change detection
+        this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error:', error);
@@ -630,6 +672,9 @@ export class TaskComponent implements OnInit, OnDestroy {
 
         // Get tasks for each category
         this.getTasks();
+
+        // Manually trigger change detection
+        this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error:', error);

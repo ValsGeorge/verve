@@ -6,13 +6,19 @@
   box-sizing: border-box;
   background-color: theme("colors.secondary");
   height: fit-content !important;
+  will-change: transform;
+  transform: translateZ(0);
+  z-index: 1000;
 }
 
 .cdk-drag-placeholder {
   opacity: 0;
+  will-change: transform;
 }
+
 .cdk-drag-animating {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  will-change: transform;
 }
 
 .example-box:last-child {
@@ -21,6 +27,7 @@
 
 .example-list.cdk-drop-list-dragging .example-box:not(.cdk-drag-placeholder) {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  will-change: transform;
 }
 
 /* add buttons */
