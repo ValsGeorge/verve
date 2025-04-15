@@ -8,7 +8,7 @@ describe('SvgComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SvgComponent]
+      declarations: [SvgComponent],
     });
     fixture = TestBed.createComponent(SvgComponent);
     component = fixture.componentInstance;
