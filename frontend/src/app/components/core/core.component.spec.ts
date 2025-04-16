@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { By } from '@angular/platform-browser';
 import { CoreComponent } from './core.component';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -74,5 +74,64 @@ describe('CoreComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should render navbar component', () => {
+    const navbar = fixture.debugElement.query(By.css('app-navbar'));
+    expect(navbar).toBeTruthy();
+  });
+
+  it('should render panel component', () => {
+    const panel = fixture.debugElement.query(By.css('app-panel'));
+    expect(panel).toBeTruthy();
+  });
+
+  it('should render task component', () => {
+    const task = fixture.debugElement.query(By.css('app-task'));
+    expect(task).toBeTruthy();
+  });
+
+  it('should have proper layout structure', () => {
+    // Main container
+    const mainContainer = fixture.debugElement.query(By.css('.body'));
+    expect(mainContainer).toBeTruthy();
+    expect(mainContainer.classes['flex']).toBeTruthy();
+    expect(mainContainer.classes['flex-col']).toBeTruthy();
+    expect(mainContainer.classes['w-screen']).toBeTruthy();
+    expect(mainContainer.classes['h-screen']).toBeTruthy();
+
+    // Content row
+    const contentRow = fixture.debugElement.query(By.css('.flex.flex-row'));
+    expect(contentRow).toBeTruthy();
+
+    // Panel section
+    const sidePanel = fixture.debugElement.query(By.css('.side-panel'));
+    expect(sidePanel).toBeTruthy();
+    expect(sidePanel.classes['w-[240px]']).toBeTruthy();
+
+    // Task section
+    const taskSection = fixture.debugElement.query(By.css('.todos'));
+    expect(taskSection).toBeTruthy();
+    expect(taskSection.classes['flex-1']).toBeTruthy();
+    expect(taskSection.classes['overflow-hidden']).toBeTruthy();
+  });
+
+  it('should position components correctly in the DOM', () => {
+    const elements = fixture.debugElement.queryAll(By.css('*'));
+
+    // Find indices of key components
+    const navbarIndex = elements.findIndex((el) => el.name === 'app-navbar');
+    const panelIndex = elements.findIndex((el) => el.name === 'app-panel');
+    const taskIndex = elements.findIndex((el) => el.name === 'app-task');
+
+    // Verify navbar comes before panel and task
+    expect(navbarIndex).toBeLessThan(panelIndex);
+    expect(navbarIndex).toBeLessThan(taskIndex);
+
+    // Verify panel and task are at the same level (siblings)
+    const panelParent = elements[panelIndex].parent;
+    const taskParent = elements[taskIndex].parent;
+
+    expect(panelParent?.parent).toEqual(taskParent?.parent);
   });
 });
