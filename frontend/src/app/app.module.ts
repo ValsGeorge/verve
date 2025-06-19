@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule, isDevMode } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -64,6 +64,7 @@ import { DisplayComponent } from './components/display/display.component';
 import { TaskPropertiesPopupComponent } from './components/pop-ups/task-properties-popup/task-properties-popup.component';
 import { MembersComponent } from './components/pop-ups/members/members.component';
 import { ActivityComponent } from './components/activity/activity.component';
+import { ServiceWorkerModule } from '@angular/service-worker';
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -135,6 +136,12 @@ export function initializeAuthFactory(
     ChartModule,
     CarouselModule,
     ImageCropperModule,
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      // Register the ServiceWorker as soon as the application is stable
+      // or after 30 seconds (whichever comes first).
+      registrationStrategy: 'registerWhenStable:30000'
+    }),
   ],
   providers: [
     DatePipe,

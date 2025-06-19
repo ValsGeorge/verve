@@ -1,228 +1,226 @@
-import path from "path";
-if (process.env.NODE_ENV === "production") {
-    require("module-alias/register");
+import path from 'path';
+if (process.env.NODE_ENV === 'production') {
+  require('module-alias/register');
 }
-import compression from "compression";
-import cookieParser from "cookie-parser";
-import cors from "cors";
-import express from "express";
-import helmet from "helmet";
-import hpp from "hpp";
-import morgan from "morgan";
-import { connect, set } from "mongoose";
-import swaggerJSDoc from "swagger-jsdoc";
-import swaggerUi from "swagger-ui-express";
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS } from "./config";
-import { dbConnection } from "@databases";
-import { Routes } from "@interfaces/routes.interface";
-import errorMiddleware from "@middlewares/error.middleware";
-import { logger, stream } from "@utils/logger";
-import { Server } from "socket.io";
-import { createServer } from "http";
-import initSocketIO from "./socket";
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import hpp from 'hpp';
+import morgan from 'morgan';
+import { connect, set } from 'mongoose';
+import swaggerJSDoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS } from './config';
+import { dbConnection } from '@databases';
+import { Routes } from '@interfaces/routes.interface';
+import errorMiddleware from '@middlewares/error.middleware';
+import { logger, stream } from '@utils/logger';
+import { Server } from 'socket.io';
+import { createServer } from 'http';
+import initSocketIO from './socket';
 
 class App {
-    public app: express.Application;
-    public env: string;
-    public port: string | number;
-    public server: any;
-    public io: Server;
-    private routes: Routes[] = [];
+  public app: express.Application;
+  public env: string;
+  public port: string | number;
+  public server: any;
+  public io: Server;
+  private routes: Routes[] = [];
 
-    constructor() {
-        this.app = express();
-        console.log("NODE_ENV from process.env:", process.env.NODE_ENV);
-        console.log("NODE_ENV from config:", NODE_ENV);
+  constructor() {
+    this.app = express();
+    console.log('NODE_ENV from process.env:', process.env.NODE_ENV);
+    console.log('NODE_ENV from config:', NODE_ENV);
 
-        this.env = process.env.NODE_ENV || NODE_ENV || "development";
-        console.log("Final environment setting:", this.env);
+    this.env = process.env.NODE_ENV || NODE_ENV || 'development';
+    console.log('Final environment setting:', this.env);
 
-        this.port = process.env.PORT || 8000;
+    this.port = process.env.PORT || 8000;
 
-        // Create HTTP server
-        this.server = createServer(this.app);
+    // Create HTTP server
+    this.server = createServer(this.app);
 
-        // Initialize Socket.IO with the HTTP server
-        this.io = new Server(this.server, {
-            cors: {
-                origin: [
-                    "http://localhost:4200",
-                    "http://localhost:8080",
-                    "http://192.168.1.2:8080",
-                    "https://verve-iie4.onrender.com",
-                    // Add any other origins you need
-                ],
-                methods: ["GET", "POST"],
-                credentials: true,
-            },
-        });
+    // Initialize Socket.IO with the HTTP server
+    this.io = new Server(this.server, {
+      cors: {
+        origin: [
+          'http://localhost:4200',
+          'http://localhost:8080',
+          'http://192.168.1.2:8080',
+          'https://verve-iie4.onrender.com',
+          // Add any other origins you need
+        ],
+        methods: ['GET', 'POST'],
+        credentials: true,
+      },
+    });
+  }
+
+  public async initialize(routes: Routes[]) {
+    await this.connectToDatabase();
+    this.initializeMiddleware();
+    this.initializeRoutes(routes);
+
+    if (this.env !== 'production') {
+      this.initializeSwagger();
     }
 
-    public async initialize(routes: Routes[]) {
-        await this.connectToDatabase();
-        this.initializeMiddleware();
-        this.initializeRoutes(routes);
+    this.initializeSocket();
+    this.initializeErrorHandling();
+  }
 
-        if (this.env !== "production") {
-            this.initializeSwagger();
+  public listen() {
+    // Use this.server instead of this.app
+    this.server.listen(this.port, () => {
+      logger.info(`======= ENV: ${this.env} ========`);
+      logger.info(`🚀 App listening on the port ${this.port}`);
+      logger.info(`=================================`);
+    });
+  }
+
+  private initializeSocket() {
+    // Pass the io instance to the socket initialization
+    initSocketIO(this.io);
+  }
+
+  public getServer() {
+    return this.app;
+  }
+
+  private async connectToDatabase() {
+    if (this.env !== 'production') {
+      set('debug', true);
+    }
+    set('strictQuery', true);
+
+    return await connect(dbConnection.url)
+      .then(() => {
+        logger.info(`=================================`);
+        logger.info(`📚 App connected to the database`);
+      })
+      .catch((error) => {
+        logger.error(`=================================`);
+        logger.error(`💔 App failed to connect to the database`);
+        logger.error(`URL: ${dbConnection.url}`);
+        logger.error(`Error details:`, {
+          name: error.name,
+          message: error.message,
+          code: error.code,
+        });
+        logger.error(error);
+      });
+  }
+
+  private initializeMiddleware() {
+    this.app.use(morgan(LOG_FORMAT, { stream }));
+    this.app.use(
+      cors({
+        origin: [
+          'http://localhost:4200',
+          'http://localhost:8080',
+          'http://192.168.1.2:8080',
+          'https://verve-iie4.onrender.com',
+        ],
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+      })
+    );
+    this.app.use(hpp());
+
+    // Configure helmet with specific options
+    this.app.use(
+      helmet({
+        crossOriginEmbedderPolicy: false, // Disable COEP
+        crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow cross-origin resources
+      })
+    );
+
+    // Set CSP headers
+    this.app.use((req, res, next) => {
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; " +
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+          "img-src 'self' data: blob: https://res.cloudinary.com; " +
+          "font-src 'self' https: data:; " +
+          "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;" +
+          "worker-src 'self';"
+      );
+
+      // Add Cross-Origin-Resource-Policy header
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      next();
+    });
+
+    this.app.use(compression());
+    this.app.use(express.json());
+    this.app.use(express.urlencoded({ extended: true }));
+    this.app.use(cookieParser());
+
+    // API Routes should be initialized BEFORE the static file serving
+    this.initializeRoutes(this.routes);
+
+    if (this.env === 'production') {
+      const frontendPath = path.join(__dirname, '../../frontend/dist/frontend');
+
+      // Serve static files
+      this.app.use(express.static(frontendPath));
+
+      // Modify the catch-all route to check for API endpoints more specifically
+      this.app.get('*', (req, res, next) => {
+        const apiPrefixes = [
+          '/auth/',
+          '/boards/',
+          '/users/',
+          '/socket.io/',
+          '/messages/',
+          '/categories/',
+          '/tasks/',
+          '/timers/',
+          '/sessions/',
+          '/api/',
+          '/uploads/',
+        ];
+
+        // Check for exact API endpoints
+        if (apiPrefixes.some((prefix) => req.url.startsWith(prefix))) {
+          return next();
         }
 
-        this.initializeSocket();
-        this.initializeErrorHandling();
+        res.sendFile(path.join(frontendPath, 'index.html'));
+      });
     }
+  }
 
-    public listen() {
-        // Use this.server instead of this.app
-        this.server.listen(this.port, () => {
-            logger.info(`======= ENV: ${this.env} ========`);
-            logger.info(`🚀 App listening on the port ${this.port}`);
-            logger.info(`=================================`);
-        });
-    }
+  private initializeRoutes(routes: Routes[]) {
+    routes.forEach((route) => {
+      this.app.use('/', route.router);
+    });
+  }
 
-    private initializeSocket() {
-        // Pass the io instance to the socket initialization
-        initSocketIO(this.io);
-    }
+  private initializeSwagger() {
+    const options = {
+      swaggerDefinition: {
+        info: {
+          title: 'REST API',
+          version: '1.0.0',
+          description: 'Example docs',
+        },
+      },
+      apis: ['swagger.yaml'],
+    };
 
-    public getServer() {
-        return this.app;
-    }
+    const specs = swaggerJSDoc(options);
+    this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+  }
 
-    private async connectToDatabase() {
-        if (this.env !== "production") {
-            set("debug", true);
-        }
-        set("strictQuery", true);
-
-        return await connect(dbConnection.url)
-            .then(() => {
-                logger.info(`=================================`);
-                logger.info(`📚 App connected to the database`);
-            })
-            .catch((error) => {
-                logger.error(`=================================`);
-                logger.error(`💔 App failed to connect to the database`);
-                logger.error(`URL: ${dbConnection.url}`);
-                logger.error(`Error details:`, {
-                    name: error.name,
-                    message: error.message,
-                    code: error.code,
-                });
-                logger.error(error);
-            });
-    }
-
-    private initializeMiddleware() {
-        this.app.use(morgan(LOG_FORMAT, { stream }));
-        this.app.use(
-            cors({
-                origin: [
-                    "http://localhost:4200",
-                    "http://localhost:8080",
-                    "http://192.168.1.2:8080",
-                    "https://verve-iie4.onrender.com",
-                ],
-                credentials: true,
-                methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-                allowedHeaders: ["Content-Type", "Authorization"],
-            })
-        );
-        this.app.use(hpp());
-
-        // Configure helmet with specific options
-        this.app.use(
-            helmet({
-                crossOriginEmbedderPolicy: false, // Disable COEP
-                crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
-            })
-        );
-
-        // Set CSP headers
-        this.app.use((req, res, next) => {
-            res.setHeader(
-                "Content-Security-Policy",
-                "default-src 'self'; " +
-                    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
-                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-                    "img-src 'self' data: blob: https://res.cloudinary.com; " +
-                    "font-src 'self' https: data:; " +
-                    "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;"
-            );
-
-            // Add Cross-Origin-Resource-Policy header
-            res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-            next();
-        });
-
-        this.app.use(compression());
-        this.app.use(express.json());
-        this.app.use(express.urlencoded({ extended: true }));
-        this.app.use(cookieParser());
-
-        // API Routes should be initialized BEFORE the static file serving
-        this.initializeRoutes(this.routes);
-
-        if (this.env === "production") {
-            const frontendPath = path.join(
-                __dirname,
-                "../../frontend/dist/frontend"
-            );
-
-            // Serve static files
-            this.app.use(express.static(frontendPath));
-
-            // Modify the catch-all route to check for API endpoints more specifically
-            this.app.get("*", (req, res, next) => {
-                const apiPrefixes = [
-                    "/auth/",
-                    "/boards/",
-                    "/users/",
-                    "/socket.io/",
-                    "/messages/",
-                    "/categories/",
-                    "/tasks/",
-                    "/timers/",
-                    "/sessions/",
-                    "/api/",
-                    "/uploads/",
-                ];
-
-                // Check for exact API endpoints
-                if (apiPrefixes.some((prefix) => req.url.startsWith(prefix))) {
-                    return next();
-                }
-
-                res.sendFile(path.join(frontendPath, "index.html"));
-            });
-        }
-    }
-
-    private initializeRoutes(routes: Routes[]) {
-        routes.forEach((route) => {
-            this.app.use("/", route.router);
-        });
-    }
-
-    private initializeSwagger() {
-        const options = {
-            swaggerDefinition: {
-                info: {
-                    title: "REST API",
-                    version: "1.0.0",
-                    description: "Example docs",
-                },
-            },
-            apis: ["swagger.yaml"],
-        };
-
-        const specs = swaggerJSDoc(options);
-        this.app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specs));
-    }
-
-    private initializeErrorHandling() {
-        this.app.use(errorMiddleware);
-    }
+  private initializeErrorHandling() {
+    this.app.use(errorMiddleware);
+  }
 }
 
 export default App;
