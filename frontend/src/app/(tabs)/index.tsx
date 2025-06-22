@@ -12,10 +12,8 @@ export default function Index() {
     <View style={{ flex: 1 }}>
       {/* Show Navbar only if tabs are hidden */}
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-      <View
-        style={{ flex: 1 }}
-        className="items-center justify-center text-3xl text-blue-500 bg-red-500">
-        <Text>Hello, World!</Text>
+      <View style={{ flex: 1 }} className="items-center justify-center">
+        <Text className="text-3xl text-blue-500">Hello, World!</Text>
       </View>
     </View>
   );

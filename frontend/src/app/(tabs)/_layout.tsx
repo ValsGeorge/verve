@@ -26,7 +26,7 @@ const _Layout = () => {
         name="login"
         options={{
           title: 'Login',
-          headerShown: false,
+          headerShown: false, // Hide the default header
         }}
       />
     </Tabs>
