@@ -6,11 +6,11 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import React from 'react';
-import Navbar from './navbar';
+import Navbar from '../navbar';
 
 const MOBILE_WIDTH = 768;
 
-const Login = () => {
+const register = () => {
   const { width } = useWindowDimensions();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
@@ -25,6 +25,6 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default register;
 
 const styles = StyleSheet.create({});

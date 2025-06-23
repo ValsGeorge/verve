@@ -26,7 +26,14 @@ const _Layout = () => {
         name="login"
         options={{
           title: 'Login',
-          headerShown: false, // Hide the default header
+          headerShown: false, // Hides the default header
+        }}
+      />
+      <Tabs.Screen
+        name="register"
+        options={{
+          title: 'Register',
+          headerShown: false, // Hides the default header
         }}
       />
     </Tabs>

@@ -12,7 +12,7 @@ const Navbar = () => {
         <Pressable onPress={() => router.push('/')}>
           <Text className="text-base text-white">Home</Text>
         </Pressable>
-        <Pressable /*onPress={() => router.push('/register')}*/>
+        <Pressable onPress={() => router.push('/register')}>
           <Text className="text-base text-white">Register</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/login')}>
