@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 
 const MOBILE_WIDTH = 768;
 
@@ -21,6 +22,7 @@ const register = () => {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const { register, isLoading } = useAuth();
+  const { showToast } = useToast();
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -47,22 +49,26 @@ const register = () => {
       !formData.confirmPassword
     ) {
       setError('Please fill in all fields');
+      showToast('Please fill in all fields', 'error');
       return false;
     }
 
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters long');
+      showToast('Password must be at least 6 characters long', 'error');
       return false;
     }
 
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
+      showToast('Passwords do not match', 'error');
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       setError('Please enter a valid email address');
+      showToast('Please enter a valid email address', 'error');
       return false;
     }
 
@@ -76,9 +82,13 @@ const register = () => {
 
     try {
       await register(formData);
+      showToast('Registration successful! Welcome to Verve!', 'success');
       // Navigation will be handled by the AuthContext
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Registration failed');
+      const errorMessage =
+        error instanceof Error ? error.message : 'Registration failed';
+      setError(errorMessage);
+      showToast(errorMessage, 'error');
     }
   };
 

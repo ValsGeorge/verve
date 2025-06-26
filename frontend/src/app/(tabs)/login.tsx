@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 
 const MOBILE_WIDTH = 768;
 
@@ -21,6 +22,7 @@ const Login = () => {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const { login, isLoading } = useAuth();
+  const { showToast } = useToast();
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -40,14 +42,19 @@ const Login = () => {
   const handleLogin = async () => {
     if (!formData.username || !formData.password) {
       setError('Please fill in all fields');
+      showToast('Please fill in all fields', 'error');
       return;
     }
 
     try {
       await login(formData);
+      showToast('Login successful! Welcome back!', 'success');
       // Navigation will be handled by the AuthContext
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Login failed');
+      const errorMessage =
+        error instanceof Error ? error.message : 'Login failed';
+      setError(errorMessage);
+      showToast(errorMessage, 'error');
     }
   };
 
@@ -86,7 +93,7 @@ const Login = () => {
 
           {error ? (
             <View className="p-2">
-              <Text className="text-red-500 text-center text-sm">{error}</Text>
+              <Text className="text-sm text-center text-red-500">{error}</Text>
             </View>
           ) : null}
 
@@ -103,10 +110,10 @@ const Login = () => {
             </TouchableOpacity>
           </View>
           <View className="p-2">
-            <Text className="text-text text-center">
+            <Text className="text-center text-text">
               Don't have an account?{' '}
               <Text
-                className="text-accent underline"
+                className="underline text-accent"
                 onPress={() => router.push('/register')}>
                 Register
               </Text>

@@ -3,17 +3,21 @@ import React from 'react';
 import { useRouter } from 'expo-router';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const Navbar = () => {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
+  const { showToast } = useToast();
 
   const handleLogout = async () => {
     try {
       await logout();
+      showToast('Logged out successfully', 'info');
       // Navigation will be handled by the AuthContext
     } catch (error) {
       console.error('Logout error:', error);
+      showToast('Logout failed', 'error');
     }
   };
 
