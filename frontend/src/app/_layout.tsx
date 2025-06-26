@@ -13,14 +13,10 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading) {
-      if (!isAuthenticated) {
-        // Redirect to login if not authenticated
-        router.replace('/login');
-      } else {
-        // Redirect to home if authenticated
-        router.replace('/');
-      }
+    if (!isLoading && !isAuthenticated) {
+      // Only redirect to login if not authenticated
+      // Let AuthContext handle specific redirects for login/register actions
+      router.replace('/login');
     }
   }, [isAuthenticated, isLoading, router]);
 

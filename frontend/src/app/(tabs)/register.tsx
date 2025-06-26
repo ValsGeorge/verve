@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Keyboard,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -92,6 +93,22 @@ const register = () => {
     }
   };
 
+  const handleKeyPress = (e: any) => {
+    if (e.nativeEvent.key === 'Enter') {
+      Keyboard.dismiss();
+      handleRegister();
+    }
+  };
+
+  const focusNextField = (nextField: string) => {
+    if (Platform.OS === 'web') {
+      const nextInput = document.querySelector(
+        `input[placeholder*="${nextField}"]`
+      ) as HTMLInputElement;
+      if (nextInput) nextInput.focus();
+    }
+  };
+
   return (
     <View style={{ flex: 1 }} className="bg-primary">
       {/* Show Navbar only if tabs are hidden */}
@@ -108,6 +125,8 @@ const register = () => {
                 onChangeText={(value) => handleInputChange('username', value)}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => focusNextField('email')}
               />
             </View>
           </View>
@@ -122,6 +141,8 @@ const register = () => {
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
+                returnKeyType="next"
+                onSubmitEditing={() => focusNextField('password')}
               />
             </View>
           </View>
@@ -135,6 +156,8 @@ const register = () => {
                 onChangeText={(value) => handleInputChange('password', value)}
                 secureTextEntry
                 autoCapitalize="none"
+                returnKeyType="next"
+                onSubmitEditing={() => focusNextField('confirm')}
               />
             </View>
           </View>
@@ -150,13 +173,16 @@ const register = () => {
                 }
                 secureTextEntry
                 autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleRegister}
+                onKeyPress={handleKeyPress}
               />
             </View>
           </View>
 
           {error ? (
             <View className="p-2">
-              <Text className="text-red-500 text-center text-sm">{error}</Text>
+              <Text className="text-sm text-center text-red-500">{error}</Text>
             </View>
           ) : null}
 

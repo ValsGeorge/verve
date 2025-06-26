@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
+import { useRouter } from 'expo-router';
 import { authService } from '../services/auth.service';
 import { User, LoginRequest, RegisterRequest } from '../types/auth';
 
@@ -30,6 +31,7 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   const refreshUser = async () => {
     try {
@@ -67,6 +69,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       await authService.login(credentials);
       await refreshUser();
+      // Redirect to home after successful login
+      router.replace('/');
     } catch (error) {
       throw error;
     } finally {
@@ -78,11 +82,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setIsLoading(true);
       await authService.register(userData);
-      // After successful registration, automatically login
-      await login({
-        username: userData.username,
-        password: userData.password,
-      });
+      // After successful registration, redirect to login
+      router.replace('/login');
     } catch (error) {
       throw error;
     } finally {
@@ -95,10 +96,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       await authService.logout();
       setUser(null);
+      // Redirect to login after logout
+      router.replace('/login');
     } catch (error) {
       console.error('Logout error:', error);
       // Even if logout fails, clear local state
       setUser(null);
+      router.replace('/login');
     } finally {
       setIsLoading(false);
     }

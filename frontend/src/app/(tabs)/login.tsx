@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Keyboard,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -58,6 +59,13 @@ const Login = () => {
     }
   };
 
+  const handleKeyPress = (e: any) => {
+    if (e.nativeEvent.key === 'Enter') {
+      Keyboard.dismiss();
+      handleLogin();
+    }
+  };
+
   return (
     <View style={{ flex: 1 }} className="bg-primary">
       {/* Show Navbar only if tabs are hidden */}
@@ -74,6 +82,14 @@ const Login = () => {
                 onChangeText={(value) => handleInputChange('username', value)}
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="next"
+                onSubmitEditing={() => {
+                  // Focus next field (password)
+                  const passwordInput = document.querySelector(
+                    'input[placeholder="Enter your password"]'
+                  ) as HTMLInputElement;
+                  if (passwordInput) passwordInput.focus();
+                }}
               />
             </View>
           </View>
@@ -87,6 +103,9 @@ const Login = () => {
                 onChangeText={(value) => handleInputChange('password', value)}
                 secureTextEntry
                 autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                onKeyPress={handleKeyPress}
               />
             </View>
           </View>
