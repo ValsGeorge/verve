@@ -3,21 +3,29 @@ import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ThemeProvider } from '../context/ThemeContext';
 import { ThemeWrapper } from '../components/ThemeWrapper';
+import { AuthProvider, useAuth } from '../context/AuthContext';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 function RouteGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const isAuthenticated = false; // Replace with actual authentication logic
+  const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      // Redirect to login if not authenticated
-      router.replace('/login');
+    if (!isLoading) {
+      if (!isAuthenticated) {
+        // Redirect to login if not authenticated
+        router.replace('/login');
+      } else {
+        // Redirect to home if authenticated
+        router.replace('/');
+      }
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, isLoading, router]);
 
-  // Don't render children if not authenticated to prevent navigation issues
-  if (!isAuthenticated) {
-    return null;
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return <LoadingSpinner text="Loading..." />;
   }
 
   return <>{children}</>;
@@ -25,23 +33,27 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <ThemeWrapper>
-        <Stack>
-          <Stack.Screen
-            name="auth"
-            options={{
-              headerShown: false,
-            }}
-          />
-          <Stack.Screen
-            name="(tabs)"
-            options={{
-              headerShown: false,
-            }}
-          />
-        </Stack>
-      </ThemeWrapper>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ThemeProvider>
+          <ThemeWrapper>
+            <Stack>
+              <Stack.Screen
+                name="auth"
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name="(tabs)"
+                options={{
+                  headerShown: false,
+                }}
+              />
+            </Stack>
+          </ThemeWrapper>
+        </ThemeProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

@@ -6,21 +6,51 @@ import {
   useWindowDimensions,
   TextInput,
   TouchableOpacity,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { useAuth } from '../../context/AuthContext';
 
 const MOBILE_WIDTH = 768;
 
 const Login = () => {
   const { width } = useWindowDimensions();
   const router = useRouter();
+  const { login, isLoading } = useAuth();
+  const [formData, setFormData] = useState({
+    username: '',
+    password: '',
+  });
+  const [error, setError] = useState('');
+
   const isWebMobile =
     (Platform.OS === 'web' && width < MOBILE_WIDTH) ||
     Platform.OS === 'android' ||
     Platform.OS === 'ios';
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setError(''); // Clear error when user starts typing
+  };
+
+  const handleLogin = async () => {
+    if (!formData.username || !formData.password) {
+      setError('Please fill in all fields');
+      return;
+    }
+
+    try {
+      await login(formData);
+      // Navigation will be handled by the AuthContext
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Login failed');
+    }
+  };
+
   return (
     <View style={{ flex: 1 }} className="bg-primary">
       {/* Show Navbar only if tabs are hidden */}
@@ -33,6 +63,10 @@ const Login = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Enter your username"
+                value={formData.username}
+                onChangeText={(value) => handleInputChange('username', value)}
+                autoCapitalize="none"
+                autoCorrect={false}
               />
             </View>
           </View>
@@ -42,12 +76,30 @@ const Login = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Enter your password"
+                value={formData.password}
+                onChangeText={(value) => handleInputChange('password', value)}
+                secureTextEntry
+                autoCapitalize="none"
               />
             </View>
           </View>
+
+          {error ? (
+            <View className="p-2">
+              <Text className="text-red-500 text-center text-sm">{error}</Text>
+            </View>
+          ) : null}
+
           <View className="p-2">
-            <TouchableOpacity className="p-3 rounded border border-accent hover:bg-accent">
-              <Text className="font-bold text-center text-text">Login</Text>
+            <TouchableOpacity
+              className="p-3 rounded border border-accent hover:bg-accent"
+              onPress={handleLogin}
+              disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text className="font-bold text-center text-text">Login</Text>
+              )}
             </TouchableOpacity>
           </View>
           <View className="p-2">

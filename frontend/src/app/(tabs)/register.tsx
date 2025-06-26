@@ -6,21 +6,81 @@ import {
   useWindowDimensions,
   TextInput,
   TouchableOpacity,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { useAuth } from '../../context/AuthContext';
 
 const MOBILE_WIDTH = 768;
 
 const register = () => {
   const { width } = useWindowDimensions();
   const router = useRouter();
+  const { register, isLoading } = useAuth();
+  const [formData, setFormData] = useState({
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [error, setError] = useState('');
+
   const isWebMobile =
     (Platform.OS === 'web' && width < MOBILE_WIDTH) ||
     Platform.OS === 'android' ||
     Platform.OS === 'ios';
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setError(''); // Clear error when user starts typing
+  };
+
+  const validateForm = () => {
+    if (
+      !formData.username ||
+      !formData.email ||
+      !formData.password ||
+      !formData.confirmPassword
+    ) {
+      setError('Please fill in all fields');
+      return false;
+    }
+
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return false;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      return false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError('Please enter a valid email address');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleRegister = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      await register(formData);
+      // Navigation will be handled by the AuthContext
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Registration failed');
+    }
+  };
 
   return (
     <View style={{ flex: 1 }} className="bg-primary">
@@ -34,6 +94,10 @@ const register = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Enter your username"
+                value={formData.username}
+                onChangeText={(value) => handleInputChange('username', value)}
+                autoCapitalize="none"
+                autoCorrect={false}
               />
             </View>
           </View>
@@ -43,6 +107,11 @@ const register = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Enter your email"
+                value={formData.email}
+                onChangeText={(value) => handleInputChange('email', value)}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
               />
             </View>
           </View>
@@ -52,6 +121,10 @@ const register = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Enter your password"
+                value={formData.password}
+                onChangeText={(value) => handleInputChange('password', value)}
+                secureTextEntry
+                autoCapitalize="none"
               />
             </View>
           </View>
@@ -61,12 +134,34 @@ const register = () => {
               <TextInput
                 className="p-2 placeholder:text-text-faded"
                 placeholder="Confirm your password"
+                value={formData.confirmPassword}
+                onChangeText={(value) =>
+                  handleInputChange('confirmPassword', value)
+                }
+                secureTextEntry
+                autoCapitalize="none"
               />
             </View>
           </View>
+
+          {error ? (
+            <View className="p-2">
+              <Text className="text-red-500 text-center text-sm">{error}</Text>
+            </View>
+          ) : null}
+
           <View className="p-2">
-            <TouchableOpacity className="p-3 rounded border border-accent hover:bg-accent">
-              <Text className="font-bold text-center text-text">Register</Text>
+            <TouchableOpacity
+              className="p-3 rounded border border-accent hover:bg-accent"
+              onPress={handleRegister}
+              disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text className="font-bold text-center text-text">
+                  Register
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
           <View className="p-2">
