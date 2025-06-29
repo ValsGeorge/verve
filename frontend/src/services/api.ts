@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { authService } from './auth.service';
+import { tokenManager } from './tokenManager';
 
 const API_BASE_URL = __DEV__
   ? 'http://localhost:8000'
@@ -12,13 +12,21 @@ class ApiService {
     resolve: (value: any) => void;
     reject: (error: any) => void;
   }> = [];
+  private refreshTokenCallback?: () => Promise<any>;
+  private logoutCallback?: () => Promise<void>;
 
   constructor() {
     this.baseURL = API_BASE_URL;
   }
 
+  // Set callbacks to break circular dependency
+  setCallbacks(refreshToken: () => Promise<any>, logout: () => Promise<void>) {
+    this.refreshTokenCallback = refreshToken;
+    this.logoutCallback = logout;
+  }
+
   private async getHeaders(): Promise<HeadersInit> {
-    const token = await AsyncStorage.getItem('accessToken');
+    const token = await tokenManager.getAccessToken();
     return {
       'Content-Type': 'application/json',
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -53,8 +61,10 @@ class ApiService {
       this.isRefreshing = true;
 
       try {
-        // Try to refresh the token
-        await authService.refreshToken();
+        // Try to refresh the token using callback
+        if (this.refreshTokenCallback) {
+          await this.refreshTokenCallback();
+        }
 
         // Process queued requests
         this.processQueue(null);
@@ -64,7 +74,9 @@ class ApiService {
       } catch (refreshError) {
         // Refresh failed, clear tokens and reject all queued requests
         this.processQueue(refreshError);
-        await authService.logout();
+        if (this.logoutCallback) {
+          await this.logoutCallback();
+        }
         throw new Error('Authentication failed. Please log in again.');
       } finally {
         this.isRefreshing = false;

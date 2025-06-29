@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
-  Keyboard,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -61,13 +60,6 @@ const Login = () => {
     }
   };
 
-  const handleKeyPress = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
-      Keyboard.dismiss();
-      handleLogin();
-    }
-  };
-
   return (
     <View className="flex-1 bg-primary">
       {/* Show Navbar only if tabs are hidden */}
@@ -115,7 +107,6 @@ const Login = () => {
                 autoCapitalize="none"
                 returnKeyType="done"
                 onSubmitEditing={handleLogin}
-                onKeyPress={handleKeyPress}
               />
             </View>
           </View>

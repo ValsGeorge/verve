@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
-  Keyboard,
 } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -92,13 +91,6 @@ const register = () => {
         error instanceof Error ? error.message : 'Registration failed';
       setError(errorMessage);
       showToast(errorMessage, 'error');
-    }
-  };
-
-  const handleKeyPress = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
-      Keyboard.dismiss();
-      handleRegister();
     }
   };
 
@@ -193,7 +185,6 @@ const register = () => {
                 autoCapitalize="none"
                 returnKeyType="done"
                 onSubmitEditing={handleRegister}
-                onKeyPress={handleKeyPress}
               />
             </View>
           </View>

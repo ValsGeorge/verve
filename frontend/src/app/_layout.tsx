@@ -30,10 +30,10 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <ErrorBoundary>
-      <ToastProvider>
-        <AuthProvider>
-          <ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <ErrorBoundary>
             <ThemeWrapper>
               <Stack>
                 <Stack.Screen
@@ -50,9 +50,9 @@ export default function RootLayout() {
                 />
               </Stack>
             </ThemeWrapper>
-          </ThemeProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </ErrorBoundary>
+          </ErrorBoundary>
+        </ToastProvider>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }

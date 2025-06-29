@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiService } from './api';
+import { tokenManager } from './tokenManager';
 import {
   LoginRequest,
   RegisterRequest,
@@ -9,9 +9,13 @@ import {
 } from '../types/auth';
 
 class AuthService {
-  private readonly ACCESS_TOKEN_KEY = 'accessToken';
-  private readonly REFRESH_TOKEN_KEY = 'refreshToken';
-  private readonly USER_KEY = 'user';
+  constructor() {
+    // Set up callbacks to break circular dependency
+    apiService.setCallbacks(
+      () => this.refreshToken(),
+      () => this.logout()
+    );
+  }
 
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     try {
@@ -23,11 +27,11 @@ class AuthService {
       // Extract token from cookie string
       const tokenMatch = response.cookie.match(/Authorization=([^;]+)/);
       if (tokenMatch) {
-        await AsyncStorage.setItem(this.ACCESS_TOKEN_KEY, tokenMatch[1]);
+        await tokenManager.setAccessToken(tokenMatch[1]);
       }
 
       // Store user data
-      await AsyncStorage.setItem(this.USER_KEY, JSON.stringify(response.user));
+      await tokenManager.setUser(response.user);
 
       return response;
     } catch (error) {
@@ -53,7 +57,7 @@ class AuthService {
       console.error('Logout error:', error);
     } finally {
       // Clear local storage regardless of API call success
-      await this.clearTokens();
+      await tokenManager.clearTokens();
     }
   }
 
@@ -62,45 +66,38 @@ class AuthService {
       const response = await apiService.post<RefreshResponse>('/auth/refresh');
 
       // Store new access token
-      await AsyncStorage.setItem(this.ACCESS_TOKEN_KEY, response.accessToken);
+      await tokenManager.setAccessToken(response.accessToken);
 
       // Update user data
-      await AsyncStorage.setItem(this.USER_KEY, JSON.stringify(response.user));
+      await tokenManager.setUser(response.user);
 
       return response;
     } catch (error) {
       // If refresh fails, clear tokens and throw error
-      await this.clearTokens();
+      await tokenManager.clearTokens();
       throw new Error('Token refresh failed');
     }
   }
 
   async getAccessToken(): Promise<string | null> {
-    return AsyncStorage.getItem(this.ACCESS_TOKEN_KEY);
+    return tokenManager.getAccessToken();
   }
 
   async getRefreshToken(): Promise<string | null> {
-    return AsyncStorage.getItem(this.REFRESH_TOKEN_KEY);
+    return tokenManager.getRefreshToken();
   }
 
   async getUser(): Promise<User | null> {
-    try {
-      const userData = await AsyncStorage.getItem(this.USER_KEY);
-      return userData ? JSON.parse(userData) : null;
-    } catch (error) {
-      console.error('Error getting user:', error);
-      return null;
-    }
+    return tokenManager.getUser();
   }
 
   async isAuthenticated(): Promise<boolean> {
-    const token = await this.getAccessToken();
-    return !!token;
+    return tokenManager.isAuthenticated();
   }
 
   async checkTokenExpiry(): Promise<boolean> {
     try {
-      const token = await this.getAccessToken();
+      const token = await tokenManager.getAccessToken();
       if (!token) return false;
 
       // Simple check - if token exists, assume it's valid
@@ -110,14 +107,6 @@ class AuthService {
       console.error('Error checking token expiry:', error);
       return false;
     }
-  }
-
-  private async clearTokens(): Promise<void> {
-    await AsyncStorage.multiRemove([
-      this.ACCESS_TOKEN_KEY,
-      this.REFRESH_TOKEN_KEY,
-      this.USER_KEY,
-    ]);
   }
 }
 
