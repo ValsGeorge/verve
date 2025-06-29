@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -24,6 +25,7 @@ const Toast: React.FC<ToastProps> = ({
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(-100)).current;
   const progressAnim = useRef(new Animated.Value(1)).current;
+  const { colors } = useThemeColors();
 
   const getProgressBarColor = () => {
     switch (type) {
@@ -36,7 +38,7 @@ const Toast: React.FC<ToastProps> = ({
       case 'info':
         return '#3b82f6'; // Tailwind blue-500
       default:
-        return '#6b7280'; // Tailwind gray-500
+        return colors.neutral;
     }
   };
 
@@ -144,32 +146,32 @@ const Toast: React.FC<ToastProps> = ({
         transform: [{ translateY: slideAnim }],
         borderRadius: 8,
         borderWidth: 2,
-        borderColor: '#6b7280', // Neutral border for all types
+        borderColor: colors.neutral,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
         elevation: 5,
-      }}
-      className="bg-secondary">
+        backgroundColor: colors.secondary,
+      }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
         <Ionicons
           name={getIcon() as any}
           size={24}
-          color="white"
+          color={colors.text}
           style={{ marginRight: 12 }}
         />
         <Text
           style={{
             flex: 1,
-            color: 'white',
+            color: colors.text,
             fontWeight: '500',
             fontSize: 16,
           }}>
           {message}
         </Text>
         <TouchableOpacity onPress={hideToast} style={{ marginLeft: 8 }}>
-          <Ionicons name="close" size={20} color="white" />
+          <Ionicons name="close" size={20} color={colors.text} />
         </TouchableOpacity>
       </View>
 

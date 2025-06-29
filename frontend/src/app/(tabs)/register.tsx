@@ -16,6 +16,7 @@ import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768;
 
@@ -24,6 +25,7 @@ const register = () => {
   const router = useRouter();
   const { register, isLoading } = useAuth();
   const { showToast } = useToast();
+  const { colors } = useThemeColors();
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -110,17 +112,21 @@ const register = () => {
   };
 
   return (
-    <View style={{ flex: 1 }} className="bg-primary">
+    <View className="flex-1 bg-primary">
       {/* Show Navbar only if tabs are hidden */}
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-      <View style={{ flex: 1 }} className="justify-center items-center">
+      <View className="flex-1 justify-center items-center">
         <View className="p-2 rounded border-2 shadow bg-secondary border-neutral shadow-neutral">
           <View className="p-2">
             <Text className="py-2 text-text">Username</Text>
             <View className="rounded border text-text border-neutral">
               <TextInput
-                className="p-2 placeholder:text-text-faded"
+                style={{
+                  padding: 8,
+                  color: colors.text,
+                }}
                 placeholder="Enter your username"
+                placeholderTextColor={colors['text-faded']}
                 value={formData.username}
                 onChangeText={(value) => handleInputChange('username', value)}
                 autoCapitalize="none"
@@ -134,8 +140,12 @@ const register = () => {
             <Text className="text-text">Email</Text>
             <View className="rounded border text-text border-neutral">
               <TextInput
-                className="p-2 placeholder:text-text-faded"
+                style={{
+                  padding: 8,
+                  color: colors.text,
+                }}
                 placeholder="Enter your email"
+                placeholderTextColor={colors['text-faded']}
                 value={formData.email}
                 onChangeText={(value) => handleInputChange('email', value)}
                 autoCapitalize="none"
@@ -150,8 +160,12 @@ const register = () => {
             <Text className="text-text">Password</Text>
             <View className="rounded border text-text border-neutral">
               <TextInput
-                className="p-2 placeholder:text-text-faded"
+                style={{
+                  padding: 8,
+                  color: colors.text,
+                }}
                 placeholder="Enter your password"
+                placeholderTextColor={colors['text-faded']}
                 value={formData.password}
                 onChangeText={(value) => handleInputChange('password', value)}
                 secureTextEntry
@@ -165,8 +179,12 @@ const register = () => {
             <Text className="text-text">Confirm Password</Text>
             <View className="rounded border text-text border-neutral">
               <TextInput
-                className="p-2 placeholder:text-text-faded"
+                style={{
+                  padding: 8,
+                  color: colors.text,
+                }}
                 placeholder="Confirm your password"
+                placeholderTextColor={colors['text-faded']}
                 value={formData.confirmPassword}
                 onChangeText={(value) =>
                   handleInputChange('confirmPassword', value)
@@ -192,7 +210,7 @@ const register = () => {
               onPress={handleRegister}
               disabled={isLoading}>
               {isLoading ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={colors.text} />
               ) : (
                 <Text className="font-bold text-center text-text">
                   Register

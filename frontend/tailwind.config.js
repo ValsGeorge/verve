@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 import { createThemes } from 'tw-colors';
+import { themeColors } from './src/config/theme';
 
 module.exports = {
   content: [
@@ -37,33 +38,13 @@ module.exports = {
         '3/8': '37.5%',
         '5/8': '62.5%',
       },
-      colors: {
-        'color-accent': 'var(--accent)',
-        'text-accent': 'var(--text-accent)',
-      },
     },
   },
   plugins: [
     createThemes(
       {
-        light: {
-          primary: '#ffffff', // white
-          secondary: '#f0f0f0', // light grey
-          accent: '#007bff', // blue (accent)
-          neutral: '#6c757d', // grey (neutral)
-          text: '#212529', // black (text)
-          'text-faded': '#6c757d', // grey (faded text)
-          hover: '#e9ecef', // light hover state
-        },
-        dark: {
-          primary: '#121212', // dark grey/black
-          secondary: '#171717', // slightly lighter dark
-          hover: '#2f2f2f', // even lighter dark
-          accent: '#007bff', // blue (accent) - same as light for consistency
-          neutral: '#303030', // grey (neutral)
-          text: '#ffffff', // white (text)
-          'text-faded': '#adb5bd', // light grey (faded text)
-        },
+        light: themeColors.light,
+        dark: themeColors.dark,
       },
       {
         defaultTheme: 'light',

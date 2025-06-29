@@ -1,11 +1,13 @@
 import { Tabs } from 'expo-router';
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import React from 'react';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768; // adjust as needed
 
 const _Layout = () => {
   const { width } = useWindowDimensions();
+  const { colors } = useThemeColors();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
   return (
@@ -14,9 +16,9 @@ const _Layout = () => {
         // Show headers on mobile, hide on web desktop
         headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
         headerStyle: {
-          backgroundColor: '#1e293b', // bg-slate-800 equivalent
+          backgroundColor: colors.secondary,
         },
-        headerTintColor: '#f8fafc', // text-slate-50 equivalent
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: 'bold',
         },
@@ -25,11 +27,11 @@ const _Layout = () => {
           Platform.OS === 'web' && !isWebMobile
             ? { display: 'none' }
             : {
-                backgroundColor: '#1e293b', // bg-slate-800 equivalent
-                borderTopColor: '#334155', // border-slate-700 equivalent
+                backgroundColor: colors.secondary,
+                borderTopColor: colors.neutral,
               },
-        tabBarActiveTintColor: '#3b82f6', // text-blue-500 equivalent
-        tabBarInactiveTintColor: '#94a3b8', // text-slate-400 equivalent
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors['text-faded'],
       }}>
       <Tabs.Screen
         name="index"

@@ -18,10 +18,10 @@ export default function Index() {
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
   return (
-    <View style={{ flex: 1 }} className="bg-primary">
+    <View className="flex-1 bg-primary">
       {/* Show Navbar only if tabs are hidden */}
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-      <ScrollView style={{ flex: 1 }} className="flex-1">
+      <ScrollView className="flex-1">
         <View className="justify-center items-center py-8">
           <Text className="mb-4 text-3xl text-accent">
             {isAuthenticated
