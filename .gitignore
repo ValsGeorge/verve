@@ -52,3 +52,4 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+*/OLD_FRONTEND

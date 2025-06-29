@@ -16,10 +16,10 @@ const Todos = () => {
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
       <View className="flex-1 justify-center items-center">
         <View className="p-8 rounded-lg border-2 shadow bg-secondary border-neutral shadow-neutral">
-          <Text className="text-2xl font-bold text-text mb-4 text-center">
+          <Text className="mb-4 text-2xl font-bold text-center text-text">
             Todos
           </Text>
-          <Text className="text-text-faded text-center mb-6">
+          <Text className="mb-6 text-center text-text-faded">
             {isAuthenticated
               ? `Welcome to your todos, ${user?.username}!`
               : 'Please log in to manage your todos'}
@@ -27,17 +27,17 @@ const Todos = () => {
 
           {isAuthenticated ? (
             <View className="items-center">
-              <Text className="text-text text-center">
+              <Text className="text-center text-text">
                 Todo functionality coming soon!
               </Text>
-              <Text className="text-text-faded text-sm text-center mt-2">
+              <Text className="mt-2 text-sm text-center text-text-faded">
                 This is where you'll be able to create, manage, and track your
                 tasks.
               </Text>
             </View>
           ) : (
             <View className="items-center">
-              <Text className="text-text text-center">
+              <Text className="text-center text-text">
                 Please log in to access your todos
               </Text>
             </View>

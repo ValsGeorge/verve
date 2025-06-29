@@ -41,6 +41,20 @@ const _Layout = () => {
         }}
       />
       <Tabs.Screen
+        name="boards"
+        options={{
+          title: 'Boards',
+          headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
+        }}
+      />
+      <Tabs.Screen
+        name="todos"
+        options={{
+          title: 'Todos',
+          headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
+        }}
+      />
+      <Tabs.Screen
         name="login"
         options={{
           title: 'Login',

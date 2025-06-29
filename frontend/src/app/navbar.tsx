@@ -22,7 +22,7 @@ const Navbar = () => {
   };
 
   return (
-    <View className="flex-row items-center justify-between w-full h-16 px-4 shadow-md bg-primary">
+    <View className="flex-row justify-between items-center px-4 w-full h-16 shadow-md bg-primary">
       <Text className="text-xl font-bold text-text">Verve</Text>
       <View className="flex-row items-center space-x-4">
         <Pressable onPress={() => router.push('/')}>
@@ -31,6 +31,9 @@ const Navbar = () => {
 
         {isAuthenticated ? (
           <>
+            <Pressable onPress={() => router.push('/boards')}>
+              <Text className="text-base text-text">Boards</Text>
+            </Pressable>
             <Text className="text-base text-text">
               Welcome, {user?.username}
             </Text>
