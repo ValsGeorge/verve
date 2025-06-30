@@ -43,6 +43,13 @@ const BoardDetail = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
+  const [showCompactView, setShowCompactView] = useState(false);
+  const [taskPropertiesVisibility, setTaskPropertiesVisibility] = useState({
+    description: true,
+    dueDate: true,
+    labels: true,
+    members: true,
+  });
 
   useEffect(() => {
     if (id && isAuthenticated) {
@@ -321,61 +328,66 @@ const BoardDetail = () => {
   }
 
   return (
-    <View className="flex-1 bg-primary">
+    <View className="flex flex-col w-screen h-screen text-base bg-primary body">
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-
-      <View className="flex-row flex-1">
-        {/* Side Panel with Timer */}
-        <View className="flex flex-col justify-between py-4 w-60 bg-opacity-20 rounded-md border-r shadow-lg bg-secondary shadow-accent border-accent">
-          <Timer boardId={id} />
-        </View>
-
-        {/* Main Content */}
-        <View className="flex flex-col flex-1">
-          {/* Header - Show board name and add category button */}
-          <View className="flex-row justify-between items-center p-4 border-b border-neutral">
-            <View>
-              <Text className="text-2xl font-semibold text-text">
-                {board.name}
-              </Text>
-              {board.description && (
-                <Text className="text-text-faded">{board.description}</Text>
-              )}
-            </View>
-            <Pressable
-              onPress={() => setShowCreateCategoryModal(true)}
-              className="px-4 py-2 rounded-lg bg-accent hover:bg-hover">
-              <Text className="font-medium text-text">Add Category</Text>
-            </Pressable>
+      <View className="flex flex-row z-[1] h-full">
+        <View className="w-[240px] side-panel">
+          <View className="bg-secondary bg-opacity-20 h-[92vh] w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
+            <Timer boardId={id} />
           </View>
-
-          {/* Categories and Tasks */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="flex-1 p-4">
-            <View className="flex-row space-x-4">
-              {categories.map((category, index) => (
-                <CategoryColumn
-                  key={category.id}
-                  category={category}
-                  index={index}
-                  onAddTask={(cat: Category) => {
-                    setSelectedCategory(cat);
-                    setShowCreateTaskModal(true);
-                  }}
-                  onEditTask={(task: Task) => {
-                    setSelectedTask(task);
-                    setShowTaskDetailModal(true);
-                  }}
-                  onDeleteTask={handleDeleteTask}
-                  onTaskDrop={handleTaskDrop}
-                  onCategoryDrop={handleCategoryDrop}
-                  onDeleteCategory={handleDeleteCategory}
-                />
-              ))}
+        </View>
+        <View className="overflow-hidden flex-1 todos">
+          <View className="flex flex-col h-[92vh] text-base test text-text">
+            {/* Fixed top bar */}
+            <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
+              <View className="flex items-center">
+                <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
+                  Filter
+                </Text>
+              </View>
+              <View className="flex items-center space-x-2">
+                <Text className="p-1 rounded-md bg-accent hover:bg-hover text-text">
+                  Display
+                </Text>
+              </View>
             </View>
-          </ScrollView>
+
+            {/* Board View */}
+            <View className="overflow-x-auto overflow-y-hidden flex-1">
+              <View className="flex flex-row items-start min-w-[1000px]">
+                {categories.map((category, index) => (
+                  <CategoryColumn
+                    key={category.id}
+                    category={category}
+                    index={index}
+                    onAddTask={(cat: Category) => {
+                      setSelectedCategory(cat);
+                      setShowCreateTaskModal(true);
+                    }}
+                    onEditTask={(task: Task) => {
+                      setSelectedTask(task);
+                      setShowTaskDetailModal(true);
+                    }}
+                    onDeleteTask={handleDeleteTask}
+                    onTaskDrop={handleTaskDrop}
+                    onCategoryDrop={handleCategoryDrop}
+                    onDeleteCategory={handleDeleteCategory}
+                    showCompactView={showCompactView}
+                    taskPropertiesVisibility={taskPropertiesVisibility}
+                  />
+                ))}
+                {/* Add Category Column */}
+                <View className="inline-block p-2 m-1 w-72 h-full rounded-lg border-2 shadow bg-primary text-text border-accent">
+                  <Pressable
+                    onPress={() => setShowCreateCategoryModal(true)}
+                    className="flex flex-row justify-center w-72 shrink-0 add-btn hover:bg-hover">
+                    <Text className="mr-1 text-text">+</Text>
+                    <Text className="text-text">Add Category</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          </View>
         </View>
       </View>
 

@@ -1,3 +1,55 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Custom styles to match Angular version */
+@layer components {
+  .add-btn {
+    @apply border-radius-5 w-[96%] p-[5px] m-[2%] border-none cursor-pointer transition-all duration-300 ease-in-out;
+  }
+
+  .test {
+    @apply overflow-x-auto;
+  }
+
+  .test::-webkit-scrollbar {
+    @apply h-3 bg-transparent;
+  }
+
+  .test::-webkit-scrollbar-thumb {
+    @apply bg-neutral rounded-[10px];
+  }
+
+  .test::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-faded;
+  }
+
+  .name-wrapper {
+    @apply flex items-center;
+  }
+
+  .name-wrapper h3 {
+    @apply text-left flex-grow m-0 ml-[5%];
+  }
+
+  /* Drag and drop styles */
+  .cdk-drag-preview {
+    @apply box-border bg-secondary h-fit will-change-transform transform translate-z-0 z-[1000];
+  }
+
+  .cdk-drag-placeholder {
+    @apply opacity-0 will-change-transform;
+  }
+
+  .cdk-drag-animating {
+    @apply transition-transform duration-[250ms] ease-[cubic-bezier(0,0,0.2,1)] will-change-transform;
+  }
+
+  .example-box:last-child {
+    @apply border-none;
+  }
+
+  .example-list.cdk-drop-list-dragging .example-box:not(.cdk-drag-placeholder) {
+    @apply transition-transform duration-[250ms] ease-[cubic-bezier(0,0,0.2,1)] will-change-transform;
+  }
+}

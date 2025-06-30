@@ -116,7 +116,7 @@ const Boards = () => {
 
   if (!isAuthenticated) {
     return (
-      <View className="flex-1 bg-primary">
+      <View className="w-screen h-full bg-primary text-text">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
         <View className="flex-1 justify-center items-center">
           <View className="p-8 rounded-lg border-2 shadow bg-secondary border-neutral shadow-neutral">
@@ -133,57 +133,50 @@ const Boards = () => {
   }
 
   return (
-    <View className="flex-1 bg-primary">
+    <View className="w-screen h-full bg-primary text-text">
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
 
-      <View className="flex-1 p-4">
-        {/* Only show header on mobile or web mobile */}
-        {(Platform.OS !== 'web' || isWebMobile) && (
-          <View className="flex-row items-center justify-between mb-6">
+      <View className="flex flex-row">
+        <View className="w-1/4 side-panel">
+          {/* Side panel content remains the same */}
+        </View>
+        <View className="w-full main-panel">
+          <View className="flex flex-row items-center justify-between">
             <Text className="text-2xl font-semibold text-text">Boards</Text>
+          </View>
+          <View className="flex flex-row items-center p-2 space-x-2 overflow-x-auto whitespace-nowrap">
+            {/* Create New Board */}
             <Pressable
               onPress={() => setShowCreateModal(true)}
-              className="px-4 py-2 rounded-lg bg-accent hover:bg-hover">
-              <Text className="text-text font-medium">Create Board</Text>
+              className="relative flex flex-col justify-around w-40 h-24 p-2 m-2 transition-all duration-300 border rounded-lg board-card bg-secondary border-accent hover:bg-accent">
+              <Text className="text-lg font-semibold cursor-pointer">
+                Create New Board
+              </Text>
             </Pressable>
-          </View>
-        )}
 
-        {loading ? (
-          <View className="flex-1 justify-center items-center">
-            <Text className="text-text">Loading boards...</Text>
-          </View>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="flex-1">
-            <View className="flex-row space-x-4">
-              {/* Create New Board Card */}
-              <Pressable
-                onPress={() => setShowCreateModal(true)}
-                className="w-40 h-24 p-4 m-2 border-2 rounded-lg bg-secondary border-accent hover:bg-accent transition-all duration-300 justify-center items-center">
-                <Text className="text-lg font-semibold text-text text-center">
-                  Create New Board
-                </Text>
-              </Pressable>
-
+            <View className="flex flex-row items-center p-2 overflow-x-auto whitespace-nowrap test">
               {/* Board Cards */}
-              {boards.map((board) => (
-                <BoardCard
-                  key={board.id}
-                  board={board}
-                  onPress={() => handleNavigateToBoard(board.id)}
-                  onOptionsPress={() => handleBoardOptions(board.id)}
-                  onEditPress={() => handleEditBoard(board)}
-                  onDeletePress={() => handleDeleteBoard(board)}
-                  onSharePress={() => handleShareBoard(board)}
-                  showOptions={showBoardOptions === board.id}
-                />
-              ))}
+              {loading ? (
+                <View className="flex-1 justify-center items-center">
+                  <Text className="text-text">Loading boards...</Text>
+                </View>
+              ) : (
+                boards.map((board) => (
+                  <BoardCard
+                    key={board.id}
+                    board={board}
+                    onPress={() => handleNavigateToBoard(board.id)}
+                    onOptionsPress={() => handleBoardOptions(board.id)}
+                    onEditPress={() => handleEditBoard(board)}
+                    onDeletePress={() => handleDeleteBoard(board)}
+                    onSharePress={() => handleShareBoard(board)}
+                    showOptions={showBoardOptions === board.id}
+                  />
+                ))
+              )}
             </View>
-          </ScrollView>
-        )}
+          </View>
+        </View>
       </View>
 
       <CreateBoardModal

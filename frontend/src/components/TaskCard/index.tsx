@@ -13,6 +13,13 @@ interface TaskCardProps {
     targetCategoryId: string,
     newOrder: number
   ) => void;
+  showCompactView?: boolean;
+  taskPropertiesVisibility?: {
+    description: boolean;
+    dueDate: boolean;
+    labels: boolean;
+    members: boolean;
+  };
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({
@@ -20,6 +27,13 @@ const TaskCard: React.FC<TaskCardProps> = ({
   onPress,
   onDelete,
   onDrop,
+  showCompactView = false,
+  taskPropertiesVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+    members: true,
+  },
 }) => {
   const getTaskColor = (task: Task): string => {
     if (task.completed) return 'green';
@@ -44,64 +58,92 @@ const TaskCard: React.FC<TaskCardProps> = ({
     <Pressable
       onPress={onPress}
       onLongPress={onDelete}
-      className="p-3 bg-accent border border-neutral rounded-lg hover:bg-hover">
-      <View className="flex-row items-start justify-between">
-        <View className="flex-1">
-          {/* Labels */}
-          {task.labels && task.labels.length > 0 && (
-            <View className="flex-row mb-2">
-              {task.labels.map((label, index) => (
-                <View
-                  key={label.id}
-                  className="w-1 h-full mr-1"
-                  style={{ backgroundColor: label.color }}
-                />
-              ))}
-            </View>
-          )}
+      className={`flex flex-row justify-between h-auto overflow-hidden text-base border rounded-lg cursor-move bg-secondary align-items-start text-text border-neutral hover:bg-hover ${
+        showCompactView ? 'my-0.5' : 'my-1'
+      }`}>
+      {/* Label bars - show multiple */}
+      {task.labels &&
+        task.labels.length > 0 &&
+        taskPropertiesVisibility.labels && (
+          <View className="flex flex-row">
+            {task.labels.map((label, index) => (
+              <View
+                key={label.id}
+                className="w-1 min-h-full"
+                style={{ backgroundColor: label.color }}
+              />
+            ))}
+          </View>
+        )}
 
-          {/* Task Content */}
-          <View
-            className={`${task.labels && task.labels.length > 0 ? 'pl-4' : ''}`}>
-            <Text
-              className={`text-text font-medium ${task.completed ? 'line-through' : ''}`}
-              numberOfLines={2}>
-              {task.title}
-            </Text>
+      {/* Task content */}
+      <View
+        className={`flex-1 ${
+          task.labels &&
+          task.labels.length > 0 &&
+          taskPropertiesVisibility.labels
+            ? 'pl-4'
+            : ''
+        } ${showCompactView ? 'p-1' : 'p-2'}`}>
+        <View className="flex flex-row justify-between items-center text-text">
+          <Text className="text-text">{task.title}</Text>
+          {showCompactView &&
+            ((task.description && taskPropertiesVisibility.description) ||
+              (task.dueDate && taskPropertiesVisibility.dueDate) ||
+              (task.members &&
+                task.members.length > 0 &&
+                taskPropertiesVisibility.members)) && (
+              <View className="flex flex-row items-center">
+                <View className="relative mr-1 group">
+                  <Text className="cursor-pointer text-text">⋮</Text>
+                </View>
+              </View>
+            )}
+        </View>
 
-            {task.description && (
-              <Text className="text-sm text-text-faded mt-1" numberOfLines={2}>
-                {task.description}
-              </Text>
+        {!showCompactView && (
+          <View className="flex flex-row justify-end">
+            {/* Description icon */}
+            {task.description && taskPropertiesVisibility.description && (
+              <View className="flex flex-row justify-end mt-1 text-text">
+                <View className="relative mr-1 group">
+                  <Text className="text-text">📝</Text>
+                </View>
+              </View>
             )}
 
-            {/* Task Meta */}
-            <View className="flex-row items-center justify-between mt-2">
-              {/* Due Date */}
-              {task.dueDate && (
-                <View
-                  className="flex-row items-center px-2 py-1 rounded"
-                  style={{ backgroundColor: getTaskColor(task) }}>
-                  <Text className="text-xs text-white">
-                    {formatDate(task.dueDate)}
-                  </Text>
+            {/* Due date */}
+            {task.dueDate && taskPropertiesVisibility.dueDate && (
+              <View className="flex flex-row justify-end mt-1 text-sm text-text">
+                <View className="relative rounded group">
+                  <View
+                    className="flex items-center rounded group-hover:hidden"
+                    style={{ backgroundColor: getTaskColor(task) }}>
+                    <Text className="mr-1 text-text">🕐</Text>
+                    <Text className="text-text">
+                      {formatDate(task.dueDate)}
+                    </Text>
+                  </View>
                 </View>
-              )}
+              </View>
+            )}
 
-              {/* Members */}
-              {task.members && task.members.length > 0 && (
-                <View className="flex-row">
-                  {task.members.slice(0, 3).map((member, index) => (
+            {/* Members */}
+            {task.members &&
+              task.members.length > 0 &&
+              taskPropertiesVisibility.members && (
+                <View className="flex flex-row items-center mt-1">
+                  {task.members.map((member, index) => (
                     <View
                       key={member.id}
-                      className="w-5 h-5 rounded-full border border-accent overflow-hidden">
+                      className="h-[20px] w-[20px] overflow-hidden rounded-full ml-1">
                       {member.profilePicture ? (
                         <Image
                           source={{ uri: member.profilePicture }}
-                          className="w-full h-full"
+                          className="object-cover w-full h-full"
                         />
                       ) : (
-                        <View className="w-full h-full bg-accent justify-center items-center">
+                        <View className="justify-center items-center w-full h-full bg-accent">
                           <Text className="text-xs text-text">
                             {member.username.charAt(0).toUpperCase()}
                           </Text>
@@ -109,30 +151,10 @@ const TaskCard: React.FC<TaskCardProps> = ({
                       )}
                     </View>
                   ))}
-                  {task.members.length > 3 && (
-                    <View className="w-5 h-5 rounded-full bg-accent justify-center items-center">
-                      <Text className="text-xs text-text">
-                        +{task.members.length - 3}
-                      </Text>
-                    </View>
-                  )}
                 </View>
               )}
-            </View>
           </View>
-        </View>
-
-        {/* Completion Status */}
-        <Pressable
-          onPress={() => {
-            // TODO: Implement task completion toggle
-            console.log('Toggle completion for task:', task.id);
-          }}
-          className="ml-2 p-1">
-          <View className="w-5 h-5 border border-neutral rounded justify-center items-center">
-            {task.completed && <Text className="text-text">✓</Text>}
-          </View>
-        </Pressable>
+        )}
       </View>
     </Pressable>
   );

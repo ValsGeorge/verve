@@ -8,7 +8,10 @@ interface TimerProps {
 const Timer: React.FC<TimerProps> = ({ boardId }) => {
   const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [timerType, setTimerType] = useState<'work' | 'break'>('work');
+  const [isIndividualTimer, setIsIndividualTimer] = useState(true);
+  const [isIndividualTimerRunning, setIsIndividualTimerRunning] =
+    useState(false);
+  const [isBoardTimerRunning, setIsBoardTimerRunning] = useState(false);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -18,8 +21,7 @@ const Timer: React.FC<TimerProps> = ({ boardId }) => {
         setTime((prevTime) => {
           if (prevTime <= 0) {
             setIsRunning(false);
-            setTimerType(timerType === 'work' ? 'break' : 'work');
-            return timerType === 'work' ? 300 : 1500; // 5 min break, 25 min work
+            return 1500; // Reset to 25 minutes
           }
           return prevTime - 1;
         });
@@ -31,89 +33,152 @@ const Timer: React.FC<TimerProps> = ({ boardId }) => {
         clearInterval(interval);
       }
     };
-  }, [isRunning, timerType]);
+  }, [isRunning]);
 
   const formatTime = (seconds: number): string => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
 
-    if (hours > 0) {
-      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const startTimer = () => {
     if (time === 0) {
-      setTime(timerType === 'work' ? 1500 : 300); // 25 min work, 5 min break
+      setTime(1500); // 25 minutes
     }
     setIsRunning(true);
+    if (isIndividualTimer) {
+      setIsIndividualTimerRunning(true);
+    } else {
+      setIsBoardTimerRunning(true);
+    }
   };
 
   const pauseTimer = () => {
     setIsRunning(false);
+    setIsIndividualTimerRunning(false);
+    setIsBoardTimerRunning(false);
   };
 
   const resetTimer = () => {
     setIsRunning(false);
+    setIsIndividualTimerRunning(false);
+    setIsBoardTimerRunning(false);
     setTime(0);
   };
 
-  const switchTimerType = (type: 'work' | 'break') => {
-    setTimerType(type);
+  const switchTimerType = (type: 'individual' | 'board') => {
+    setIsIndividualTimer(type === 'individual');
     setIsRunning(false);
-    setTime(type === 'work' ? 1500 : 300);
+    setIsIndividualTimerRunning(false);
+    setIsBoardTimerRunning(false);
   };
 
   return (
-    <View className="flex-1 items-center justify-center p-4">
-      <Text className="text-xl font-bold text-text mb-4">
-        {timerType === 'work' ? 'Work Timer' : 'Break Timer'}
-      </Text>
+    <View className="relative overflow-hidden w-[240px] h-[50vh] flex flex-col items-start justify-start">
+      {/* Timer Container */}
+      <View className="flex transition-transform duration-500">
+        {/* Personal Timer */}
+        <View className="flex flex-col items-center w-[240px]">
+          <View className="flex flex-col items-center">
+            <Text className="text-xl text-text">Personal Timer</Text>
+          </View>
+          {isBoardTimerRunning ? (
+            <View>
+              <Text className="text-xl text-red-500">
+                Your timer is still running
+              </Text>
+              <Text className="text-xl text-red-500">{formatTime(time)}</Text>
+            </View>
+          ) : (
+            <Text className="text-3xl text-text">{formatTime(time)}</Text>
+          )}
+          <View className="flex flex-row">
+            <Pressable
+              onPress={startTimer}
+              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              style={{ display: isIndividualTimerRunning ? 'none' : 'flex' }}>
+              <Text className="text-green-500">▶</Text>
+            </Pressable>
+            <Pressable
+              onPress={pauseTimer}
+              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              style={{ display: !isIndividualTimerRunning ? 'none' : 'flex' }}>
+              <Text className="text-text">⏸</Text>
+            </Pressable>
+            <Pressable
+              onPress={resetTimer}
+              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              style={{ display: !isIndividualTimerRunning ? 'none' : 'flex' }}>
+              <Text className="text-red-500">⏹</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {}}
+              className="px-3 py-2 m-1 mr-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover">
+              <Text className="text-text">⚙</Text>
+            </Pressable>
+          </View>
+        </View>
 
-      <Text className="text-4xl font-mono text-text mb-6">
-        {formatTime(time)}
-      </Text>
-
-      <View className="flex-row space-x-2 mb-6">
-        {!isRunning ? (
-          <Pressable
-            onPress={startTimer}
-            className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700">
-            <Text className="text-white font-medium">Start</Text>
-          </Pressable>
-        ) : (
-          <Pressable
-            onPress={pauseTimer}
-            className="px-4 py-2 rounded-lg bg-yellow-600 hover:bg-yellow-700">
-            <Text className="text-white font-medium">Pause</Text>
-          </Pressable>
-        )}
-
-        <Pressable
-          onPress={resetTimer}
-          className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700">
-          <Text className="text-white font-medium">Reset</Text>
-        </Pressable>
+        {/* Board Timer */}
+        <View className="flex flex-col items-center w-[240px]">
+          <View className="flex flex-col items-center">
+            <Text className="text-xl text-text">Board Timer</Text>
+          </View>
+          {isIndividualTimerRunning ? (
+            <View>
+              <Text className="text-sm text-red-500">
+                Your timer is still running
+              </Text>
+              <Text className="text-sm text-red-500">{formatTime(time)}</Text>
+            </View>
+          ) : (
+            <Text className="text-3xl text-text">{formatTime(time)}</Text>
+          )}
+          <View className="flex flex-row">
+            <Pressable
+              onPress={startTimer}
+              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
+              style={{ display: isBoardTimerRunning ? 'none' : 'flex' }}>
+              <Text className="text-text">▶</Text>
+            </Pressable>
+            <Pressable
+              onPress={pauseTimer}
+              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
+              style={{ display: !isBoardTimerRunning ? 'none' : 'flex' }}>
+              <Text className="text-text">⏸</Text>
+            </Pressable>
+            <Pressable
+              onPress={resetTimer}
+              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral">
+              <Text className="text-text">⏹</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {}}
+              className="px-3 py-2 m-1 mr-2 text-lg border-2 rounded-lg bg-secondary text-text border-neutral">
+              <Text className="text-text">⚙</Text>
+            </Pressable>
+          </View>
+        </View>
       </View>
 
-      <View className="flex-row space-x-4">
+      {/* Switch Timer Indicator */}
+      <View className="flex justify-center items-start mt-4 w-[240px]">
         <Pressable
-          onPress={() => switchTimerType('work')}
-          className={`px-3 py-2 rounded-lg ${
-            timerType === 'work' ? 'bg-accent' : 'bg-neutral'
-          }`}>
-          <Text className="text-text text-sm">Work</Text>
-        </Pressable>
-
+          onPress={() => switchTimerType('individual')}
+          className={`w-4 h-4 mr-2 transition-all duration-200 border-2 rounded-full ${
+            isIndividualTimer
+              ? 'bg-hover border-hover'
+              : 'bg-secondary border-neutral'
+          }`}></Pressable>
         <Pressable
-          onPress={() => switchTimerType('break')}
-          className={`px-3 py-2 rounded-lg ${
-            timerType === 'break' ? 'bg-accent' : 'bg-neutral'
-          }`}>
-          <Text className="text-text text-sm">Break</Text>
-        </Pressable>
+          onPress={() => switchTimerType('board')}
+          className={`w-4 h-4 transition-all duration-200 border-2 rounded-full ${
+            !isIndividualTimer
+              ? 'bg-hover border-hover'
+              : 'bg-secondary border-neutral'
+          }`}></Pressable>
       </View>
     </View>
   );

@@ -24,6 +24,13 @@ interface CategoryColumnProps {
   ) => void;
   onCategoryDrop: (sourceIndex: number, targetIndex: number) => void;
   onDeleteCategory: (categoryId: string) => void;
+  showCompactView?: boolean;
+  taskPropertiesVisibility?: {
+    description: boolean;
+    dueDate: boolean;
+    labels: boolean;
+    members: boolean;
+  };
 }
 
 const CategoryColumn: React.FC<CategoryColumnProps> = ({
@@ -35,6 +42,13 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   onTaskDrop,
   onCategoryDrop,
   onDeleteCategory,
+  showCompactView = false,
+  taskPropertiesVisibility = {
+    description: true,
+    dueDate: true,
+    labels: true,
+    members: true,
+  },
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [categoryName, setCategoryName] = useState(category.name);
@@ -71,70 +85,72 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   };
 
   return (
-    <View className="w-72 bg-primary border-2 border-neutral rounded-lg p-4 flex-shrink-0">
-      {/* Category Header */}
-      <View className="flex-row items-center justify-between mb-4">
-        {isEditing ? (
-          <View className="flex-1 mr-2">
+    <View className="flex flex-col self-start p-2 m-1 w-72 text-base rounded-lg border-2 shadow shrink-0 bg-primary text-text border-neutral">
+      {/* Display the category name */}
+      <View className="name-wrapper">
+        {!isEditing ? (
+          <View className="flex flex-row justify-between items-center w-full">
+            <Pressable onPress={() => setIsEditing(true)} className="flex-1">
+              <Text className="text-lg font-semibold text-text">
+                {category.name}
+              </Text>
+            </Pressable>
+            <Pressable className="flex justify-center items-center p-1 m-1 rounded transition-transform transform bg-accent hover:bg-hover">
+              <Text className="text-text">...</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View className="w-full">
             <TextInput
               value={categoryName}
               onChangeText={setCategoryName}
               onBlur={handleEditCategory}
               onEndEditing={handleEditCategory}
-              className="text-lg font-semibold text-text bg-secondary p-2 rounded"
+              className="p-1 m-1 w-full rounded-md bg-secondary text-text"
               autoFocus
             />
           </View>
-        ) : (
-          <Pressable onPress={() => setIsEditing(true)} className="flex-1">
-            <Text className="text-lg font-semibold text-text">
-              {category.name}
-            </Text>
-          </Pressable>
         )}
-
-        <View className="flex-row">
-          <Pressable
-            onPress={() => onAddTask(category)}
-            className="p-2 rounded bg-accent hover:bg-hover mr-1">
-            <Text className="text-text">+</Text>
-          </Pressable>
-          <Pressable
-            onPress={handleDeleteCategory}
-            className="p-2 rounded bg-red-600 hover:bg-red-700">
-            <Text className="text-white">×</Text>
-          </Pressable>
-        </View>
       </View>
 
-      {/* Tasks */}
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View className="space-y-2">
-          {category.tasks?.map((task, taskIndex) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onPress={() => onEditTask(task)}
-              onDelete={() => onDeleteTask(task.id)}
-              onDrop={(
-                taskId: string,
-                sourceCategoryId: string,
-                targetCategoryId: string,
-                newOrder: number
-              ) =>
-                onTaskDrop(taskId, sourceCategoryId, targetCategoryId, newOrder)
-              }
-            />
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* Add Task Button */}
-      <Pressable
-        onPress={() => onAddTask(category)}
-        className="mt-4 p-3 border-2 border-dashed border-neutral rounded-lg hover:bg-accent">
-        <Text className="text-center text-text-faded">Add Task</Text>
-      </Pressable>
+      {/* Tasks container */}
+      <View className="flex-1 rounded-lg">
+        <ScrollView
+          className="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
+          showsVerticalScrollIndicator={false}>
+          <View className="space-y-1">
+            {category.tasks?.map((task, taskIndex) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onPress={() => onEditTask(task)}
+                onDelete={() => onDeleteTask(task.id)}
+                onDrop={(
+                  taskId: string,
+                  sourceCategoryId: string,
+                  targetCategoryId: string,
+                  newOrder: number
+                ) =>
+                  onTaskDrop(
+                    taskId,
+                    sourceCategoryId,
+                    targetCategoryId,
+                    newOrder
+                  )
+                }
+                showCompactView={showCompactView}
+                taskPropertiesVisibility={taskPropertiesVisibility}
+              />
+            ))}
+          </View>
+        </ScrollView>
+        <Pressable
+          onPress={() => onAddTask(category)}
+          className="flex flex-row justify-center add-btn hover:bg-hover">
+          <Text className="mr-1 text-text">+</Text>
+          <Text className="text-text">Add Task</Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
