@@ -1,12 +1,10 @@
 import {
-  StyleSheet,
   Text,
   View,
   Platform,
   useWindowDimensions,
   TextInput,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import React, { useState } from 'react';
@@ -15,7 +13,7 @@ import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { useThemeColors } from '../../hooks/useThemeColors';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768;
 
@@ -24,7 +22,6 @@ const Login = () => {
   const router = useRouter();
   const { login, isLoading } = useAuth();
   const { showToast } = useToast();
-  const { colors } = useThemeColors();
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -61,21 +58,19 @@ const Login = () => {
   };
 
   return (
-    <View className="flex-1 bg-primary">
+    <View style={tw`flex-1 bg-primary`}>
       {/* Show Navbar only if tabs are hidden */}
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-      <View className="flex-1 justify-center items-center">
-        <View className="p-2 rounded border-2 shadow bg-secondary border-neutral shadow-neutral">
-          <View className="p-2">
-            <Text className="py-2 text-text">Username</Text>
-            <View className="rounded border text-text border-neutral">
+      <View style={tw`flex-1 justify-center items-center`}>
+        <View
+          style={tw`p-2 rounded border-2 shadow bg-secondary border-neutral`}>
+          <View style={tw`p-2`}>
+            <Text style={tw`py-2 text-text`}>Username</Text>
+            <View style={tw`rounded border text-text border-neutral`}>
               <TextInput
-                style={{
-                  padding: 8,
-                  color: colors.text,
-                }}
+                style={tw`p-2 text-text`}
                 placeholder="Enter your username"
-                placeholderTextColor={colors['text-faded']}
+                placeholderTextColor={tw.color('text-faded')}
                 value={formData.username}
                 onChangeText={(value) => handleInputChange('username', value)}
                 autoCapitalize="none"
@@ -91,16 +86,13 @@ const Login = () => {
               />
             </View>
           </View>
-          <View className="p-2">
-            <Text className="text-text">Password</Text>
-            <View className="rounded border text-text border-neutral">
+          <View style={tw`p-2`}>
+            <Text style={tw`text-text`}>Password</Text>
+            <View style={tw`rounded border text-text border-neutral`}>
               <TextInput
-                style={{
-                  padding: 8,
-                  color: colors.text,
-                }}
+                style={tw`p-2 text-text`}
                 placeholder="Enter your password"
-                placeholderTextColor={colors['text-faded']}
+                placeholderTextColor={tw.color('text-faded')}
                 value={formData.password}
                 onChangeText={(value) => handleInputChange('password', value)}
                 secureTextEntry
@@ -112,28 +104,28 @@ const Login = () => {
           </View>
 
           {error ? (
-            <View className="p-2">
-              <Text className="text-sm text-center text-red-500">{error}</Text>
+            <View style={tw`p-2`}>
+              <Text style={tw`text-sm text-center text-error`}>{error}</Text>
             </View>
           ) : null}
 
-          <View className="p-2">
+          <View style={tw`p-2`}>
             <TouchableOpacity
-              className="p-3 rounded border border-accent hover:bg-accent"
+              style={tw`p-3 rounded border border-accent`}
               onPress={handleLogin}
               disabled={isLoading}>
               {isLoading ? (
-                <ActivityIndicator color={colors.text} />
+                <ActivityIndicator color={tw.color('text')} />
               ) : (
-                <Text className="font-bold text-center text-text">Login</Text>
+                <Text style={tw`font-bold text-center text-text`}>Login</Text>
               )}
             </TouchableOpacity>
           </View>
-          <View className="p-2">
-            <Text className="text-center text-text">
+          <View style={tw`p-2`}>
+            <Text style={tw`text-center text-text`}>
               Don't have an account?{' '}
               <Text
-                className="underline text-accent"
+                style={tw`text-accent`}
                 onPress={() => router.push('/register')}>
                 Register
               </Text>
@@ -146,5 +138,3 @@ const Login = () => {
 };
 
 export default Login;
-
-const styles = StyleSheet.create({});

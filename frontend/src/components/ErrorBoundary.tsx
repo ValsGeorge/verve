@@ -1,6 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { useThemeColors } from '../hooks/useThemeColors';
+import tw from '../lib/tailwind';
 
 interface Props {
   children: ReactNode;
@@ -15,50 +15,19 @@ interface State {
 const ErrorBoundaryContent: React.FC<
   Props & State & { handleRetry: () => void }
 > = ({ hasError, error, handleRetry }) => {
-  const { colors } = useThemeColors();
-
   if (hasError) {
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: colors.primary,
-          padding: 16,
-        }}>
-        <Text
-          style={{
-            fontSize: 20,
-            fontWeight: 'bold',
-            color: colors.text,
-            marginBottom: 16,
-          }}>
+      <View style={tw`flex-1 justify-center items-center bg-primary p-4`}>
+        <Text style={tw`text-xl font-bold text-text mb-4`}>
           Something went wrong
         </Text>
-        <Text
-          style={{
-            color: colors.text,
-            textAlign: 'center',
-            marginBottom: 16,
-          }}>
+        <Text style={tw`text-text text-center mb-4`}>
           {error?.message || 'An unexpected error occurred'}
         </Text>
         <TouchableOpacity
-          style={{
-            backgroundColor: colors.accent,
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            borderRadius: 4,
-          }}
+          style={tw`bg-accent px-4 py-2 rounded`}
           onPress={handleRetry}>
-          <Text
-            style={{
-              color: colors.text,
-              fontWeight: '600',
-            }}>
-            Try Again
-          </Text>
+          <Text style={tw`text-text font-semibold`}>Try Again</Text>
         </TouchableOpacity>
       </View>
     );

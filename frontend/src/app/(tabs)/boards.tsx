@@ -16,7 +16,7 @@ import { Board } from '../../types/board';
 import Navbar from '../navbar';
 import BoardCard from '../../components/BoardCard';
 import CreateBoardModal from '../../components/CreateBoardModal';
-import { useThemeColors } from '../../hooks/useThemeColors';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768;
 
@@ -24,7 +24,6 @@ const Boards = () => {
   const { width } = useWindowDimensions();
   const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
-  const { colors } = useThemeColors();
   const router = useRouter();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
@@ -116,14 +115,15 @@ const Boards = () => {
 
   if (!isAuthenticated) {
     return (
-      <View className="w-screen h-full bg-primary text-text">
+      <View style={tw`w-screen h-full bg-primary`}>
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex-1 justify-center items-center">
-          <View className="p-8 rounded-lg border-2 shadow bg-secondary border-neutral shadow-neutral">
-            <Text className="mb-4 text-2xl font-bold text-center text-text">
+        <View style={tw`flex-1 justify-center items-center`}>
+          <View
+            style={tw`p-8 rounded-lg border-2 shadow bg-secondary border-neutral`}>
+            <Text style={tw`mb-4 text-2xl font-bold text-center text-text`}>
               Boards
             </Text>
-            <Text className="text-center text-text-faded">
+            <Text style={tw`text-center text-text-faded`}>
               Please log in to view your boards
             </Text>
           </View>
@@ -133,32 +133,31 @@ const Boards = () => {
   }
 
   return (
-    <View className="w-screen h-full bg-primary text-text">
+    <View style={tw`w-screen h-full bg-primary`}>
       {Platform.OS === 'web' && !isWebMobile && <Navbar />}
 
-      <View className="flex flex-row">
-        <View className="w-1/4 side-panel">
+      <View style={tw`flex flex-row`}>
+        <View style={tw`w-1/4`}>
           {/* Side panel content remains the same */}
         </View>
-        <View className="w-full main-panel">
-          <View className="flex flex-row items-center justify-between">
-            <Text className="text-2xl font-semibold text-text">Boards</Text>
+        <View style={tw`w-full`}>
+          <View style={tw`flex flex-row items-center justify-between`}>
+            <Text style={tw`text-2xl font-semibold text-text`}>Boards</Text>
           </View>
-          <View className="flex flex-row items-center p-2 space-x-2 overflow-x-auto whitespace-nowrap">
+          <View
+            style={tw`flex flex-row items-center p-2 space-x-2 overflow-x-auto`}>
             {/* Create New Board */}
             <Pressable
               onPress={() => setShowCreateModal(true)}
-              className="relative flex flex-col justify-around w-40 h-24 p-2 m-2 transition-all duration-300 border rounded-lg board-card bg-secondary border-accent hover:bg-accent">
-              <Text className="text-lg font-semibold cursor-pointer">
-                Create New Board
-              </Text>
+              style={tw`relative flex flex-col justify-around w-40 h-24 p-2 m-2 border rounded-lg bg-secondary border-accent`}>
+              <Text style={tw`text-lg font-semibold`}>Create New Board</Text>
             </Pressable>
 
-            <View className="flex flex-row items-center p-2 overflow-x-auto whitespace-nowrap test">
+            <View style={tw`flex flex-row items-center p-2 overflow-x-auto`}>
               {/* Board Cards */}
               {loading ? (
-                <View className="flex-1 justify-center items-center">
-                  <Text className="text-text">Loading boards...</Text>
+                <View style={tw`flex-1 justify-center items-center`}>
+                  <Text style={tw`text-text`}>Loading boards...</Text>
                 </View>
               ) : (
                 boards.map((board) => (
