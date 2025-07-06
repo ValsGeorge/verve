@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+coverage/
+*.config.js
+metro.config.js
+babel.config.js
+tailwind.config.js
+expo-env.d.ts
+nativewind-env.d.ts 

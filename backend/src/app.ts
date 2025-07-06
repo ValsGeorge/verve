@@ -48,7 +48,9 @@ class App {
         origin: [
           'http://localhost:4200',
           'http://localhost:8080',
+          'http://localhost:8081',
           'http://192.168.1.2:8080',
+          'http://192.168.1.2:8081',
           'https://verve-iie4.onrender.com',
           // Add any other origins you need
         ],
@@ -120,7 +122,9 @@ class App {
         origin: [
           'http://localhost:4200',
           'http://localhost:8080',
+          'http://localhost:8081',
           'http://192.168.1.2:8080',
+          'http://192.168.1.2:8081',
           'https://verve-iie4.onrender.com',
         ],
         credentials: true,

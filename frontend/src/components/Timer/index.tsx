@@ -97,25 +97,25 @@ const Timer: React.FC<TimerProps> = ({ boardId }) => {
           <View className="flex flex-row">
             <Pressable
               onPress={startTimer}
-              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 transition-all duration-100 ease-linear bg-secondary text-text border-neutral hover:bg-hover"
               style={{ display: isIndividualTimerRunning ? 'none' : 'flex' }}>
               <Text className="text-green-500">▶</Text>
             </Pressable>
             <Pressable
               onPress={pauseTimer}
-              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 transition-all duration-100 ease-linear bg-secondary text-text border-neutral hover:bg-hover"
               style={{ display: !isIndividualTimerRunning ? 'none' : 'flex' }}>
               <Text className="text-text">⏸</Text>
             </Pressable>
             <Pressable
               onPress={resetTimer}
-              className="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 transition-all duration-100 ease-linear bg-secondary text-text border-neutral hover:bg-hover"
               style={{ display: !isIndividualTimerRunning ? 'none' : 'flex' }}>
               <Text className="text-red-500">⏹</Text>
             </Pressable>
             <Pressable
               onPress={() => {}}
-              className="px-3 py-2 m-1 mr-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover">
+              className="px-3 py-2 m-1 mr-2 text-lg rounded-lg border-2 transition-all duration-100 ease-linear bg-secondary text-text border-neutral hover:bg-hover">
               <Text className="text-text">⚙</Text>
             </Pressable>
           </View>
@@ -139,24 +139,24 @@ const Timer: React.FC<TimerProps> = ({ boardId }) => {
           <View className="flex flex-row">
             <Pressable
               onPress={startTimer}
-              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 bg-secondary text-text border-neutral"
               style={{ display: isBoardTimerRunning ? 'none' : 'flex' }}>
               <Text className="text-text">▶</Text>
             </Pressable>
             <Pressable
               onPress={pauseTimer}
-              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral"
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 bg-secondary text-text border-neutral"
               style={{ display: !isBoardTimerRunning ? 'none' : 'flex' }}>
               <Text className="text-text">⏸</Text>
             </Pressable>
             <Pressable
               onPress={resetTimer}
-              className="px-3 py-2 m-1 text-lg border-2 rounded-lg bg-secondary text-text border-neutral">
+              className="px-3 py-2 m-1 text-lg rounded-lg border-2 bg-secondary text-text border-neutral">
               <Text className="text-text">⏹</Text>
             </Pressable>
             <Pressable
               onPress={() => {}}
-              className="px-3 py-2 m-1 mr-2 text-lg border-2 rounded-lg bg-secondary text-text border-neutral">
+              className="px-3 py-2 m-1 mr-2 text-lg rounded-lg border-2 bg-secondary text-text border-neutral">
               <Text className="text-text">⚙</Text>
             </Pressable>
           </View>
