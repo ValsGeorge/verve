@@ -73,7 +73,6 @@ export interface CreateTaskDto {
   title: string;
   description?: string;
   categoryId: string;
-  boardId: string;
   dueDate?: Date | string;
   labels?: string[];
   members?: string[];

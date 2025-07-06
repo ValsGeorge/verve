@@ -118,7 +118,6 @@ const BoardDetail = () => {
         title: taskData.title,
         description: taskData.description,
         categoryId: selectedCategory.id,
-        boardId: id,
       });
 
       setCategories((prev) =>
