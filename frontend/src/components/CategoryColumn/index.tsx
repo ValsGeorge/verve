@@ -35,12 +35,10 @@ interface CategoryColumnProps {
 
 const CategoryColumn: React.FC<CategoryColumnProps> = ({
   category,
-  index,
   onAddTask,
   onEditTask,
   onDeleteTask,
   onTaskDrop,
-  onCategoryDrop,
   onDeleteCategory,
   showCompactView = false,
   taskPropertiesVisibility = {
