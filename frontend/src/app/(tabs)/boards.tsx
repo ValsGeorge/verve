@@ -16,7 +16,7 @@ import { Board } from '../../types/board';
 import Navbar from '../navbar';
 import BoardCard from '../../components/BoardCard';
 import CreateBoardModal from '../../components/CreateBoardModal';
-import { useThemedTw } from '../../hooks/useThemedTw';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768;
 
@@ -26,7 +26,6 @@ const Boards = () => {
   const { showToast } = useToast();
   const router = useRouter();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
-  const tw = useThemedTw();
 
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);

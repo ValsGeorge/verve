@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { useThemedTw } from '../../hooks/useThemedTw';
+import tw from '../../lib/tailwind';
 
 interface TimerProps {
   boardId: string;
 }
 
 const Timer: React.FC<TimerProps> = ({ boardId }) => {
-  const tw = useThemedTw();
   const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [isIndividualTimer, setIsIndividualTimer] = useState(true);

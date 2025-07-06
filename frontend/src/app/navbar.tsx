@@ -4,13 +4,12 @@ import { useRouter } from 'expo-router';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { useThemedTw } from '../hooks/useThemedTw';
+import tw from '../lib/tailwind';
 
 const Navbar = () => {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
   const { showToast } = useToast();
-  const tw = useThemedTw();
 
   const handleLogout = async () => {
     try {
@@ -27,31 +26,29 @@ const Navbar = () => {
     <View
       style={tw`flex-row justify-between items-center px-4 w-full h-16 shadow-md bg-primary`}>
       <Text style={tw`text-xl font-bold text-text`}>Verve</Text>
-      <View style={tw`flex-row items-center`}>
-        <Pressable style={tw`mr-4`} onPress={() => router.push('/')}>
+      <View style={tw`flex-row items-center space-x-4`}>
+        <Pressable onPress={() => router.push('/')}>
           <Text style={tw`text-base text-text`}>Home</Text>
         </Pressable>
 
         {isAuthenticated ? (
           <>
-            <Pressable style={tw`mr-4`} onPress={() => router.push('/boards')}>
+            <Pressable onPress={() => router.push('/boards')}>
               <Text style={tw`text-base text-text`}>Boards</Text>
             </Pressable>
-            <Text style={tw`mr-4 text-base text-text`}>
+            <Text style={tw`text-base text-text`}>
               Welcome, {user?.username}
             </Text>
-            <Pressable style={tw`mr-4`} onPress={handleLogout}>
+            <Pressable onPress={handleLogout}>
               <Text style={tw`text-base text-text`}>Logout</Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Pressable
-              style={tw`mr-4`}
-              onPress={() => router.push('/register')}>
+            <Pressable onPress={() => router.push('/register')}>
               <Text style={tw`text-base text-text`}>Register</Text>
             </Pressable>
-            <Pressable style={tw`mr-4`} onPress={() => router.push('/login')}>
+            <Pressable onPress={() => router.push('/login')}>
               <Text style={tw`text-base text-text`}>Login</Text>
             </Pressable>
           </>

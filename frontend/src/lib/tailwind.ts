@@ -1,5 +1,4 @@
 import { create } from 'twrnc';
-import { themeColors, ThemeMode } from '../config/theme';
 
 // Create the customized version with our theme colors
 const tw = create({
@@ -20,21 +19,5 @@ const tw = create({
     },
   },
 });
-
-// Create a function to get theme-aware colors
-export const getThemeColors = (theme: ThemeMode) => {
-  return themeColors[theme];
-};
-
-// Create a function to get a theme-aware twrnc instance
-export const createThemedTw = (theme: ThemeMode) => {
-  return create({
-    theme: {
-      extend: {
-        colors: themeColors[theme],
-      },
-    },
-  });
-};
 
 export default tw;

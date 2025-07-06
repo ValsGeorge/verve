@@ -8,7 +8,7 @@ import {
 import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
-import { useThemedTw } from '../../hooks/useThemedTw';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768;
 
@@ -16,7 +16,6 @@ export default function Index() {
   const { width } = useWindowDimensions();
   const { user, isAuthenticated } = useAuth();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
-  const tw = useThemedTw();
 
   return (
     <View style={tw`flex-1 bg-primary`}>

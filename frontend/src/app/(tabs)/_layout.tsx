@@ -1,14 +1,13 @@
 import { Tabs } from 'expo-router';
 import { Platform, useWindowDimensions } from 'react-native';
 import React from 'react';
-import { useThemedTw } from '../../hooks/useThemedTw';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768; // adjust as needed
 
 const _Layout = () => {
   const { width } = useWindowDimensions();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
-  const tw = useThemedTw();
 
   return (
     <Tabs

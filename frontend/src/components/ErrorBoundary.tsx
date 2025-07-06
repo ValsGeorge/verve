@@ -1,6 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { useThemedTw } from '../hooks/useThemedTw';
+import tw from '../lib/tailwind';
 
 interface Props {
   children: ReactNode;
@@ -15,7 +15,6 @@ interface State {
 const ErrorBoundaryContent: React.FC<
   Props & State & { handleRetry: () => void }
 > = ({ hasError, error, handleRetry }) => {
-  const tw = useThemedTw();
   if (hasError) {
     return (
       <View style={tw`flex-1 justify-center items-center bg-primary p-4`}>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useThemedTw } from '../hooks/useThemedTw';
+import tw from '../lib/tailwind';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -22,7 +22,6 @@ const Toast: React.FC<ToastProps> = ({
   duration = 4000,
   index = 0,
 }) => {
-  const tw = useThemedTw();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(-100)).current;
   const progressAnim = useRef(new Animated.Value(1)).current;

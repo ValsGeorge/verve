@@ -13,7 +13,7 @@ import Navbar from '../navbar';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { useThemedTw } from '../../hooks/useThemedTw';
+import tw from '../../lib/tailwind';
 
 const MOBILE_WIDTH = 768;
 
@@ -22,7 +22,6 @@ const register = () => {
   const router = useRouter();
   const { register, isLoading } = useAuth();
   const { showToast } = useToast();
-  const tw = useThemedTw();
   const [formData, setFormData] = useState({
     username: '',
     email: '',
