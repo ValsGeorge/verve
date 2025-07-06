@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   Alert,
   Platform,
   useWindowDimensions,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { boardService } from '../../services/board.service';
@@ -27,14 +26,12 @@ const MOBILE_WIDTH = 768;
 const BoardDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
-  const router = useRouter();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
   const [board, setBoard] = useState<Board | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
@@ -43,21 +40,8 @@ const BoardDetail = () => {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
-  const [showCompactView, setShowCompactView] = useState(false);
-  const [taskPropertiesVisibility, setTaskPropertiesVisibility] = useState({
-    description: true,
-    dueDate: true,
-    labels: true,
-    members: true,
-  });
 
-  useEffect(() => {
-    if (id && isAuthenticated) {
-      fetchBoardData();
-    }
-  }, [id, isAuthenticated]);
-
-  const fetchBoardData = async () => {
+  const fetchBoardData = useCallback(async () => {
     try {
       setLoading(true);
       const [boardData, categoriesData, tasksData] = await Promise.all([
@@ -68,7 +52,6 @@ const BoardDetail = () => {
 
       setBoard(boardData);
       setCategories(categoriesData.sort((a, b) => a.order - b.order));
-      setTasks(tasksData);
 
       // Group tasks by category
       const tasksByCategory = tasksData.reduce(
@@ -100,7 +83,13 @@ const BoardDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, showToast]);
+
+  useEffect(() => {
+    if (id && isAuthenticated) {
+      fetchBoardData();
+    }
+  }, [id, isAuthenticated, fetchBoardData]);
 
   const handleCreateCategory = async (categoryData: { name: string }) => {
     try {
@@ -220,7 +209,7 @@ const BoardDetail = () => {
             if (category.id === targetCategoryId) {
               const updatedTask = {
                 ...task,
-                category: category,
+                category,
                 order: newOrder,
               };
               const newTasks = [...(category.tasks || []), updatedTask].sort(
@@ -372,8 +361,6 @@ const BoardDetail = () => {
                     onTaskDrop={handleTaskDrop}
                     onCategoryDrop={handleCategoryDrop}
                     onDeleteCategory={handleDeleteCategory}
-                    showCompactView={showCompactView}
-                    taskPropertiesVisibility={taskPropertiesVisibility}
                   />
                 ))}
                 {/* Add Category Column */}

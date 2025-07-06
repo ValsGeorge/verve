@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   Alert,
   Platform,
@@ -16,15 +15,13 @@ import { Board } from '../../types/board';
 import Navbar from '../navbar';
 import BoardCard from '../../components/BoardCard';
 import CreateBoardModal from '../../components/CreateBoardModal';
-import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768;
 
 const Boards = () => {
   const { width } = useWindowDimensions();
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
-  const { colors } = useThemeColors();
   const router = useRouter();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
@@ -33,13 +30,7 @@ const Boards = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showBoardOptions, setShowBoardOptions] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchBoards();
-    }
-  }, [isAuthenticated]);
-
-  const fetchBoards = async () => {
+  const fetchBoards = useCallback(async () => {
     try {
       setLoading(true);
       const fetchedBoards = await boardService.getBoards();
@@ -50,7 +41,13 @@ const Boards = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchBoards();
+    }
+  }, [isAuthenticated, fetchBoards]);
 
   const handleCreateBoard = async (boardData: {
     name: string;
@@ -97,7 +94,7 @@ const Boards = () => {
   };
 
   const handleNavigateToBoard = (boardId: string) => {
-    router.push(`/board/${boardId}` as any);
+    router.push(`/board/${boardId}`);
   };
 
   const handleBoardOptions = (boardId: string) => {
@@ -141,20 +138,20 @@ const Boards = () => {
           {/* Side panel content remains the same */}
         </View>
         <View className="w-full main-panel">
-          <View className="flex flex-row items-center justify-between">
+          <View className="flex flex-row justify-between items-center">
             <Text className="text-2xl font-semibold text-text">Boards</Text>
           </View>
-          <View className="flex flex-row items-center p-2 space-x-2 overflow-x-auto whitespace-nowrap">
+          <View className="flex overflow-x-auto flex-row items-center p-2 space-x-2 whitespace-nowrap">
             {/* Create New Board */}
             <Pressable
               onPress={() => setShowCreateModal(true)}
-              className="relative flex flex-col justify-around w-40 h-24 p-2 m-2 transition-all duration-300 border rounded-lg board-card bg-secondary border-accent hover:bg-accent">
+              className="flex relative flex-col justify-around p-2 m-2 w-40 h-24 rounded-lg border transition-all duration-300 board-card bg-secondary border-accent hover:bg-accent">
               <Text className="text-lg font-semibold cursor-pointer">
                 Create New Board
               </Text>
             </Pressable>
 
-            <View className="flex flex-row items-center p-2 overflow-x-auto whitespace-nowrap test">
+            <View className="flex overflow-x-auto flex-row items-center p-2 whitespace-nowrap test">
               {/* Board Cards */}
               {loading ? (
                 <View className="flex-1 justify-center items-center">
