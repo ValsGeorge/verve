@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import tw from '../lib/tailwind';
+import { useThemeColors } from '../hooks/useThemeColors';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -25,6 +25,7 @@ const Toast: React.FC<ToastProps> = ({
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(-100)).current;
   const progressAnim = useRef(new Animated.Value(1)).current;
+  const { colors } = useThemeColors();
 
   const getProgressBarColor = () => {
     switch (type) {
@@ -37,7 +38,7 @@ const Toast: React.FC<ToastProps> = ({
       case 'info':
         return '#3b82f6'; // Tailwind blue-500
       default:
-        return tw.color('neutral');
+        return colors.neutral;
     }
   };
 
@@ -139,31 +140,50 @@ const Toast: React.FC<ToastProps> = ({
 
   return (
     <Animated.View
-      style={[
-        positionStyle,
-        tw`rounded-lg border-2 border-neutral shadow-lg bg-secondary`,
-        {
-          opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }],
-        },
-      ]}>
-      <View style={tw`flex-row items-center p-4`}>
+      style={{
+        ...positionStyle,
+        opacity: fadeAnim,
+        transform: [{ translateY: slideAnim }],
+        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: colors.neutral,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5,
+        backgroundColor: colors.secondary,
+      }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16 }}>
         <Ionicons
           name={getIcon() as any}
           size={24}
-          color={tw.color('text')}
-          style={tw`mr-3`}
+          color={colors.text}
+          style={{ marginRight: 12 }}
         />
-        <Text style={tw`flex-1 text-text font-medium text-base`}>
+        <Text
+          style={{
+            flex: 1,
+            color: colors.text,
+            fontWeight: '500',
+            fontSize: 16,
+          }}>
           {message}
         </Text>
-        <TouchableOpacity onPress={hideToast} style={tw`ml-2`}>
-          <Ionicons name="close" size={20} color={tw.color('text')} />
+        <TouchableOpacity onPress={hideToast} style={{ marginLeft: 8 }}>
+          <Ionicons name="close" size={20} color={colors.text} />
         </TouchableOpacity>
       </View>
 
       {/* Progress bar container */}
-      <View style={tw`h-1 bg-white bg-opacity-20 rounded-b-md overflow-hidden`}>
+      <View
+        style={{
+          height: 4,
+          backgroundColor: 'rgba(255, 255, 255, 0.2)',
+          borderBottomLeftRadius: 6,
+          borderBottomRightRadius: 6,
+          overflow: 'hidden',
+        }}>
         {/* Progress bar fill */}
         <Animated.View
           style={{

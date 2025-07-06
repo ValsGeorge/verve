@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
 import { Platform, useWindowDimensions } from 'react-native';
 import React from 'react';
-import tw from '../../lib/tailwind';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768;
 
 const BoardLayout = () => {
   const { width } = useWindowDimensions();
+  const { colors } = useThemeColors();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
   return (
@@ -15,9 +16,9 @@ const BoardLayout = () => {
         // Hide header on web desktop, show on mobile
         headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
         headerStyle: {
-          backgroundColor: tw.color('secondary'),
+          backgroundColor: colors.secondary,
         },
-        headerTintColor: tw.color('text'),
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: 'bold',
         },

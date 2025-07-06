@@ -1,20 +1,19 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import tw from '../lib/tailwind';
 
 interface ThemeToggleProps {
-  style?: any;
+  className?: string;
 }
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({ style }) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
   const { theme, toggleTheme } = useTheme();
 
   return (
     <Pressable
       onPress={toggleTheme}
-      style={[tw`px-3 py-2 rounded-lg bg-accent`, style]}>
-      <Text style={tw`text-sm font-medium text-white`}>
+      className={`px-3 py-2 rounded-lg ${className}`}>
+      <Text className="text-sm font-medium">
         {theme === 'light' ? '🌙' : '☀️'} {theme === 'light' ? 'Dark' : 'Light'}
       </Text>
     </Pressable>

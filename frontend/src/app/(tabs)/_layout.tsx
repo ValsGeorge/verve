@@ -1,12 +1,13 @@
 import { Tabs } from 'expo-router';
-import { Platform, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import React from 'react';
-import tw from '../../lib/tailwind';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768; // adjust as needed
 
 const _Layout = () => {
   const { width } = useWindowDimensions();
+  const { colors } = useThemeColors();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
   return (
@@ -15,9 +16,9 @@ const _Layout = () => {
         // Show headers on mobile, hide on web desktop
         headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
         headerStyle: {
-          backgroundColor: tw.color('secondary'),
+          backgroundColor: colors.secondary,
         },
-        headerTintColor: tw.color('text'),
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: 'bold',
         },
@@ -26,11 +27,11 @@ const _Layout = () => {
           Platform.OS === 'web' && !isWebMobile
             ? { display: 'none' }
             : {
-                backgroundColor: tw.color('secondary'),
-                borderTopColor: tw.color('neutral'),
+                backgroundColor: colors.secondary,
+                borderTopColor: colors.neutral,
               },
-        tabBarActiveTintColor: tw.color('accent'),
-        tabBarInactiveTintColor: tw.color('text-faded'),
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors['text-faded'],
       }}>
       <Tabs.Screen
         name="index"
@@ -72,3 +73,5 @@ const _Layout = () => {
 };
 
 export default _Layout;
+
+const styles = StyleSheet.create({});
