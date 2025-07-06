@@ -85,7 +85,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
             ? 'pl-4'
             : ''
         } ${showCompactView ? 'p-1' : 'p-2'}`}>
-        <View className="flex flex-row justify-between items-center text-text">
+        <View className="flex flex-row justify-between items-center mr-1 text-text">
           <Text className="text-text">{task.title}</Text>
           {showCompactView &&
             ((task.description && taskPropertiesVisibility.description) ||
@@ -114,16 +114,14 @@ const TaskCard: React.FC<TaskCardProps> = ({
 
             {/* Due date */}
             {task.dueDate && taskPropertiesVisibility.dueDate && (
-              <View className="flex flex-row justify-end mt-1 text-sm text-text">
-                <View className="relative rounded group">
-                  <View
-                    className="flex items-center rounded group-hover:hidden"
-                    style={{ backgroundColor: getTaskColor(task) }}>
-                    <Text className="mr-1 text-text">🕐</Text>
-                    <Text className="text-text">
-                      {formatDate(task.dueDate)}
-                    </Text>
-                  </View>
+              <View className="flex flex-row justify-end mt-1 mr-1">
+                <View
+                  className="flex flex-row items-center px-2 py-1 rounded"
+                  style={{ backgroundColor: getTaskColor(task) }}>
+                  <Text className="mr-1 text-text">🕐</Text>
+                  <Text className="text-sm text-text">
+                    {formatDate(task.dueDate)}
+                  </Text>
                 </View>
               </View>
             )}
@@ -132,7 +130,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
             {task.members &&
               task.members.length > 0 &&
               taskPropertiesVisibility.members && (
-                <View className="flex flex-row items-center mt-1">
+                <View className="flex flex-row items-center mt-1 mr-1">
                   {task.members.map((member, index) => (
                     <View
                       key={member.id}
