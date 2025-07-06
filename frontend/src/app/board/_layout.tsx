@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { Platform, useWindowDimensions } from 'react-native';
 import React from 'react';
+import '../globals.css';
 import { useThemeColors } from '../../hooks/useThemeColors';
 
 const MOBILE_WIDTH = 768;
