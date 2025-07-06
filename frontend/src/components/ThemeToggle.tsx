@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-import tw from '../lib/tailwind';
+import { useThemedTw } from '../hooks/useThemedTw';
 
 interface ThemeToggleProps {
   style?: any;
@@ -9,6 +9,7 @@ interface ThemeToggleProps {
 
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({ style }) => {
   const { theme, toggleTheme } = useTheme();
+  const tw = useThemedTw();
 
   return (
     <Pressable

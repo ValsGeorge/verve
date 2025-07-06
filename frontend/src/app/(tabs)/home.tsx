@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import tw from '../../lib/tailwind';
+import { useThemedTw } from '../../hooks/useThemedTw';
 
 export default function HomeScreen() {
+  const tw = useThemedTw();
   return (
     <View style={tw`flex-1 bg-primary`}>
       {/* Navbar Placeholder */}
