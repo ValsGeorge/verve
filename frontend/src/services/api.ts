@@ -1,9 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { tokenManager } from './tokenManager';
 
-const API_BASE_URL = __DEV__
-  ? 'http://localhost:8000'
-  : 'https://verve-iie4.onrender.com';
+import { Platform } from 'react-native';
+
+const getApiBaseUrl = () => {
+  if (!__DEV__) {
+    return 'https://verve-iie4.onrender.com';
+  }
+
+  // In development mode
+  if (Platform.OS === 'android') {
+    // Android simulator uses 10.0.2.2 to reach host machine's localhost
+    return 'http://10.0.2.2:8000';
+  } else {
+    // iOS simulator and web can use localhost
+    return 'http://localhost:8000';
+  }
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 class ApiService {
   private baseURL: string;

@@ -51,6 +51,9 @@ class App {
           'http://localhost:8081',
           'http://192.168.1.2:8080',
           'http://192.168.1.2:8081',
+          'http://10.0.2.2:4200', // Android simulator
+          'http://10.0.2.2:8080', // Android simulator
+          'http://10.0.2.2:8081', // Android simulator
           'https://verve-iie4.onrender.com',
           // Add any other origins you need
         ],
@@ -125,6 +128,9 @@ class App {
           'http://localhost:8081',
           'http://192.168.1.2:8080',
           'http://192.168.1.2:8081',
+          'http://10.0.2.2:4200', // Android simulator
+          'http://10.0.2.2:8080', // Android simulator
+          'http://10.0.2.2:8081', // Android simulator
           'https://verve-iie4.onrender.com',
         ],
         credentials: true,
