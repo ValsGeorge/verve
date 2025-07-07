@@ -20,6 +20,9 @@ import CreateCategoryModal from '../../components/CreateCategoryModal';
 import CreateTaskModal from '../../components/CreateTaskModal';
 import TaskDetailModal from '../../components/TaskDetailModal';
 import Timer from '../../components/Timer';
+import { DragDropProvider } from '../../components/DragDropContext';
+import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
+import { arrayMove } from '../../components/DragDropContext';
 
 const MOBILE_WIDTH = 768;
 
@@ -282,6 +285,87 @@ const BoardDetail = () => {
     );
   };
 
+  const handleDragStart = (event: DragStartEvent) => {
+    // Optional: Add any logic for when drag starts
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    // Optional: Add any logic for when dragging over
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (!over) return;
+
+    const activeData = active.data.current;
+    const overData = over.data.current;
+
+    // Handle task reordering
+    if (activeData?.type === 'task' && overData?.type === 'category') {
+      const taskId = active.id as string;
+      const sourceCategoryId = activeData.categoryId;
+      const targetCategoryId = overData.categoryId;
+
+      // Find the task and categories
+      const sourceCategory = categories.find(
+        (cat) => cat.id === sourceCategoryId
+      );
+      const targetCategory = categories.find(
+        (cat) => cat.id === targetCategoryId
+      );
+
+      if (!sourceCategory || !targetCategory) return;
+
+      const task = sourceCategory.tasks?.find((t) => t.id === taskId);
+      if (!task) return;
+
+      // Calculate new order
+      const newOrder = targetCategory.tasks?.length || 0;
+
+      // Call the existing handleTaskDrop function
+      handleTaskDrop(taskId, sourceCategoryId, targetCategoryId, newOrder);
+    }
+
+    // Handle task reordering within same category
+    if (activeData?.type === 'task' && over.id === active.id) {
+      // Task dropped on itself, no action needed
+      return;
+    }
+
+    // Handle task reordering within the same category
+    if (
+      activeData?.type === 'task' &&
+      activeData.categoryId === overData?.categoryId
+    ) {
+      const categoryId = activeData.categoryId;
+      const category = categories.find((cat) => cat.id === categoryId);
+
+      if (!category || !category.tasks) return;
+
+      const oldIndex = category.tasks.findIndex(
+        (task) => task.id === active.id
+      );
+      const newIndex = category.tasks.findIndex((task) => task.id === over.id);
+
+      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+        // Update local state immediately for smooth UX
+        setCategories((prev) =>
+          prev.map((cat) => {
+            if (cat.id === categoryId) {
+              const newTasks = arrayMove(cat.tasks || [], oldIndex, newIndex);
+              return { ...cat, tasks: newTasks };
+            }
+            return cat;
+          })
+        );
+
+        // Call API to update order
+        handleTaskDrop(active.id as string, categoryId, categoryId, newIndex);
+      }
+    }
+  };
+
   if (!isAuthenticated) {
     return (
       <View className="flex-1 bg-primary">
@@ -316,60 +400,65 @@ const BoardDetail = () => {
   }
 
   return (
-    <View className="flex flex-col w-screen h-screen text-base bg-primary body">
-      {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-      <View className="flex flex-row z-[1] h-full">
-        <View className="w-[240px] side-panel">
-          <View className="bg-secondary bg-opacity-20 h-[92vh] w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
-            <Timer boardId={id} />
-          </View>
-        </View>
-        <View className="overflow-hidden flex-1 todos">
-          <View className="flex flex-col h-[92vh] text-base test text-text">
-            {/* Fixed top bar */}
-            <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
-              <View className="flex items-center">
-                <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
-                  Filter
-                </Text>
-              </View>
-              <View className="flex items-center space-x-2">
-                <Text className="p-1 rounded-md bg-accent hover:bg-hover text-text">
-                  Display
-                </Text>
-              </View>
+    <DragDropProvider
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragEnd={handleDragEnd}>
+      <View className="flex flex-col w-screen h-screen text-base bg-primary body">
+        {Platform.OS === 'web' && !isWebMobile && <Navbar />}
+        <View className="flex flex-row z-[1] h-full">
+          <View className="w-[240px] side-panel">
+            <View className="bg-secondary bg-opacity-20 h-[92vh] w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
+              <Timer boardId={id} />
             </View>
+          </View>
+          <View className="overflow-hidden flex-1 todos">
+            <View className="flex flex-col h-[92vh] text-base test text-text">
+              {/* Fixed top bar */}
+              <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
+                <View className="flex items-center">
+                  <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
+                    Filter
+                  </Text>
+                </View>
+                <View className="flex items-center space-x-2">
+                  <Text className="p-1 rounded-md bg-accent hover:bg-hover text-text">
+                    Display
+                  </Text>
+                </View>
+              </View>
 
-            {/* Board View */}
-            <View className="overflow-x-auto overflow-y-hidden flex-1">
-              <View className="flex flex-row items-start min-w-[1000px]">
-                {categories.map((category, index) => (
-                  <CategoryColumn
-                    key={category.id}
-                    category={category}
-                    index={index}
-                    onAddTask={(cat: Category) => {
-                      setSelectedCategory(cat);
-                      setShowCreateTaskModal(true);
-                    }}
-                    onEditTask={(task: Task) => {
-                      setSelectedTask(task);
-                      setShowTaskDetailModal(true);
-                    }}
-                    onDeleteTask={handleDeleteTask}
-                    onTaskDrop={handleTaskDrop}
-                    onCategoryDrop={handleCategoryDrop}
-                    onDeleteCategory={handleDeleteCategory}
-                  />
-                ))}
-                {/* Add Category Column */}
-                <View className="inline-block p-2 m-1 w-72 h-full rounded-lg border-2 shadow bg-primary text-text border-accent">
-                  <Pressable
-                    onPress={() => setShowCreateCategoryModal(true)}
-                    className="flex flex-row justify-center w-72 shrink-0 add-btn hover:bg-hover">
-                    <Text className="mr-1 text-text">+</Text>
-                    <Text className="text-text">Add Category</Text>
-                  </Pressable>
+              {/* Board View */}
+              <View className="overflow-x-auto overflow-y-hidden flex-1">
+                <View className="flex flex-row items-start min-w-[1000px]">
+                  {categories.map((category, index) => (
+                    <CategoryColumn
+                      key={category.id}
+                      category={category}
+                      index={index}
+                      onAddTask={(cat: Category) => {
+                        setSelectedCategory(cat);
+                        setShowCreateTaskModal(true);
+                      }}
+                      onEditTask={(task: Task) => {
+                        setSelectedTask(task);
+                        setShowTaskDetailModal(true);
+                      }}
+                      onDeleteTask={handleDeleteTask}
+                      onTaskDrop={handleTaskDrop}
+                      onCategoryDrop={handleCategoryDrop}
+                      onDeleteCategory={handleDeleteCategory}
+                    />
+                  ))}
+                  {/* Add Category Column */}
+                  <View className="inline-block p-2 m-1 w-72 h-full rounded-lg border-2 shadow bg-primary text-text border-accent">
+                    <Pressable
+                      onPress={() => setShowCreateCategoryModal(true)}
+                      className="flex flex-row justify-center w-72 shrink-0 add-btn hover:bg-hover">
+                      <Text className="mr-1 text-text">+</Text>
+                      <Text className="text-text">Add Category</Text>
+                    </Pressable>
+                  </View>
                 </View>
               </View>
             </View>
@@ -404,7 +493,7 @@ const BoardDetail = () => {
         onUpdate={handleUpdateTask}
         onDelete={handleDeleteTask}
       />
-    </View>
+    </DragDropProvider>
   );
 };
 

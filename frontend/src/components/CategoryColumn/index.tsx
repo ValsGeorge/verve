@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { Category, Task } from '../../types/board';
 import TaskCard from '../TaskCard';
+import DraggableTaskCard from '../DraggableTaskCard';
+import DropZone from '../DropZone';
 
 interface CategoryColumnProps {
   category: Category;
@@ -113,35 +115,40 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
 
       {/* Tasks container */}
       <View className="flex-1 rounded-lg">
-        <ScrollView
-          className="min-h-[60px] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent"
-          showsVerticalScrollIndicator={false}>
-          <View className="space-y-1">
-            {category.tasks?.map((task, taskIndex) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                onPress={() => onEditTask(task)}
-                onDelete={() => onDeleteTask(task.id)}
-                onDrop={(
-                  taskId: string,
-                  sourceCategoryId: string,
-                  targetCategoryId: string,
-                  newOrder: number
-                ) =>
-                  onTaskDrop(
-                    taskId,
-                    sourceCategoryId,
-                    targetCategoryId,
-                    newOrder
-                  )
-                }
-                showCompactView={showCompactView}
-                taskPropertiesVisibility={taskPropertiesVisibility}
-              />
-            ))}
-          </View>
-        </ScrollView>
+        <DropZone
+          id={category.id}
+          items={category.tasks?.map((task) => task.id) || []}
+          className="min-h-[60px] text-text py-1">
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View className="space-y-1">
+              {category.tasks?.map((task, taskIndex) => (
+                <DraggableTaskCard
+                  key={task.id}
+                  task={task}
+                  onPress={() => onEditTask(task)}
+                  onDelete={() => onDeleteTask(task.id)}
+                  onDrop={(
+                    taskId: string,
+                    sourceCategoryId: string,
+                    targetCategoryId: string,
+                    newOrder: number
+                  ) =>
+                    onTaskDrop(
+                      taskId,
+                      sourceCategoryId,
+                      targetCategoryId,
+                      newOrder
+                    )
+                  }
+                  showCompactView={showCompactView}
+                  taskPropertiesVisibility={taskPropertiesVisibility}
+                  categoryId={category.id}
+                  index={taskIndex}
+                />
+              ))}
+            </View>
+          </ScrollView>
+        </DropZone>
         <Pressable
           onPress={() => onAddTask(category)}
           className="flex flex-row justify-center add-btn hover:bg-hover">
