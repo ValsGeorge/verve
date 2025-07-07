@@ -3,6 +3,10 @@ import { tokenManager } from './tokenManager';
 
 import { Platform } from 'react-native';
 
+// You can update this IP if your network changes
+// Check your Expo dev server output for the correct IP
+const NETWORK_IP = '192.168.178.24';
+
 const getApiBaseUrl = () => {
   if (!__DEV__) {
     return 'https://verve-iie4.onrender.com';
@@ -12,8 +16,12 @@ const getApiBaseUrl = () => {
   if (Platform.OS === 'android') {
     // Android simulator uses 10.0.2.2 to reach host machine's localhost
     return 'http://10.0.2.2:8000';
+  } else if (Platform.OS === 'ios') {
+    // iOS simulator - use the network IP from Expo dev server
+    // Update NETWORK_IP constant above if your IP changes
+    return `http://${NETWORK_IP}:8000`;
   } else {
-    // iOS simulator and web can use localhost
+    // Web can use localhost
     return 'http://localhost:8000';
   }
 };
