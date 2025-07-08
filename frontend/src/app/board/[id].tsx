@@ -229,25 +229,30 @@ const BoardDetail = () => {
         setCategories((prev) =>
           prev.map((category) => {
             if (category.id === sourceCategoryId) {
-              const updatedTasks =
-                category.tasks
-                  ?.map((t) => {
-                    if (t.id === taskId) {
-                      return { ...t, order: newOrder };
-                    }
-                    return t;
-                  })
-                  .sort((a, b) => a.order - b.order) || [];
+              const tasks = category.tasks || [];
+
+              // Remove the task from its current position
+              const filteredTasks = tasks.filter((t) => t.id !== taskId);
+
+              // Insert the task at the new position
+              const updatedTasks = [...filteredTasks];
+              updatedTasks.splice(newOrder, 0, task);
+
+              // Recalculate order values to be sequential
+              const reorderedTasks = updatedTasks.map((t, index) => ({
+                ...t,
+                order: index,
+              }));
 
               console.log(
                 'Updated tasks in category:',
-                updatedTasks.map((t) => ({
+                reorderedTasks.map((t) => ({
                   id: t.id,
                   title: t.title,
                   order: t.order,
                 }))
               );
-              return { ...category, tasks: updatedTasks };
+              return { ...category, tasks: reorderedTasks };
             }
             return category;
           })
@@ -258,14 +263,21 @@ const BoardDetail = () => {
         setCategories((prev) =>
           prev.map((category) => {
             if (category.id === sourceCategoryId) {
-              // Remove from source category
+              // Remove from source category and recalculate orders
               console.log(
                 'Removing task from source category:',
                 sourceCategoryId
               );
+              const filteredTasks =
+                category.tasks?.filter((t) => t.id !== taskId) || [];
+              const reorderedTasks = filteredTasks.map((t, index) => ({
+                ...t,
+                order: index,
+              }));
+
               return {
                 ...category,
-                tasks: category.tasks?.filter((t) => t.id !== taskId) || [],
+                tasks: reorderedTasks,
               };
             }
             if (category.id === targetCategoryId) {
@@ -279,18 +291,29 @@ const BoardDetail = () => {
                 category: targetCategory!,
                 order: newOrder,
               };
-              const newTasks = [...(category.tasks || []), updatedTask].sort(
-                (a, b) => a.order - b.order
-              );
+
+              // Get current tasks in target category
+              const currentTasks = category.tasks || [];
+
+              // Insert the task at the specified position
+              const newTasks = [...currentTasks];
+              newTasks.splice(newOrder, 0, updatedTask);
+
+              // Recalculate order values to be sequential
+              const reorderedTasks = newTasks.map((t, index) => ({
+                ...t,
+                order: index,
+              }));
+
               console.log(
                 'New tasks in target category:',
-                newTasks.map((t) => ({
+                reorderedTasks.map((t) => ({
                   id: t.id,
                   title: t.title,
                   order: t.order,
                 }))
               );
-              return { ...category, tasks: newTasks };
+              return { ...category, tasks: reorderedTasks };
             }
             return category;
           })
