@@ -8,6 +8,7 @@ interface MobileDropZoneProps {
   className?: string;
   style?: ViewStyle;
   items?: string[];
+  onInsertionIndexChange?: (index: number | null) => void;
 }
 
 export const MobileDropZone: React.FC<MobileDropZoneProps> = ({
@@ -17,6 +18,7 @@ export const MobileDropZone: React.FC<MobileDropZoneProps> = ({
   className,
   style,
   items,
+  onInsertionIndexChange, // Accept but don't use for now
 }) => {
   // For mobile, we'll use a simple View container
   // The actual drop logic is handled in the MobileDraggableTaskCard component

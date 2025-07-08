@@ -44,6 +44,11 @@ const BoardDetail = () => {
     null
   );
 
+  // Function to get display tasks for a category
+  const getDisplayTasks = useCallback((category: Category): Task[] => {
+    return category.tasks || [];
+  }, []);
+
   const fetchBoardData = useCallback(async () => {
     try {
       setLoading(true);
@@ -185,37 +190,101 @@ const BoardDetail = () => {
     targetCategoryId: string,
     newOrder: number
   ) => {
-    try {
-      await taskService.updateTaskOrder({
-        taskId,
-        boardId: id,
-        sourceCategoryId,
-        targetCategoryId,
-        newOrder,
-      });
+    console.log('handleTaskDrop called:', {
+      taskId,
+      sourceCategoryId,
+      targetCategoryId,
+      newOrder,
+    });
 
-      // Update local state
+    // Store the original state for rollback if API fails
+    const originalCategories = [...categories];
+
+    try {
+      // Find the task before making any changes
       const task = categories
         .find((cat) => cat.id === sourceCategoryId)
         ?.tasks?.find((t) => t.id === taskId);
 
-      if (task) {
+      if (!task) {
+        console.error(
+          'Task not found:',
+          taskId,
+          'in category:',
+          sourceCategoryId
+        );
+        console.log(
+          'Available categories:',
+          categories.map((c) => ({ id: c.id, taskCount: c.tasks?.length }))
+        );
+        return;
+      }
+
+      console.log('Found task:', task.title);
+
+      // Update local state optimistically
+      if (sourceCategoryId === targetCategoryId) {
+        console.log('Moving within same category');
+        // Moving within the same category
         setCategories((prev) =>
           prev.map((category) => {
             if (category.id === sourceCategoryId) {
+              const updatedTasks =
+                category.tasks
+                  ?.map((t) => {
+                    if (t.id === taskId) {
+                      return { ...t, order: newOrder };
+                    }
+                    return t;
+                  })
+                  .sort((a, b) => a.order - b.order) || [];
+
+              console.log(
+                'Updated tasks in category:',
+                updatedTasks.map((t) => ({
+                  id: t.id,
+                  title: t.title,
+                  order: t.order,
+                }))
+              );
+              return { ...category, tasks: updatedTasks };
+            }
+            return category;
+          })
+        );
+      } else {
+        console.log('Moving between different categories');
+        // Moving between different categories
+        setCategories((prev) =>
+          prev.map((category) => {
+            if (category.id === sourceCategoryId) {
+              // Remove from source category
+              console.log(
+                'Removing task from source category:',
+                sourceCategoryId
+              );
               return {
                 ...category,
                 tasks: category.tasks?.filter((t) => t.id !== taskId) || [],
               };
             }
             if (category.id === targetCategoryId) {
+              // Add to target category
+              console.log('Adding task to target category:', targetCategoryId);
+              const targetCategory = prev.find(
+                (cat) => cat.id === targetCategoryId
+              );
               const updatedTask = {
                 ...task,
-                category,
+                category: targetCategory!,
                 order: newOrder,
               };
               const newTasks = [...(category.tasks || []), updatedTask].sort(
                 (a, b) => a.order - b.order
+              );
+              console.log(
+                'New tasks in target category:',
+                newTasks.map((t) => ({ id: t.id, title: t.title }))
               );
               return { ...category, tasks: newTasks };
             }
@@ -223,8 +292,21 @@ const BoardDetail = () => {
           })
         );
       }
+
+      // Make API call
+      console.log('Making API call to update task order');
+      await taskService.updateTaskOrder({
+        taskId,
+        boardId: id,
+        sourceCategoryId,
+        targetCategoryId,
+        newOrder,
+      });
+      console.log('API call successful');
     } catch (error) {
       console.error('Error updating task order:', error);
+      // Rollback to original state
+      setCategories(originalCategories);
       showToast('Failed to move task', 'error');
     }
   };
@@ -290,7 +372,8 @@ const BoardDetail = () => {
   };
 
   const handleDragOver = (event: DragOverEvent) => {
-    // Optional: Add any logic for when dragging over
+    // Simple drag over handler - let SortableContext handle the built-in reordering
+    // We'll rely on the existing dnd-kit functionality for visual feedback
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -301,13 +384,42 @@ const BoardDetail = () => {
     const activeData = active.data.current;
     const overData = over.data.current;
 
-    // Handle task reordering
-    if (activeData?.type === 'task' && overData?.type === 'category') {
+    // Handle task drops only - let handleTaskDrop manage all state updates
+    if (activeData?.type === 'task') {
       const taskId = active.id as string;
       const sourceCategoryId = activeData.categoryId;
-      const targetCategoryId = overData.categoryId;
 
-      // Find the task and categories
+      // Task dropped on itself, no action needed
+      if (over.id === active.id) {
+        return;
+      }
+
+      // Determine target category and new order
+      let targetCategoryId: string;
+      let newOrder: number;
+
+      if (overData?.type === 'category') {
+        // Dropped on a category (drop zone)
+        targetCategoryId = overData.categoryId;
+        const targetCategory = categories.find(
+          (cat) => cat.id === targetCategoryId
+        );
+        newOrder = targetCategory?.tasks?.length || 0;
+      } else if (overData?.type === 'task') {
+        // Dropped on another task (reordering within category)
+        targetCategoryId = overData.categoryId;
+        const targetCategory = categories.find(
+          (cat) => cat.id === targetCategoryId
+        );
+        const targetTaskIndex =
+          targetCategory?.tasks?.findIndex((task) => task.id === over.id) || 0;
+        newOrder = targetTaskIndex;
+      } else {
+        // Invalid drop target
+        return;
+      }
+
+      // Only proceed if we have valid categories
       const sourceCategory = categories.find(
         (cat) => cat.id === sourceCategoryId
       );
@@ -320,49 +432,8 @@ const BoardDetail = () => {
       const task = sourceCategory.tasks?.find((t) => t.id === taskId);
       if (!task) return;
 
-      // Calculate new order
-      const newOrder = targetCategory.tasks?.length || 0;
-
-      // Call the existing handleTaskDrop function
+      // Call handleTaskDrop to handle both state update and API call
       handleTaskDrop(taskId, sourceCategoryId, targetCategoryId, newOrder);
-    }
-
-    // Handle task reordering within same category
-    if (activeData?.type === 'task' && over.id === active.id) {
-      // Task dropped on itself, no action needed
-      return;
-    }
-
-    // Handle task reordering within the same category
-    if (
-      activeData?.type === 'task' &&
-      activeData.categoryId === overData?.categoryId
-    ) {
-      const categoryId = activeData.categoryId;
-      const category = categories.find((cat) => cat.id === categoryId);
-
-      if (!category || !category.tasks) return;
-
-      const oldIndex = category.tasks.findIndex(
-        (task) => task.id === active.id
-      );
-      const newIndex = category.tasks.findIndex((task) => task.id === over.id);
-
-      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-        // Update local state immediately for smooth UX
-        setCategories((prev) =>
-          prev.map((cat) => {
-            if (cat.id === categoryId) {
-              const newTasks = arrayMove(cat.tasks || [], oldIndex, newIndex);
-              return { ...cat, tasks: newTasks };
-            }
-            return cat;
-          })
-        );
-
-        // Call API to update order
-        handleTaskDrop(active.id as string, categoryId, categoryId, newIndex);
-      }
     }
   };
 
@@ -435,6 +506,7 @@ const BoardDetail = () => {
                     <CategoryColumn
                       key={category.id}
                       category={category}
+                      displayTasks={getDisplayTasks(category)}
                       index={index}
                       onAddTask={(cat: Category) => {
                         setSelectedCategory(cat);

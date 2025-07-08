@@ -10,6 +10,7 @@ interface DropZoneProps {
   className?: string;
   style?: any;
   items?: string[];
+  onInsertionIndexChange?: (index: number | null) => void;
 }
 
 const DropZone: React.FC<DropZoneProps> = (props) => {

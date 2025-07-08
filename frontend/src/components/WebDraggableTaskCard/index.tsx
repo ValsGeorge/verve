@@ -55,7 +55,7 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0 : 1,
     cursor: isDragging ? 'grabbing' : 'grab',
   };
 
@@ -68,6 +68,7 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
         userSelect: 'none',
         cursor: isDragging ? 'grabbing' : 'grab',
       }}
+      data-task-id={task.id}
       {...attributes}
       {...listeners}>
       <TaskCard
