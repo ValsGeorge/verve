@@ -105,8 +105,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     return (
       dragOverState &&
       dragOverState.targetCategoryId === category.id &&
-      (dragOverState.insertionIndex === index ||
-        (dragOverState.insertionIndex === 999 && index === displayTasks.length))
+      dragOverState.insertionIndex === index
     );
   };
 
@@ -122,6 +121,8 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
           height: placeholderHeight,
           opacity: 0.3,
           overflow: 'hidden',
+          marginBottom: 8, // Increased bottom margin for better separation
+          marginTop: 4, // Small top margin for balance
         }}>
         <View style={{ opacity: 0.7 }}>
           <TaskCard

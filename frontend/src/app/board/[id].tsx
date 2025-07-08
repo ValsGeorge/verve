@@ -284,7 +284,11 @@ const BoardDetail = () => {
               );
               console.log(
                 'New tasks in target category:',
-                newTasks.map((t) => ({ id: t.id, title: t.title }))
+                newTasks.map((t) => ({
+                  id: t.id,
+                  title: t.title,
+                  order: t.order,
+                }))
               );
               return { ...category, tasks: newTasks };
             }
@@ -472,6 +476,7 @@ const BoardDetail = () => {
 
   return (
     <DragDropProvider
+      categories={categories}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}>

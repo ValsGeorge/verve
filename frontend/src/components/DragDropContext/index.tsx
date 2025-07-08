@@ -11,7 +11,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { Task } from '../../types/board';
+import { Task, Category } from '../../types/board';
 import TaskCard from '../TaskCard';
 
 interface DragDropContextValue {
@@ -43,6 +43,7 @@ export const useDragDropContext = () => {
 
 interface DragDropProviderProps {
   children: ReactNode;
+  categories: Category[]; // Add categories prop
   onDragStart?: (event: DragStartEvent) => void;
   onDragOver?: (event: DragOverEvent) => void;
   onDragEnd?: (event: DragEndEvent) => void;
@@ -50,6 +51,7 @@ interface DragDropProviderProps {
 
 export const DragDropProvider: React.FC<DragDropProviderProps> = ({
   children,
+  categories,
   onDragStart,
   onDragOver,
   onDragEnd,
@@ -147,11 +149,19 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
       if (overData?.type === 'category') {
         // Dragging over a category drop zone (empty area)
         targetCategoryId = overData.categoryId;
-        insertionIndex = 999; // End of list
+        const targetCategory = categories.find(
+          (cat) => cat.id === targetCategoryId
+        );
+        insertionIndex = targetCategory?.tasks?.length || 0;
       } else if (overData?.type === 'task') {
-        // Dragging over another task - insert before that task
+        // Dragging over another task - use same logic as handleDragEnd
         targetCategoryId = overData.categoryId;
-        insertionIndex = overData.index || 0;
+        const targetCategory = categories.find(
+          (cat) => cat.id === targetCategoryId
+        );
+        const targetTaskIndex =
+          targetCategory?.tasks?.findIndex((task) => task.id === over.id) || 0;
+        insertionIndex = targetTaskIndex;
       } else {
         setDragOverState(null);
         onDragOver?.(event);
