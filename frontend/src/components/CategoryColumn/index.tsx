@@ -120,27 +120,19 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
       <View
         style={{
           height: placeholderHeight,
-          opacity: 0.5,
-          backgroundColor: 'rgba(59, 130, 246, 0.1)',
-          borderStyle: 'dashed',
-          borderWidth: 2,
-          borderColor: '#3B82F6',
-          borderRadius: 8,
-          padding: 8,
-          marginVertical: 2,
-          justifyContent: 'center',
-          alignItems: 'center',
+          opacity: 0.3,
+          overflow: 'hidden',
         }}>
-        <Text
-          style={{
-            color: '#3B82F6',
-            fontStyle: 'italic',
-            textAlign: 'center',
-            fontSize: 12,
-            maxWidth: '100%',
-          }}
-          numberOfLines={2}
-          ellipsizeMode="tail"></Text>
+        <View style={{ opacity: 0.7 }}>
+          <TaskCard
+            task={activeTask}
+            onPress={() => {}} // Non-interactive
+            onDelete={() => {}} // Non-interactive
+            onDrop={() => {}} // Non-interactive
+            showCompactView={showCompactView}
+            taskPropertiesVisibility={taskPropertiesVisibility}
+          />
+        </View>
       </View>
     );
   };
