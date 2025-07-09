@@ -103,7 +103,7 @@ const BoardDetail = () => {
     try {
       const newCategory = await categoryService.createCategory({
         name: categoryData.name,
-        boardId: id,
+        board: id,
       });
 
       setCategories((prev) => [...prev, { ...newCategory, tasks: [] }]);

@@ -66,7 +66,7 @@ export interface CreateBoardDto {
 
 export interface CreateCategoryDto {
   name: string;
-  boardId: string;
+  board: string;
 }
 
 export interface CreateTaskDto {

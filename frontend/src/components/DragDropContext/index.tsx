@@ -67,6 +67,28 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     sourceCategoryId: string;
   } | null>(null);
 
+  // Add a ref to track the previous drag over state to prevent unnecessary updates
+  const prevDragOverStateRef = React.useRef<{
+    targetCategoryId: string;
+    insertionIndex: number;
+    sourceCategoryId: string;
+  } | null>(null);
+
+  // Debounce timeout ref
+  const dragOverTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  // Add stability tracking to prevent rapid boundary switching
+  const stabilityTimeoutRef = React.useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
+  const pendingStateRef = React.useRef<{
+    targetCategoryId: string;
+    insertionIndex: number;
+    sourceCategoryId: string;
+  } | null>(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -74,6 +96,29 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
       },
     })
   );
+
+  // Helper function to compare drag over states
+  const isDragOverStateSame = (
+    newState: {
+      targetCategoryId: string;
+      insertionIndex: number;
+      sourceCategoryId: string;
+    } | null,
+    prevState: {
+      targetCategoryId: string;
+      insertionIndex: number;
+      sourceCategoryId: string;
+    } | null
+  ) => {
+    if (!newState && !prevState) return true;
+    if (!newState || !prevState) return false;
+
+    return (
+      newState.targetCategoryId === prevState.targetCategoryId &&
+      newState.insertionIndex === prevState.insertionIndex &&
+      newState.sourceCategoryId === prevState.sourceCategoryId
+    );
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -121,8 +166,18 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
       setActiveTaskHeight(estimatedHeight);
     }
 
-    // Clear any existing drag over state
+    // Clear any existing drag over state and timeouts
     setDragOverState(null);
+    prevDragOverStateRef.current = null;
+    pendingStateRef.current = null;
+    if (dragOverTimeoutRef.current) {
+      clearTimeout(dragOverTimeoutRef.current);
+      dragOverTimeoutRef.current = null;
+    }
+    if (stabilityTimeoutRef.current) {
+      clearTimeout(stabilityTimeoutRef.current);
+      stabilityTimeoutRef.current = null;
+    }
 
     onDragStart?.(event);
   };
@@ -130,8 +185,23 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
   const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
 
+    // Clear existing timeouts
+    if (dragOverTimeoutRef.current) {
+      clearTimeout(dragOverTimeoutRef.current);
+      dragOverTimeoutRef.current = null;
+    }
+    if (stabilityTimeoutRef.current) {
+      clearTimeout(stabilityTimeoutRef.current);
+      stabilityTimeoutRef.current = null;
+    }
+
     if (!over) {
-      setDragOverState(null);
+      // Only update state if it's different
+      if (prevDragOverStateRef.current !== null) {
+        setDragOverState(null);
+        prevDragOverStateRef.current = null;
+      }
+      pendingStateRef.current = null;
       onDragOver?.(event);
       return;
     }
@@ -163,33 +233,83 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
           targetCategory?.tasks?.findIndex((task) => task.id === over.id) || 0;
         insertionIndex = targetTaskIndex;
       } else {
-        setDragOverState(null);
+        // Only update if state changes
+        if (prevDragOverStateRef.current !== null) {
+          setDragOverState(null);
+          prevDragOverStateRef.current = null;
+        }
+        pendingStateRef.current = null;
         onDragOver?.(event);
         return;
       }
 
-      // Only track cross-category drags
-      if (sourceCategoryId !== targetCategoryId) {
-        setDragOverState({
-          targetCategoryId,
-          insertionIndex,
-          sourceCategoryId,
-        });
-      } else {
-        setDragOverState(null);
+      // Track ALL drags (both same-category and cross-category) for consistent behavior
+      const newState = {
+        targetCategoryId,
+        insertionIndex,
+        sourceCategoryId,
+      };
+
+      // Store the pending state
+      pendingStateRef.current = newState;
+
+      // Only update state if it's different from the previous state
+      if (!isDragOverStateSame(newState, prevDragOverStateRef.current)) {
+        // Add stability delay - wait for mouse to "settle" before updating
+        stabilityTimeoutRef.current = setTimeout(() => {
+          // Check if the pending state is still the same (hasn't changed during the delay)
+          if (
+            pendingStateRef.current &&
+            isDragOverStateSame(newState, pendingStateRef.current)
+          ) {
+            setDragOverState(newState);
+            prevDragOverStateRef.current = newState;
+          }
+        }, 50); // 50ms stability delay
       }
+    } else {
+      // Non-task drag - clear state
+      if (prevDragOverStateRef.current !== null) {
+        setDragOverState(null);
+        prevDragOverStateRef.current = null;
+      }
+      pendingStateRef.current = null;
     }
 
     onDragOver?.(event);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
+    // Clear all timeouts
+    if (dragOverTimeoutRef.current) {
+      clearTimeout(dragOverTimeoutRef.current);
+      dragOverTimeoutRef.current = null;
+    }
+    if (stabilityTimeoutRef.current) {
+      clearTimeout(stabilityTimeoutRef.current);
+      stabilityTimeoutRef.current = null;
+    }
+
     setActiveId(null);
     setActiveTask(null);
     setActiveTaskHeight(null);
     setDragOverState(null);
+    prevDragOverStateRef.current = null;
+    pendingStateRef.current = null;
     onDragEnd?.(event);
   };
+
+  // Cleanup timeout on unmount
+  React.useEffect(() => {
+    return () => {
+      if (dragOverTimeoutRef.current) {
+        clearTimeout(dragOverTimeoutRef.current);
+      }
+      if (stabilityTimeoutRef.current) {
+        clearTimeout(stabilityTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const contextValue: DragDropContextValue = {
     onDragStart: handleDragStart,
@@ -211,7 +331,7 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
           onDragEnd={handleDragEnd}>
           {children}
           <DragOverlay>
-            {activeTask && (
+            {activeTask ? (
               <div
                 style={{
                   cursor: 'grabbing',
@@ -233,7 +353,7 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
                   }}
                 />
               </div>
-            )}
+            ) : null}
           </DragOverlay>
         </DndContext>
       </DragDropContext.Provider>

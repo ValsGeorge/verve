@@ -90,23 +90,34 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     );
   };
 
-  // Show insertion indicator when dragging a task from another category
-  const shouldShowInsertionIndicator = (index: number) => {
-    return (
-      activeId &&
-      activeTask &&
-      insertionIndex === index &&
-      activeTask.category.id !== category.id
-    );
-  };
-
-  // Show cross-category placeholder based on dragOverState
-  const shouldShowCrossCategoryPlaceholder = (index: number) => {
-    return (
+  // Show placeholder based on dragOverState (handles both same-category and cross-category)
+  const shouldShowDragPlaceholder = (index: number) => {
+    const shouldShow =
       dragOverState &&
       dragOverState.targetCategoryId === category.id &&
-      dragOverState.insertionIndex === index
-    );
+      dragOverState.insertionIndex === index &&
+      // Only show if there's an active task being dragged
+      activeTask &&
+      activeId;
+
+    return shouldShow;
+  };
+
+  // Master function to determine which type of placeholder to show
+  const getPlaceholderType = (
+    index: number
+  ): 'local' | 'cross-category' | 'none' => {
+    // Use unified drag placeholder system
+    if (shouldShowDragPlaceholder(index)) {
+      // Show different placeholder based on drag type
+      if (dragOverState && dragOverState.sourceCategoryId !== category.id) {
+        return 'cross-category'; // Task preview for cross-category drags
+      } else {
+        return 'local'; // Simple line for same-category drags
+      }
+    }
+
+    return 'none';
   };
 
   // Render a placeholder for the dragged task with dynamic height
@@ -176,21 +187,26 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
           onInsertionIndexChange={setInsertionIndex}>
           <ScrollView showsVerticalScrollIndicator={false}>
             <View className="space-y-1">
-              {/* Insertion indicator at the top */}
-              {shouldShowInsertionIndicator(0) && (
-                <View
-                  style={{
-                    backgroundColor: '#f6523b',
-                    height: 4,
-                    marginHorizontal: 8,
-                    marginVertical: 2,
-                    borderRadius: 2,
-                  }}
-                />
-              )}
-
-              {/* Cross-category placeholder at the top */}
-              {shouldShowCrossCategoryPlaceholder(0) && renderTaskPlaceholder()}
+              {/* Placeholder at the top */}
+              {(() => {
+                const placeholderType = getPlaceholderType(0);
+                if (placeholderType === 'local') {
+                  return (
+                    <View
+                      style={{
+                        backgroundColor: '#f6523b',
+                        height: 4,
+                        marginHorizontal: 8,
+                        marginVertical: 2,
+                        borderRadius: 2,
+                      }}
+                    />
+                  );
+                } else if (placeholderType === 'cross-category') {
+                  return renderTaskPlaceholder();
+                }
+                return null;
+              })()}
 
               {displayTasks?.map((task, taskIndex) => (
                 <React.Fragment key={task.id}>
@@ -217,28 +233,28 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                     index={taskIndex}
                   />
 
-                  {/* Insertion indicator after each task */}
-                  {shouldShowInsertionIndicator(taskIndex + 1) && (
-                    <View
-                      style={{
-                        backgroundColor: '#f6523b',
-                        height: 4,
-                        marginHorizontal: 8,
-                        marginVertical: 2,
-                        borderRadius: 2,
-                      }}
-                    />
-                  )}
-
-                  {/* Cross-category placeholder after each task */}
-                  {shouldShowCrossCategoryPlaceholder(taskIndex + 1) &&
-                    renderTaskPlaceholder()}
+                  {/* Placeholder after each task */}
+                  {(() => {
+                    const placeholderType = getPlaceholderType(taskIndex + 1);
+                    if (placeholderType === 'local') {
+                      return (
+                        <View
+                          style={{
+                            backgroundColor: '#f6523b',
+                            height: 4,
+                            marginHorizontal: 8,
+                            marginVertical: 2,
+                            borderRadius: 2,
+                          }}
+                        />
+                      );
+                    } else if (placeholderType === 'cross-category') {
+                      return renderTaskPlaceholder();
+                    }
+                    return null;
+                  })()}
                 </React.Fragment>
               ))}
-
-              {/* Cross-category placeholder at the end (for empty categories or end insertion) */}
-              {shouldShowCrossCategoryPlaceholder(displayTasks.length) &&
-                renderTaskPlaceholder()}
             </View>
           </ScrollView>
         </DropZone>

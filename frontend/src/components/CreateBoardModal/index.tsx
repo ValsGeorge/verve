@@ -43,13 +43,13 @@ const CreateBoardModal: React.FC<CreateBoardModalProps> = ({
       animationType="fade"
       onRequestClose={handleClose}>
       <View className="flex-1 justify-center items-center bg-black bg-opacity-50">
-        <View className="w-96 p-6 rounded-lg bg-secondary border border-neutral">
-          <Text className="text-xl font-bold text-text mb-4">
+        <View className="p-6 w-96 rounded-lg border bg-secondary border-neutral">
+          <Text className="mb-4 text-xl font-bold text-text">
             Create New Board
           </Text>
 
           <View className="mb-4">
-            <Text className="text-sm font-medium text-text mb-2">
+            <Text className="mb-2 text-sm font-medium text-text">
               Board Name *
             </Text>
             <TextInput
@@ -57,12 +57,12 @@ const CreateBoardModal: React.FC<CreateBoardModalProps> = ({
               onChangeText={setName}
               placeholder="Enter board name"
               placeholderTextColor="#6B7280"
-              className="w-full p-3 border border-neutral rounded-lg bg-primary text-text"
+              className="p-3 w-full rounded-lg border border-neutral bg-primary text-text"
             />
           </View>
 
           <View className="mb-6">
-            <Text className="text-sm font-medium text-text mb-2">
+            <Text className="mb-2 text-sm font-medium text-text">
               Description
             </Text>
             <TextInput
@@ -72,7 +72,7 @@ const CreateBoardModal: React.FC<CreateBoardModalProps> = ({
               placeholderTextColor="#6B7280"
               multiline
               numberOfLines={3}
-              className="w-full p-3 border border-neutral rounded-lg bg-primary text-text"
+              className="p-3 w-full rounded-lg border border-neutral bg-primary text-text"
             />
           </View>
 
@@ -88,7 +88,7 @@ const CreateBoardModal: React.FC<CreateBoardModalProps> = ({
               className={`px-4 py-2 rounded-lg ${
                 name.trim() ? 'bg-accent hover:bg-hover' : 'bg-neutral'
               }`}>
-              <Text className="text-text font-medium">Create</Text>
+              <Text className="font-medium text-text">Create</Text>
             </Pressable>
           </View>
         </View>
