@@ -16,8 +16,7 @@ import { taskService } from '../../services/task.service';
 import { Board, Category, Task } from '../../types/board';
 import Navbar from '../navbar';
 import CategoryColumn from '../../components/CategoryColumn';
-import CreateCategoryModal from '../../components/CreateCategoryModal';
-import CreateTaskModal from '../../components/CreateTaskModal';
+import InlineCategoryCreator from '../../components/InlineCategoryCreator';
 import TaskDetailModal from '../../components/TaskDetailModal';
 import Timer from '../../components/Timer';
 import { DragDropProvider } from '../../components/DragDropContext';
@@ -36,13 +35,8 @@ const BoardDetail = () => {
   const [board, setBoard] = useState<Board | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showCreateCategoryModal, setShowCreateCategoryModal] = useState(false);
-  const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
   const [showTaskDetailModal, setShowTaskDetailModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-    null
-  );
 
   // Function to get display tasks for a category
   const getDisplayTasks = useCallback((category: Category): Task[] => {
@@ -107,7 +101,6 @@ const BoardDetail = () => {
       });
 
       setCategories((prev) => [...prev, { ...newCategory, tasks: [] }]);
-      setShowCreateCategoryModal(false);
       showToast('Category created successfully', 'success');
     } catch (error) {
       console.error('Error creating category:', error);
@@ -115,29 +108,28 @@ const BoardDetail = () => {
     }
   };
 
-  const handleCreateTask = async (taskData: {
-    title: string;
-    description?: string;
-  }) => {
-    if (!selectedCategory) return;
-
+  const handleCreateTask = async (
+    category: Category,
+    taskData: {
+      title: string;
+      description?: string;
+    }
+  ) => {
     try {
       const newTask = await taskService.createTask({
         title: taskData.title,
         description: taskData.description,
-        categoryId: selectedCategory.id,
+        categoryId: category.id,
       });
 
       setCategories((prev) =>
-        prev.map((category) =>
-          category.id === selectedCategory.id
-            ? { ...category, tasks: [...(category.tasks || []), newTask] }
-            : category
+        prev.map((cat) =>
+          cat.id === category.id
+            ? { ...cat, tasks: [...(cat.tasks || []), newTask] }
+            : cat
         )
       );
 
-      setShowCreateTaskModal(false);
-      setSelectedCategory(null);
       showToast('Task created successfully', 'success');
     } catch (error) {
       console.error('Error creating task:', error);
@@ -536,10 +528,7 @@ const BoardDetail = () => {
                       category={category}
                       displayTasks={getDisplayTasks(category)}
                       index={index}
-                      onAddTask={(cat: Category) => {
-                        setSelectedCategory(cat);
-                        setShowCreateTaskModal(true);
-                      }}
+                      onAddTask={handleCreateTask}
                       onEditTask={(task: Task) => {
                         setSelectedTask(task);
                         setShowTaskDetailModal(true);
@@ -551,14 +540,7 @@ const BoardDetail = () => {
                     />
                   ))}
                   {/* Add Category Column */}
-                  <View className="inline-block p-2 m-1 w-72 h-full rounded-lg border-2 shadow bg-primary text-text border-accent">
-                    <Pressable
-                      onPress={() => setShowCreateCategoryModal(true)}
-                      className="flex flex-row justify-center w-72 shrink-0 add-btn hover:bg-hover">
-                      <Text className="mr-1 text-text">+</Text>
-                      <Text className="text-text">Add Category</Text>
-                    </Pressable>
-                  </View>
+                  <InlineCategoryCreator onCreate={handleCreateCategory} />
                 </View>
               </View>
             </View>
@@ -567,21 +549,6 @@ const BoardDetail = () => {
       </View>
 
       {/* Modals */}
-      <CreateCategoryModal
-        visible={showCreateCategoryModal}
-        onClose={() => setShowCreateCategoryModal(false)}
-        onCreate={handleCreateCategory}
-      />
-
-      <CreateTaskModal
-        visible={showCreateTaskModal}
-        onClose={() => {
-          setShowCreateTaskModal(false);
-          setSelectedCategory(null);
-        }}
-        onCreate={handleCreateTask}
-        category={selectedCategory}
-      />
 
       <TaskDetailModal
         visible={showTaskDetailModal}

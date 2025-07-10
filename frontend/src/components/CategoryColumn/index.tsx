@@ -12,12 +12,16 @@ import TaskCard from '../TaskCard';
 import DraggableTaskCard from '../DraggableTaskCard';
 import DropZone from '../DropZone';
 import { useDragDropContext } from '../DragDropContext';
+import InlineTaskCreator from '../InlineTaskCreator';
 
 interface CategoryColumnProps {
   category: Category;
   displayTasks: Task[];
   index: number;
-  onAddTask: (category: Category) => void;
+  onAddTask: (
+    category: Category,
+    taskData: { title: string; description?: string }
+  ) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (taskId: string) => void;
   onTaskDrop: (
@@ -258,12 +262,10 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
             </View>
           </ScrollView>
         </DropZone>
-        <Pressable
-          onPress={() => onAddTask(category)}
-          className="flex flex-row justify-center add-btn hover:bg-hover">
-          <Text className="mr-1 text-text">+</Text>
-          <Text className="text-text">Add Task</Text>
-        </Pressable>
+        <InlineTaskCreator
+          category={category}
+          onCreate={(taskData) => onAddTask(category, taskData)}
+        />
       </View>
     </View>
   );
