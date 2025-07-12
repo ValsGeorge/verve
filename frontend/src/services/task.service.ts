@@ -4,7 +4,7 @@ import {
   CreateTaskDto,
   UpdateTaskDto,
   UpdateTaskOrderDto,
-} from '../types/board';
+} from '../types/task';
 
 export class TaskService {
   async getTasks(boardId: string): Promise<Task[]> {

@@ -7,12 +7,14 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
-import { Category, Task } from '../../types/board';
+import { Category } from '../../types/category';
+import { Task } from '../../types/task';
 import TaskCard from '../TaskCard';
 import DraggableTaskCard from '../DraggableTaskCard';
 import DropZone from '../DropZone';
 import { useDragDropContext } from '../DragDropContext';
 import InlineTaskCreator from '../InlineTaskCreator';
+import CategoryMenuModal from '../CategoryMenuModal/categoryMenuModal';
 
 interface CategoryColumnProps {
   category: Category;
@@ -165,7 +167,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
               </Text>
             </Pressable>
             <Pressable className="flex justify-center items-center p-1 m-1 rounded transition-transform transform bg-accent hover:bg-hover">
-              <Text className="text-text">...</Text>
+              <CategoryMenuModal category={category} />
             </Pressable>
           </View>
         ) : (

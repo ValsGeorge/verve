@@ -6,6 +6,7 @@ import {
   AuthResponse,
   RefreshResponse,
   User,
+  UserComplete,
 } from '../types/auth';
 
 class AuthService {
@@ -39,9 +40,12 @@ class AuthService {
     }
   }
 
-  async register(userData: RegisterRequest): Promise<User> {
+  async register(userData: RegisterRequest): Promise<UserComplete> {
     try {
-      const response = await apiService.post<User>('/auth/register', userData);
+      const response = await apiService.post<UserComplete>(
+        '/auth/register',
+        userData
+      );
       return response;
     } catch (error) {
       throw new Error(

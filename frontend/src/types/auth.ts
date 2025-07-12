@@ -2,6 +2,13 @@ export interface User {
   id: string;
   username: string;
   email: string;
+  profilePicture?: string;
+}
+
+export interface UserComplete {
+  id: string;
+  username: string;
+  email: string;
   profilePicture: string;
   createdAt: string;
   updatedAt: string;

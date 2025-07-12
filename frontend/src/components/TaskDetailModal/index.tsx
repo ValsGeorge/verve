@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, Modal, Alert } from 'react-native';
-import { Task } from '../../types/board';
+import { Task } from '../../types/task';
 import { formatDate } from '../../utils/dateUtils';
 import { useThemeColors } from '../../hooks/useThemeColors';
 
