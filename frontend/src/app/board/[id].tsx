@@ -17,7 +17,7 @@ import { Board } from '../../types/board';
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
 import Navbar from '../navbar';
-import CategoryColumn from '../../components/CategoryColumn';
+import CategoryColumn from '../../components/CategoryColumn/categoryColumn';
 import InlineCategoryCreator from '../../components/InlineCategoryCreator';
 import TaskDetailModal from '../../components/TaskDetailModal/taskDetailModal';
 import Timer from '../../components/Timer';

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import { Task } from '../../types/board';
+import { Task } from '../../types/task';
 import TaskCard from '../TaskCard/taskCard';
-import { WebDraggableTaskCard } from '../WebDraggableTaskCard';
-import { MobileDraggableTaskCard } from '../MobileDraggableTaskCard';
+import { WebDraggableTaskCard } from '../WebDraggableTaskCard/webDraggableTaskCard';
+import { MobileDraggableTaskCard } from '../MobileDraggableTaskCard/mobileDraggableTaskCard';
 
 interface DraggableTaskCardProps {
   task: Task;
@@ -15,6 +15,9 @@ interface DraggableTaskCardProps {
     targetCategoryId: string,
     newOrder: number
   ) => void;
+  onEdit?: () => void;
+  onDuplicate?: () => void;
+  onToggleComplete?: () => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;

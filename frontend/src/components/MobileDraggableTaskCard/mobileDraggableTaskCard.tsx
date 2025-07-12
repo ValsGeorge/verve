@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { View, PanResponder, Animated } from 'react-native';
-import { Task } from '../../types/board';
+import { Task } from '../../types/task';
 import TaskCard from '../TaskCard/taskCard';
 
 interface MobileDraggableTaskCardProps {
@@ -13,6 +13,9 @@ interface MobileDraggableTaskCardProps {
     targetCategoryId: string,
     newOrder: number
   ) => void;
+  onEdit?: () => void;
+  onDuplicate?: () => void;
+  onToggleComplete?: () => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -31,6 +34,9 @@ export const MobileDraggableTaskCard: React.FC<
   onPress,
   onDelete,
   onDrop,
+  onEdit,
+  onDuplicate,
+  onToggleComplete,
   showCompactView,
   taskPropertiesVisibility,
   categoryId,
@@ -38,9 +44,12 @@ export const MobileDraggableTaskCard: React.FC<
 }) => {
   const pan = useRef(new Animated.ValueXY()).current;
   const scale = useRef(new Animated.Value(1)).current;
+  const [contextMenuVisible, setContextMenuVisible] = React.useState(false);
 
   const panResponder = PanResponder.create({
     onMoveShouldSetPanResponder: (evt, gestureState) => {
+      // Don't start dragging if context menu is visible
+      if (contextMenuVisible) return false;
       // Only start dragging if the gesture is significant
       return Math.abs(gestureState.dx) > 5 || Math.abs(gestureState.dy) > 5;
     },
@@ -90,12 +99,16 @@ export const MobileDraggableTaskCard: React.FC<
           { scale: scale },
         ],
       }}
-      {...panResponder.panHandlers}>
+      {...(contextMenuVisible ? {} : panResponder.panHandlers)}>
       <TaskCard
         task={task}
         onPress={onPress}
         onDelete={onDelete}
         onDrop={onDrop}
+        onEdit={onEdit}
+        onDuplicate={onDuplicate}
+        onToggleComplete={onToggleComplete}
+        onContextMenuVisibilityChange={setContextMenuVisible}
         showCompactView={showCompactView}
         taskPropertiesVisibility={taskPropertiesVisibility}
       />

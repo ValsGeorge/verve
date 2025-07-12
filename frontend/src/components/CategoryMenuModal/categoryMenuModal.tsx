@@ -1,4 +1,4 @@
-import { View, Text, Modal, Pressable } from 'react-native';
+import { View, Text, Modal, Pressable, Platform } from 'react-native';
 import React, { useState, useRef } from 'react';
 import { Category } from '../../types/category';
 import { useThemeColors } from '../../hooks/useThemeColors';
@@ -38,7 +38,7 @@ export default function CategoryMenuModal({
     <>
       <View ref={buttonRef}>
         <Pressable
-          className="flex justify-center items-center p-1 m-1 w-6 h-6 rounded border-2 transition-transform transform border-neutral"
+          className="flex justify-center items-center p-1 m-1 w-6 h-6 rounded border-2 transition-transform transform cursor-pointer border-neutral"
           style={{
             backgroundColor:
               isPressed || isHovered ? colors.accent : colors.secondary,
@@ -59,62 +59,96 @@ export default function CategoryMenuModal({
         onRequestClose={() => setVisible(false)}
         transparent={true}
         animationType="fade">
-        <Pressable className="flex-1" onPress={() => setVisible(false)}>
+        <Pressable
+          className="flex-1 cursor-default"
+          onPress={() => setVisible(false)}
+          {...(Platform.OS === 'web' && {
+            onContextMenu: (e: any) => {
+              e.preventDefault();
+              setVisible(false);
+            },
+          })}>
           <View
-            className="absolute rounded-lg shadow-lg border border-neutral min-w-[120px] z-50"
+            className="absolute rounded-lg shadow-lg border border-neutral min-w-[180px] max-w-[280px] z-50 cursor-default"
             style={{
-              left: buttonPosition.x,
-              top: buttonPosition.y + buttonPosition.height + 5,
+              left: Math.max(
+                10,
+                Math.min(
+                  buttonPosition.x,
+                  Platform.OS === 'web' ? window.innerWidth - 300 : 200
+                )
+              ),
+              top: Math.max(10, buttonPosition.y + buttonPosition.height + 5),
               backgroundColor: colors.primary,
               borderColor: colors.neutral,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.25,
+              shadowRadius: 3.84,
+              elevation: 5,
             }}>
-            <Pressable
-              className="flex flex-row justify-start items-center p-2"
-              style={{
-                backgroundColor:
-                  isEditPressed || isEditHovered
-                    ? colors.hover
-                    : colors.secondary,
-              }}
-              onPress={() => {
-                // TODO: Implement edit functionality
-                setVisible(false);
-              }}
-              onPressIn={() => setIsEditPressed(true)}
-              onPressOut={() => setIsEditPressed(false)}
-              onHoverIn={() => setIsEditHovered(true)}
-              onHoverOut={() => setIsEditHovered(false)}>
-              <SvgIcon
-                iconName="pencil_edit_01"
-                size={16}
-                color={colors.text}
-              />
-              <Text className="ml-2 text-center" style={{ color: colors.text }}>
-                Edit
+            {/* Category info header */}
+            <View
+              className="px-3 py-2 border-b"
+              style={{ borderBottomColor: colors.neutral }}>
+              <Text
+                className="text-sm font-medium truncate"
+                style={{ color: colors.text }}
+                numberOfLines={1}>
+                {category.name}
               </Text>
-            </Pressable>
-            <View className="h-px bg-neutral" />
-            <Pressable
-              className="flex flex-row justify-start items-center p-2"
-              style={{
-                backgroundColor:
-                  isDeletePressed || isDeleteHovered
-                    ? colors.hover
-                    : colors.secondary,
-              }}
-              onPress={() => {
-                // TODO: Implement delete functionality
-                setVisible(false);
-              }}
-              onPressIn={() => setIsDeletePressed(true)}
-              onPressOut={() => setIsDeletePressed(false)}
-              onHoverIn={() => setIsDeleteHovered(true)}
-              onHoverOut={() => setIsDeleteHovered(false)}>
-              <SvgIcon iconName="trash" size={16} color={colors.text} />
-              <Text className="ml-2 text-center" style={{ color: colors.text }}>
-                Delete
-              </Text>
-            </Pressable>
+            </View>
+
+            {/* Menu items */}
+            <View className="py-1">
+              <Pressable
+                className="flex flex-row items-center px-3 py-2 cursor-pointer"
+                style={{
+                  backgroundColor:
+                    isEditPressed || isEditHovered
+                      ? colors.hover
+                      : colors.secondary,
+                }}
+                onPress={() => {
+                  // TODO: Implement edit functionality
+                  setVisible(false);
+                }}
+                onPressIn={() => setIsEditPressed(true)}
+                onPressOut={() => setIsEditPressed(false)}
+                onHoverIn={() => setIsEditHovered(true)}
+                onHoverOut={() => setIsEditHovered(false)}>
+                <SvgIcon
+                  iconName="pencil_edit_01"
+                  size={16}
+                  color={colors.text}
+                />
+                <Text className="ml-3 text-sm" style={{ color: colors.text }}>
+                  Edit Category
+                </Text>
+              </Pressable>
+
+              <Pressable
+                className="flex flex-row items-center px-3 py-2 cursor-pointer"
+                style={{
+                  backgroundColor:
+                    isDeletePressed || isDeleteHovered
+                      ? colors.hover
+                      : colors.secondary,
+                }}
+                onPress={() => {
+                  // TODO: Implement delete functionality
+                  setVisible(false);
+                }}
+                onPressIn={() => setIsDeletePressed(true)}
+                onPressOut={() => setIsDeletePressed(false)}
+                onHoverIn={() => setIsDeleteHovered(true)}
+                onHoverOut={() => setIsDeleteHovered(false)}>
+                <SvgIcon iconName="trash" size={16} color="#ef4444" />
+                <Text className="ml-3 text-sm" style={{ color: '#ef4444' }}>
+                  Delete Category
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </Pressable>
       </Modal>

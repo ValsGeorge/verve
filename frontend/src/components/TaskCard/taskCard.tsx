@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, Text, Pressable, Image } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Pressable, Image, Platform } from 'react-native';
 import { Task } from '../../types/task';
 import { formatDate } from '../../utils/dateUtils';
 import SvgIcon from '../svg';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import TaskContextMenu from '../TaskContextMenu/taskContextMenu';
 
 interface TaskCardProps {
   task: Task;
@@ -15,6 +16,10 @@ interface TaskCardProps {
     targetCategoryId: string,
     newOrder: number
   ) => void;
+  onEdit?: () => void;
+  onDuplicate?: () => void;
+  onToggleComplete?: () => void;
+  onContextMenuVisibilityChange?: (visible: boolean) => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -29,6 +34,10 @@ const TaskCard: React.FC<TaskCardProps> = ({
   onPress,
   onDelete,
   onDrop,
+  onEdit,
+  onDuplicate,
+  onToggleComplete,
+  onContextMenuVisibilityChange,
   showCompactView = false,
   taskPropertiesVisibility = {
     description: true,
@@ -38,6 +47,58 @@ const TaskCard: React.FC<TaskCardProps> = ({
   },
 }) => {
   const { colors } = useThemeColors();
+  const [contextMenuVisible, setContextMenuVisible] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState({
+    x: 0,
+    y: 0,
+  });
+
+  const handleContextMenu = (event: any) => {
+    event.preventDefault();
+    if (Platform.OS === 'web') {
+      setContextMenuPosition({
+        x: event.nativeEvent.pageX,
+        y: event.nativeEvent.pageY,
+      });
+    } else {
+      setContextMenuPosition({
+        x: event.nativeEvent.locationX,
+        y: event.nativeEvent.locationY,
+      });
+    }
+    setContextMenuVisible(true);
+    onContextMenuVisibilityChange?.(true);
+  };
+
+  const handleLongPress = (event: any) => {
+    if (Platform.OS !== 'web') {
+      const { pageX, pageY } = event.nativeEvent;
+      setContextMenuPosition({ x: pageX || 0, y: pageY || 0 });
+      setContextMenuVisible(true);
+      onContextMenuVisibilityChange?.(true);
+    }
+  };
+
+  const handleEdit = () => {
+    if (onEdit) {
+      onEdit();
+    } else {
+      onPress(); // Fallback to onPress if onEdit is not provided
+    }
+  };
+
+  const handleDuplicate = () => {
+    if (onDuplicate) {
+      onDuplicate();
+    }
+  };
+
+  const handleToggleComplete = () => {
+    if (onToggleComplete) {
+      onToggleComplete();
+    }
+  };
+
   const getTaskColor = (task: Task): string => {
     if (task.completed) return 'green';
     if (!task.dueDate) return 'green';
@@ -58,108 +119,177 @@ const TaskCard: React.FC<TaskCardProps> = ({
   };
 
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onDelete}
-      className={`flex flex-row justify-between h-auto overflow-hidden text-base border rounded-lg cursor-move bg-secondary align-items-start text-text border-neutral hover:bg-hover ${
-        showCompactView ? 'my-0.5' : 'my-1'
-      }`}>
-      {/* Label bars - show multiple */}
-      {task.labels &&
-        task.labels.length > 0 &&
-        taskPropertiesVisibility.labels && (
-          <View className="flex flex-row">
-            {task.labels.map((label, index) => (
-              <View
-                key={label.id}
-                className="w-1 min-h-full"
-                style={{ backgroundColor: label.color }}
-              />
-            ))}
-          </View>
-        )}
-
-      {/* Task content */}
-      <View
-        className={`flex-1 ${
-          task.labels &&
+    <>
+      <Pressable
+        onPress={contextMenuVisible ? undefined : onPress}
+        onLongPress={contextMenuVisible ? undefined : handleLongPress}
+        {...(Platform.OS === 'web' && { onContextMenu: handleContextMenu })}
+        className={`flex flex-row justify-between h-auto overflow-hidden rounded-xl border ${
+          contextMenuVisible ? 'cursor-default' : 'cursor-move'
+        } bg-secondary align-items-start text-text border-neutral hover:bg-hover transition-all duration-200 ${
+          showCompactView ? 'mb-0.5' : 'mb-1'
+        }`}
+        style={{
+          pointerEvents: contextMenuVisible ? 'none' : 'auto',
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.05,
+          shadowRadius: 2,
+          elevation: 1,
+        }}>
+        {/* Label bars - show multiple */}
+        {task.labels &&
           task.labels.length > 0 &&
-          taskPropertiesVisibility.labels
-            ? 'pl-4'
-            : ''
-        } ${showCompactView ? 'p-1' : 'p-2'}`}>
-        <View className="flex flex-row justify-between items-center mr-1 text-text">
-          <Text className="text-text">{task.title}</Text>
-          {showCompactView &&
-            ((task.description && taskPropertiesVisibility.description) ||
-              (task.dueDate && taskPropertiesVisibility.dueDate) ||
-              (task.members &&
-                task.members.length > 0 &&
-                taskPropertiesVisibility.members)) && (
-              <View className="flex flex-row items-center">
-                <View className="relative justify-center items-center mr-1 group">
-                  <SvgIcon iconName="menu" size={16} color={colors.text} />
-                </View>
-              </View>
-            )}
-        </View>
-
-        {!showCompactView && (
-          <View className="flex flex-row justify-end">
-            {/* Description icon */}
-            {task.description && taskPropertiesVisibility.description && (
-              <View className="flex flex-row justify-end mt-1 text-text">
-                <View className="relative mr-1 group flex justify-center items-center">
-                  <SvgIcon iconName="note_edit" size={16} color={colors.text} />
-                </View>
-              </View>
-            )}
-
-            {/* Due date */}
-            {task.dueDate && taskPropertiesVisibility.dueDate && (
-              <View className="flex flex-row justify-end mt-1 mr-1">
+          taskPropertiesVisibility.labels && (
+            <View className="flex flex-row">
+              {task.labels.map((label, index) => (
                 <View
-                  className="flex flex-row items-center px-2 py-1 rounded"
-                  style={{ backgroundColor: getTaskColor(task) }}>
-                  <View className="mr-1 flex justify-center items-center">
-                    <SvgIcon iconName="clock" size={16} color={colors.text} />
-                  </View>
-                  <Text className="text-sm text-text">
-                    {formatDate(task.dueDate)}
-                  </Text>
-                </View>
-              </View>
-            )}
+                  key={label.id}
+                  className="w-1.5 min-h-full rounded-r-sm"
+                  style={{ backgroundColor: label.color }}
+                />
+              ))}
+            </View>
+          )}
 
-            {/* Members */}
-            {task.members &&
-              task.members.length > 0 &&
-              taskPropertiesVisibility.members && (
-                <View className="flex flex-row items-center mt-1 mr-1">
-                  {task.members.map((member, index) => (
-                    <View
-                      key={member.id}
-                      className="h-[20px] w-[20px] overflow-hidden rounded-full ml-1">
-                      {member.profilePicture ? (
-                        <Image
-                          source={{ uri: member.profilePicture }}
-                          className="object-cover w-full h-full"
-                        />
-                      ) : (
-                        <View className="justify-center items-center w-full h-full bg-accent">
-                          <Text className="text-xs text-text">
-                            {member.username.charAt(0).toUpperCase()}
+        {/* Task content */}
+        <View
+          className={`flex-1 ${
+            task.labels &&
+            task.labels.length > 0 &&
+            taskPropertiesVisibility.labels
+              ? 'pl-4'
+              : ''
+          } ${showCompactView ? 'p-2' : 'p-3'}`}>
+          <View className="flex flex-row justify-between items-start">
+            <View className="flex-1 pr-2">
+              <Text className="text-sm font-medium leading-snug text-text">
+                {task.title}
+              </Text>
+            </View>
+            {showCompactView &&
+              ((task.description && taskPropertiesVisibility.description) ||
+                (task.dueDate && taskPropertiesVisibility.dueDate) ||
+                (task.members &&
+                  task.members.length > 0 &&
+                  taskPropertiesVisibility.members)) && (
+                <View className="flex flex-row items-center">
+                  <View className="relative justify-center items-center p-1 rounded bg-primary">
+                    <SvgIcon iconName="menu" size={16} color={colors.text} />
+                  </View>
+                </View>
+              )}
+          </View>
+
+          {!showCompactView && (
+            <View className="flex flex-row justify-between items-end mt-2">
+              {/* Left side - Metadata icons */}
+              <View className="flex flex-row items-center space-x-1.5">
+                {/* Description icon */}
+                {task.description && taskPropertiesVisibility.description && (
+                  <View className="flex justify-center items-center p-1 rounded">
+                    <SvgIcon
+                      iconName="note_edit"
+                      size={16}
+                      color={colors.text}
+                    />
+                  </View>
+                )}
+
+                {/* Members */}
+                {task.members &&
+                  task.members.length > 0 &&
+                  taskPropertiesVisibility.members && (
+                    <View className="flex flex-row items-center">
+                      {task.members.slice(0, 3).map((member, index) => (
+                        <View
+                          key={member.id}
+                          className="h-[20px] w-[20px] overflow-hidden rounded-full -ml-1 first:ml-0"
+                          style={{
+                            zIndex: (task.members?.length || 0) - index,
+                            borderWidth: 2,
+                            borderColor: colors['text-faded'],
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 1,
+                            elevation: 1,
+                          }}>
+                          {member.profilePicture ? (
+                            <Image
+                              source={{ uri: member.profilePicture }}
+                              className="object-cover w-full h-full"
+                            />
+                          ) : (
+                            <View className="justify-center items-center w-full h-full bg-accent">
+                              <Text className="text-xs font-medium text-text">
+                                {member.username.charAt(0).toUpperCase()}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                      ))}
+                      {(task.members?.length || 0) > 3 && (
+                        <View
+                          className="h-[20px] w-[20px] justify-center items-center rounded-full bg-neutral -ml-1"
+                          style={{
+                            zIndex: -1,
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 1,
+                            elevation: 1,
+                          }}>
+                          <Text className="text-xs font-medium text-text">
+                            +{(task.members?.length || 0) - 3}
                           </Text>
                         </View>
                       )}
                     </View>
-                  ))}
+                  )}
+              </View>
+
+              {/* Right side - Due date */}
+              {task.dueDate && taskPropertiesVisibility.dueDate && (
+                <View
+                  className="flex flex-row items-center px-2 py-1 rounded-md"
+                  style={{
+                    backgroundColor: getTaskColor(task),
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 2,
+                    elevation: 1,
+                  }}>
+                  <View className="flex justify-center items-center mr-1">
+                    <SvgIcon iconName="clock" size={16} color="white" />
+                  </View>
+                  <Text className="text-xs font-medium text-white">
+                    {formatDate(task.dueDate)}
+                  </Text>
                 </View>
               )}
-          </View>
-        )}
-      </View>
-    </Pressable>
+            </View>
+          )}
+        </View>
+      </Pressable>
+
+      <TaskContextMenu
+        task={task}
+        visible={contextMenuVisible}
+        onClose={() => {
+          setContextMenuVisible(false);
+          onContextMenuVisibilityChange?.(false);
+        }}
+        position={contextMenuPosition}
+        onEdit={handleEdit}
+        onDelete={onDelete}
+        onDuplicate={handleDuplicate}
+        onToggleComplete={handleToggleComplete}
+      />
+    </>
   );
 };
 

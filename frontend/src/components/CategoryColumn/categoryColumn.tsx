@@ -10,7 +10,7 @@ import {
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
 import TaskCard from '../TaskCard/taskCard';
-import DraggableTaskCard from '../DraggableTaskCard';
+import DraggableTaskCard from '../DraggableTaskCard/draggableTaskCard';
 import DropZone from '../DropZone';
 import { useDragDropContext } from '../DragDropContext';
 import InlineTaskCreator from '../InlineTaskCreator';
@@ -233,6 +233,15 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                         newOrder
                       )
                     }
+                    onEdit={() => onEditTask(task)}
+                    onDuplicate={() => {
+                      // You can implement duplicate logic here
+                      console.log('Duplicate task:', task.id);
+                    }}
+                    onToggleComplete={() => {
+                      // You can implement toggle complete logic here
+                      console.log('Toggle complete:', task.id);
+                    }}
                     showCompactView={showCompactView}
                     taskPropertiesVisibility={taskPropertiesVisibility}
                     categoryId={category.id}

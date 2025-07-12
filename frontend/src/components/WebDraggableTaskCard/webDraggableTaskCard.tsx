@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Task } from '../../types/board';
+import { Task } from '../../types/task';
 import TaskCard from '../TaskCard/taskCard';
 
 interface WebDraggableTaskCardProps {
@@ -14,6 +14,9 @@ interface WebDraggableTaskCardProps {
     targetCategoryId: string,
     newOrder: number
   ) => void;
+  onEdit?: () => void;
+  onDuplicate?: () => void;
+  onToggleComplete?: () => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -30,11 +33,16 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
   onPress,
   onDelete,
   onDrop,
+  onEdit,
+  onDuplicate,
+  onToggleComplete,
   showCompactView,
   taskPropertiesVisibility,
   categoryId,
   index,
 }) => {
+  const [contextMenuVisible, setContextMenuVisible] = React.useState(false);
+
   const {
     attributes,
     listeners,
@@ -50,6 +58,7 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
       categoryId,
       index,
     },
+    disabled: contextMenuVisible,
   });
 
   const style = {
@@ -64,18 +73,26 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
       ref={setNodeRef}
       style={{
         ...style,
-        touchAction: 'none',
-        userSelect: 'none',
-        cursor: isDragging ? 'grabbing' : 'grab',
+        touchAction: contextMenuVisible ? 'auto' : 'none',
+        userSelect: contextMenuVisible ? 'auto' : 'none',
+        cursor: contextMenuVisible
+          ? 'default'
+          : isDragging
+            ? 'grabbing'
+            : 'grab',
       }}
       data-task-id={task.id}
-      {...attributes}
-      {...listeners}>
+      {...(contextMenuVisible ? {} : attributes)}
+      {...(contextMenuVisible ? {} : listeners)}>
       <TaskCard
         task={task}
         onPress={onPress}
         onDelete={onDelete}
         onDrop={onDrop}
+        onEdit={onEdit}
+        onDuplicate={onDuplicate}
+        onToggleComplete={onToggleComplete}
+        onContextMenuVisibilityChange={setContextMenuVisible}
         showCompactView={showCompactView}
         taskPropertiesVisibility={taskPropertiesVisibility}
       />
