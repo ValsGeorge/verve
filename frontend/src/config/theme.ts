@@ -8,6 +8,10 @@ export interface ThemeColors {
   text: string;
   'text-faded': string;
   hover: string;
+  // Status colors for tasks
+  success: string;
+  warning: string;
+  danger: string;
 }
 
 export interface ThemeConfig {
@@ -47,6 +51,10 @@ export const themeColors = {
     text: '#212529',
     'text-faded': '#6c757d',
     hover: '#e9ecef',
+    // Status colors for tasks
+    success: '#10b981', // Green - completed/future
+    warning: '#f59e0b', // Orange - due today
+    danger: '#dc2626', // Red - overdue
   },
   dark: {
     primary: '#121212', // Updated to match your change
@@ -56,6 +64,10 @@ export const themeColors = {
     text: '#ffffff',
     'text-faded': '#adb5bd',
     hover: '#2f2f2f',
+    // Status colors for tasks
+    success: '#10b981', // Green - completed/future
+    warning: '#f59e0b', // Orange - due today
+    danger: '#dc2626', // Red - overdue
   },
 } as const;
 

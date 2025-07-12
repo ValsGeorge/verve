@@ -100,8 +100,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
   };
 
   const getTaskColor = (task: Task): string => {
-    if (task.completed) return 'green';
-    if (!task.dueDate) return 'green';
+    if (task.completed) return colors.success;
+    if (!task.dueDate) return colors.success;
 
     const dueDate = new Date(task.dueDate);
     const today = new Date();
@@ -113,9 +113,9 @@ const TaskCard: React.FC<TaskCardProps> = ({
         dueDate.getSeconds();
       const currentTime =
         today.getHours() * 3600 + today.getMinutes() * 60 + today.getSeconds();
-      return dueTime <= currentTime ? 'red' : 'orange';
+      return dueTime <= currentTime ? colors.danger : colors.warning;
     }
-    return dueDate > today ? 'green' : 'red';
+    return dueDate > today ? colors.success : colors.danger;
   };
 
   return (
@@ -163,22 +163,53 @@ const TaskCard: React.FC<TaskCardProps> = ({
           } ${showCompactView ? 'p-2' : 'p-3'}`}>
           <View className="flex flex-row justify-between items-start">
             <View className="flex-1 pr-2">
-              <Text className="text-sm font-medium leading-snug text-text">
+              <Text
+                className={`text-sm font-medium leading-snug text-text ${task.completed ? 'line-through opacity-60' : ''}`}>
                 {task.title}
               </Text>
             </View>
-            {showCompactView &&
-              ((task.description && taskPropertiesVisibility.description) ||
-                (task.dueDate && taskPropertiesVisibility.dueDate) ||
-                (task.members &&
-                  task.members.length > 0 &&
-                  taskPropertiesVisibility.members)) && (
-                <View className="flex flex-row items-center">
+
+            {/* Right side controls */}
+            <View className="flex flex-row items-center space-x-2">
+              {/* Completion checkbox */}
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation(); // Prevent opening the task modal
+                  handleToggleComplete();
+                }}
+                className="p-1">
+                <View
+                  className="justify-center items-center w-4 h-4 rounded border-2 transition-all duration-200"
+                  style={{
+                    borderColor: task.completed
+                      ? colors.success
+                      : colors.neutral,
+                    backgroundColor: task.completed
+                      ? colors.success
+                      : 'transparent',
+                  }}>
+                  {task.completed && (
+                    <SvgIcon
+                      iconName="check_box_marked"
+                      size={10}
+                      color="white"
+                    />
+                  )}
+                </View>
+              </Pressable>
+
+              {/* Menu icon for compact view */}
+              {showCompactView &&
+                ((task.description && taskPropertiesVisibility.description) ||
+                  (task.dueDate && taskPropertiesVisibility.dueDate) ||
+                  (task.members &&
+                    task.members.length > 0 &&
+                    taskPropertiesVisibility.members)) && (
                   <View className="relative justify-center items-center p-1 rounded bg-primary">
                     <SvgIcon iconName="menu" size={16} color={colors.text} />
                   </View>
-                </View>
-              )}
+                )}
+            </View>
           </View>
 
           {!showCompactView && (

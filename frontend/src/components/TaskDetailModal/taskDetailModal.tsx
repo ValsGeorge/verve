@@ -126,6 +126,39 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     return dueDate > today ? 'green' : 'red';
   };
 
+  const getDueDateColors = (task: Task) => {
+    if (!task.dueDate)
+      return { backgroundColor: colors.primary, textColor: colors.text };
+
+    if (task.completed) {
+      return { backgroundColor: colors.success, textColor: 'white' }; // Green
+    }
+
+    const dueDate = new Date(task.dueDate);
+    const today = new Date();
+
+    if (dueDate.toDateString() === today.toDateString()) {
+      const dueTime =
+        dueDate.getHours() * 3600 +
+        dueDate.getMinutes() * 60 +
+        dueDate.getSeconds();
+      const currentTime =
+        today.getHours() * 3600 + today.getMinutes() * 60 + today.getSeconds();
+
+      if (dueTime <= currentTime) {
+        return { backgroundColor: colors.danger, textColor: 'white' }; // Red - overdue
+      } else {
+        return { backgroundColor: colors.warning, textColor: 'white' }; // Orange - due today
+      }
+    }
+
+    if (dueDate < today) {
+      return { backgroundColor: colors.danger, textColor: 'white' }; // Red - overdue
+    } else {
+      return { backgroundColor: colors.success, textColor: 'white' }; // Green - future
+    }
+  };
+
   if (!task) return null;
 
   return (
@@ -248,8 +281,44 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
               />
             </View>
 
-            {/* Completion Status */}
+            {/* Due Date & Completion Status */}
             <View className="mb-5">
+              <Text
+                style={{ color: colors.text }}
+                className="mb-2 text-sm font-semibold">
+                {task.dueDate ? 'Due Date & Status' : 'Status'}
+              </Text>
+
+              {/* Due Date Row (if available) */}
+              {task.dueDate &&
+                (() => {
+                  const dueDateColors = getDueDateColors(task);
+                  return (
+                    <View
+                      className="flex-row items-center p-3 mb-2 rounded-lg"
+                      style={{
+                        backgroundColor: dueDateColors.backgroundColor,
+                        shadowColor: '#000',
+                        shadowOffset: { width: 0, height: 1 },
+                        shadowOpacity: 0.05,
+                        shadowRadius: 2,
+                        elevation: 1,
+                      }}>
+                      <SvgIcon
+                        iconName="clock"
+                        size={16}
+                        color={dueDateColors.textColor}
+                      />
+                      <Text
+                        style={{ color: dueDateColors.textColor }}
+                        className="ml-2 text-sm">
+                        {formatDate(task.dueDate)}
+                      </Text>
+                    </View>
+                  );
+                })()}
+
+              {/* Completion Status Row */}
               <Pressable
                 onPress={() =>
                   onUpdate(task.id, { completed: !task.completed })
@@ -258,8 +327,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                 <View
                   className="justify-center items-center mr-3 w-5 h-5 rounded border-2 transition-all duration-200"
                   style={{
-                    borderColor: task.completed ? '#10b981' : colors.neutral,
-                    backgroundColor: task.completed ? '#10b981' : 'transparent',
+                    borderColor: task.completed
+                      ? colors.success
+                      : colors.neutral,
+                    backgroundColor: task.completed
+                      ? colors.success
+                      : 'transparent',
                   }}>
                   {task.completed && (
                     <SvgIcon
@@ -275,30 +348,6 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   {task.completed ? 'Completed' : 'Mark as complete'}
                 </Text>
               </Pressable>
-            </View>
-
-            {/* Due Date Section */}
-            <View className="mb-5">
-              <Text
-                style={{ color: colors.text }}
-                className="mb-2 text-sm font-semibold">
-                Due Date
-              </Text>
-              <View
-                className="flex-row items-center p-3 rounded-lg"
-                style={{
-                  backgroundColor: colors.primary,
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 1 },
-                  shadowOpacity: 0.05,
-                  shadowRadius: 2,
-                  elevation: 1,
-                }}>
-                <SvgIcon iconName="clock" size={16} color={colors.text} />
-                <Text style={{ color: colors.text }} className="ml-2 text-sm">
-                  {task.dueDate ? formatDate(task.dueDate) : 'No due date'}
-                </Text>
-              </View>
             </View>
 
             {/* Labels Section */}
