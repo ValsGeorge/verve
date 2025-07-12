@@ -19,7 +19,7 @@ import { Task } from '../../types/task';
 import Navbar from '../navbar';
 import CategoryColumn from '../../components/CategoryColumn';
 import InlineCategoryCreator from '../../components/InlineCategoryCreator';
-import TaskDetailModal from '../../components/TaskDetailModal';
+import TaskDetailModal from '../../components/TaskDetailModal/taskDetailModal';
 import Timer from '../../components/Timer';
 import { DragDropProvider } from '../../components/DragDropContext';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
