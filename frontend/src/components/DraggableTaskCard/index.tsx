@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform } from 'react-native';
 import { Task } from '../../types/board';
-import TaskCard from '../TaskCard';
+import TaskCard from '../TaskCard/taskCard';
 import { WebDraggableTaskCard } from '../WebDraggableTaskCard';
 import { MobileDraggableTaskCard } from '../MobileDraggableTaskCard';
 

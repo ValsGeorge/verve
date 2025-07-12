@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
-import TaskCard from '../TaskCard';
+import TaskCard from '../TaskCard/taskCard';
 import DraggableTaskCard from '../DraggableTaskCard';
 import DropZone from '../DropZone';
 import { useDragDropContext } from '../DragDropContext';

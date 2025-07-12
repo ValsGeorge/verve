@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
-import { Task } from '../../types/board';
+import { Task } from '../../types/task';
 import { formatDate } from '../../utils/dateUtils';
+import SvgIcon from '../svg';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 interface TaskCardProps {
   task: Task;
@@ -35,6 +37,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
     members: true,
   },
 }) => {
+  const { colors } = useThemeColors();
   const getTaskColor = (task: Task): string => {
     if (task.completed) return 'green';
     if (!task.dueDate) return 'green';
@@ -94,8 +97,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 task.members.length > 0 &&
                 taskPropertiesVisibility.members)) && (
               <View className="flex flex-row items-center">
-                <View className="relative mr-1 group">
-                  <Text className="cursor-pointer text-text">⋮</Text>
+                <View className="relative justify-center items-center mr-1 group">
+                  <SvgIcon iconName="menu" size={16} color={colors.text} />
                 </View>
               </View>
             )}
@@ -106,8 +109,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
             {/* Description icon */}
             {task.description && taskPropertiesVisibility.description && (
               <View className="flex flex-row justify-end mt-1 text-text">
-                <View className="relative mr-1 group">
-                  <Text className="text-text">📝</Text>
+                <View className="relative mr-1 group flex justify-center items-center">
+                  <SvgIcon iconName="note_edit" size={16} color={colors.text} />
                 </View>
               </View>
             )}
@@ -118,7 +121,9 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 <View
                   className="flex flex-row items-center px-2 py-1 rounded"
                   style={{ backgroundColor: getTaskColor(task) }}>
-                  <Text className="mr-1 text-text">🕐</Text>
+                  <View className="mr-1 flex justify-center items-center">
+                    <SvgIcon iconName="clock" size={16} color={colors.text} />
+                  </View>
                   <Text className="text-sm text-text">
                     {formatDate(task.dueDate)}
                   </Text>

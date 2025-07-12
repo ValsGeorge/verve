@@ -2,7 +2,7 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Task } from '../../types/board';
-import TaskCard from '../TaskCard';
+import TaskCard from '../TaskCard/taskCard';
 
 interface WebDraggableTaskCardProps {
   task: Task;

@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { View, PanResponder, Animated } from 'react-native';
 import { Task } from '../../types/board';
-import TaskCard from '../TaskCard';
+import TaskCard from '../TaskCard/taskCard';
 
 interface MobileDraggableTaskCardProps {
   task: Task;

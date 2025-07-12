@@ -12,7 +12,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Task, Category } from '../../types/board';
-import TaskCard from '../TaskCard';
+import TaskCard from '../TaskCard/taskCard';
 
 interface DragDropContextValue {
   onDragStart?: (event: DragStartEvent) => void;
