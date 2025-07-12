@@ -15,7 +15,7 @@ interface TaskContextMenuProps {
   onDuplicate: () => void;
   onToggleComplete: () => void;
   onMoveToCategory?: (categoryId: string) => void;
-  onManageLabels?: () => void;
+  onManageLabels?: (position: { x: number; y: number }) => void;
   boardId?: string;
   userId?: string;
 }
@@ -45,6 +45,14 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
     onClose();
   };
 
+  const handleManageLabelsPress = (event: any) => {
+    if (onManageLabels) {
+      const { pageX, pageY } = event.nativeEvent;
+      onManageLabels({ x: pageX, y: pageY });
+    }
+    onClose();
+  };
+
   const setPressState = (key: string, pressed: boolean) => {
     setPressedStates((prev) => ({ ...prev, [key]: pressed }));
   };
@@ -64,7 +72,7 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
     key: string;
     icon: IconName;
     label: string;
-    action: () => void;
+    action: (event?: any) => void;
     danger?: boolean;
   }> = [
     {
@@ -91,7 +99,7 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
             key: 'labels',
             icon: 'label' as IconName,
             label: 'Manage Labels',
-            action: () => handlePress('labels', onManageLabels),
+            action: handleManageLabelsPress,
           },
         ]
       : []),

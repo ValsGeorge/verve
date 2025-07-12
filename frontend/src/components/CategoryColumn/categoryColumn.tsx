@@ -43,6 +43,8 @@ interface CategoryColumnProps {
     labels: boolean;
     members: boolean;
   };
+  boardId?: string;
+  userId?: string;
 }
 
 const CategoryColumn: React.FC<CategoryColumnProps> = ({
@@ -61,6 +63,8 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     labels: true,
     members: true,
   },
+  boardId,
+  userId,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [categoryName, setCategoryName] = useState(category.name);
@@ -243,10 +247,13 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                     onToggleComplete={() => {
                       onUpdateTask(task.id, { completed: !task.completed });
                     }}
+                    onUpdateTask={onUpdateTask}
                     showCompactView={showCompactView}
                     taskPropertiesVisibility={taskPropertiesVisibility}
                     categoryId={category.id}
                     index={taskIndex}
+                    boardId={boardId}
+                    userId={userId}
                   />
 
                   {/* Placeholder after each task */}

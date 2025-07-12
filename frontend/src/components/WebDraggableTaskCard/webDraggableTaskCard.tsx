@@ -17,6 +17,7 @@ interface WebDraggableTaskCardProps {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onToggleComplete?: () => void;
+  onUpdateTask?: (taskId: string, updates: Partial<Task>) => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -26,6 +27,8 @@ interface WebDraggableTaskCardProps {
   };
   categoryId: string;
   index: number;
+  boardId?: string;
+  userId?: string;
 }
 
 export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
@@ -36,10 +39,13 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
   onEdit,
   onDuplicate,
   onToggleComplete,
+  onUpdateTask,
   showCompactView,
   taskPropertiesVisibility,
   categoryId,
   index,
+  boardId,
+  userId,
 }) => {
   const [contextMenuVisible, setContextMenuVisible] = React.useState(false);
 
@@ -92,9 +98,12 @@ export const WebDraggableTaskCard: React.FC<WebDraggableTaskCardProps> = ({
         onEdit={onEdit}
         onDuplicate={onDuplicate}
         onToggleComplete={onToggleComplete}
+        onUpdateTask={onUpdateTask}
         onContextMenuVisibilityChange={setContextMenuVisible}
         showCompactView={showCompactView}
         taskPropertiesVisibility={taskPropertiesVisibility}
+        boardId={boardId}
+        userId={userId}
       />
     </div>
   );

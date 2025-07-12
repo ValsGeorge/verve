@@ -16,6 +16,7 @@ interface MobileDraggableTaskCardProps {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onToggleComplete?: () => void;
+  onUpdateTask?: (taskId: string, updates: Partial<Task>) => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -25,6 +26,8 @@ interface MobileDraggableTaskCardProps {
   };
   categoryId: string;
   index: number;
+  boardId?: string;
+  userId?: string;
 }
 
 export const MobileDraggableTaskCard: React.FC<
@@ -37,10 +40,13 @@ export const MobileDraggableTaskCard: React.FC<
   onEdit,
   onDuplicate,
   onToggleComplete,
+  onUpdateTask,
   showCompactView,
   taskPropertiesVisibility,
   categoryId,
   index,
+  boardId,
+  userId,
 }) => {
   const pan = useRef(new Animated.ValueXY()).current;
   const scale = useRef(new Animated.Value(1)).current;
@@ -108,9 +114,12 @@ export const MobileDraggableTaskCard: React.FC<
         onEdit={onEdit}
         onDuplicate={onDuplicate}
         onToggleComplete={onToggleComplete}
+        onUpdateTask={onUpdateTask}
         onContextMenuVisibilityChange={setContextMenuVisible}
         showCompactView={showCompactView}
         taskPropertiesVisibility={taskPropertiesVisibility}
+        boardId={boardId}
+        userId={userId}
       />
     </Animated.View>
   );

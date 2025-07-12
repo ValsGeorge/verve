@@ -545,6 +545,8 @@ const BoardDetail = () => {
                       onTaskDrop={handleTaskDrop}
                       onCategoryDrop={handleCategoryDrop}
                       onDeleteCategory={handleDeleteCategory}
+                      boardId={id}
+                      userId={user?.id}
                     />
                   ))}
                   {/* Add Category Column */}

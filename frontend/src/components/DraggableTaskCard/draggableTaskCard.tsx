@@ -18,6 +18,7 @@ interface DraggableTaskCardProps {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onToggleComplete?: () => void;
+  onUpdateTask?: (taskId: string, updates: Partial<Task>) => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
     description: boolean;
@@ -27,6 +28,8 @@ interface DraggableTaskCardProps {
   };
   categoryId: string;
   index: number;
+  boardId?: string;
+  userId?: string;
 }
 
 const DraggableTaskCard: React.FC<DraggableTaskCardProps> = (props) => {

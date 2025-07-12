@@ -5,6 +5,7 @@ import { formatDate } from '../../utils/dateUtils';
 import SvgIcon from '../svg';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import TaskContextMenu from '../TaskContextMenu/taskContextMenu';
+import LabelContextMenu from '../LabelContextMenu/labelContextMenu';
 
 interface TaskCardProps {
   task: Task;
@@ -19,6 +20,7 @@ interface TaskCardProps {
   onEdit?: () => void;
   onDuplicate?: () => void;
   onToggleComplete?: () => void;
+  onUpdateTask?: (taskId: string, updates: Partial<Task>) => void;
   onContextMenuVisibilityChange?: (visible: boolean) => void;
   showCompactView?: boolean;
   taskPropertiesVisibility?: {
@@ -27,6 +29,8 @@ interface TaskCardProps {
     labels: boolean;
     members: boolean;
   };
+  boardId?: string;
+  userId?: string;
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({
@@ -37,6 +41,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
   onEdit,
   onDuplicate,
   onToggleComplete,
+  onUpdateTask,
   onContextMenuVisibilityChange,
   showCompactView = false,
   taskPropertiesVisibility = {
@@ -45,6 +50,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
     labels: true,
     members: true,
   },
+  boardId,
+  userId,
 }) => {
   const { colors } = useThemeColors();
   const [contextMenuVisible, setContextMenuVisible] = useState(false);
@@ -52,6 +59,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
     x: 0,
     y: 0,
   });
+  const [labelMenuVisible, setLabelMenuVisible] = useState(false);
+  const [labelMenuPosition, setLabelMenuPosition] = useState({ x: 0, y: 0 });
 
   const handleContextMenu = (event: any) => {
     event.preventDefault();
@@ -97,6 +106,11 @@ const TaskCard: React.FC<TaskCardProps> = ({
     if (onToggleComplete) {
       onToggleComplete();
     }
+  };
+
+  const handleManageLabels = (position: { x: number; y: number }) => {
+    setLabelMenuVisible(true);
+    setLabelMenuPosition(position);
   };
 
   const getTaskColor = (task: Task): string => {
@@ -319,7 +333,23 @@ const TaskCard: React.FC<TaskCardProps> = ({
         onDelete={onDelete}
         onDuplicate={handleDuplicate}
         onToggleComplete={handleToggleComplete}
+        onManageLabels={boardId && userId ? handleManageLabels : undefined}
+        boardId={boardId}
+        userId={userId}
       />
+
+      {/* Label Context Menu */}
+      {labelMenuVisible && boardId && userId && onUpdateTask && (
+        <LabelContextMenu
+          visible={labelMenuVisible}
+          onClose={() => setLabelMenuVisible(false)}
+          task={task}
+          onTaskUpdate={onUpdateTask}
+          position={labelMenuPosition}
+          boardId={boardId}
+          userId={userId}
+        />
+      )}
     </>
   );
 };
