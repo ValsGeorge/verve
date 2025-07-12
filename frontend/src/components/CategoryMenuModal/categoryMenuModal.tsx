@@ -2,6 +2,7 @@ import { View, Text, Modal, Pressable } from 'react-native';
 import React, { useState, useRef } from 'react';
 import { Category } from '../../types/category';
 import { useThemeColors } from '../../hooks/useThemeColors';
+import SvgIcon from '../svg';
 
 export default function CategoryMenuModal({
   category,
@@ -43,7 +44,9 @@ export default function CategoryMenuModal({
           onPressOut={() => setIsPressed(false)}
           onHoverIn={() => setIsHovered(true)}
           onHoverOut={() => setIsHovered(false)}>
-          <Text style={{ color: colors.text }}>...</Text>
+          <Text style={{ color: colors.text }}>
+            <SvgIcon iconName="dashed_3_lines" size={20} color={colors.text} />
+          </Text>
         </Pressable>
       </View>
 
