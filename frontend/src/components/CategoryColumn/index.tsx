@@ -15,6 +15,7 @@ import DropZone from '../DropZone';
 import { useDragDropContext } from '../DragDropContext';
 import InlineTaskCreator from '../InlineTaskCreator';
 import CategoryMenuModal from '../CategoryMenuModal/categoryMenuModal';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 interface CategoryColumnProps {
   category: Category;
@@ -62,6 +63,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [categoryName, setCategoryName] = useState(category.name);
   const [insertionIndex, setInsertionIndex] = useState<number | null>(null);
+  const { colors } = useThemeColors();
   const { activeId, activeTask, activeTaskHeight, dragOverState } =
     useDragDropContext();
 
@@ -166,9 +168,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                 {category.name}
               </Text>
             </Pressable>
-            <Pressable className="flex justify-center items-center p-1 m-1 rounded transition-transform transform bg-accent hover:bg-hover">
-              <CategoryMenuModal category={category} />
-            </Pressable>
+            <CategoryMenuModal category={category} />
           </View>
         ) : (
           <View className="w-full">
