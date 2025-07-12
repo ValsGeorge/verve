@@ -104,18 +104,21 @@ const LabelContextMenu: React.FC<LabelContextMenuProps> = ({
     return selectedLabels.some((l) => l.id === label.id);
   };
 
-  const toggleLabel = (label: Label) => {
+  const toggleLabel = async (label: Label) => {
     const index = selectedLabels.findIndex((l) => l.id === label.id);
-    if (index === -1) {
-      setSelectedLabels((prev) => [...prev, label]);
-    } else {
-      setSelectedLabels((prev) => prev.filter((l) => l.id !== label.id));
-    }
-  };
+    let newSelectedLabels: Label[];
 
-  const handleSave = () => {
-    onTaskUpdate(task.id, { labels: selectedLabels });
-    onClose();
+    if (index === -1) {
+      newSelectedLabels = [...selectedLabels, label];
+    } else {
+      newSelectedLabels = selectedLabels.filter((l) => l.id !== label.id);
+    }
+
+    setSelectedLabels(newSelectedLabels);
+
+    // Send update immediately with only label IDs
+    const labelIds = newSelectedLabels.map((l) => l.id);
+    onTaskUpdate(task.id, { labels: labelIds as any });
   };
 
   const startCreatingLabel = () => {
@@ -153,6 +156,12 @@ const LabelContextMenu: React.FC<LabelContextMenuProps> = ({
           board: boardId,
         });
         setLabels((prev) => [...prev, createdLabel]);
+
+        // Automatically add the new label to the task
+        const newSelectedLabels = [...selectedLabels, createdLabel];
+        setSelectedLabels(newSelectedLabels);
+        const labelIds = newSelectedLabels.map((l) => l.id);
+        onTaskUpdate(task.id, { labels: labelIds as any });
       }
 
       cancelEdit();
@@ -177,9 +186,16 @@ const LabelContextMenu: React.FC<LabelContextMenuProps> = ({
             setLoading(true);
             await labelService.deleteLabel(editingLabel.id);
             setLabels((prev) => prev.filter((l) => l.id !== editingLabel.id));
-            setSelectedLabels((prev) =>
-              prev.filter((l) => l.id !== editingLabel.id)
+            const newSelectedLabels = selectedLabels.filter(
+              (l) => l.id !== editingLabel.id
             );
+            setSelectedLabels(newSelectedLabels);
+
+            // Update task if the deleted label was selected
+            if (selectedLabels.some((l) => l.id === editingLabel.id)) {
+              const labelIds = newSelectedLabels.map((l) => l.id);
+              onTaskUpdate(task.id, { labels: labelIds as any });
+            }
             cancelEdit();
           } catch (error) {
             console.error('Error deleting label:', error);
@@ -691,7 +707,7 @@ const LabelContextMenu: React.FC<LabelContextMenuProps> = ({
             <View
               className="p-4 border-t"
               style={{ borderTopColor: colors.neutral }}>
-              <View className="flex-row justify-between items-center mb-3">
+              <View className="flex-row justify-between items-center">
                 <Text
                   style={{ color: colors['text-faded'] }}
                   className="text-sm">
@@ -704,23 +720,6 @@ const LabelContextMenu: React.FC<LabelContextMenuProps> = ({
                   {filteredLabels.length} available
                 </Text>
               </View>
-              <Pressable
-                onPress={handleSave}
-                className="px-4 py-3 w-full rounded-xl transition-all duration-200"
-                style={{
-                  backgroundColor: colors.accent,
-                  shadowColor: colors.primary,
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 4,
-                  elevation: 3,
-                }}>
-                <Text
-                  style={{ color: colors.text }}
-                  className="font-bold text-center">
-                  Apply Labels
-                </Text>
-              </Pressable>
             </View>
           )}
         </Pressable>

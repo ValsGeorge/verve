@@ -27,6 +27,7 @@ interface CategoryColumnProps {
   ) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (taskId: string) => void;
+  onUpdateTask: (taskId: string, updates: Partial<Task>) => void;
   onTaskDrop: (
     taskId: string,
     sourceCategoryId: string,
@@ -50,6 +51,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   onAddTask,
   onEditTask,
   onDeleteTask,
+  onUpdateTask,
   onTaskDrop,
   onDeleteCategory,
   showCompactView = false,
@@ -239,8 +241,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                       console.log('Duplicate task:', task.id);
                     }}
                     onToggleComplete={() => {
-                      // You can implement toggle complete logic here
-                      console.log('Toggle complete:', task.id);
+                      onUpdateTask(task.id, { completed: !task.completed });
                     }}
                     showCompactView={showCompactView}
                     taskPropertiesVisibility={taskPropertiesVisibility}

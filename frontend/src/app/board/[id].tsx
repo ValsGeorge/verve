@@ -153,6 +153,11 @@ const BoardDetail = () => {
         }))
       );
 
+      // Update selectedTask if it's the same task being updated
+      if (selectedTask && selectedTask.id === taskId) {
+        setSelectedTask({ ...selectedTask, ...updatedTask });
+      }
+
       showToast('Task updated successfully', 'success');
     } catch (error) {
       console.error('Error updating task:', error);
@@ -536,6 +541,7 @@ const BoardDetail = () => {
                         setShowTaskDetailModal(true);
                       }}
                       onDeleteTask={handleDeleteTask}
+                      onUpdateTask={handleUpdateTask}
                       onTaskDrop={handleTaskDrop}
                       onCategoryDrop={handleCategoryDrop}
                       onDeleteCategory={handleDeleteCategory}
