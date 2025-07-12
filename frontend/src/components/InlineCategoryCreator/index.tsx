@@ -12,6 +12,9 @@ const InlineCategoryCreator: React.FC<InlineCategoryCreatorProps> = ({
   const { colors } = useThemeColors();
   const [isCreating, setIsCreating] = useState(false);
   const [name, setName] = useState('');
+  const [isAddCategoryHovered, setIsAddCategoryHovered] = useState(false);
+  const [isCancelHovered, setIsCancelHovered] = useState(false);
+  const [isAddHovered, setIsAddHovered] = useState(false);
 
   const handleCreate = () => {
     if (!name.trim()) {
@@ -34,12 +37,24 @@ const InlineCategoryCreator: React.FC<InlineCategoryCreatorProps> = ({
 
   if (!isCreating) {
     return (
-      <View className="inline-block p-2 m-1 w-72 h-full rounded-lg border-2 shadow bg-primary text-text border-accent">
+      <View
+        className="inline-block p-2 m-1 w-72 rounded-lg border-2 shadow text-text"
+        style={{
+          backgroundColor: colors.primary,
+          borderColor: colors.neutral,
+        }}>
         <Pressable
-          onPress={() => setIsCreating(true)}
-          className="flex flex-row justify-center w-72 shrink-0 add-btn hover:bg-hover"
+          onPress={() => {
+            setIsCreating(true);
+            setIsAddCategoryHovered(false);
+          }}
+          onHoverIn={() => setIsAddCategoryHovered(true)}
+          onHoverOut={() => setIsAddCategoryHovered(false)}
+          className="flex flex-row justify-center w-72 shrink-0 add-btn"
           style={{
-            backgroundColor: colors.primary,
+            backgroundColor: isAddCategoryHovered
+              ? colors.hover
+              : colors.primary,
           }}>
           <Text className="mr-1 text-text" style={{ color: colors.text }}>
             +
@@ -79,23 +94,35 @@ const InlineCategoryCreator: React.FC<InlineCategoryCreatorProps> = ({
 
         <View className="flex-row justify-end space-x-2">
           <Pressable
-            onPress={handleCancel}
-            className="px-3 py-1 rounded-md bg-neutral hover:bg-hover"
+            onPress={() => {
+              handleCancel();
+              setIsCancelHovered(false);
+            }}
+            onHoverIn={() => setIsCancelHovered(true)}
+            onHoverOut={() => setIsCancelHovered(false)}
+            className="px-3 py-1 rounded-md"
             style={{
-              backgroundColor: colors.neutral,
+              backgroundColor: isCancelHovered ? colors.hover : colors.neutral,
             }}>
             <Text className="text-text" style={{ color: colors.text }}>
               Cancel
             </Text>
           </Pressable>
           <Pressable
-            onPress={handleCreate}
+            onPress={() => {
+              handleCreate();
+              setIsAddHovered(false);
+            }}
             disabled={!name.trim()}
-            className={`px-3 py-1 rounded-md ${
-              name.trim() ? 'bg-accent hover:bg-hover' : 'bg-neutral'
-            }`}
+            onHoverIn={() => setIsAddHovered(true)}
+            onHoverOut={() => setIsAddHovered(false)}
+            className="px-3 py-1 rounded-md"
             style={{
-              backgroundColor: name.trim() ? colors.accent : colors.neutral,
+              backgroundColor: !name.trim()
+                ? colors.neutral
+                : isAddHovered
+                  ? colors.accent
+                  : colors.neutral,
             }}>
             <Text
               className="font-medium text-text"

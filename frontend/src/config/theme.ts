@@ -52,7 +52,7 @@ export const themeColors = {
     primary: '#121212', // Updated to match your change
     secondary: '#171717',
     accent: '#007bff',
-    neutral: '#303030',
+    neutral: '#303134',
     text: '#ffffff',
     'text-faded': '#adb5bd',
     hover: '#2f2f2f',
