@@ -497,14 +497,14 @@ const BoardDetail = () => {
       onDragEnd={handleDragEnd}>
       <View className="flex flex-col w-screen h-screen text-base bg-primary body">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex flex-row z-[1] h-full">
-          <View className="w-[240px] side-panel">
-            <View className="bg-secondary bg-opacity-20 h-[92vh] w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
+        <View className="flex flex-row flex-1 z-[1]">
+          <View className="w-[240px]">
+            <View className="bg-secondary bg-opacity-20 h-full w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
               <Timer boardId={id} />
             </View>
           </View>
           <View className="overflow-hidden flex-1 todos">
-            <View className="flex flex-col h-[92vh] text-base test text-text">
+            <View className="flex flex-col h-full text-base test text-text">
               {/* Fixed top bar */}
               <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
                 <View className="flex items-center">
