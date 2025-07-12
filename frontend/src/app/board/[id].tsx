@@ -30,7 +30,7 @@ const MOBILE_WIDTH = 768;
 const BoardDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { showToast } = useToast();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
 
@@ -561,6 +561,8 @@ const BoardDetail = () => {
         task={selectedTask}
         onUpdate={handleUpdateTask}
         onDelete={handleDeleteTask}
+        boardId={id}
+        userId={user?.id || ''}
       />
     </DragDropProvider>
   );

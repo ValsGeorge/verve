@@ -12,6 +12,7 @@ import { Task } from '../../types/task';
 import { formatDate } from '../../utils/dateUtils';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import SvgIcon from '../svg';
+import LabelContextMenu from '../LabelContextMenu/labelContextMenu';
 
 interface TaskDetailModalProps {
   visible: boolean;
@@ -19,6 +20,8 @@ interface TaskDetailModalProps {
   task: Task | null;
   onUpdate: (taskId: string, updates: Partial<Task>) => void;
   onDelete: (taskId: string) => void;
+  boardId: string;
+  userId: string;
 }
 
 const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
@@ -27,11 +30,15 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   task,
   onUpdate,
   onDelete,
+  boardId,
+  userId,
 }) => {
   const { colors } = useThemeColors();
   const [title, setTitle] = useState(task?.title || '');
   const [description, setDescription] = useState(task?.description || '');
   const [isEditing, setIsEditing] = useState(false);
+  const [labelMenuVisible, setLabelMenuVisible] = useState(false);
+  const [labelMenuPosition, setLabelMenuPosition] = useState({ x: 0, y: 0 });
 
   React.useEffect(() => {
     if (task) {
@@ -299,13 +306,29 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           )}
 
           {/* Labels Section */}
-          {task.labels && task.labels.length > 0 && (
-            <View className="mb-5">
+          <View className="mb-5">
+            <View className="flex-row justify-between items-center mb-2">
               <Text
                 style={{ color: colors.text }}
-                className="mb-2 text-sm font-semibold">
+                className="text-sm font-semibold">
                 Labels
               </Text>
+              <Pressable
+                onPress={(event) => {
+                  const { pageX, pageY } = event.nativeEvent;
+                  setLabelMenuPosition({ x: pageX || 0, y: pageY || 0 });
+                  setLabelMenuVisible(true);
+                }}
+                className="px-2 py-1 rounded-lg"
+                style={{ backgroundColor: colors.accent }}>
+                <Text
+                  style={{ color: colors.text }}
+                  className="text-xs font-medium">
+                  Manage
+                </Text>
+              </Pressable>
+            </View>
+            {task.labels && task.labels.length > 0 ? (
               <View className="flex-row flex-wrap">
                 {task.labels.map((label) => (
                   <View
@@ -325,8 +348,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   </View>
                 ))}
               </View>
-            </View>
-          )}
+            ) : (
+              <Text style={{ color: colors['text-faded'] }} className="text-sm">
+                No labels assigned. Click "Manage" to add labels.
+              </Text>
+            )}
+          </View>
 
           {/* Members Section */}
           {task.members && task.members.length > 0 && (
@@ -444,6 +471,19 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           </View>
         </View>
       </View>
+
+      {/* Label Context Menu */}
+      {task && (
+        <LabelContextMenu
+          visible={labelMenuVisible}
+          onClose={() => setLabelMenuVisible(false)}
+          task={task}
+          onTaskUpdate={onUpdate}
+          position={labelMenuPosition}
+          boardId={boardId}
+          userId={userId}
+        />
+      )}
     </Modal>
   );
 };

@@ -15,6 +15,9 @@ interface TaskContextMenuProps {
   onDuplicate: () => void;
   onToggleComplete: () => void;
   onMoveToCategory?: (categoryId: string) => void;
+  onManageLabels?: () => void;
+  boardId?: string;
+  userId?: string;
 }
 
 const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
@@ -27,6 +30,7 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
   onDuplicate,
   onToggleComplete,
   onMoveToCategory,
+  onManageLabels,
 }) => {
   const { colors } = useThemeColors();
   const [pressedStates, setPressedStates] = useState<{
@@ -81,6 +85,16 @@ const TaskContextMenu: React.FC<TaskContextMenuProps> = ({
       label: 'Duplicate Task',
       action: () => handlePress('duplicate', onDuplicate),
     },
+    ...(onManageLabels
+      ? [
+          {
+            key: 'labels',
+            icon: 'label' as IconName,
+            label: 'Manage Labels',
+            action: () => handlePress('labels', onManageLabels),
+          },
+        ]
+      : []),
     {
       key: 'delete',
       icon: 'trash',
