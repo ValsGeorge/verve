@@ -27,19 +27,20 @@ class AuthController {
   public logIn = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userData: CreateUserDto = req.body;
-      const { cookie, refreshCookie, findUser } = await this.authService.login(
-        userData
-      );
 
-      // Set the access and refresh tokens as cookies in the response header
-      res.setHeader('Set-Cookie', [refreshCookie]);
-
-      // Only return refresh token in response body for mobile platforms (React Native)
-      // Web browsers should use HttpOnly cookies for security
+      // Detect platform before creating tokens
       const userAgent = req.headers['user-agent'] || '';
       const isReactNative =
         userAgent.includes('Expo') ||
         req.headers['x-platform'] === 'react-native';
+
+      const { cookie, refreshCookie, findUser } = await this.authService.login(
+        userData,
+        isReactNative
+      );
+
+      // Set the access and refresh tokens as cookies in the response header
+      res.setHeader('Set-Cookie', [refreshCookie]);
 
       const responseData: any = {
         cookie,
@@ -109,6 +110,9 @@ class AuthController {
 
       const findUser: User = await this.userService.findUserById(tokenData._id);
 
+      // Invalidate the old refresh token for security
+      await authService.invalidateRefreshToken(refreshToken, findUser.id);
+
       // Transform the user object to match the interface
       const userResponse = {
         id: findUser.id.toString(),
@@ -121,10 +125,27 @@ class AuthController {
 
       const newAccessToken = authService.createToken(findUser);
 
-      res.status(200).json({
+      // Generate new refresh token with platform-specific expiration
+      const newRefreshToken = await authService.createRefreshToken(
+        findUser,
+        isReactNative
+      );
+      const newRefreshCookie = authService.createRefreshCookie(newRefreshToken);
+
+      // Set the new refresh token as cookie
+      res.setHeader('Set-Cookie', [newRefreshCookie]);
+
+      const responseData: any = {
         accessToken: newAccessToken.token,
         user: userResponse,
-      });
+      };
+
+      // Include refresh token in response body for React Native
+      if (isReactNative) {
+        responseData.refreshToken = newRefreshToken.token;
+      }
+
+      res.status(200).json(responseData);
     } catch (error) {
       next(error);
     }

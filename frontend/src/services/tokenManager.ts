@@ -6,7 +6,8 @@ class TokenManager {
   private readonly USER_KEY = 'user';
 
   async getAccessToken(): Promise<string | null> {
-    return AsyncStorage.getItem(this.ACCESS_TOKEN_KEY);
+    const token = await AsyncStorage.getItem(this.ACCESS_TOKEN_KEY);
+    return token;
   }
 
   async setAccessToken(token: string): Promise<void> {
@@ -14,7 +15,8 @@ class TokenManager {
   }
 
   async getRefreshToken(): Promise<string | null> {
-    return AsyncStorage.getItem(this.REFRESH_TOKEN_KEY);
+    const token = await AsyncStorage.getItem(this.REFRESH_TOKEN_KEY);
+    return token;
   }
 
   async setRefreshToken(token: string): Promise<void> {
@@ -24,9 +26,9 @@ class TokenManager {
   async getUser(): Promise<any | null> {
     try {
       const userData = await AsyncStorage.getItem(this.USER_KEY);
-      return userData ? JSON.parse(userData) : null;
+      const user = userData ? JSON.parse(userData) : null;
+      return user;
     } catch (error) {
-      console.error('Error getting user:', error);
       return null;
     }
   }
@@ -45,7 +47,8 @@ class TokenManager {
 
   async isAuthenticated(): Promise<boolean> {
     const token = await this.getAccessToken();
-    return !!token;
+    const isAuth = !!token;
+    return isAuth;
   }
 }
 

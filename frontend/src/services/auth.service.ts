@@ -69,17 +69,11 @@ class AuthService {
       const tokenMatch = data.cookie.match(/Authorization=([^;]+)/);
       if (tokenMatch) {
         await tokenManager.setAccessToken(tokenMatch[1]);
-        console.log('Access token stored successfully');
       }
 
       // Store refresh token only for React Native (web uses HttpOnly cookies)
       if (this.isReactNative() && data.refreshToken) {
         await tokenManager.setRefreshToken(data.refreshToken);
-        console.log('Refresh token stored successfully (React Native)');
-      } else if (this.isReactNative()) {
-        console.warn('No refresh token received from server (React Native)');
-      } else {
-        console.log('Using HttpOnly cookies for refresh token (Web)');
       }
 
       // Store user data
@@ -126,7 +120,6 @@ class AuthService {
         return await this.refreshTokenWeb();
       }
     } catch (error) {
-      console.error('Token refresh failed:', error);
       // If refresh fails, clear tokens and throw error
       await tokenManager.clearTokens();
       throw new Error(
@@ -137,11 +130,6 @@ class AuthService {
 
   private async refreshTokenReactNative(): Promise<RefreshResponse> {
     const refreshToken = await tokenManager.getRefreshToken();
-
-    console.log(
-      'Refreshing token (React Native)... refreshToken available:',
-      !!refreshToken
-    );
 
     if (!refreshToken) {
       throw new Error('No refresh token available');
@@ -157,13 +145,10 @@ class AuthService {
       body: JSON.stringify({ refreshToken }),
     });
 
-    console.log('Refresh token response status:', response.status);
-
     if (!response.ok) {
       const errorData = await response
         .json()
         .catch(() => ({ message: 'Token refresh failed' }));
-      console.error('Refresh token error:', errorData);
       throw new Error(errorData.message || 'Token refresh failed');
     }
 
@@ -175,24 +160,24 @@ class AuthService {
     // Update user data
     await tokenManager.setUser(data.user);
 
-    console.log('Token refreshed successfully (React Native)');
     return data;
   }
 
   private async refreshTokenWeb(): Promise<RefreshResponse> {
-    console.log('Refreshing token (Web)... using HttpOnly cookies');
+    try {
+      // Use apiService which automatically handles cookies
+      const data = await apiService.post<RefreshResponse>('/auth/refresh');
 
-    // Use apiService which automatically handles cookies
-    const data = await apiService.post<RefreshResponse>('/auth/refresh');
+      // Store new access token
+      await tokenManager.setAccessToken(data.accessToken);
 
-    // Store new access token
-    await tokenManager.setAccessToken(data.accessToken);
+      // Update user data
+      await tokenManager.setUser(data.user);
 
-    // Update user data
-    await tokenManager.setUser(data.user);
-
-    console.log('Token refreshed successfully (Web)');
-    return data;
+      return data;
+    } catch (error) {
+      throw error;
+    }
   }
 
   async getAccessToken(): Promise<string | null> {
@@ -214,13 +199,22 @@ class AuthService {
   async checkTokenExpiry(): Promise<boolean> {
     try {
       const token = await tokenManager.getAccessToken();
-      if (!token) return false;
+      if (!token) {
+        return false;
+      }
 
-      // Simple check - if token exists, assume it's valid
-      // The API service will handle 401 errors and trigger refresh
-      return true;
+      // Make a simple API call to test if token is valid
+      // This will trigger automatic refresh if needed
+      const response = await fetch(`${this.getApiBaseUrl()}/auth/refresh`, {
+        method: 'HEAD', // Just check if endpoint is accessible
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'x-platform': this.isReactNative() ? 'react-native' : 'web',
+        },
+      });
+
+      return response.status !== 401;
     } catch (error) {
-      console.error('Error checking token expiry:', error);
       return false;
     }
   }

@@ -95,7 +95,8 @@ class AuthService {
   }
 
   public async login(
-    userData: LoginUserDto
+    userData: LoginUserDto,
+    isReactNative: boolean = false
   ): Promise<{ cookie: string; refreshCookie: string; findUser: User }> {
     if (isEmpty(userData)) throw new HttpException(400, 'userData is empty');
     const findUser: User = await this.users.findOne({
@@ -116,7 +117,7 @@ class AuthService {
       throw new HttpException(409, 'Password is not matching');
 
     const accessToken = this.createToken(findUser);
-    const refreshToken = this.createRefreshToken(findUser);
+    const refreshToken = this.createRefreshToken(findUser, isReactNative);
 
     const cookie = this.createCookie(accessToken);
     const refreshCookie = this.createRefreshCookie(await refreshToken);
@@ -195,10 +196,17 @@ class AuthService {
 
   // Add a model for Refresh Tokens if not already present
 
-  public async createRefreshToken(user: User): Promise<TokenData> {
+  public async createRefreshToken(
+    user: User,
+    isReactNative: boolean = false
+  ): Promise<TokenData> {
     const dataStoredInToken: DataStoredInToken = { _id: user.id };
     const secretKey: string = REFRESH_SECRET_KEY;
-    const expiresIn: number = 60 * 60 * 24 * 7; // 7 days
+
+    // Platform-specific token expiration times
+    const expiresIn: number = isReactNative
+      ? 60 * 60 * 24 * 90 // 90 days for mobile (React Native)
+      : 60 * 60 * 24 * 7; // 7 days for web browsers
 
     const token = sign(dataStoredInToken, secretKey, { expiresIn });
 
@@ -240,7 +248,6 @@ class AuthService {
     refreshToken: string,
     userId: string
   ): Promise<void> {
-    console.log('Invalidating refresh token');
     await refreshTokenModel.updateOne(
       { token: refreshToken, userId },
       { isValid: false }
@@ -248,7 +255,6 @@ class AuthService {
   }
 
   public async createPasswordResetToken(email: string): Promise<string> {
-    console.log('createPasswordResetToken: ', email);
     const user = await this.users.findOne({ email });
     if (!user) {
       throw new HttpException(404, 'No user found with this email');
@@ -265,7 +271,6 @@ class AuthService {
       expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
     });
 
-    console.log('Token created for user: ', user.username);
     return resetToken;
   }
 

@@ -38,7 +38,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userData = await authService.getUser();
       setUser(userData);
     } catch (error) {
-      console.error('Error refreshing user:', error);
       setUser(null);
     }
   };
@@ -49,15 +48,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       try {
         const isAuth = await authService.isAuthenticated();
         if (isAuth) {
-          // Check if token is still valid by making a simple API call
           // The API service will handle 401 errors and refresh automatically
           await refreshUser();
+        } else {
         }
       } catch (error) {
-        console.error(
-          'Error checking authentication on app state change:',
-          error
-        );
         // If there's an error, user might need to login again
         setUser(null);
       }
@@ -99,7 +94,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Redirect to login after logout
       router.replace('/login');
     } catch (error) {
-      console.error('Logout error:', error);
       // Even if logout fails, clear local state
       setUser(null);
       router.replace('/login');
@@ -112,11 +106,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const initializeAuth = async () => {
       try {
         const isAuth = await authService.isAuthenticated();
+
         if (isAuth) {
           await refreshUser();
+
+          // Verify we have both access and refresh tokens
+          const accessToken = await authService.getAccessToken();
+          const refreshToken = await authService.getRefreshToken();
+
+          if (!accessToken || !refreshToken) {
+            setUser(null);
+          }
+        } else {
+          setUser(null);
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
+        setUser(null);
       } finally {
         setIsLoading(false);
       }

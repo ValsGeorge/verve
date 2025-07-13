@@ -144,16 +144,16 @@ const Boards = () => {
       <View className={`flex ${isMobile ? 'flex-col' : 'flex-row'} flex-1`}>
         {/* Side panel - only show on desktop */}
         {!isMobile && (
-          <View className="w-1/4 bg-secondary bg-opacity-20 rounded-md shadow-lg shadow-accent border-r border-accent">
+          <View className="w-1/4 bg-opacity-20 rounded-md border-r shadow-lg bg-secondary shadow-accent border-accent">
             {/* Side panel content - can be used for filters, etc. */}
             <View className="p-4">
-              <Text className="text-lg font-semibold text-text mb-2">
+              <Text className="mb-2 text-lg font-semibold text-text">
                 Quick Actions
               </Text>
               <Pressable
                 onPress={() => setShowCreateModal(true)}
-                className="p-2 rounded-md bg-accent hover:bg-accent/80 mb-2">
-                <Text className="text-text text-center">Create New Board</Text>
+                className="p-2 mb-2 rounded-md bg-accent hover:bg-accent/80">
+                <Text className="text-center text-text">Create New Board</Text>
               </Pressable>
             </View>
           </View>
@@ -167,7 +167,7 @@ const Boards = () => {
               <Pressable
                 onPress={() => setShowCreateModal(true)}
                 className="p-2 rounded-md bg-accent hover:bg-accent/80">
-                <Text className="text-text text-sm">+ New</Text>
+                <Text className="text-sm text-text">+ New</Text>
               </Pressable>
             )}
           </View>
@@ -186,7 +186,7 @@ const Boards = () => {
                 <View className="flex-1">
                   {boards.length === 0 ? (
                     <View className="flex-1 justify-center items-center p-8">
-                      <Text className="text-text-faded text-center mb-4">
+                      <Text className="mb-4 text-center text-text-faded">
                         No boards yet. Create your first board to get started!
                       </Text>
                     </View>
