@@ -168,9 +168,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
       transparent
       animationType="fade"
       onRequestClose={handleClose}>
-      <View className="flex-1 justify-center items-center p-4 bg-black bg-opacity-50">
-        <View
+      <Pressable
+        className="flex-1 justify-center items-center p-4 bg-black bg-opacity-50"
+        onPress={handleClose}>
+        <Pressable
           className="w-full max-w-lg max-h-[90%] rounded-xl border transition-all duration-200"
+          onPress={(e) => e.stopPropagation()}
           style={{
             backgroundColor: colors.secondary,
             borderColor: colors.neutral,
@@ -457,8 +460,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
               )}
             </View>
           </ScrollView>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
 
       {/* Label Menu */}
       {task && (
