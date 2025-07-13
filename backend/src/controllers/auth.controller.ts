@@ -34,7 +34,27 @@ class AuthController {
       // Set the access and refresh tokens as cookies in the response header
       res.setHeader('Set-Cookie', [refreshCookie]);
 
-      res.status(200).json({ cookie, user: findUser });
+      // Only return refresh token in response body for mobile platforms (React Native)
+      // Web browsers should use HttpOnly cookies for security
+      const userAgent = req.headers['user-agent'] || '';
+      const isReactNative =
+        userAgent.includes('Expo') ||
+        req.headers['x-platform'] === 'react-native';
+
+      const responseData: any = {
+        cookie,
+        user: findUser,
+      };
+
+      // Only add refresh token to response body for React Native
+      if (isReactNative) {
+        const refreshTokenMatch = refreshCookie.match(/Auth=([^;]+)/);
+        responseData.refreshToken = refreshTokenMatch
+          ? refreshTokenMatch[1]
+          : null;
+      }
+
+      res.status(200).json(responseData);
     } catch (error) {
       next(error);
     }
@@ -64,7 +84,26 @@ class AuthController {
     next: NextFunction
   ) => {
     try {
-      const refreshToken = req.cookies['Auth'];
+      // Prioritize cookies for web browsers (more secure)
+      // Use request body as fallback for React Native
+      const userAgent = req.headers['user-agent'] || '';
+      const isReactNative =
+        userAgent.includes('Expo') ||
+        req.headers['x-platform'] === 'react-native';
+
+      let refreshToken;
+      if (isReactNative) {
+        // For React Native, prefer request body but fallback to cookies
+        refreshToken = req.body.refreshToken || req.cookies['Auth'];
+      } else {
+        // For web browsers, prefer cookies but fallback to request body
+        refreshToken = req.cookies['Auth'] || req.body.refreshToken;
+      }
+
+      if (!refreshToken) {
+        return res.status(401).json({ message: 'Refresh token is required' });
+      }
+
       const authService = new AuthService();
       const tokenData = await authService.verifyRefreshToken(refreshToken);
 

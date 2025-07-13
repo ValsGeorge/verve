@@ -28,6 +28,7 @@ export interface RegisterRequest {
 
 export interface AuthResponse {
   cookie: string;
+  refreshToken?: string; // Optional - only present for React Native
   user: User;
 }
 

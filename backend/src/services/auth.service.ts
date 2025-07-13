@@ -176,11 +176,21 @@ class AuthService {
   }
 
   public createCookie(tokenData: TokenData): string {
-    return `Authorization=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
+    const isProduction = process.env.NODE_ENV === 'production';
+    const domain = COOKIE_DOMAIN ? `; Domain=${COOKIE_DOMAIN}` : '';
+    const secure = isProduction ? '; Secure' : '';
+    const sameSite = isProduction ? '; SameSite=None' : '; SameSite=Lax';
+
+    return `Authorization=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}${domain}${secure}${sameSite}`;
   }
 
   public createRefreshCookie(tokenData: TokenData): string {
-    return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; Domain=${COOKIE_DOMAIN}; Secure; SameSite=None;`;
+    const isProduction = process.env.NODE_ENV === 'production';
+    const domain = COOKIE_DOMAIN ? `; Domain=${COOKIE_DOMAIN}` : '';
+    const secure = isProduction ? '; Secure' : '';
+    const sameSite = isProduction ? '; SameSite=None' : '; SameSite=Lax';
+
+    return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}${domain}${secure}${sameSite}`;
   }
 
   // Add a model for Refresh Tokens if not already present

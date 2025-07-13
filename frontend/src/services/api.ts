@@ -56,12 +56,12 @@ class ApiService {
     };
   }
 
-  private processQueue(error: any, token: string | null = null) {
+  private processQueue(error: any) {
     this.failedQueue.forEach(({ resolve, reject }) => {
       if (error) {
         reject(error);
       } else {
-        resolve(token);
+        resolve(null);
       }
     });
 
@@ -87,6 +87,7 @@ class ApiService {
         // Try to refresh the token using callback
         if (this.refreshTokenCallback) {
           await this.refreshTokenCallback();
+          console.log('Token refreshed successfully');
         }
 
         // Process queued requests
@@ -95,6 +96,7 @@ class ApiService {
         // Retry the original request
         return await originalRequest();
       } catch (refreshError) {
+        console.error('Token refresh failed:', refreshError);
         // Refresh failed, clear tokens and reject all queued requests
         this.processQueue(refreshError);
         if (this.logoutCallback) {

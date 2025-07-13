@@ -8,6 +8,7 @@ import {
   User,
   UserComplete,
 } from '../types/auth';
+import { Platform } from 'react-native';
 
 class AuthService {
   constructor() {
@@ -18,23 +19,73 @@ class AuthService {
     );
   }
 
+  private getApiBaseUrl(): string {
+    if (!__DEV__) {
+      return 'https://verve-iie4.onrender.com';
+    }
+
+    // In development mode
+    if (Platform.OS === 'android') {
+      return 'http://10.0.2.2:8000';
+    } else if (Platform.OS === 'ios') {
+      return 'http://192.168.178.24:8000';
+    } else {
+      return 'http://localhost:8000';
+    }
+  }
+
+  private isReactNative(): boolean {
+    return Platform.OS === 'android' || Platform.OS === 'ios';
+  }
+
   async login(credentials: LoginRequest): Promise<AuthResponse> {
     try {
-      const response = await apiService.post<AuthResponse>(
-        '/auth/login',
-        credentials
-      );
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
 
-      // Extract token from cookie string
-      const tokenMatch = response.cookie.match(/Authorization=([^;]+)/);
+      // Add platform identifier for React Native
+      if (this.isReactNative()) {
+        headers['x-platform'] = 'react-native';
+      }
+
+      const response = await fetch(`${this.getApiBaseUrl()}/auth/login`, {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify(credentials),
+      });
+
+      if (!response.ok) {
+        const errorData = await response
+          .json()
+          .catch(() => ({ message: 'Login failed' }));
+        throw new Error(errorData.message || 'Login failed');
+      }
+
+      const data = await response.json();
+
+      // Extract access token from cookie string
+      const tokenMatch = data.cookie.match(/Authorization=([^;]+)/);
       if (tokenMatch) {
         await tokenManager.setAccessToken(tokenMatch[1]);
+        console.log('Access token stored successfully');
+      }
+
+      // Store refresh token only for React Native (web uses HttpOnly cookies)
+      if (this.isReactNative() && data.refreshToken) {
+        await tokenManager.setRefreshToken(data.refreshToken);
+        console.log('Refresh token stored successfully (React Native)');
+      } else if (this.isReactNative()) {
+        console.warn('No refresh token received from server (React Native)');
+      } else {
+        console.log('Using HttpOnly cookies for refresh token (Web)');
       }
 
       // Store user data
-      await tokenManager.setUser(response.user);
+      await tokenManager.setUser(data.user);
 
-      return response;
+      return data;
     } catch (error) {
       throw new Error(error instanceof Error ? error.message : 'Login failed');
     }
@@ -67,20 +118,81 @@ class AuthService {
 
   async refreshToken(): Promise<RefreshResponse> {
     try {
-      const response = await apiService.post<RefreshResponse>('/auth/refresh');
-
-      // Store new access token
-      await tokenManager.setAccessToken(response.accessToken);
-
-      // Update user data
-      await tokenManager.setUser(response.user);
-
-      return response;
+      if (this.isReactNative()) {
+        // React Native: Use stored refresh token in request body
+        return await this.refreshTokenReactNative();
+      } else {
+        // Web: Use HttpOnly cookies (more secure)
+        return await this.refreshTokenWeb();
+      }
     } catch (error) {
+      console.error('Token refresh failed:', error);
       // If refresh fails, clear tokens and throw error
       await tokenManager.clearTokens();
-      throw new Error('Token refresh failed');
+      throw new Error(
+        error instanceof Error ? error.message : 'Token refresh failed'
+      );
     }
+  }
+
+  private async refreshTokenReactNative(): Promise<RefreshResponse> {
+    const refreshToken = await tokenManager.getRefreshToken();
+
+    console.log(
+      'Refreshing token (React Native)... refreshToken available:',
+      !!refreshToken
+    );
+
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+
+    const response = await fetch(`${this.getApiBaseUrl()}/auth/refresh`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-platform': 'react-native',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    console.log('Refresh token response status:', response.status);
+
+    if (!response.ok) {
+      const errorData = await response
+        .json()
+        .catch(() => ({ message: 'Token refresh failed' }));
+      console.error('Refresh token error:', errorData);
+      throw new Error(errorData.message || 'Token refresh failed');
+    }
+
+    const data = await response.json();
+
+    // Store new access token
+    await tokenManager.setAccessToken(data.accessToken);
+
+    // Update user data
+    await tokenManager.setUser(data.user);
+
+    console.log('Token refreshed successfully (React Native)');
+    return data;
+  }
+
+  private async refreshTokenWeb(): Promise<RefreshResponse> {
+    console.log('Refreshing token (Web)... using HttpOnly cookies');
+
+    // Use apiService which automatically handles cookies
+    const data = await apiService.post<RefreshResponse>('/auth/refresh');
+
+    // Store new access token
+    await tokenManager.setAccessToken(data.accessToken);
+
+    // Update user data
+    await tokenManager.setUser(data.user);
+
+    console.log('Token refreshed successfully (Web)');
+    return data;
   }
 
   async getAccessToken(): Promise<string | null> {
