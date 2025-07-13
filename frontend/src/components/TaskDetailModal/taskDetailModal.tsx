@@ -8,12 +8,13 @@ import {
   Alert,
   Image,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { Task } from '../../types/task';
 import { formatDate } from '../../utils/dateUtils';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import SvgIcon from '../svg';
-import LabelContextMenu from '../LabelContextMenu/labelContextMenu';
+import LabelMenu from '../TaskContextMenu/LabelMenu';
 
 interface TaskDetailModalProps {
   visible: boolean;
@@ -459,17 +460,80 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
         </View>
       </View>
 
-      {/* Label Context Menu */}
+      {/* Label Menu */}
       {task && (
-        <LabelContextMenu
+        <Modal
           visible={labelMenuVisible}
-          onClose={() => setLabelMenuVisible(false)}
-          task={task}
-          onTaskUpdate={onUpdate}
-          position={labelMenuPosition}
-          boardId={boardId}
-          userId={userId}
-        />
+          transparent
+          animationType="fade"
+          onRequestClose={() => setLabelMenuVisible(false)}>
+          <Pressable
+            className="flex-1 cursor-default"
+            onPress={() => setLabelMenuVisible(false)}
+            {...(Platform.OS === 'web' && {
+              onContextMenu: (e: any) => {
+                e.preventDefault();
+                setLabelMenuVisible(false);
+              },
+            })}
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.1)' }}>
+            <View
+              className="absolute z-50 rounded-lg border shadow-lg cursor-default border-neutral"
+              style={{
+                left: Math.max(
+                  10,
+                  Math.min(
+                    labelMenuPosition.x,
+                    Platform.OS === 'web' ? window.innerWidth - 250 : 200
+                  )
+                ),
+                top: Math.max(
+                  10,
+                  Math.min(
+                    labelMenuPosition.y,
+                    Platform.OS === 'web'
+                      ? window.innerHeight - 450
+                      : labelMenuPosition.y
+                  )
+                ),
+                width: 240,
+                maxHeight:
+                  Platform.OS === 'web' ? window.innerHeight - 100 : 400,
+                backgroundColor: colors.primary,
+                borderColor: colors.neutral,
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+                elevation: 5,
+              }}>
+              {/* Header */}
+              <View
+                className="px-3 py-2 border-b"
+                style={{ borderBottomColor: colors.neutral }}>
+                <Text
+                  className="text-sm font-medium truncate"
+                  style={{ color: colors.text }}
+                  numberOfLines={1}>
+                  {task.title}
+                </Text>
+                <Text
+                  className="text-xs opacity-75"
+                  style={{ color: colors.text }}>
+                  Manage Labels
+                </Text>
+              </View>
+
+              {/* Label Menu Content */}
+              <LabelMenu
+                task={task}
+                onTaskUpdate={onUpdate}
+                boardId={boardId}
+                userId={userId}
+              />
+            </View>
+          </Pressable>
+        </Modal>
       )}
     </Modal>
   );
