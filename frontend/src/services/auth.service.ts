@@ -101,30 +101,54 @@ class AuthService {
 
   async logout(): Promise<void> {
     try {
-      await apiService.post('/auth/logout');
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      // Clear local storage regardless of API call success
+      console.log('🚪 Attempting to logout...');
+
+      // Try to notify the server about logout
+      try {
+        await apiService.post('/auth/logout');
+        console.log('✅ Server notified about logout');
+      } catch (error) {
+        console.log('⚠️  Server logout failed (continuing anyway):', error);
+        // Continue with local logout even if server logout fails
+      }
+
+      // Always clear local tokens
       await tokenManager.clearTokens();
+      console.log('✅ Local tokens cleared');
+    } catch (error) {
+      console.error('❌ Logout error:', error);
+
+      // Even if logout fails, clear local tokens
+      try {
+        await tokenManager.clearTokens();
+        console.log('✅ Local tokens cleared after error');
+      } catch (clearError) {
+        console.error('❌ Failed to clear tokens:', clearError);
+      }
     }
   }
 
   async refreshToken(): Promise<RefreshResponse> {
     try {
+      console.log('🔄 Attempting to refresh tokens...');
+
       if (this.isReactNative()) {
-        // React Native: Use stored refresh token in request body
+        console.log('📱 Using React Native refresh method');
         return await this.refreshTokenReactNative();
       } else {
-        // Web: Use HttpOnly cookies (more secure)
+        console.log('🌐 Using Web refresh method');
         return await this.refreshTokenWeb();
       }
     } catch (error) {
-      // If refresh fails, clear tokens and throw error
+      console.error('❌ Token refresh failed:', error);
+
+      // Clear tokens if refresh fails
       await tokenManager.clearTokens();
-      throw new Error(
-        error instanceof Error ? error.message : 'Token refresh failed'
-      );
+
+      // Re-throw the error with a more user-friendly message
+      const message =
+        error instanceof Error ? error.message : 'Token refresh failed';
+      throw new Error(message);
     }
   }
 
@@ -132,9 +156,11 @@ class AuthService {
     const refreshToken = await tokenManager.getRefreshToken();
 
     if (!refreshToken) {
+      console.log('❌ No refresh token available for React Native');
       throw new Error('No refresh token available');
     }
 
+    console.log('🔄 Making refresh request to server...');
     const response = await fetch(`${this.getApiBaseUrl()}/auth/refresh`, {
       method: 'POST',
       headers: {
@@ -149,13 +175,31 @@ class AuthService {
       const errorData = await response
         .json()
         .catch(() => ({ message: 'Token refresh failed' }));
+
+      console.error('❌ Refresh token request failed:', {
+        status: response.status,
+        error: errorData,
+      });
+
+      // If refresh token is invalid/expired, clear it
+      if (response.status === 401 || response.status === 403) {
+        console.log('🧹 Clearing expired refresh token');
+        await tokenManager.clearTokens();
+      }
+
       throw new Error(errorData.message || 'Token refresh failed');
     }
 
     const data = await response.json();
+    console.log('✅ Token refresh successful');
 
     // Store new access token
     await tokenManager.setAccessToken(data.accessToken);
+
+    // Store new refresh token if provided (token rotation)
+    if (data.refreshToken) {
+      await tokenManager.setRefreshToken(data.refreshToken);
+    }
 
     // Update user data
     await tokenManager.setUser(data.user);
@@ -165,8 +209,12 @@ class AuthService {
 
   private async refreshTokenWeb(): Promise<RefreshResponse> {
     try {
+      console.log('🔄 Making web refresh request...');
+
       // Use apiService which automatically handles cookies
       const data = await apiService.post<RefreshResponse>('/auth/refresh');
+
+      console.log('✅ Web token refresh successful');
 
       // Store new access token
       await tokenManager.setAccessToken(data.accessToken);
@@ -176,6 +224,11 @@ class AuthService {
 
       return data;
     } catch (error) {
+      console.error('❌ Web token refresh failed:', error);
+
+      // Clear tokens if refresh fails
+      await tokenManager.clearTokens();
+
       throw error;
     }
   }
@@ -190,6 +243,41 @@ class AuthService {
 
   async getUser(): Promise<User | null> {
     return tokenManager.getUser();
+  }
+
+  async validateAndRefreshUser(): Promise<User | null> {
+    try {
+      console.log('🔄 Validating user tokens and refreshing data...');
+
+      // First, try to get current user data from server without forcing refresh
+      try {
+        console.log('👤 Attempting to get current user from server...');
+        const userData = await apiService.get<User>('/user/details');
+
+        if (userData) {
+          console.log('✅ User data validated successfully');
+          await tokenManager.setUser(userData);
+          return userData;
+        }
+      } catch (error) {
+        console.log('⚠️  Direct user fetch failed, trying token refresh...');
+
+        // If direct fetch fails, try to refresh tokens
+        await this.refreshToken();
+
+        // Return the updated user data from refresh
+        const userData = await tokenManager.getUser();
+        console.log('✅ User data validated after token refresh');
+        return userData;
+      }
+
+      return null;
+    } catch (error) {
+      console.error('❌ Token validation failed:', error);
+      // If validation fails, clear tokens
+      await tokenManager.clearTokens();
+      throw error;
+    }
   }
 
   async isAuthenticated(): Promise<boolean> {

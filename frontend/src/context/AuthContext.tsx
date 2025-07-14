@@ -3,6 +3,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import { useRouter } from 'expo-router';
 import { authService } from '../services/auth.service';
 import { User, LoginRequest, RegisterRequest } from '../types/auth';
+import { Platform } from 'react-native';
 
 interface AuthContextType {
   user: User | null;
@@ -35,26 +36,49 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshUser = async () => {
     try {
-      const userData = await authService.getUser();
+      console.log('🔄 Refreshing user data from server...');
+      const userData = await authService.validateAndRefreshUser();
       setUser(userData);
     } catch (error) {
+      console.error('❌ Failed to refresh user data:', error);
       setUser(null);
+      throw error;
     }
   };
 
   const handleAppStateChange = async (nextAppState: AppStateStatus) => {
     if (nextAppState === 'active') {
-      // App became active, check if we need to refresh token
-      try {
-        const isAuth = await authService.isAuthenticated();
-        if (isAuth) {
-          // The API service will handle 401 errors and refresh automatically
-          await refreshUser();
-        } else {
-        }
-      } catch (error) {
-        // If there's an error, user might need to login again
+      console.log('📱 App became active, validating authentication...');
+
+      // Check if we have tokens before attempting validation
+      const accessToken = await authService.getAccessToken();
+      const refreshToken = await authService.getRefreshToken();
+
+      // For React Native, we need both tokens
+      // For Web, refresh token is in HttpOnly cookies (not accessible via JS)
+      const isWeb = Platform.OS === 'web';
+      const tokenRequirement = isWeb
+        ? !!accessToken // Web: only check access token
+        : !!(accessToken && refreshToken); // Mobile: check both tokens
+
+      if (!tokenRequirement) {
+        console.log('❌ No required tokens found, user needs to login');
         setUser(null);
+        return;
+      }
+
+      try {
+        // Validate tokens and refresh user data
+        await refreshUser();
+        console.log('✅ Authentication validated on app resume');
+      } catch (error) {
+        console.error(
+          '❌ Authentication validation failed on app resume:',
+          error
+        );
+        setUser(null);
+        // Clear tokens since validation failed
+        await authService.logout();
       }
     }
   };
@@ -105,23 +129,62 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const isAuth = await authService.isAuthenticated();
+        console.log('🔄 Initializing authentication...');
 
-        if (isAuth) {
+        // Check if we have tokens stored
+        const accessToken = await authService.getAccessToken();
+        const refreshToken = await authService.getRefreshToken();
+
+        console.log('🔍 Checking stored tokens:', {
+          hasAccessToken: !!accessToken,
+          hasRefreshToken: !!refreshToken,
+        });
+
+        // For React Native, we need both tokens
+        // For Web, refresh token is in HttpOnly cookies (not accessible via JS)
+        const isWeb = Platform.OS === 'web';
+        const tokenRequirement = isWeb
+          ? !!accessToken // Web: only check access token
+          : !!(accessToken && refreshToken); // Mobile: check both tokens
+
+        if (!tokenRequirement) {
+          console.log('❌ Missing required tokens, user needs to login');
+          setUser(null);
+          setIsLoading(false);
+          return;
+        }
+
+        // Get cached user data first for fast startup
+        const cachedUser = await authService.getUser();
+        if (cachedUser) {
+          console.log('✅ Using cached user data for fast startup');
+          setUser(cachedUser);
+        }
+
+        // Try to validate tokens and refresh user data from server
+        try {
+          console.log('🔄 Validating tokens and refreshing user data...');
           await refreshUser();
+          console.log('✅ Authentication validated successfully');
+        } catch (error) {
+          console.error('❌ Authentication validation failed:', error);
 
-          // Verify we have both access and refresh tokens
-          const accessToken = await authService.getAccessToken();
-          const refreshToken = await authService.getRefreshToken();
-
-          if (!accessToken || !refreshToken) {
+          // If we had cached data but validation failed, clear everything
+          if (cachedUser) {
+            console.log(
+              '🧹 Clearing cached user data due to validation failure'
+            );
             setUser(null);
           }
-        } else {
-          setUser(null);
+
+          // Logout to clear any remaining tokens
+          await authService.logout();
         }
       } catch (error) {
+        console.error('❌ Auth initialization failed:', error);
         setUser(null);
+        // Clear any potentially corrupted tokens
+        await authService.logout();
       } finally {
         setIsLoading(false);
       }
