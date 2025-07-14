@@ -11,7 +11,8 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { Task, Category } from '../../types/board';
+import { Task } from '../../types/task';
+import { Category } from '../../types/category';
 import TaskCard from '../TaskCard/taskCard';
 
 interface DragDropContextValue {

@@ -7,7 +7,7 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { boardService } from '../../services/board.service';
@@ -21,6 +21,8 @@ import CategoryColumn from '../../components/CategoryColumn/categoryColumn';
 import InlineCategoryCreator from '../../components/InlineCategoryCreator';
 import TaskDetailModal from '../../components/TaskDetailModal/taskDetailModal';
 import Timer from '../../components/Timer';
+import SidebarTimer from '../../components/SidebarTimer/sidebarTimer';
+import MobileCategoryView from '../../components/MobileCategoryView/mobileCategoryView';
 import { DragDropProvider } from '../../components/DragDropContext';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '../../components/DragDropContext';
@@ -32,13 +34,19 @@ const BoardDetail = () => {
   const { width } = useWindowDimensions();
   const { isAuthenticated, user } = useAuth();
   const { showToast } = useToast();
+  const router = useRouter();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
+  const isMobile = Platform.OS !== 'web' || isWebMobile;
 
   const [board, setBoard] = useState<Board | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showTaskDetailModal, setShowTaskDetailModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+
+  // Mobile-specific states
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
 
   // Function to get display tasks for a category
   const getDisplayTasks = useCallback((category: Category): Task[] => {
@@ -367,6 +375,23 @@ const BoardDetail = () => {
     }
   };
 
+  // Mobile-specific handlers
+  const handleCategoryChange = (index: number) => {
+    setCurrentCategoryIndex(index);
+  };
+
+  const toggleSidebar = () => {
+    setSidebarVisible(!sidebarVisible);
+  };
+
+  const closeSidebar = () => {
+    setSidebarVisible(false);
+  };
+
+  const handleCloseBoard = () => {
+    router.back();
+  };
+
   const handleDeleteCategory = async (categoryId: string) => {
     Alert.alert(
       'Delete Category',
@@ -504,62 +529,109 @@ const BoardDetail = () => {
       onDragEnd={handleDragEnd}>
       <View className="flex flex-col w-screen h-screen text-base bg-primary body">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex flex-row flex-1 z-[1]">
-          <View className="w-[240px]">
-            <View className="bg-secondary bg-opacity-20 h-full w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
-              <Timer boardId={id} />
-            </View>
-          </View>
-          <View className="overflow-hidden flex-1 todos">
-            <View className="flex flex-col h-full text-base test text-text">
-              {/* Fixed top bar */}
-              <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
-                <View className="flex items-center">
-                  <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
-                    Filter
-                  </Text>
-                </View>
-                <View className="flex items-center space-x-2">
-                  <Text className="p-1 rounded-md bg-accent hover:bg-hover text-text">
-                    Display
-                  </Text>
-                </View>
-              </View>
 
-              {/* Board View */}
-              <View className="overflow-x-auto overflow-y-hidden flex-1">
-                <View className="flex flex-row items-start min-w-[1000px]">
-                  {categories.map((category, index) => (
-                    <CategoryColumn
-                      key={category.id}
-                      category={category}
-                      displayTasks={getDisplayTasks(category)}
-                      index={index}
-                      onAddTask={handleCreateTask}
-                      onEditTask={(task: Task) => {
-                        setSelectedTask(task);
-                        setShowTaskDetailModal(true);
-                      }}
-                      onDeleteTask={handleDeleteTask}
-                      onUpdateTask={handleUpdateTask}
-                      onTaskDrop={handleTaskDrop}
-                      onCategoryDrop={handleCategoryDrop}
-                      onDeleteCategory={handleDeleteCategory}
-                      boardId={id}
-                      userId={user?.id}
-                    />
-                  ))}
-                  {/* Add Category Column */}
-                  <InlineCategoryCreator onCreate={handleCreateCategory} />
+        {/* Mobile Header - Removed, now handled in MobileCategoryView */}
+
+        {/* Desktop Layout */}
+        {!isMobile && (
+          <View className="flex flex-row flex-1 z-[1]">
+            <View className="w-[240px]">
+              <View className="bg-secondary bg-opacity-20 h-full w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
+                <Timer boardId={id} />
+              </View>
+            </View>
+            <View className="overflow-hidden flex-1 todos">
+              <View className="flex flex-col h-full text-base test text-text">
+                {/* Fixed top bar */}
+                <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
+                  <View className="flex items-center">
+                    <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
+                      Filter
+                    </Text>
+                  </View>
+                  <View className="flex items-center space-x-2">
+                    <Text className="p-1 rounded-md bg-accent hover:bg-hover text-text">
+                      Display
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Board View */}
+                <View
+                  className="overflow-x-auto overflow-y-hidden flex-1"
+                  style={{
+                    backgroundColor: 'red',
+                    height: '100%',
+                  }}>
+                  <View className="flex flex-row items-start min-w-[1000px]">
+                    {categories.map((category, index) => (
+                      <CategoryColumn
+                        key={category.id}
+                        category={category}
+                        displayTasks={getDisplayTasks(category)}
+                        index={index}
+                        onAddTask={handleCreateTask}
+                        onEditTask={(task: Task) => {
+                          setSelectedTask(task);
+                          setShowTaskDetailModal(true);
+                        }}
+                        onDeleteTask={handleDeleteTask}
+                        onUpdateTask={handleUpdateTask}
+                        onTaskDrop={handleTaskDrop}
+                        onCategoryDrop={handleCategoryDrop}
+                        onDeleteCategory={handleDeleteCategory}
+                        boardId={id}
+                        userId={user?.id}
+                      />
+                    ))}
+                    {/* Add Category Column */}
+                    <InlineCategoryCreator onCreate={handleCreateCategory} />
+                  </View>
                 </View>
               </View>
             </View>
           </View>
-        </View>
+        )}
+
+        {/* Mobile Layout */}
+        {isMobile && (
+          <View className="flex-1">
+            <MobileCategoryView
+              categories={categories}
+              currentCategoryIndex={currentCategoryIndex}
+              onCategoryChange={handleCategoryChange}
+              onAddTask={handleCreateTask}
+              onEditTask={(task: Task) => {
+                setSelectedTask(task);
+                setShowTaskDetailModal(true);
+              }}
+              onDeleteTask={handleDeleteTask}
+              onUpdateTask={handleUpdateTask}
+              onTaskDrop={handleTaskDrop}
+              onCategoryDrop={handleCategoryDrop}
+              onDeleteCategory={handleDeleteCategory}
+              onCreateCategory={handleCreateCategory}
+              displayTasks={getDisplayTasks}
+              boardId={id}
+              userId={user?.id}
+              boardName={board?.name}
+              onToggleSidebar={toggleSidebar}
+              onCloseBoard={handleCloseBoard}
+            />
+          </View>
+        )}
+
+        {/* Sidebar Timer for Mobile */}
+        {isMobile && (
+          <SidebarTimer
+            boardId={id}
+            isVisible={sidebarVisible}
+            onClose={closeSidebar}
+          />
+        )}
       </View>
 
       {/* Modals */}
-
       <TaskDetailModal
         visible={showTaskDetailModal}
         onClose={() => {

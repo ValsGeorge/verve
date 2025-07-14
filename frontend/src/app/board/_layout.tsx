@@ -10,12 +10,13 @@ const BoardLayout = () => {
   const { width } = useWindowDimensions();
   const { colors } = useThemeColors();
   const isWebMobile = Platform.OS === 'web' && width < MOBILE_WIDTH;
+  const isMobile = Platform.OS !== 'web' || isWebMobile;
 
   return (
     <Stack
       screenOptions={{
-        // Hide header on web desktop, show on mobile
-        headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
+        // Hide header completely on all platforms
+        headerShown: false,
         headerStyle: {
           backgroundColor: colors.secondary,
         },
@@ -28,7 +29,7 @@ const BoardLayout = () => {
         name="[id]"
         options={{
           title: 'Board',
-          headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
+          headerShown: false,
         }}
       />
     </Stack>

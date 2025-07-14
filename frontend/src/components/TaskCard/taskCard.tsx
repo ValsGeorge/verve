@@ -130,10 +130,10 @@ const TaskCard: React.FC<TaskCardProps> = ({
         onPress={contextMenuVisible ? undefined : onPress}
         onLongPress={contextMenuVisible ? undefined : handleLongPress}
         {...(Platform.OS === 'web' && { onContextMenu: handleContextMenu })}
-        className={`flex flex-row justify-between h-auto overflow-hidden rounded-xl border ${
+        className={`flex flex-row justify-between overflow-hidden rounded-xl border ${
           contextMenuVisible ? 'cursor-default' : 'cursor-move'
         } bg-secondary align-items-start text-text border-neutral hover:bg-hover transition-all duration-200 ${
-          showCompactView ? 'mb-0.5' : 'mb-1'
+          showCompactView ? 'mb-0.5 min-h-[32px]' : 'mb-1 h-auto'
         }`}
         style={{
           pointerEvents: contextMenuVisible ? 'none' : 'auto',
@@ -151,7 +151,9 @@ const TaskCard: React.FC<TaskCardProps> = ({
               {task.labels.map((label, index) => (
                 <View
                   key={label.id}
-                  className="w-1.5 min-h-full rounded-r-sm"
+                  className={`w-1.5 rounded-r-sm ${
+                    showCompactView ? 'min-h-[32px]' : 'min-h-full'
+                  }`}
                   style={{ backgroundColor: label.color }}
                 />
               ))}
@@ -166,26 +168,38 @@ const TaskCard: React.FC<TaskCardProps> = ({
             taskPropertiesVisibility.labels
               ? 'pl-4'
               : ''
-          } ${showCompactView ? 'p-2' : 'p-3'}`}>
-          <View className="flex flex-row justify-between items-start">
-            <View className="flex-1 pr-2">
+          } ${showCompactView ? 'px-2 py-1' : 'p-3'}`}>
+          <View
+            className={`flex flex-row justify-between ${
+              showCompactView ? 'items-center' : 'items-start'
+            }`}>
+            <View className={`flex-1 ${showCompactView ? 'pr-1' : 'pr-2'}`}>
               <Text
-                className={`text-sm font-medium leading-snug text-text ${task.completed ? 'line-through opacity-60' : ''}`}>
+                className={`font-medium text-text ${
+                  showCompactView
+                    ? 'text-sm leading-tight'
+                    : 'text-sm leading-snug'
+                } ${task.completed ? 'line-through opacity-60' : ''}`}>
                 {task.title}
               </Text>
             </View>
 
             {/* Right side controls */}
-            <View className="flex flex-row items-center space-x-2">
+            <View
+              className={`flex flex-row items-center ${
+                showCompactView ? 'space-x-1' : 'space-x-2'
+              }`}>
               {/* Completion checkbox */}
               <Pressable
                 onPress={(e) => {
                   e.stopPropagation(); // Prevent opening the task modal
                   handleToggleComplete();
                 }}
-                className="p-1">
+                className={showCompactView ? 'p-0.5' : 'p-1'}>
                 <View
-                  className="justify-center items-center w-4 h-4 rounded border-2 transition-all duration-200"
+                  className={`justify-center items-center rounded border-2 transition-all duration-200 ${
+                    showCompactView ? 'w-3 h-3' : 'w-4 h-4'
+                  }`}
                   style={{
                     borderColor: task.completed
                       ? colors.success
@@ -197,7 +211,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                   {task.completed && (
                     <SvgIcon
                       iconName="check_box_marked"
-                      size={10}
+                      size={showCompactView ? 8 : 10}
                       color="white"
                     />
                   )}

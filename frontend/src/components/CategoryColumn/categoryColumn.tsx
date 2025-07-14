@@ -45,6 +45,7 @@ interface CategoryColumnProps {
   };
   boardId?: string;
   userId?: string;
+  isMobile?: boolean;
 }
 
 const CategoryColumn: React.FC<CategoryColumnProps> = ({
@@ -65,6 +66,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   },
   boardId,
   userId,
+  isMobile = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [categoryName, setCategoryName] = useState(category.name);
@@ -164,9 +166,14 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
   };
 
   return (
-    <View className="flex flex-col self-start p-2 m-1 w-72 text-base rounded-lg border-2 shadow shrink-0 bg-primary text-text border-neutral">
-      {/* Display the category name */}
-      <View className="name-wrapper">
+    <View
+      className={`flex flex-col text-base bg-primary text-text ${
+        isMobile
+          ? 'my-2 w-full h-full rounded-lg border-2 shadow border-accent'
+          : 'self-start p-2 m-1 w-72 rounded-lg border-2 shadow shrink-0 border-neutral'
+      }`}>
+      {/* Category Name */}
+      <View className="p-3 border-b name-wrapper border-accent">
         {!isEditing ? (
           <View className="flex flex-row justify-between items-center w-full">
             <Pressable onPress={() => setIsEditing(true)} className="flex-1">
@@ -191,14 +198,19 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
       </View>
 
       {/* Tasks container */}
-      <View className="flex-1 rounded-lg">
+      <View className={`flex-1 rounded-lg ${isMobile ? 'pb-16' : ''}`}>
         <DropZone
           id={category.id}
           items={displayTasks?.map((task) => task.id) || []}
-          className="min-h-[60px] text-text py-1"
+          className="flex-1 min-h-[60px] text-text py-1"
           onInsertionIndexChange={setInsertionIndex}>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View className="space-y-1">
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              padding: isMobile ? 12 : 8,
+            }}>
+            <View className={`${isMobile ? 'space-y-2' : 'space-y-1'}`}>
               {/* Placeholder at the top */}
               {(() => {
                 const placeholderType = getPlaceholderType(0);
@@ -248,7 +260,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
                       onUpdateTask(task.id, { completed: !task.completed });
                     }}
                     onUpdateTask={onUpdateTask}
-                    showCompactView={showCompactView}
+                    showCompactView={isMobile ? true : showCompactView}
                     taskPropertiesVisibility={taskPropertiesVisibility}
                     categoryId={category.id}
                     index={taskIndex}
@@ -281,6 +293,10 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
             </View>
           </ScrollView>
         </DropZone>
+      </View>
+
+      {/* Add Task Button */}
+      <View className={`${isMobile ? 'p-3 border-t border-accent' : ''}`}>
         <InlineTaskCreator
           category={category}
           onCreate={(taskData) => onAddTask(category, taskData)}
