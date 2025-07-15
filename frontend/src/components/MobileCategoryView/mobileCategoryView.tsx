@@ -4,9 +4,9 @@ import {
   Text,
   Pressable,
   TextInput,
+  Dimensions,
   PanResponder,
   Animated,
-  Dimensions,
 } from 'react-native';
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
@@ -65,60 +65,70 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
 
-  // Animation setup
+  // Carousel setup
   const screenWidth = Dimensions.get('window').width;
-  const categorySpacing = 16; // Add 16px spacing between categories
-  const categoryWidth = screenWidth - categorySpacing; // Account for spacing
-  const slideAnimation = useRef(new Animated.Value(0)).current;
+  const itemWidth = screenWidth - 32; // 16px padding on each side
+  const scrollX = useRef(new Animated.Value(0)).current;
   const [isAnimating, setIsAnimating] = useState(false);
 
-  // Update animation position when currentCategoryIndex changes
+  // Update scroll position when currentCategoryIndex changes externally
   useEffect(() => {
-    const targetPosition = -currentCategoryIndex * screenWidth;
-    Animated.timing(slideAnimation, {
-      toValue: targetPosition,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, [currentCategoryIndex, screenWidth]);
+    if (categories.length > 0 && !isAnimating) {
+      const targetPosition = currentCategoryIndex * itemWidth;
+      Animated.timing(scrollX, {
+        toValue: targetPosition,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [
+    currentCategoryIndex,
+    categories.length,
+    itemWidth,
+    scrollX,
+    isAnimating,
+  ]);
 
-  // Pan responder for swipe gestures with smooth animation
+  const handleCreateCategory = () => {
+    if (newCategoryName.trim()) {
+      onCreateCategory({ name: newCategoryName.trim() });
+      setNewCategoryName('');
+      setShowCategoryCreator(false);
+    }
+  };
+
+  // Pan responder for carousel gestures
   const panResponder = PanResponder.create({
     onStartShouldSetPanResponder: () => !isAnimating,
     onMoveShouldSetPanResponder: (evt, gestureState) => {
-      // Much more aggressive gesture detection for immediate response
-      return (
-        !isAnimating && Math.abs(gestureState.dx) > 1 // Reduced to 1 for immediate response
-      );
+      // Only respond to horizontal gestures for category navigation
+      const isHorizontalGesture =
+        Math.abs(gestureState.dx) > Math.abs(gestureState.dy);
+      const isSignificantMove = Math.abs(gestureState.dx) > 10;
+      return isHorizontalGesture && isSignificantMove;
     },
-    onPanResponderGrant: (evt, gestureState) => {
+    onPanResponderGrant: () => {
       setIsAnimating(true);
-      // Stop any ongoing animation immediately
-      slideAnimation.stopAnimation();
-
-      // Set the animation to the current position to prevent jumps
-      const currentPosition = -currentCategoryIndex * screenWidth;
-      slideAnimation.setValue(currentPosition);
+      scrollX.stopAnimation();
     },
     onPanResponderMove: (evt, gestureState) => {
-      // Move the view with the gesture immediately
-      const basePosition = -currentCategoryIndex * screenWidth;
-      const newPosition = basePosition + gestureState.dx;
+      const currentPosition = currentCategoryIndex * itemWidth;
+      const newPosition = currentPosition - gestureState.dx;
 
       // Limit the movement to prevent going beyond boundaries
-      const maxLeft = -(categories.length - 1) * screenWidth;
+      const maxLeft = (categories.length - 1) * itemWidth;
       const maxRight = 0;
-
       const clampedPosition = Math.max(
-        maxLeft,
-        Math.min(maxRight, newPosition)
+        maxRight,
+        Math.min(maxLeft, newPosition)
       );
-      slideAnimation.setValue(clampedPosition);
+
+      scrollX.setValue(clampedPosition);
     },
     onPanResponderRelease: (evt, gestureState) => {
       const { dx, vx } = gestureState;
-      const minSwipeDistance = 30; // Reduced from 50 to 30
-      const minSwipeVelocity = 0.3; // Reduced from 0.5 to 0.3
+      const minSwipeDistance = 50;
+      const minSwipeVelocity = 0.5;
 
       let newIndex = currentCategoryIndex;
 
@@ -134,14 +144,13 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       }
 
       // Animate to the target position
-      const targetPosition = -newIndex * screenWidth;
-      Animated.timing(slideAnimation, {
+      const targetPosition = newIndex * itemWidth;
+      Animated.timing(scrollX, {
         toValue: targetPosition,
         duration: 300,
         useNativeDriver: true,
       }).start(() => {
         setIsAnimating(false);
-        // Update the index after animation completes
         if (newIndex !== currentCategoryIndex) {
           onCategoryChange(newIndex);
         }
@@ -149,23 +158,18 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     },
   });
 
-  const handleCreateCategory = () => {
-    if (newCategoryName.trim()) {
-      onCreateCategory({ name: newCategoryName.trim() });
-      setNewCategoryName('');
-      setShowCategoryCreator(false);
-    }
-  };
-
-  const goToPreviousCategory = () => {
-    if (currentCategoryIndex > 0 && !isAnimating) {
-      onCategoryChange(currentCategoryIndex - 1);
-    }
-  };
-
-  const goToNextCategory = () => {
-    if (currentCategoryIndex < categories.length - 1 && !isAnimating) {
-      onCategoryChange(currentCategoryIndex + 1);
+  const goToCategory = (index: number) => {
+    if (index >= 0 && index < categories.length && !isAnimating) {
+      setIsAnimating(true);
+      const targetPosition = index * itemWidth;
+      Animated.timing(scrollX, {
+        toValue: targetPosition,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => {
+        setIsAnimating(false);
+        onCategoryChange(index);
+      });
     }
   };
 
@@ -206,21 +210,16 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         </Pressable>
       </View>
 
-      {/* Sliding Categories Container */}
-      <View className="flex-1 px-2" {...panResponder.panHandlers}>
+      {/* Carousel Container */}
+      <View className="flex-1" {...panResponder.panHandlers}>
         <Animated.View
           style={{
             flexDirection: 'row',
-            width: screenWidth * categories.length,
-            transform: [{ translateX: slideAnimation }],
+            width: itemWidth * categories.length,
+            transform: [{ translateX: Animated.multiply(scrollX, -1) }],
           }}>
           {categories.map((category, index) => (
-            <View
-              key={category.id}
-              style={{
-                width: screenWidth,
-                paddingHorizontal: categorySpacing / 2, // Add padding between categories
-              }}>
+            <View key={category.id} style={{ width: itemWidth }}>
               <CategoryColumn
                 category={category}
                 displayTasks={displayTasks(category)}
@@ -252,7 +251,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         {categories.map((_, index) => (
           <Pressable
             key={index}
-            onPress={() => !isAnimating && onCategoryChange(index)}
+            onPress={() => goToCategory(index)}
             className={`w-3 h-3 rounded-full ${
               index === currentCategoryIndex
                 ? 'bg-accent'

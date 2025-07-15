@@ -56,13 +56,18 @@ export const MobileDraggableTaskCard: React.FC<
     onMoveShouldSetPanResponder: (evt, gestureState) => {
       // Don't start dragging if context menu is visible
       if (contextMenuVisible) return false;
-      // Only start dragging if the gesture is significant
-      return Math.abs(gestureState.dx) > 5 || Math.abs(gestureState.dy) > 5;
+
+      // Only respond to vertical gestures to avoid conflicts with carousel
+      const isVerticalGesture =
+        Math.abs(gestureState.dy) > Math.abs(gestureState.dx);
+      const isSignificantVerticalMove = Math.abs(gestureState.dy) > 10;
+
+      return isVerticalGesture && isSignificantVerticalMove;
     },
     onPanResponderGrant: () => {
-      // Don't set offset to avoid complex positioning issues
+      // Scale up slightly when starting to drag
       Animated.spring(scale, {
-        toValue: 1.05,
+        toValue: 1.02,
         useNativeDriver: false,
       }).start();
     },
@@ -70,11 +75,12 @@ export const MobileDraggableTaskCard: React.FC<
       useNativeDriver: false,
     }),
     onPanResponderRelease: (evt, gestureState) => {
-      // Simple drop logic - you can enhance this based on your needs
       const isSignificantMove = Math.abs(gestureState.dy) > 50;
+      const isVerticalGesture =
+        Math.abs(gestureState.dy) > Math.abs(gestureState.dx);
 
-      if (isSignificantMove) {
-        // Determine new position based on translation
+      if (isSignificantMove && isVerticalGesture) {
+        // Determine new position based on vertical translation
         const newIndex =
           gestureState.dy > 0 ? index + 1 : Math.max(0, index - 1);
 

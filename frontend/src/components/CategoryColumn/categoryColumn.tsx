@@ -169,7 +169,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     <View
       className={`flex flex-col text-base bg-primary text-text ${
         isMobile
-          ? 'w-full h-full rounded-lg border-2 shadow border-accent'
+          ? 'w-full h-full rounded-lg border-2 shadow border-accent mx-2'
           : 'self-start p-2 m-1 w-72 rounded-lg border-2 shadow shrink-0 border-neutral'
       }`}>
       {/* Category Name */}
@@ -208,8 +208,9 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
             showsVerticalScrollIndicator={false}
             style={{ flex: 1 }}
             contentContainerStyle={{
-              padding: isMobile ? 12 : 8,
-            }}>
+              padding: isMobile ? 8 : 8,
+            }}
+            nestedScrollEnabled={true}>
             <View className={`${isMobile ? 'space-y-2' : 'space-y-1'}`}>
               {/* Placeholder at the top */}
               {(() => {
