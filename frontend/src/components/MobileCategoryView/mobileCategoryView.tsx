@@ -71,10 +71,15 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const scrollX = useRef(new Animated.Value(0)).current;
   const [isAnimating, setIsAnimating] = useState(false);
 
+  // Helper function to calculate exact scroll position for a category index
+  const getCategoryPosition = (index: number) => {
+    return index * (itemWidth + 16); // Each category takes itemWidth + 16px margin
+  };
+
   // Update scroll position when currentCategoryIndex changes externally
   useEffect(() => {
     if (categories.length > 0 && !isAnimating) {
-      const targetPosition = currentCategoryIndex * itemWidth;
+      const targetPosition = getCategoryPosition(currentCategoryIndex);
       Animated.timing(scrollX, {
         toValue: targetPosition,
         duration: 300,
@@ -112,12 +117,12 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       scrollX.stopAnimation();
     },
     onPanResponderMove: (evt, gestureState) => {
-      const currentPosition = currentCategoryIndex * itemWidth;
+      const currentPosition = getCategoryPosition(currentCategoryIndex);
       const newPosition = currentPosition - gestureState.dx;
 
       // Limit the movement to prevent going beyond boundaries
-      const maxLeft = (categories.length - 1) * itemWidth;
-      const maxRight = 0;
+      const maxLeft = getCategoryPosition(categories.length - 1);
+      const maxRight = 0; // Minimum position
       const clampedPosition = Math.max(
         maxRight,
         Math.min(maxLeft, newPosition)
@@ -144,7 +149,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       }
 
       // Animate to the target position
-      const targetPosition = newIndex * itemWidth;
+      const targetPosition = getCategoryPosition(newIndex);
       Animated.timing(scrollX, {
         toValue: targetPosition,
         duration: 300,
@@ -161,7 +166,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const goToCategory = (index: number) => {
     if (index >= 0 && index < categories.length && !isAnimating) {
       setIsAnimating(true);
-      const targetPosition = index * itemWidth;
+      const targetPosition = getCategoryPosition(index);
       Animated.timing(scrollX, {
         toValue: targetPosition,
         duration: 300,
@@ -211,15 +216,20 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       </View>
 
       {/* Carousel Container */}
-      <View className="flex-1" {...panResponder.panHandlers}>
+      <View className="flex-1 pr-4 pl-2" {...panResponder.panHandlers}>
         <Animated.View
           style={{
             flexDirection: 'row',
-            width: itemWidth * categories.length,
+            width: itemWidth * categories.length + (categories.length - 1) * 16, // Account for margins between categories
             transform: [{ translateX: Animated.multiply(scrollX, -1) }],
           }}>
           {categories.map((category, index) => (
-            <View key={category.id} style={{ width: itemWidth }}>
+            <View
+              key={category.id}
+              style={{
+                width: itemWidth,
+                marginRight: index < categories.length - 1 ? 16 : 0, // Add 16px margin between categories, except for the last one
+              }}>
               <CategoryColumn
                 category={category}
                 displayTasks={displayTasks(category)}
@@ -263,7 +273,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         {/* Add Category Button */}
         <Pressable
           onPress={() => setShowCategoryCreator(true)}
-          className="flex justify-center items-center ml-4 w-8 h-8 bg-opacity-50 rounded-full bg-accent">
+          className="flex justify-center items-center mx-4 w-8 h-8 bg-opacity-50 rounded-full bg-accent">
           <Text className="text-lg text-text">+</Text>
         </Pressable>
       </View>

@@ -79,6 +79,13 @@ const _Layout = () => {
           href: !isAuthenticated ? '/register' : null,
         }}
       />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          headerShown: Platform.OS === 'web' && !isWebMobile ? false : true,
+        }}
+      />
     </Tabs>
   );
 };
