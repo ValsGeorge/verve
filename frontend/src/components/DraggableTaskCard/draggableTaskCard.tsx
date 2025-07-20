@@ -3,7 +3,6 @@ import { Platform } from 'react-native';
 import { Task } from '../../types/task';
 import TaskCard from '../TaskCard/taskCard';
 import { WebDraggableTaskCard } from '../WebDraggableTaskCard/webDraggableTaskCard';
-import { MobileDraggableTaskCard } from '../MobileDraggableTaskCard/mobileDraggableTaskCard';
 
 interface DraggableTaskCardProps {
   task: Task;
@@ -33,11 +32,13 @@ interface DraggableTaskCardProps {
 }
 
 const DraggableTaskCard: React.FC<DraggableTaskCardProps> = (props) => {
+  // Only render for web platform since mobile uses react-native-draggable-flatlist
   if (Platform.OS === 'web') {
     return <WebDraggableTaskCard {...props} />;
   }
 
-  return <MobileDraggableTaskCard {...props} />;
+  // For mobile, return null since we handle dragging differently
+  return null;
 };
 
 export default DraggableTaskCard;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ThemeProvider } from '../context/ThemeContext';
 import { ThemeWrapper } from '../components/ThemeWrapper';
 import { AuthProvider, useAuth } from '../context/AuthContext';
@@ -30,29 +31,31 @@ function RouteGuard({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <ToastProvider>
-          <ErrorBoundary>
-            <ThemeWrapper>
-              <Stack>
-                <Stack.Screen
-                  name="(tabs)"
-                  options={{
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="board"
-                  options={{
-                    headerShown: false,
-                  }}
-                />
-              </Stack>
-            </ThemeWrapper>
-          </ErrorBoundary>
-        </ToastProvider>
-      </ThemeProvider>
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <ErrorBoundary>
+              <ThemeWrapper>
+                <Stack>
+                  <Stack.Screen
+                    name="(tabs)"
+                    options={{
+                      headerShown: false,
+                    }}
+                  />
+                  <Stack.Screen
+                    name="board"
+                    options={{
+                      headerShown: false,
+                    }}
+                  />
+                </Stack>
+              </ThemeWrapper>
+            </ErrorBoundary>
+          </ToastProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }

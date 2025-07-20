@@ -1,7 +1,6 @@
 import React, { ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { WebDropZone } from '../WebDropZone';
-import { MobileDropZone } from '../MobileDropZone';
 
 interface DropZoneProps {
   id: string;
@@ -14,11 +13,13 @@ interface DropZoneProps {
 }
 
 const DropZone: React.FC<DropZoneProps> = (props) => {
+  // Only render for web platform since mobile uses react-native-draggable-flatlist
   if (Platform.OS === 'web') {
     return <WebDropZone {...props} />;
   }
 
-  return <MobileDropZone {...props} />;
+  // For mobile, return a simple View since we handle dropping differently
+  return <View style={props.style}>{props.children}</View>;
 };
 
 export default DropZone;

@@ -25,7 +25,6 @@ import SidebarTimer from '../../components/SidebarTimer/sidebarTimer';
 import MobileCategoryView from '../../components/MobileCategoryView/mobileCategoryView';
 import { DragDropProvider } from '../../components/DragDropContext';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
-import { arrayMove } from '../../components/DragDropContext';
 
 const MOBILE_WIDTH = 768;
 
@@ -522,18 +521,16 @@ const BoardDetail = () => {
   }
 
   return (
-    <DragDropProvider
-      categories={categories}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}>
-      <View className="flex flex-col w-screen h-screen text-base bg-primary body">
-        {Platform.OS === 'web' && !isWebMobile && <Navbar />}
+    <View className="flex flex-col w-screen h-screen text-base bg-primary body">
+      {Platform.OS === 'web' && !isWebMobile && <Navbar />}
 
-        {/* Mobile Header - Removed, now handled in MobileCategoryView */}
-
-        {/* Desktop Layout */}
-        {!isMobile && (
+      {/* Desktop Layout */}
+      {!isMobile && (
+        <DragDropProvider
+          categories={categories}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}>
           <View className="flex flex-row flex-1 z-[1]">
             <View className="w-[240px]">
               <View className="bg-secondary bg-opacity-20 h-full w-[240px] rounded-md flex flex-col justify-between py-4 shadow-lg shadow-accent border-r border-accent">
@@ -591,45 +588,45 @@ const BoardDetail = () => {
               </View>
             </View>
           </View>
-        )}
+        </DragDropProvider>
+      )}
 
-        {/* Mobile Layout */}
-        {isMobile && (
-          <View className="flex-1">
-            <MobileCategoryView
-              categories={categories}
-              currentCategoryIndex={currentCategoryIndex}
-              onCategoryChange={handleCategoryChange}
-              onAddTask={handleCreateTask}
-              onEditTask={(task: Task) => {
-                setSelectedTask(task);
-                setShowTaskDetailModal(true);
-              }}
-              onDeleteTask={handleDeleteTask}
-              onUpdateTask={handleUpdateTask}
-              onTaskDrop={handleTaskDrop}
-              onCategoryDrop={handleCategoryDrop}
-              onDeleteCategory={handleDeleteCategory}
-              onCreateCategory={handleCreateCategory}
-              displayTasks={getDisplayTasks}
-              boardId={id}
-              userId={user?.id}
-              boardName={board?.name}
-              onToggleSidebar={toggleSidebar}
-              onCloseBoard={handleCloseBoard}
-            />
-          </View>
-        )}
-
-        {/* Sidebar Timer for Mobile */}
-        {isMobile && (
-          <SidebarTimer
+      {/* Mobile Layout */}
+      {isMobile && (
+        <View className="flex-1">
+          <MobileCategoryView
+            categories={categories}
+            currentCategoryIndex={currentCategoryIndex}
+            onCategoryChange={handleCategoryChange}
+            onAddTask={handleCreateTask}
+            onEditTask={(task: Task) => {
+              setSelectedTask(task);
+              setShowTaskDetailModal(true);
+            }}
+            onDeleteTask={handleDeleteTask}
+            onUpdateTask={handleUpdateTask}
+            onTaskDrop={handleTaskDrop}
+            onCategoryDrop={handleCategoryDrop}
+            onDeleteCategory={handleDeleteCategory}
+            onCreateCategory={handleCreateCategory}
+            displayTasks={getDisplayTasks}
             boardId={id}
-            isVisible={sidebarVisible}
-            onClose={closeSidebar}
+            userId={user?.id}
+            boardName={board?.name}
+            onToggleSidebar={toggleSidebar}
+            onCloseBoard={handleCloseBoard}
           />
-        )}
-      </View>
+        </View>
+      )}
+
+      {/* Sidebar Timer for Mobile */}
+      {isMobile && (
+        <SidebarTimer
+          boardId={id}
+          isVisible={sidebarVisible}
+          onClose={closeSidebar}
+        />
+      )}
 
       {/* Modals */}
       <TaskDetailModal
@@ -644,7 +641,7 @@ const BoardDetail = () => {
         boardId={id}
         userId={user?.id || ''}
       />
-    </DragDropProvider>
+    </View>
   );
 };
 
