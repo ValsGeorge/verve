@@ -219,14 +219,12 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     index: number;
   }) => {
     const tasks = localTasks[item.id] || [];
-    const isCurrentCategory = index === currentCategoryIndex;
 
     return (
       <View
         style={{
           width: itemWidth,
           marginHorizontal: 8,
-          opacity: isCurrentCategory ? 1 : 0.3,
         }}>
         {/* Category Header */}
         <View className="flex flex-row justify-between items-center p-3 bg-opacity-20 rounded-t-lg border-b border-accent bg-secondary">
@@ -240,48 +238,38 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
         {/* Tasks Container */}
         <View className="flex-1 bg-opacity-20 rounded-b-lg bg-secondary">
-          {isCurrentCategory ? (
-            <View style={{ flex: 1 }}>
-              <View style={{ flex: 1, padding: 8 }}>
-                {tasks.map((task, index) => (
-                  <DraggableTaskItem
-                    key={task.id}
-                    task={task}
-                    index={index}
-                    onReorder={(fromIndex, toIndex) =>
-                      handleManualReorder(item.id, fromIndex, toIndex)
-                    }
-                  />
-                ))}
-                {tasks.length === 0 && (
-                  <Text
-                    style={{
-                      color: 'blue',
-                      textAlign: 'center',
-                      marginTop: 20,
-                    }}>
-                    No tasks in this category
-                  </Text>
-                )}
-              </View>
+          <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, padding: 8 }}>
+              {tasks.map((task, index) => (
+                <DraggableTaskItem
+                  key={task.id}
+                  task={task}
+                  index={index}
+                  onReorder={(fromIndex, toIndex) =>
+                    handleManualReorder(item.id, fromIndex, toIndex)
+                  }
+                />
+              ))}
+              {tasks.length === 0 && (
+                <Text
+                  style={{
+                    color: 'blue',
+                    textAlign: 'center',
+                    marginTop: 20,
+                  }}>
+                  No tasks in this category
+                </Text>
+              )}
             </View>
-          ) : (
-            <View className="p-4">
-              <Text className="text-center text-text-faded">
-                {tasks.length} task{tasks.length !== 1 ? 's' : ''}
-              </Text>
-            </View>
-          )}
+          </View>
 
-          {/* Add Task Button - only show for current category */}
-          {isCurrentCategory && (
-            <View className="p-3 border-t border-accent">
-              <InlineTaskCreator
-                category={item}
-                onCreate={(taskData) => onAddTask(item, taskData)}
-              />
-            </View>
-          )}
+          {/* Add Task Button - show for all categories */}
+          <View className="p-3 border-t border-accent">
+            <InlineTaskCreator
+              category={item}
+              onCreate={(taskData) => onAddTask(item, taskData)}
+            />
+          </View>
         </View>
       </View>
     );
