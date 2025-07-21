@@ -144,6 +144,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     onReorder: (fromIndex: number, toIndex: number) => void;
   }) => {
     const translateY = useSharedValue(0);
+    const translateX = useSharedValue(0);
     const isDragging = useSharedValue(false);
 
     const panGesture = Gesture.Pan()
@@ -152,6 +153,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       })
       .onUpdate((event) => {
         translateY.value = event.translationY;
+        translateX.value = event.translationX;
       })
       .onEnd((event) => {
         isDragging.value = false;
@@ -164,10 +166,14 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         }
 
         translateY.value = withSpring(0);
+        translateX.value = withSpring(0);
       });
 
     const animatedStyle = useAnimatedStyle(() => ({
-      transform: [{ translateY: translateY.value }],
+      transform: [
+        { translateY: translateY.value },
+        { translateX: translateX.value },
+      ],
       opacity: isDragging.value ? 0.8 : 1,
       zIndex: isDragging.value ? 1000 : 1,
     }));
