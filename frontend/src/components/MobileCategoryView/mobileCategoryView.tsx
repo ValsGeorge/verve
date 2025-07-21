@@ -9,11 +9,10 @@ import {
   Modal,
 } from 'react-native';
 
-import { PanGestureHandler } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  useAnimatedGestureHandler,
   runOnJS,
   withSpring,
 } from 'react-native-reanimated';
@@ -147,14 +146,14 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const translateY = useSharedValue(0);
     const isDragging = useSharedValue(false);
 
-    const gestureHandler = useAnimatedGestureHandler({
-      onStart: () => {
+    const panGesture = Gesture.Pan()
+      .onStart(() => {
         isDragging.value = true;
-      },
-      onActive: (event) => {
+      })
+      .onUpdate((event) => {
         translateY.value = event.translationY;
-      },
-      onEnd: (event) => {
+      })
+      .onEnd((event) => {
         isDragging.value = false;
         const taskHeight = 80; // Approximate height of task item
         const fromIndex = index;
@@ -165,8 +164,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         }
 
         translateY.value = withSpring(0);
-      },
-    });
+      });
 
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [{ translateY: translateY.value }],
@@ -176,7 +174,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
     return (
       <Animated.View style={[{ marginVertical: 4 }, animatedStyle]}>
-        <PanGestureHandler onGestureEvent={gestureHandler}>
+        <GestureDetector gesture={panGesture}>
           <Animated.View>
             <TaskCard
               task={task}
@@ -202,7 +200,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
               userId={userId}
             />
           </Animated.View>
-        </PanGestureHandler>
+        </GestureDetector>
       </Animated.View>
     );
   };
