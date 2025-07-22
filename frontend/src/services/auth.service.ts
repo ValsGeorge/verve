@@ -9,6 +9,7 @@ import {
   UserComplete,
 } from '../types/auth';
 import { Platform } from 'react-native';
+import { getApiBaseUrl } from '../utils/networkUtils';
 
 class AuthService {
   constructor() {
@@ -20,18 +21,7 @@ class AuthService {
   }
 
   private getApiBaseUrl(): string {
-    if (!__DEV__) {
-      return 'https://verve-iie4.onrender.com';
-    }
-
-    // In development mode
-    if (Platform.OS === 'android') {
-      return 'http://10.0.2.2:8000';
-    } else if (Platform.OS === 'ios') {
-      return 'http://192.168.178.24:8000';
-    } else {
-      return 'http://localhost:8000';
-    }
+    return getApiBaseUrl();
   }
 
   private isReactNative(): boolean {

@@ -169,7 +169,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     <View
       className={`flex flex-col text-base bg-primary text-text ${
         isMobile
-          ? 'w-full h-full rounded-lg border-2 shadow border-accent mx-2'
+          ? 'mx-2 w-full h-full rounded-lg border-2 shadow border-accent'
           : 'self-start p-2 m-1 w-72 rounded-lg border-2 shadow shrink-0 border-neutral'
       }`}>
       {/* Category Name */}
