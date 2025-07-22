@@ -73,8 +73,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
-  const itemSpacing = 16; // Space between items
-  const itemWidth = screenWidth - itemSpacing * 2; // Full width minus spacing
+  const itemWidth = screenWidth - 32; // 16px padding on each side
   const flatListRef = useRef<FlatList>(null);
 
   // Initialize and update local tasks state
@@ -225,7 +224,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       <View
         style={{
           width: itemWidth,
-          marginHorizontal: itemSpacing / 2,
+          marginHorizontal: 8,
         }}>
         {/* Category Header */}
         <View className="flex flex-row justify-between items-center p-3 bg-opacity-20 rounded-t-lg border-b border-accent bg-secondary">
@@ -278,7 +277,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   const handleCategoryScroll = (event: any) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
-    const index = Math.round(contentOffset / (itemWidth + itemSpacing));
+    const index = Math.round(contentOffset / (itemWidth + 16));
     if (
       index !== currentCategoryIndex &&
       index >= 0 &&
@@ -337,11 +336,11 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handleCategoryScroll}
           getItemLayout={(data, index) => ({
-            length: itemWidth + itemSpacing,
-            offset: (itemWidth + itemSpacing) * index,
+            length: itemWidth + 16,
+            offset: (itemWidth + 16) * index,
             index,
           })}
-          contentContainerStyle={{ paddingHorizontal: itemSpacing / 2 }}
+          contentContainerStyle={{ paddingHorizontal: 8 }}
         />
       </View>
 

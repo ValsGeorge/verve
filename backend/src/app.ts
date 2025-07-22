@@ -51,9 +51,9 @@ class App {
           'http://localhost:8081',
           'http://192.168.1.2:8080',
           'http://192.168.1.2:8081',
-          'http://192.168.178.25:4200', // iOS simulator (network IP)
-          'http://192.168.178.25:8080', // iOS simulator (network IP)
-          'http://192.168.178.25:8081', // iOS simulator (network IP)
+          'http://192.168.178.24:4200', // iOS simulator (network IP)
+          'http://192.168.178.24:8080', // iOS simulator (network IP)
+          'http://192.168.178.24:8081', // iOS simulator (network IP)
           'http://10.0.2.2:4200', // Android simulator
           'http://10.0.2.2:8080', // Android simulator
           'http://10.0.2.2:8081', // Android simulator
@@ -131,9 +131,9 @@ class App {
           'http://localhost:8081',
           'http://192.168.1.2:8080',
           'http://192.168.1.2:8081',
-          'http://192.168.178.25:4200', // iOS simulator (network IP)
-          'http://192.168.178.25:8080', // iOS simulator (network IP)
-          'http://192.168.178.25:8081', // iOS simulator (network IP)
+          'http://192.168.178.24:4200', // iOS simulator (network IP)
+          'http://192.168.178.24:8080', // iOS simulator (network IP)
+          'http://192.168.178.24:8081', // iOS simulator (network IP)
           'http://10.0.2.2:4200', // Android simulator
           'http://10.0.2.2:8080', // Android simulator
           'http://10.0.2.2:8081', // Android simulator

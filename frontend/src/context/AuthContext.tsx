@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { authService } from '../services/auth.service';
 import { User, LoginRequest, RegisterRequest } from '../types/auth';
 import { Platform } from 'react-native';
-import { logNetworkDiagnostics } from '../utils/networkStatus';
 
 interface AuthContextType {
   user: User | null;
@@ -131,11 +130,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const initializeAuth = async () => {
       try {
         console.log('🔄 Initializing authentication...');
-
-        // Run network diagnostics in development
-        if (__DEV__) {
-          await logNetworkDiagnostics();
-        }
 
         // Check if we have tokens stored
         const accessToken = await authService.getAccessToken();
