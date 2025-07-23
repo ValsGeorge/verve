@@ -70,6 +70,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
+  const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
@@ -86,16 +87,16 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     setLocalTasks(tasksMap);
   }, [categories, displayTasks]);
 
-  // Scroll to current category when it changes
+  // Scroll to current category when it changes (only in snap mode)
   useEffect(() => {
-    if (flatListRef.current && categories.length > 0) {
+    if (flatListRef.current && categories.length > 0 && isSnapMode) {
       flatListRef.current.scrollToIndex({
         index: currentCategoryIndex,
         animated: true,
         viewPosition: 0.5,
       });
     }
-  }, [currentCategoryIndex, categories.length]);
+  }, [currentCategoryIndex, categories.length, isSnapMode]);
 
   const handleCreateCategory = () => {
     if (newCategoryName.trim()) {
@@ -138,10 +139,12 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     task,
     index,
     onReorder,
+    categoryIndex,
   }: {
     task: Task;
     index: number;
     onReorder: (fromIndex: number, toIndex: number) => void;
+    categoryIndex: number;
   }) => {
     const translateY = useSharedValue(0);
     const translateX = useSharedValue(0);
@@ -157,6 +160,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       })
       .onEnd((event) => {
         isDragging.value = false;
+
         const taskHeight = 80; // Approximate height of task item
         const fromIndex = index;
         const toIndex = Math.round(event.translationY / taskHeight) + index;
@@ -240,14 +244,15 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         <View className="flex-1 bg-opacity-20 rounded-b-lg bg-secondary">
           <View style={{ flex: 1 }}>
             <View style={{ flex: 1, padding: 8 }}>
-              {tasks.map((task, index) => (
+              {tasks.map((task, taskIndex) => (
                 <DraggableTaskItem
                   key={task.id}
                   task={task}
-                  index={index}
+                  index={taskIndex}
                   onReorder={(fromIndex, toIndex) =>
                     handleManualReorder(item.id, fromIndex, toIndex)
                   }
+                  categoryIndex={index}
                 />
               ))}
               {tasks.length === 0 && (
@@ -287,6 +292,10 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     }
   };
 
+  const toggleScrollMode = () => {
+    setIsSnapMode(!isSnapMode);
+  };
+
   if (categories.length === 0) {
     return (
       <View className="flex-1 justify-center items-center p-4">
@@ -316,6 +325,18 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           {boardName}
         </Text>
 
+        {/* Scroll Mode Toggle */}
+        <Pressable
+          onPress={toggleScrollMode}
+          className="p-3 rounded-lg hover:bg-hover">
+          <Text className="text-lg text-text">{isSnapMode ? '🔒' : '🔓'}</Text>
+        </Pressable>
+
+        {/* Mode Indicator */}
+        {!isSnapMode && (
+          <Text className="ml-2 text-xs opacity-70 text-text">Free Mode</Text>
+        )}
+
         {/* Close Button */}
         <Pressable
           onPress={onCloseBoard}
@@ -332,15 +353,19 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           renderItem={renderCategoryItem}
           keyExtractor={(item) => item.id}
           horizontal
-          pagingEnabled
+          pagingEnabled={isSnapMode}
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleCategoryScroll}
+          onMomentumScrollEnd={isSnapMode ? handleCategoryScroll : undefined}
+          onScrollEndDrag={isSnapMode ? handleCategoryScroll : undefined}
           getItemLayout={(data, index) => ({
             length: itemWidth + 16,
             offset: (itemWidth + 16) * index,
             index,
           })}
           contentContainerStyle={{ paddingHorizontal: 8 }}
+          decelerationRate={isSnapMode ? 'fast' : 'normal'}
+          snapToInterval={isSnapMode ? itemWidth + 16 : undefined}
+          snapToAlignment={isSnapMode ? 'center' : undefined}
         />
       </View>
 
