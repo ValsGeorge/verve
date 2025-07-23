@@ -5,11 +5,15 @@ import {
   Pressable,
   TextInput,
   Dimensions,
-  FlatList,
   Modal,
 } from 'react-native';
 
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+  FlatList as GHFlatList,
+} from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -72,18 +76,22 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
   const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const currentOffsetRef = useRef(0);
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
   const itemWidth = screenWidth - 32; // 16px padding on each side
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef<GHFlatList<any>>(null);
+  // Use a dummy Pan gesture for simultaneousHandlers
+  const flatListGestureRef = useRef(Gesture.Pan());
   const autoScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
 
   // Edge detection constants
   const EDGE_THRESHOLD = 100; // pixels from edge to trigger auto-scroll
-  const AUTO_SCROLL_DELAY = 150; // milliseconds between auto-scrolls
+  const AUTO_SCROLL_DELAY = 300; // milliseconds between auto-scrolls
+  const SCROLL_STEP = Math.round((itemWidth + 16) * 0.7); // 70% of item width
 
   // Initialize and update local tasks state
   useEffect(() => {
@@ -153,50 +161,35 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   };
 
   const handleAutoScroll = (direction: 'left' | 'right') => {
-    console.log(
-      'handleAutoScroll called:',
-      direction,
-      'isSnapMode:',
-      isSnapMode,
-      'isAutoScrolling:',
-      isAutoScrolling
-    );
-
     if (isSnapMode || isAutoScrolling) {
-      console.log('Auto-scroll blocked - snap mode or already scrolling');
       return;
     }
 
-    const newIndex =
-      direction === 'left'
-        ? Math.max(0, currentCategoryIndex - 1)
-        : Math.min(categories.length - 1, currentCategoryIndex + 1);
-
-    console.log(
-      'Current index:',
-      currentCategoryIndex,
-      'New index:',
-      newIndex,
-      'Categories length:',
-      categories.length
-    );
-
-    if (newIndex !== currentCategoryIndex) {
-      console.log('Triggering auto-scroll to index:', newIndex);
-      setIsAutoScrolling(true);
-      onCategoryChange(newIndex);
-
-      // Reset auto-scroll state after a delay
-      if (autoScrollTimeoutRef.current) {
-        clearTimeout(autoScrollTimeoutRef.current);
-      }
-      autoScrollTimeoutRef.current = setTimeout(() => {
-        setIsAutoScrolling(false);
-        console.log('Auto-scroll state reset');
-      }, AUTO_SCROLL_DELAY);
+    setIsAutoScrolling(true);
+    let newOffset = currentOffsetRef.current;
+    if (direction === 'left') {
+      newOffset = Math.max(0, currentOffsetRef.current - SCROLL_STEP);
     } else {
-      console.log('No auto-scroll needed - same index');
+      // Calculate max offset
+      const maxOffset = (categories.length - 1) * (itemWidth + 16);
+      newOffset = Math.min(maxOffset, currentOffsetRef.current + SCROLL_STEP);
     }
+
+    if (flatListRef.current) {
+      flatListRef.current.scrollToOffset({
+        offset: newOffset,
+        animated: true,
+      });
+      currentOffsetRef.current = newOffset;
+    }
+
+    // Reset auto-scroll state after a delay
+    if (autoScrollTimeoutRef.current) {
+      clearTimeout(autoScrollTimeoutRef.current);
+    }
+    autoScrollTimeoutRef.current = setTimeout(() => {
+      setIsAutoScrolling(false);
+    }, AUTO_SCROLL_DELAY);
   };
 
   const DraggableTaskItem = ({
@@ -217,8 +210,8 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const dragStartTime = useRef<number>(0);
 
     const panGesture = Gesture.Pan()
+      .simultaneousWithExternalGesture(flatListGestureRef as any)
       .onStart(() => {
-        console.log('Pan gesture started');
         isDragging.value = true;
         dragStartTime.current = Date.now();
       })
@@ -407,8 +400,10 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     );
   };
 
+  // Keep currentOffsetRef in sync with FlatList scroll
   const handleCategoryScroll = (event: any) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
+    currentOffsetRef.current = contentOffset;
     const index = Math.round(contentOffset / (itemWidth + 16));
     if (
       index !== currentCategoryIndex &&
@@ -437,7 +432,8 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   }
 
   return (
-    <View className="flex-1">
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* FlatList must use gesture handler version for simultaneousHandlers */}
       {/* Main Header */}
       <View className="flex flex-row items-center px-4 pt-12 pb-4 bg-opacity-20 border-b border-accent bg-secondary">
         {/* Timer Button */}
@@ -517,7 +513,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           </>
         )}
 
-        <FlatList
+        <GHFlatList
           ref={flatListRef}
           data={categories}
           renderItem={renderCategoryItem}
@@ -613,7 +609,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           </View>
         </Modal>
       )}
-    </View>
+    </GestureHandlerRootView>
   );
 };
 
