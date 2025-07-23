@@ -71,11 +71,19 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [newCategoryName, setNewCategoryName] = useState('');
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
   const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
   const itemWidth = screenWidth - 32; // 16px padding on each side
   const flatListRef = useRef<FlatList>(null);
+  const autoScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  // Edge detection constants
+  const EDGE_THRESHOLD = 100; // pixels from edge to trigger auto-scroll
+  const AUTO_SCROLL_DELAY = 150; // milliseconds between auto-scrolls
 
   // Initialize and update local tasks state
   useEffect(() => {
@@ -97,6 +105,15 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       });
     }
   }, [currentCategoryIndex, categories.length, isSnapMode]);
+
+  // Cleanup auto-scroll timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (autoScrollTimeoutRef.current) {
+        clearTimeout(autoScrollTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleCreateCategory = () => {
     if (newCategoryName.trim()) {
@@ -135,6 +152,53 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     onTaskDrop(movedTask.id, categoryId, categoryId, toIndex);
   };
 
+  const handleAutoScroll = (direction: 'left' | 'right') => {
+    console.log(
+      'handleAutoScroll called:',
+      direction,
+      'isSnapMode:',
+      isSnapMode,
+      'isAutoScrolling:',
+      isAutoScrolling
+    );
+
+    if (isSnapMode || isAutoScrolling) {
+      console.log('Auto-scroll blocked - snap mode or already scrolling');
+      return;
+    }
+
+    const newIndex =
+      direction === 'left'
+        ? Math.max(0, currentCategoryIndex - 1)
+        : Math.min(categories.length - 1, currentCategoryIndex + 1);
+
+    console.log(
+      'Current index:',
+      currentCategoryIndex,
+      'New index:',
+      newIndex,
+      'Categories length:',
+      categories.length
+    );
+
+    if (newIndex !== currentCategoryIndex) {
+      console.log('Triggering auto-scroll to index:', newIndex);
+      setIsAutoScrolling(true);
+      onCategoryChange(newIndex);
+
+      // Reset auto-scroll state after a delay
+      if (autoScrollTimeoutRef.current) {
+        clearTimeout(autoScrollTimeoutRef.current);
+      }
+      autoScrollTimeoutRef.current = setTimeout(() => {
+        setIsAutoScrolling(false);
+        console.log('Auto-scroll state reset');
+      }, AUTO_SCROLL_DELAY);
+    } else {
+      console.log('No auto-scroll needed - same index');
+    }
+  };
+
   const DraggableTaskItem = ({
     task,
     index,
@@ -149,14 +213,77 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const translateY = useSharedValue(0);
     const translateX = useSharedValue(0);
     const isDragging = useSharedValue(false);
+    const lastAutoScrollTime = useRef<number>(0);
+    const dragStartTime = useRef<number>(0);
 
     const panGesture = Gesture.Pan()
       .onStart(() => {
+        console.log('Pan gesture started');
         isDragging.value = true;
+        dragStartTime.current = Date.now();
       })
       .onUpdate((event) => {
         translateY.value = event.translationY;
         translateX.value = event.translationX;
+
+        // Auto-scroll logic for free mode
+        if (!isSnapMode && !isAutoScrolling) {
+          const now = Date.now();
+          const absoluteX = event.absoluteX;
+
+          // Only start auto-scrolling after a small delay to prevent accidental triggers
+          const dragDuration = now - dragStartTime.current;
+          if (dragDuration < 300) return;
+
+          // Debug logging for edge detection
+          if (
+            absoluteX < EDGE_THRESHOLD ||
+            absoluteX > screenWidth - EDGE_THRESHOLD
+          ) {
+            console.log(
+              'Near edge - absoluteX:',
+              absoluteX,
+              'screenWidth:',
+              screenWidth,
+              'threshold:',
+              EDGE_THRESHOLD,
+              'currentIndex:',
+              currentCategoryIndex
+            );
+          }
+
+          // Check if we're near the left edge
+          if (absoluteX < EDGE_THRESHOLD && currentCategoryIndex > 0) {
+            if (now - lastAutoScrollTime.current > AUTO_SCROLL_DELAY) {
+              console.log(
+                'Auto-scrolling left, absoluteX:',
+                absoluteX,
+                'threshold:',
+                EDGE_THRESHOLD
+              );
+              runOnJS(handleAutoScroll)('left');
+              lastAutoScrollTime.current = now;
+            }
+          }
+          // Check if we're near the right edge
+          else if (
+            absoluteX > screenWidth - EDGE_THRESHOLD &&
+            currentCategoryIndex < categories.length - 1
+          ) {
+            if (now - lastAutoScrollTime.current > AUTO_SCROLL_DELAY) {
+              console.log(
+                'Auto-scrolling right, absoluteX:',
+                absoluteX,
+                'screenWidth:',
+                screenWidth,
+                'threshold:',
+                EDGE_THRESHOLD
+              );
+              runOnJS(handleAutoScroll)('right');
+              lastAutoScrollTime.current = now;
+            }
+          }
+        }
       })
       .onEnd((event) => {
         isDragging.value = false;
@@ -334,7 +461,14 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
         {/* Mode Indicator */}
         {!isSnapMode && (
-          <Text className="ml-2 text-xs opacity-70 text-text">Free Mode</Text>
+          <View className="flex flex-row items-center ml-2">
+            <Text className="text-xs opacity-70 text-text">
+              {isAutoScrolling ? 'Auto-scrolling...' : 'Free Mode'}
+            </Text>
+            {isAutoScrolling && (
+              <Text className="ml-1 text-xs text-accent">⟷</Text>
+            )}
+          </View>
         )}
 
         {/* Close Button */}
@@ -346,7 +480,43 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       </View>
 
       {/* Categories Carousel */}
-      <View className="flex-1">
+      <View className="relative flex-1">
+        {/* Edge detection indicators for free mode */}
+        {!isSnapMode && (
+          <>
+            {/* Left edge indicator */}
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: 0,
+                width: EDGE_THRESHOLD,
+                backgroundColor: isAutoScrolling
+                  ? 'rgba(59, 130, 246, 0.6)'
+                  : 'rgba(59, 130, 246, 0.3)',
+                zIndex: 10,
+                pointerEvents: 'none',
+              }}
+            />
+            {/* Right edge indicator */}
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: EDGE_THRESHOLD,
+                backgroundColor: isAutoScrolling
+                  ? 'rgba(59, 130, 246, 0.6)'
+                  : 'rgba(59, 130, 246, 0.3)',
+                zIndex: 10,
+                pointerEvents: 'none',
+              }}
+            />
+          </>
+        )}
+
         <FlatList
           ref={flatListRef}
           data={categories}
