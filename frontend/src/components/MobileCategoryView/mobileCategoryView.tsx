@@ -76,6 +76,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [newCategoryName, setNewCategoryName] = useState('');
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
   const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
+  const [isComponentReady, setIsComponentReady] = useState(false);
   const currentOffsetRef = useRef(0);
 
   // Carousel setup
@@ -113,6 +114,50 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     });
     setLocalTasks(tasksMap);
   }, [categories, displayTasks]);
+
+  // Debug effect to log component state
+  useEffect(() => {
+    console.log('MobileCategoryView state:', {
+      categoriesLength: categories.length,
+      currentCategoryIndex,
+      isSnapMode,
+      isComponentReady,
+      hasFlatListRef: !!flatListRef.current,
+      screenWidth,
+      itemWidth,
+    });
+  }, [
+    categories.length,
+    currentCategoryIndex,
+    isSnapMode,
+    isComponentReady,
+    screenWidth,
+    itemWidth,
+  ]);
+
+  // Ensure gesture handler is properly initialized
+  useEffect(() => {
+    // Re-initialize the gesture ref when categories change
+    if (categories.length > 0) {
+      flatListGestureRef.current = Gesture.Pan();
+      console.log('Gesture handler re-initialized');
+    }
+  }, [categories.length]);
+
+  // Set component as ready when everything is initialized
+  useEffect(() => {
+    if (categories.length > 0) {
+      // Add a small delay to ensure FlatList is fully rendered
+      const timer = setTimeout(() => {
+        if (flatListRef.current) {
+          setIsComponentReady(true);
+          console.log('Component is ready for gestures');
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [categories.length]);
 
   // Scroll to current category when it changes (only in snap mode)
   useEffect(() => {
@@ -164,7 +209,15 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   // Continuous scrolling function
   const performContinuousScroll = (direction: 'left' | 'right') => {
-    if (!flatListRef.current || isSnapMode) return;
+    // Add more robust checks
+    if (!flatListRef.current || isSnapMode || categories.length === 0) {
+      console.log('Scroll blocked:', {
+        hasRef: !!flatListRef.current,
+        isSnapMode,
+        categoriesLength: categories.length,
+      });
+      return;
+    }
 
     const currentOffset = currentOffsetRef.current;
     let newOffset = currentOffset;
@@ -178,12 +231,16 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
     if (newOffset !== currentOffset) {
       console.log(`Scrolling ${direction}: ${currentOffset} -> ${newOffset}`);
-      flatListRef.current.scrollToOffset({
-        offset: newOffset,
-        animated: false, // Use false for immediate pixel-by-pixel scrolling
-      });
-      currentOffsetRef.current = newOffset;
-      scrollOffset.value = newOffset;
+      try {
+        flatListRef.current.scrollToOffset({
+          offset: newOffset,
+          animated: false, // Use false for immediate pixel-by-pixel scrolling
+        });
+        currentOffsetRef.current = newOffset;
+        scrollOffset.value = newOffset;
+      } catch (error) {
+        console.error('Error during scroll:', error);
+      }
     }
   };
 
@@ -210,7 +267,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         cancelAnimationFrame(animationFrame);
       }
     };
-  }, []);
+  }, [isSnapMode, categories.length]); // Add dependencies to restart loop when these change
 
   const DraggableTaskItem = ({
     task,
@@ -229,8 +286,10 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const dragStartTime = useRef<number>(0);
 
     const panGesture = Gesture.Pan()
-      .simultaneousWithExternalGesture(flatListGestureRef as any)
+      .enabled(isComponentReady)
+      .simultaneousWithExternalGesture(flatListGestureRef.current)
       .onStart(() => {
+        console.log('Pan gesture started');
         isDragging.value = true;
         dragStartTime.current = Date.now();
         // Stop any ongoing scrolling when starting to drag
@@ -244,6 +303,11 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         // Auto-scroll logic for free mode
         if (!isSnapMode) {
           const absoluteX = event.absoluteX;
+          console.log('Pan update:', {
+            absoluteX,
+            isSnapMode,
+            currentCategoryIndex,
+          });
 
           // Check if we're near the left edge
           if (absoluteX < EDGE_THRESHOLD && currentCategoryIndex > 0) {
