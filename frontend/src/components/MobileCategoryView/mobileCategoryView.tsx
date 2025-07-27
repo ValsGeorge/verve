@@ -19,6 +19,7 @@ import Animated, {
   useAnimatedStyle,
   runOnJS,
   withSpring,
+  useDerivedValue,
 } from 'react-native-reanimated';
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
@@ -75,7 +76,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [newCategoryName, setNewCategoryName] = useState('');
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
   const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const currentOffsetRef = useRef(0);
 
   // Carousel setup
@@ -84,14 +84,25 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const flatListRef = useRef<GHFlatList<any>>(null);
   // Use a dummy Pan gesture for simultaneousHandlers
   const flatListGestureRef = useRef(Gesture.Pan());
-  const autoScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
 
   // Edge detection constants
   const EDGE_THRESHOLD = 100; // pixels from edge to trigger auto-scroll
-  const AUTO_SCROLL_DELAY = 300; // milliseconds between auto-scrolls
+  const AUTO_SCROLL_SPEED = 5; // pixels per frame for smooth scrolling
   const SCROLL_STEP = Math.round((itemWidth + 16) * 0.7); // 70% of item width
+
+  // Shared values for continuous scrolling
+  const scrollOffset = useSharedValue(0);
+  const isScrollingLeft = useSharedValue(false);
+  const isScrollingRight = useSharedValue(false);
+
+  // Animated styles for edge indicators
+  const leftEdgeIndicatorStyle = useAnimatedStyle(() => ({
+    opacity: isScrollingLeft.value ? 1 : 0.5,
+  }));
+
+  const rightEdgeIndicatorStyle = useAnimatedStyle(() => ({
+    opacity: isScrollingRight.value ? 1 : 0.5,
+  }));
 
   // Initialize and update local tasks state
   useEffect(() => {
@@ -113,15 +124,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       });
     }
   }, [currentCategoryIndex, categories.length, isSnapMode]);
-
-  // Cleanup auto-scroll timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (autoScrollTimeoutRef.current) {
-        clearTimeout(autoScrollTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handleCreateCategory = () => {
     if (newCategoryName.trim()) {
@@ -160,37 +162,55 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     onTaskDrop(movedTask.id, categoryId, categoryId, toIndex);
   };
 
-  const handleAutoScroll = (direction: 'left' | 'right') => {
-    if (isSnapMode || isAutoScrolling) {
-      return;
-    }
+  // Continuous scrolling function
+  const performContinuousScroll = (direction: 'left' | 'right') => {
+    if (!flatListRef.current || isSnapMode) return;
 
-    setIsAutoScrolling(true);
-    let newOffset = currentOffsetRef.current;
+    const currentOffset = currentOffsetRef.current;
+    let newOffset = currentOffset;
+
     if (direction === 'left') {
-      newOffset = Math.max(0, currentOffsetRef.current - SCROLL_STEP);
+      newOffset = Math.max(0, currentOffset - AUTO_SCROLL_SPEED);
     } else {
-      // Calculate max offset
       const maxOffset = (categories.length - 1) * (itemWidth + 16);
-      newOffset = Math.min(maxOffset, currentOffsetRef.current + SCROLL_STEP);
+      newOffset = Math.min(maxOffset, currentOffset + AUTO_SCROLL_SPEED);
     }
 
-    if (flatListRef.current) {
+    if (newOffset !== currentOffset) {
+      console.log(`Scrolling ${direction}: ${currentOffset} -> ${newOffset}`);
       flatListRef.current.scrollToOffset({
         offset: newOffset,
-        animated: true,
+        animated: false, // Use false for immediate pixel-by-pixel scrolling
       });
       currentOffsetRef.current = newOffset;
+      scrollOffset.value = newOffset;
     }
-
-    // Reset auto-scroll state after a delay
-    if (autoScrollTimeoutRef.current) {
-      clearTimeout(autoScrollTimeoutRef.current);
-    }
-    autoScrollTimeoutRef.current = setTimeout(() => {
-      setIsAutoScrolling(false);
-    }, AUTO_SCROLL_DELAY);
   };
+
+  // Animation loop for continuous scrolling
+  useEffect(() => {
+    let animationFrame: number;
+
+    const animateScroll = () => {
+      if (isScrollingLeft.value) {
+        performContinuousScroll('left');
+      } else if (isScrollingRight.value) {
+        performContinuousScroll('right');
+      }
+      animationFrame = requestAnimationFrame(animateScroll);
+    };
+
+    console.log('Starting animation loop');
+
+    // Start animation loop
+    animateScroll();
+
+    return () => {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, []);
 
   const DraggableTaskItem = ({
     task,
@@ -206,7 +226,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const translateY = useSharedValue(0);
     const translateX = useSharedValue(0);
     const isDragging = useSharedValue(false);
-    const lastAutoScrollTime = useRef<number>(0);
     const dragStartTime = useRef<number>(0);
 
     const panGesture = Gesture.Pan()
@@ -214,72 +233,49 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       .onStart(() => {
         isDragging.value = true;
         dragStartTime.current = Date.now();
+        // Stop any ongoing scrolling when starting to drag
+        isScrollingLeft.value = false;
+        isScrollingRight.value = false;
       })
       .onUpdate((event) => {
         translateY.value = event.translationY;
         translateX.value = event.translationX;
 
         // Auto-scroll logic for free mode
-        if (!isSnapMode && !isAutoScrolling) {
-          const now = Date.now();
+        if (!isSnapMode) {
           const absoluteX = event.absoluteX;
-
-          // Only start auto-scrolling after a small delay to prevent accidental triggers
-          const dragDuration = now - dragStartTime.current;
-          if (dragDuration < 300) return;
-
-          // Debug logging for edge detection
-          if (
-            absoluteX < EDGE_THRESHOLD ||
-            absoluteX > screenWidth - EDGE_THRESHOLD
-          ) {
-            console.log(
-              'Near edge - absoluteX:',
-              absoluteX,
-              'screenWidth:',
-              screenWidth,
-              'threshold:',
-              EDGE_THRESHOLD,
-              'currentIndex:',
-              currentCategoryIndex
-            );
-          }
 
           // Check if we're near the left edge
           if (absoluteX < EDGE_THRESHOLD && currentCategoryIndex > 0) {
-            if (now - lastAutoScrollTime.current > AUTO_SCROLL_DELAY) {
-              console.log(
-                'Auto-scrolling left, absoluteX:',
-                absoluteX,
-                'threshold:',
-                EDGE_THRESHOLD
-              );
-              runOnJS(handleAutoScroll)('left');
-              lastAutoScrollTime.current = now;
-            }
+            console.log('Near left edge, starting left scroll');
+            isScrollingLeft.value = true;
+            isScrollingRight.value = false;
           }
           // Check if we're near the right edge
           else if (
             absoluteX > screenWidth - EDGE_THRESHOLD &&
             currentCategoryIndex < categories.length - 1
           ) {
-            if (now - lastAutoScrollTime.current > AUTO_SCROLL_DELAY) {
-              console.log(
-                'Auto-scrolling right, absoluteX:',
-                absoluteX,
-                'screenWidth:',
-                screenWidth,
-                'threshold:',
-                EDGE_THRESHOLD
-              );
-              runOnJS(handleAutoScroll)('right');
-              lastAutoScrollTime.current = now;
+            console.log('Near right edge, starting right scroll');
+            isScrollingRight.value = true;
+            isScrollingLeft.value = false;
+          }
+          // Stop scrolling if not near edges
+          else {
+            if (isScrollingLeft.value || isScrollingRight.value) {
+              console.log('Not near edges, stopping scroll');
             }
+            isScrollingLeft.value = false;
+            isScrollingRight.value = false;
           }
         }
       })
       .onEnd((event) => {
         isDragging.value = false;
+
+        // Stop scrolling when drag ends
+        isScrollingLeft.value = false;
+        isScrollingRight.value = false;
 
         const taskHeight = 80; // Approximate height of task item
         const fromIndex = index;
@@ -351,7 +347,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           marginHorizontal: 8,
         }}>
         {/* Category Header */}
-        <View className="flex flex-row justify-between items-center p-3 bg-opacity-20 rounded-t-lg border-b border-accent bg-secondary">
+        <View className="flex flex-row items-center justify-between p-3 border-b rounded-t-lg bg-opacity-20 border-accent bg-secondary">
           <Text className="text-lg font-semibold text-text">{item.name}</Text>
           <Pressable
             onPress={() => onDeleteCategory(item.id)}
@@ -361,7 +357,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         </View>
 
         {/* Tasks Container */}
-        <View className="flex-1 bg-opacity-20 rounded-b-lg bg-secondary">
+        <View className="flex-1 rounded-b-lg bg-opacity-20 bg-secondary">
           <View style={{ flex: 1 }}>
             <View style={{ flex: 1, padding: 8 }}>
               {tasks.map((task, taskIndex) => (
@@ -404,13 +400,18 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const handleCategoryScroll = (event: any) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
     currentOffsetRef.current = contentOffset;
-    const index = Math.round(contentOffset / (itemWidth + 16));
-    if (
-      index !== currentCategoryIndex &&
-      index >= 0 &&
-      index < categories.length
-    ) {
-      onCategoryChange(index);
+    scrollOffset.value = contentOffset;
+
+    // Only update category index in snap mode or when scrolling ends
+    if (isSnapMode || event.nativeEvent.velocity === 0) {
+      const index = Math.round(contentOffset / (itemWidth + 16));
+      if (
+        index !== currentCategoryIndex &&
+        index >= 0 &&
+        index < categories.length
+      ) {
+        onCategoryChange(index);
+      }
     }
   };
 
@@ -420,7 +421,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   if (categories.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center p-4">
+      <View className="items-center justify-center flex-1 p-4">
         <Text className="mb-4 text-lg text-text">No categories yet</Text>
         <Pressable
           onPress={() => setShowCategoryCreator(true)}
@@ -435,7 +436,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     <GestureHandlerRootView style={{ flex: 1 }}>
       {/* FlatList must use gesture handler version for simultaneousHandlers */}
       {/* Main Header */}
-      <View className="flex flex-row items-center px-4 pt-12 pb-4 bg-opacity-20 border-b border-accent bg-secondary">
+      <View className="flex flex-row items-center px-4 pt-12 pb-4 border-b bg-opacity-20 border-accent bg-secondary">
         {/* Timer Button */}
         <Pressable
           onPress={onToggleSidebar}
@@ -458,12 +459,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         {/* Mode Indicator */}
         {!isSnapMode && (
           <View className="flex flex-row items-center ml-2">
-            <Text className="text-xs opacity-70 text-text">
-              {isAutoScrolling ? 'Auto-scrolling...' : 'Free Mode'}
-            </Text>
-            {isAutoScrolling && (
-              <Text className="ml-1 text-xs text-accent">⟷</Text>
-            )}
+            <Text className="text-xs opacity-70 text-text">Free Mode</Text>
           </View>
         )}
 
@@ -481,34 +477,36 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         {!isSnapMode && (
           <>
             {/* Left edge indicator */}
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: 0,
-                width: EDGE_THRESHOLD,
-                backgroundColor: isAutoScrolling
-                  ? 'rgba(59, 130, 246, 0.6)'
-                  : 'rgba(59, 130, 246, 0.3)',
-                zIndex: 10,
-                pointerEvents: 'none',
-              }}
+            <Animated.View
+              style={[
+                {
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  width: EDGE_THRESHOLD,
+                  backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                  zIndex: 10,
+                  pointerEvents: 'none',
+                },
+                leftEdgeIndicatorStyle,
+              ]}
             />
             {/* Right edge indicator */}
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                right: 0,
-                width: EDGE_THRESHOLD,
-                backgroundColor: isAutoScrolling
-                  ? 'rgba(59, 130, 246, 0.6)'
-                  : 'rgba(59, 130, 246, 0.3)',
-                zIndex: 10,
-                pointerEvents: 'none',
-              }}
+            <Animated.View
+              style={[
+                {
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  width: EDGE_THRESHOLD,
+                  backgroundColor: 'rgba(59, 130, 246, 0.3)',
+                  zIndex: 10,
+                  pointerEvents: 'none',
+                },
+                rightEdgeIndicatorStyle,
+              ]}
             />
           </>
         )}
@@ -521,6 +519,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           horizontal
           pagingEnabled={isSnapMode}
           showsHorizontalScrollIndicator={false}
+          onScroll={handleCategoryScroll}
           onMomentumScrollEnd={isSnapMode ? handleCategoryScroll : undefined}
           onScrollEndDrag={isSnapMode ? handleCategoryScroll : undefined}
           getItemLayout={(data, index) => ({
@@ -536,7 +535,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       </View>
 
       {/* Category Dots Indicator */}
-      <View className="flex flex-row justify-center items-center p-4 space-x-2 bg-opacity-20 border-t bg-secondary border-accent">
+      <View className="flex flex-row items-center justify-center p-4 space-x-2 border-t bg-opacity-20 bg-secondary border-accent">
         {/* Current category indicator */}
         <Text className="mr-4 text-sm opacity-70 text-text">
           {currentCategoryIndex + 1} of {categories.length}
@@ -557,7 +556,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         {/* Add Category Button */}
         <Pressable
           onPress={() => setShowCategoryCreator(true)}
-          className="flex justify-center items-center mx-4 w-8 h-8 bg-opacity-50 rounded-full bg-accent">
+          className="flex items-center justify-center w-8 h-8 mx-4 bg-opacity-50 rounded-full bg-accent">
           <Text className="text-lg text-text">+</Text>
         </Pressable>
       </View>
@@ -576,7 +575,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
               justifyContent: 'center',
               alignItems: 'center',
             }}>
-            <View className="p-6 m-4 w-full max-w-sm rounded-lg bg-primary">
+            <View className="w-full max-w-sm p-6 m-4 rounded-lg bg-primary">
               <Text className="mb-4 text-lg text-text">
                 Create New Category
               </Text>
