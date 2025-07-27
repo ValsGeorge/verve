@@ -296,6 +296,18 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     const translateX = useSharedValue(0);
     const isDragging = useSharedValue(false);
     const dragStartTime = useRef<number>(0);
+    const initialScrollOffset = useSharedValue(0);
+    const gestureTranslationX = useSharedValue(0);
+
+    // Derived value that automatically compensates for scroll movement
+    const compensatedTranslateX = useDerivedValue(() => {
+      if (isDragging.value) {
+        const scrollCompensation =
+          currentOffsetShared.value - initialScrollOffset.value;
+        return gestureTranslationX.value + scrollCompensation;
+      }
+      return gestureTranslationX.value;
+    });
 
     const panGesture = Gesture.Pan()
       .enabled(isComponentReady)
@@ -304,13 +316,15 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         console.log('Pan gesture started');
         isDragging.value = true;
         dragStartTime.current = Date.now();
+        // Store the initial scroll offset
+        initialScrollOffset.value = currentOffsetShared.value;
         // Stop any ongoing scrolling when starting to drag
         isScrollingLeft.value = false;
         isScrollingRight.value = false;
       })
       .onUpdate((event) => {
         translateY.value = event.translationY;
-        translateX.value = event.translationX;
+        gestureTranslationX.value = event.translationX;
 
         // Auto-scroll logic for free mode
         if (!isSnapMode) {
@@ -363,13 +377,13 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         }
 
         translateY.value = withSpring(0);
-        translateX.value = withSpring(0);
+        gestureTranslationX.value = withSpring(0);
       });
 
     const animatedStyle = useAnimatedStyle(() => ({
       transform: [
         { translateY: translateY.value },
-        { translateX: translateX.value },
+        { translateX: compensatedTranslateX.value },
       ],
       opacity: isDragging.value ? 0.8 : 1,
       zIndex: isDragging.value ? 1000 : 1,
