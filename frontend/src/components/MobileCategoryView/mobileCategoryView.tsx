@@ -78,6 +78,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
   const [isComponentReady, setIsComponentReady] = useState(false);
   const currentOffsetRef = useRef(0);
+  const currentOffsetShared = useSharedValue(0);
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
@@ -209,9 +210,11 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   // Continuous scrolling function
   const performContinuousScroll = (direction: 'left' | 'right') => {
+    'worklet';
+
     // Add more robust checks
     if (!flatListRef.current || isSnapMode || categories.length === 0) {
-      console.log('Scroll blocked:', {
+      runOnJS(console.log)('Scroll blocked:', {
         hasRef: !!flatListRef.current,
         isSnapMode,
         categoriesLength: categories.length,
@@ -219,7 +222,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
       return;
     }
 
-    const currentOffset = currentOffsetRef.current;
+    const currentOffset = currentOffsetShared.value;
     let newOffset = currentOffset;
 
     if (direction === 'left') {
@@ -230,17 +233,26 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     }
 
     if (newOffset !== currentOffset) {
-      console.log(`Scrolling ${direction}: ${currentOffset} -> ${newOffset}`);
-      try {
-        flatListRef.current.scrollToOffset({
-          offset: newOffset,
-          animated: false, // Use false for immediate pixel-by-pixel scrolling
-        });
-        currentOffsetRef.current = newOffset;
-        scrollOffset.value = newOffset;
-      } catch (error) {
-        console.error('Error during scroll:', error);
-      }
+      runOnJS(console.log)(
+        `Scrolling ${direction}: ${currentOffset} -> ${newOffset}`
+      );
+
+      // Use runOnJS for the FlatList scroll operation
+      runOnJS(() => {
+        try {
+          if (flatListRef.current) {
+            flatListRef.current.scrollToOffset({
+              offset: newOffset,
+              animated: false, // Use false for immediate pixel-by-pixel scrolling
+            });
+          }
+        } catch (error) {
+          console.error('Error during scroll:', error);
+        }
+      })();
+
+      currentOffsetShared.value = newOffset;
+      scrollOffset.value = newOffset;
     }
   };
 
@@ -310,7 +322,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           });
 
           // Check if we're near the left edge
-          if (absoluteX < EDGE_THRESHOLD && currentCategoryIndex > 0) {
+          if (absoluteX < EDGE_THRESHOLD && currentOffsetShared.value > 0) {
             console.log('Near left edge, starting left scroll');
             isScrollingLeft.value = true;
             isScrollingRight.value = false;
@@ -318,7 +330,8 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           // Check if we're near the right edge
           else if (
             absoluteX > screenWidth - EDGE_THRESHOLD &&
-            currentCategoryIndex < categories.length - 1
+            currentOffsetShared.value <
+              (categories.length - 1) * (itemWidth + 16)
           ) {
             console.log('Near right edge, starting right scroll');
             isScrollingRight.value = true;
@@ -464,6 +477,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const handleCategoryScroll = (event: any) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
     currentOffsetRef.current = contentOffset;
+    currentOffsetShared.value = contentOffset;
     scrollOffset.value = contentOffset;
 
     // Only update category index in snap mode or when scrolling ends
