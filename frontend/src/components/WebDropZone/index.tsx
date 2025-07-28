@@ -33,139 +33,74 @@ export const WebDropZone: React.FC<WebDropZoneProps> = ({
     },
   });
 
-  const { activeTask, dragOverState } = useDragDropContext();
-  const throttleTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
-  const lastInsertionIndexRef = React.useRef<number | null>(null);
-  const isThrottlingRef = React.useRef(false);
+  const { activeTask, dragOverState, isWeb } = useDragDropContext();
 
-  const calculateInsertionIndex = useCallback((e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const y = e.clientY - rect.top;
-
-    // Get all task elements within this drop zone
-    const taskElements = e.currentTarget.querySelectorAll('[data-task-id]');
-
-    if (taskElements.length === 0) {
-      return 0;
-    }
-
-    let insertionIndex = 0;
-    const HYSTERESIS_THRESHOLD = 25; // Increased threshold for better stability
-
-    for (let i = 0; i < taskElements.length; i++) {
-      const taskRect = taskElements[i].getBoundingClientRect();
-      const taskTop = taskRect.top - rect.top;
-      const taskCenterY = taskTop + taskRect.height / 2;
-
-      if (i === 0 && y < taskCenterY) {
-        insertionIndex = 0;
-        break;
-      } else if (i === taskElements.length - 1) {
-        // Enhanced hysteresis for the last task
-        const upperBound = taskCenterY - HYSTERESIS_THRESHOLD;
-        const lowerBound = taskCenterY + HYSTERESIS_THRESHOLD;
-        const prevIndex = lastInsertionIndexRef.current;
-
-        if (y < upperBound) {
-          insertionIndex = i;
-        } else if (y > lowerBound) {
-          insertionIndex = i + 1;
-        } else {
-          // In hysteresis zone - prefer to keep the previous state
-          if (prevIndex !== null && (prevIndex === i || prevIndex === i + 1)) {
-            insertionIndex = prevIndex;
-          } else {
-            // If no previous state, use a bias towards the center
-            insertionIndex = y < taskCenterY ? i : i + 1;
-          }
-        }
-        break;
-      } else if (y < taskCenterY) {
-        insertionIndex = i;
-        break;
-      } else {
-        insertionIndex = i + 1;
-      }
-    }
-
-    return insertionIndex;
-  }, []);
-
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      // DISABLED: Completely disable mouse tracking to prevent conflicts
-      return;
-    },
-    [
-      isOver,
-      onInsertionIndexChange,
-      id,
-      activeTask,
-      dragOverState,
-      calculateInsertionIndex,
-    ]
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    // Clear timeout on mouse leave
-    if (throttleTimeoutRef.current) {
-      clearTimeout(throttleTimeoutRef.current);
-      throttleTimeoutRef.current = null;
-    }
-
-    // Reset throttling flag
-    isThrottlingRef.current = false;
-
-    // Reset the last insertion index
-    lastInsertionIndexRef.current = null;
-
-    if (onInsertionIndexChange) {
-      onInsertionIndexChange(null);
-    }
-  }, [onInsertionIndexChange]);
-
+  // Clear insertion index when drag ends or when not over
   useEffect(() => {
     if (!isOver && onInsertionIndexChange) {
-      lastInsertionIndexRef.current = null;
       onInsertionIndexChange(null);
     }
   }, [isOver, onInsertionIndexChange]);
 
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (throttleTimeoutRef.current) {
-        clearTimeout(throttleTimeoutRef.current);
-      }
-    };
-  }, []);
-
+  // Enhanced drop zone styling with better visual feedback
   const dropZoneStyle = {
     ...style,
     minHeight: '100px',
-    transition: 'all 0.2s ease',
-    // Only show drop zone visual feedback when there's no active drag state
-    // This prevents conflicts with the drag placeholder system
+    position: 'relative' as const,
+    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+    // Show visual feedback when dragging over
     ...(isOver &&
-      !dragOverState && {
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-        border: '2px dashed rgba(59, 130, 246, 0.5)',
+      activeTask && {
+        backgroundColor: 'rgba(59, 130, 246, 0.08)',
+        borderColor: 'rgba(59, 130, 246, 0.4)',
+        borderWidth: '2px',
+        borderStyle: 'dashed',
         borderRadius: '8px',
+        // Add a subtle glow effect
+        boxShadow: 'inset 0 0 0 1px rgba(59, 130, 246, 0.2)',
       }),
   };
+
+  // Only render web-specific features if on web platform
+  if (!isWeb) {
+    return (
+      <div ref={setNodeRef} className={className} style={dropZoneStyle}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
       ref={setNodeRef}
       className={className}
       style={dropZoneStyle}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}>
+      // Add accessibility attributes
+      role="region"
+      aria-label={`Drop zone for category ${id}`}
+      // Add data attribute for easier testing/debugging
+      data-drop-zone-id={id}>
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         {children}
       </SortableContext>
+
+      {/* Visual indicator when dragging over empty drop zone */}
+      {isOver && activeTask && items.length === 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            color: 'rgba(59, 130, 246, 0.7)',
+            fontSize: '14px',
+            fontWeight: 500,
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}>
+          Drop task here
+        </div>
+      )}
     </div>
   );
 };

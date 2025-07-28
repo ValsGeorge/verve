@@ -23,8 +23,22 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Category } from '../../types/category';
 import { Task } from '../../types/task';
-import TaskCard from '../TaskCard/taskCard';
+import DraggableTaskCard from '../DraggableTaskCard/draggableTaskCard';
 import InlineTaskCreator from '../InlineTaskCreator';
+
+// Define the mobile scroll context interface
+export interface MobileScrollContext {
+  isSnapMode: boolean;
+  screenWidth: number;
+  itemWidth: number;
+  EDGE_THRESHOLD: number;
+  currentOffsetShared: Animated.SharedValue<number>;
+  isScrollingLeft: Animated.SharedValue<boolean>;
+  isScrollingRight: Animated.SharedValue<boolean>;
+  categories: Category[];
+  currentCategoryIndex: number;
+  flatListRef: React.RefObject<GHFlatList<any> | null>;
+}
 
 interface MobileCategoryViewProps {
   categories: Category[];
@@ -62,7 +76,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   onDeleteTask,
   onUpdateTask,
   onTaskDrop,
-
   onDeleteCategory,
   onCreateCategory,
   displayTasks,
@@ -75,27 +88,40 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [showCategoryCreator, setShowCategoryCreator] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
-  const [isSnapMode, setIsSnapMode] = useState(true); // New state for scroll mode
+  const [isSnapMode, setIsSnapMode] = useState(true);
   const [isComponentReady, setIsComponentReady] = useState(false);
   const currentOffsetRef = useRef(0);
   const currentOffsetShared = useSharedValue(0);
 
   // Carousel setup
   const screenWidth = Dimensions.get('window').width;
-  const itemWidth = screenWidth - 32; // 16px padding on each side
+  const itemWidth = screenWidth - 32;
   const flatListRef = useRef<GHFlatList<any>>(null);
-  // Use a dummy Pan gesture for simultaneousHandlers
   const flatListGestureRef = useRef(Gesture.Pan());
 
   // Edge detection constants
-  const EDGE_THRESHOLD = 100; // pixels from edge to trigger auto-scroll
-  const AUTO_SCROLL_SPEED = 5; // pixels per frame for smooth scrolling
-  const SCROLL_STEP = Math.round((itemWidth + 16) * 0.7); // 70% of item width
+  const EDGE_THRESHOLD = 100;
+  const AUTO_SCROLL_SPEED = 5;
+  const SCROLL_STEP = Math.round((itemWidth + 16) * 0.7);
 
   // Shared values for continuous scrolling
   const scrollOffset = useSharedValue(0);
   const isScrollingLeft = useSharedValue(false);
   const isScrollingRight = useSharedValue(false);
+
+  // Create mobile scroll context to pass to DraggableTaskCard
+  const mobileScrollContext: MobileScrollContext = {
+    isSnapMode,
+    screenWidth,
+    itemWidth,
+    EDGE_THRESHOLD,
+    currentOffsetShared,
+    isScrollingLeft,
+    isScrollingRight,
+    categories,
+    currentCategoryIndex,
+    flatListRef,
+  };
 
   // Animated styles for edge indicators
   const leftEdgeIndicatorStyle = useAnimatedStyle(() => ({
@@ -138,7 +164,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   // Ensure gesture handler is properly initialized
   useEffect(() => {
-    // Re-initialize the gesture ref when categories change
     if (categories.length > 0) {
       flatListGestureRef.current = Gesture.Pan();
       console.log('Gesture handler re-initialized');
@@ -148,7 +173,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   // Set component as ready when everything is initialized
   useEffect(() => {
     if (categories.length > 0) {
-      // Add a small delay to ensure FlatList is fully rendered
       const timer = setTimeout(() => {
         if (flatListRef.current) {
           setIsComponentReady(true);
@@ -184,35 +208,216 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     fromIndex: number,
     toIndex: number
   ) => {
-    const currentTasks = localTasks[categoryId] || [];
-    if (
-      fromIndex < 0 ||
-      fromIndex >= currentTasks.length ||
-      toIndex < 0 ||
-      toIndex >= currentTasks.length
-    ) {
-      return;
+    try {
+      console.log('🔄 Handling manual reorder:', {
+        categoryId,
+        fromIndex,
+        toIndex,
+      });
+
+      // Safety checks
+      if (
+        !categoryId ||
+        typeof fromIndex !== 'number' ||
+        typeof toIndex !== 'number'
+      ) {
+        console.warn('Invalid reorder parameters:', {
+          categoryId,
+          fromIndex,
+          toIndex,
+        });
+        return;
+      }
+
+      const currentTasks = localTasks[categoryId] || [];
+
+      if (
+        fromIndex < 0 ||
+        fromIndex >= currentTasks.length ||
+        toIndex < 0 ||
+        toIndex >= currentTasks.length ||
+        fromIndex === toIndex
+      ) {
+        console.warn('Invalid reorder indices:', {
+          fromIndex,
+          toIndex,
+          tasksLength: currentTasks.length,
+        });
+        return;
+      }
+
+      const newTasks = [...currentTasks];
+      const [movedTask] = newTasks.splice(fromIndex, 1);
+
+      if (!movedTask || !movedTask.id) {
+        console.error('Invalid moved task:', movedTask);
+        return;
+      }
+
+      newTasks.splice(toIndex, 0, movedTask);
+
+      console.log('✅ Reorder successful:', {
+        taskId: movedTask.id,
+        taskTitle: movedTask.title,
+        categoryId,
+        fromIndex,
+        toIndex,
+      });
+
+      // Update local state immediately
+      setLocalTasks((prev) => ({
+        ...prev,
+        [categoryId]: newTasks,
+      }));
+
+      // Call the API
+      if (onTaskDrop && typeof onTaskDrop === 'function') {
+        onTaskDrop(movedTask.id, categoryId, categoryId, toIndex);
+      } else {
+        console.error('onTaskDrop is not a function:', onTaskDrop);
+      }
+    } catch (error) {
+      console.error('Error in handleManualReorder:', error);
     }
+  };
 
-    const newTasks = [...currentTasks];
-    const [movedTask] = newTasks.splice(fromIndex, 1);
-    newTasks.splice(toIndex, 0, movedTask);
+  // Function to determine which category a gesture position is over
+  const getCategoryAtPosition = (
+    absoluteX: number
+  ): { category: Category; index: number } | null => {
+    try {
+      console.log('🎯 Getting category at position:', {
+        absoluteX,
+        currentOffset: currentOffsetShared.value,
+      });
 
-    // Update local state immediately
-    setLocalTasks((prev) => ({
-      ...prev,
-      [categoryId]: newTasks,
-    }));
+      // Safety checks
+      if (!absoluteX || typeof absoluteX !== 'number' || !isFinite(absoluteX)) {
+        console.warn('Invalid absoluteX:', absoluteX);
+        return null;
+      }
 
-    // Call the API
-    onTaskDrop(movedTask.id, categoryId, categoryId, toIndex);
+      if (!categories || categories.length === 0) {
+        console.warn('No categories available');
+        return null;
+      }
+
+      if (!itemWidth || itemWidth <= 0) {
+        console.warn('Invalid itemWidth:', itemWidth);
+        return null;
+      }
+
+      // Calculate which category index the x position corresponds to
+      const offsetX = absoluteX + currentOffsetShared.value;
+      const categoryIndex = Math.floor(offsetX / (itemWidth + 16));
+
+      console.log('🧮 Category calculation:', {
+        offsetX,
+        itemWidth,
+        categoryIndex,
+        totalCategories: categories.length,
+      });
+
+      if (categoryIndex >= 0 && categoryIndex < categories.length) {
+        const category = categories[categoryIndex];
+        if (category && category.id) {
+          return {
+            category,
+            index: categoryIndex,
+          };
+        } else {
+          console.warn('Invalid category at index:', categoryIndex);
+          return null;
+        }
+      }
+
+      console.log('Category index out of bounds:', {
+        categoryIndex,
+        totalCategories: categories.length,
+      });
+      return null;
+    } catch (error) {
+      console.error('Error in getCategoryAtPosition:', error);
+      return null;
+    }
+  };
+
+  // Handle cross-category drops
+  const handleCrossCategoryDrop = (
+    task: Task,
+    sourceCategoryId: string,
+    absoluteX: number,
+    absoluteY: number
+  ): boolean => {
+    try {
+      console.log('🎯 Handling cross-category drop:', {
+        taskId: task?.id,
+        taskTitle: task?.title,
+        sourceCategoryId,
+        absoluteX,
+        absoluteY,
+      });
+
+      // Safety checks
+      if (!task || !task.id || !sourceCategoryId) {
+        console.warn('Invalid task or sourceCategoryId:', {
+          task,
+          sourceCategoryId,
+        });
+        return false;
+      }
+
+      const targetCategoryInfo = getCategoryAtPosition(absoluteX);
+
+      if (!targetCategoryInfo) {
+        console.log(
+          'No target category found - treating as same category reorder'
+        );
+        return false;
+      }
+
+      if (targetCategoryInfo.category.id === sourceCategoryId) {
+        console.log('Same category drop - treating as reorder');
+        return false;
+      }
+
+      // Calculate the drop position within the target category
+      const targetTasks = localTasks[targetCategoryInfo.category.id] || [];
+      const newOrder = targetTasks.length; // Drop at the end by default
+
+      console.log('✅ Cross-category drop confirmed:', {
+        taskId: task.id,
+        taskTitle: task.title,
+        from: sourceCategoryId,
+        to: targetCategoryInfo.category.id,
+        targetCategoryName: targetCategoryInfo.category.name,
+        newOrder,
+        targetTasksCount: targetTasks.length,
+      });
+
+      // Call the cross-category drop handler
+      if (onTaskDrop && typeof onTaskDrop === 'function') {
+        onTaskDrop(
+          task.id,
+          sourceCategoryId,
+          targetCategoryInfo.category.id,
+          newOrder
+        );
+        return true;
+      } else {
+        console.error('onTaskDrop is not a function:', onTaskDrop);
+        return false;
+      }
+    } catch (error) {
+      console.error('Error in handleCrossCategoryDrop:', error);
+      return false;
+    }
   };
 
   // Continuous scrolling function
   const performContinuousScroll = (direction: 'left' | 'right') => {
     'worklet';
 
-    // Add more robust checks
     if (!flatListRef.current || isSnapMode || categories.length === 0) {
       runOnJS(console.log)('Scroll blocked:', {
         hasRef: !!flatListRef.current,
@@ -237,13 +442,12 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         `Scrolling ${direction}: ${currentOffset} -> ${newOffset}`
       );
 
-      // Use runOnJS for the FlatList scroll operation
       runOnJS(() => {
         try {
           if (flatListRef.current) {
             flatListRef.current.scrollToOffset({
               offset: newOffset,
-              animated: false, // Use false for immediate pixel-by-pixel scrolling
+              animated: false,
             });
           }
         } catch (error) {
@@ -270,8 +474,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     };
 
     console.log('Starting animation loop');
-
-    // Start animation loop
     animateScroll();
 
     return () => {
@@ -279,148 +481,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         cancelAnimationFrame(animationFrame);
       }
     };
-  }, [isSnapMode, categories.length]); // Add dependencies to restart loop when these change
-
-  const DraggableTaskItem = ({
-    task,
-    index,
-    onReorder,
-    categoryIndex,
-  }: {
-    task: Task;
-    index: number;
-    onReorder: (fromIndex: number, toIndex: number) => void;
-    categoryIndex: number;
-  }) => {
-    const translateY = useSharedValue(0);
-    const translateX = useSharedValue(0);
-    const isDragging = useSharedValue(false);
-    const dragStartTime = useRef<number>(0);
-    const initialScrollOffset = useSharedValue(0);
-    const gestureTranslationX = useSharedValue(0);
-
-    // Derived value that automatically compensates for scroll movement
-    const compensatedTranslateX = useDerivedValue(() => {
-      if (isDragging.value) {
-        const scrollCompensation =
-          currentOffsetShared.value - initialScrollOffset.value;
-        return gestureTranslationX.value + scrollCompensation;
-      }
-      return gestureTranslationX.value;
-    });
-
-    const panGesture = Gesture.Pan()
-      .enabled(isComponentReady)
-      .simultaneousWithExternalGesture(flatListGestureRef.current)
-      .onStart(() => {
-        console.log('Pan gesture started');
-        isDragging.value = true;
-        dragStartTime.current = Date.now();
-        // Store the initial scroll offset
-        initialScrollOffset.value = currentOffsetShared.value;
-        // Stop any ongoing scrolling when starting to drag
-        isScrollingLeft.value = false;
-        isScrollingRight.value = false;
-      })
-      .onUpdate((event) => {
-        translateY.value = event.translationY;
-        gestureTranslationX.value = event.translationX;
-
-        // Auto-scroll logic for free mode
-        if (!isSnapMode) {
-          const absoluteX = event.absoluteX;
-          console.log('Pan update:', {
-            absoluteX,
-            isSnapMode,
-            currentCategoryIndex,
-          });
-
-          // Check if we're near the left edge
-          if (absoluteX < EDGE_THRESHOLD && currentOffsetShared.value > 0) {
-            console.log('Near left edge, starting left scroll');
-            isScrollingLeft.value = true;
-            isScrollingRight.value = false;
-          }
-          // Check if we're near the right edge
-          else if (
-            absoluteX > screenWidth - EDGE_THRESHOLD &&
-            currentOffsetShared.value <
-              (categories.length - 1) * (itemWidth + 16)
-          ) {
-            console.log('Near right edge, starting right scroll');
-            isScrollingRight.value = true;
-            isScrollingLeft.value = false;
-          }
-          // Stop scrolling if not near edges
-          else {
-            if (isScrollingLeft.value || isScrollingRight.value) {
-              console.log('Not near edges, stopping scroll');
-            }
-            isScrollingLeft.value = false;
-            isScrollingRight.value = false;
-          }
-        }
-      })
-      .onEnd((event) => {
-        isDragging.value = false;
-
-        // Stop scrolling when drag ends
-        isScrollingLeft.value = false;
-        isScrollingRight.value = false;
-
-        const taskHeight = 80; // Approximate height of task item
-        const fromIndex = index;
-        const toIndex = Math.round(event.translationY / taskHeight) + index;
-
-        if (fromIndex !== toIndex && toIndex >= 0) {
-          runOnJS(onReorder)(fromIndex, toIndex);
-        }
-
-        translateY.value = withSpring(0);
-        gestureTranslationX.value = withSpring(0);
-      });
-
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [
-        { translateY: translateY.value },
-        { translateX: compensatedTranslateX.value },
-      ],
-      opacity: isDragging.value ? 0.8 : 1,
-      zIndex: isDragging.value ? 1000 : 1,
-    }));
-
-    return (
-      <Animated.View style={[{ marginVertical: 4 }, animatedStyle]}>
-        <GestureDetector gesture={panGesture}>
-          <Animated.View>
-            <TaskCard
-              task={task}
-              onPress={() => onEditTask(task)}
-              onDelete={() => onDeleteTask(task.id)}
-              onDrop={() => {}} // Not used in mobile
-              onEdit={() => onEditTask(task)}
-              onDuplicate={() => {
-                // TODO: Implement duplicate functionality
-              }}
-              onToggleComplete={() => {
-                onUpdateTask(task.id, { completed: !task.completed });
-              }}
-              onUpdateTask={onUpdateTask}
-              showCompactView={true}
-              taskPropertiesVisibility={{
-                description: true,
-                dueDate: true,
-                labels: true,
-                members: true,
-              }}
-              boardId={boardId}
-              userId={userId}
-            />
-          </Animated.View>
-        </GestureDetector>
-      </Animated.View>
-    );
-  };
+  }, [isSnapMode, categories.length]);
 
   const renderCategoryItem = ({
     item,
@@ -452,14 +513,51 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
           <View style={{ flex: 1 }}>
             <View style={{ flex: 1, padding: 8 }}>
               {tasks.map((task, taskIndex) => (
-                <DraggableTaskItem
+                <DraggableTaskCard
                   key={task.id}
                   task={task}
+                  onPress={() => onEditTask(task)}
+                  onDelete={() => onDeleteTask(task.id)}
+                  onDrop={(
+                    taskId: string,
+                    sourceCategoryId: string,
+                    targetCategoryId: string,
+                    newOrder: number
+                  ) =>
+                    onTaskDrop(
+                      taskId,
+                      sourceCategoryId,
+                      targetCategoryId,
+                      newOrder
+                    )
+                  }
+                  onEdit={() => onEditTask(task)}
+                  onDuplicate={() => {
+                    console.log('Duplicate task:', task.id);
+                  }}
+                  onToggleComplete={() => {
+                    onUpdateTask(task.id, { completed: !task.completed });
+                  }}
+                  onUpdateTask={onUpdateTask}
+                  showCompactView={true}
+                  taskPropertiesVisibility={{
+                    description: true,
+                    dueDate: true,
+                    labels: true,
+                    members: true,
+                  }}
+                  categoryId={item.id}
                   index={taskIndex}
+                  boardId={boardId}
+                  userId={userId}
+                  // Mobile-specific props
                   onReorder={(fromIndex, toIndex) =>
                     handleManualReorder(item.id, fromIndex, toIndex)
                   }
                   categoryIndex={index}
+                  // Pass mobile scroll context
+                  mobileScrollContext={mobileScrollContext}
+                  onCrossCategoryDrop={handleCrossCategoryDrop}
                 />
               ))}
               {tasks.length === 0 && (
@@ -475,7 +573,7 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
             </View>
           </View>
 
-          {/* Add Task Button - show for all categories */}
+          {/* Add Task Button */}
           <View className="p-3 border-t border-accent">
             <InlineTaskCreator
               category={item}
@@ -526,7 +624,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {/* FlatList must use gesture handler version for simultaneousHandlers */}
       {/* Main Header */}
       <View className="flex flex-row items-center px-4 pt-12 pb-4 border-b bg-opacity-20 border-accent bg-secondary">
         {/* Timer Button */}

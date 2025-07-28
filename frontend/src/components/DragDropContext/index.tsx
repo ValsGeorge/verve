@@ -7,8 +7,13 @@ import {
   DragStartEvent,
   DragOverlay,
   PointerSensor,
+  KeyboardSensor,
+  TouchSensor,
+  MouseSensor,
   useSensor,
   useSensors,
+  closestCenter,
+  closestCorners,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Task } from '../../types/task';
@@ -28,9 +33,15 @@ interface DragDropContextValue {
     insertionIndex: number;
     sourceCategoryId: string;
   } | null;
+  // Platform detection
+  isWeb: boolean;
+  isMobile: boolean;
 }
 
-const DragDropContext = createContext<DragDropContextValue>({});
+const DragDropContext = createContext<DragDropContextValue>({
+  isWeb: Platform.OS === 'web',
+  isMobile: Platform.OS !== 'web',
+});
 
 export const useDragDropContext = () => {
   const context = useContext(DragDropContext);
@@ -44,7 +55,7 @@ export const useDragDropContext = () => {
 
 interface DragDropProviderProps {
   children: ReactNode;
-  categories: Category[]; // Add categories prop
+  categories: Category[];
   onDragStart?: (event: DragStartEvent) => void;
   onDragOver?: (event: DragOverEvent) => void;
   onDragEnd?: (event: DragEndEvent) => void;
@@ -68,19 +79,44 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     sourceCategoryId: string;
   } | null>(null);
 
-  // Add a ref to track the previous drag over state to prevent unnecessary updates
+  const isWeb = Platform.OS === 'web';
+  const isMobile = Platform.OS !== 'web';
+
+  // Enhanced sensors for better drag experience
+  const sensors = useSensors(
+    // Mouse sensor for desktop
+    useSensor(MouseSensor, {
+      activationConstraint: {
+        distance: 10,
+      },
+    }),
+    // Touch sensor for mobile web
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
+      },
+    }),
+    // Pointer sensor as fallback
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    // Keyboard sensor for accessibility
+    useSensor(KeyboardSensor)
+  );
+
+  // Stable refs for drag over state management
   const prevDragOverStateRef = React.useRef<{
     targetCategoryId: string;
     insertionIndex: number;
     sourceCategoryId: string;
   } | null>(null);
 
-  // Debounce timeout ref
   const dragOverTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
-
-  // Add stability tracking to prevent rapid boundary switching
   const stabilityTimeoutRef = React.useRef<ReturnType<
     typeof setTimeout
   > | null>(null);
@@ -89,14 +125,6 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     insertionIndex: number;
     sourceCategoryId: string;
   } | null>(null);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
-  );
 
   // Helper function to compare drag over states
   const isDragOverStateSame = (
@@ -122,55 +150,70 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    console.log('🚀 Drag started:', event.active.id);
     setActiveId(event.active.id as string);
 
     // Extract task from drag data
     const task = event.active.data.current?.task;
     if (task) {
       setActiveTask(task);
+      console.log('📝 Active task set:', task.title);
     }
 
-    // Measure the height of the dragged element (web only)
-    if (Platform.OS === 'web') {
+    // Measure task height for better placeholder rendering
+    if (isWeb) {
       const draggedElement = document.querySelector(
         `[data-task-id="${event.active.id}"]`
       );
       if (draggedElement) {
         const height = draggedElement.getBoundingClientRect().height;
         setActiveTaskHeight(height);
+        console.log('📏 Measured task height:', height);
       }
     } else {
-      // For mobile, we'll estimate height based on task properties
-      // This is a simple estimation - could be improved based on actual TaskCard rendering
-      let estimatedHeight = 40; // Base height
-
-      if (task?.title) {
-        estimatedHeight += Math.ceil(task.title.length / 30) * 20; // ~20px per line
-      }
-
-      if (task?.description && task.description.length > 0) {
-        estimatedHeight += 20; // Add height for description
-      }
-
-      if (task?.dueDate) {
-        estimatedHeight += 25; // Add height for due date
-      }
-
-      if (task?.labels && task.labels.length > 0) {
-        estimatedHeight += 20; // Add height for labels
-      }
-
-      if (task?.members && task.members.length > 0) {
-        estimatedHeight += 25; // Add height for members
-      }
-
-      setActiveTaskHeight(estimatedHeight);
+      // Estimate height for React Native
+      setActiveTaskHeight(estimateTaskHeight(task));
     }
 
-    // Clear any existing drag over state and timeouts
+    // Clear any existing drag over state
+    clearDragOverState();
+
+    onDragStart?.(event);
+  };
+
+  const estimateTaskHeight = (task: Task | null): number => {
+    if (!task) return 60;
+
+    let height = 40; // Base height
+
+    if (task.title) {
+      height += Math.ceil(task.title.length / 30) * 20;
+    }
+
+    if (task.description?.length) {
+      height += 20;
+    }
+
+    if (task.dueDate) {
+      height += 25;
+    }
+
+    if (task.labels?.length) {
+      height += 20;
+    }
+
+    if (task.members?.length) {
+      height += 25;
+    }
+
+    return Math.min(height, 200); // Cap at reasonable height
+  };
+
+  const clearDragOverState = () => {
     setDragOverState(null);
     prevDragOverStateRef.current = null;
     pendingStateRef.current = null;
+
     if (dragOverTimeoutRef.current) {
       clearTimeout(dragOverTimeoutRef.current);
       dragOverTimeoutRef.current = null;
@@ -179,8 +222,6 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
       clearTimeout(stabilityTimeoutRef.current);
       stabilityTimeoutRef.current = null;
     }
-
-    onDragStart?.(event);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -197,7 +238,6 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     }
 
     if (!over) {
-      // Only update state if it's different
       if (prevDragOverStateRef.current !== null) {
         setDragOverState(null);
         prevDragOverStateRef.current = null;
@@ -210,22 +250,21 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     const activeData = active.data.current;
     const overData = over.data.current;
 
-    // Only handle task drag overs for cross-category state
+    // Handle task drag overs
     if (activeData?.type === 'task') {
       const sourceCategoryId = activeData.categoryId;
-
       let targetCategoryId: string;
       let insertionIndex: number = 0;
 
       if (overData?.type === 'category') {
-        // Dragging over a category drop zone (empty area)
+        // Dragging over a category drop zone
         targetCategoryId = overData.categoryId;
         const targetCategory = categories.find(
           (cat) => cat.id === targetCategoryId
         );
         insertionIndex = targetCategory?.tasks?.length || 0;
       } else if (overData?.type === 'task') {
-        // Dragging over another task - use same logic as handleDragEnd
+        // Dragging over another task
         targetCategoryId = overData.categoryId;
         const targetCategory = categories.find(
           (cat) => cat.id === targetCategoryId
@@ -234,7 +273,6 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
           targetCategory?.tasks?.findIndex((task) => task.id === over.id) || 0;
         insertionIndex = targetTaskIndex;
       } else {
-        // Only update if state changes
         if (prevDragOverStateRef.current !== null) {
           setDragOverState(null);
           prevDragOverStateRef.current = null;
@@ -244,21 +282,17 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
         return;
       }
 
-      // Track ALL drags (both same-category and cross-category) for consistent behavior
       const newState = {
         targetCategoryId,
         insertionIndex,
         sourceCategoryId,
       };
 
-      // Store the pending state
       pendingStateRef.current = newState;
 
-      // Only update state if it's different from the previous state
+      // Update state only if different with stability delay
       if (!isDragOverStateSame(newState, prevDragOverStateRef.current)) {
-        // Add stability delay - wait for mouse to "settle" before updating
         stabilityTimeoutRef.current = setTimeout(() => {
-          // Check if the pending state is still the same (hasn't changed during the delay)
           if (
             pendingStateRef.current &&
             isDragOverStateSame(newState, pendingStateRef.current)
@@ -266,10 +300,9 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
             setDragOverState(newState);
             prevDragOverStateRef.current = newState;
           }
-        }, 50); // 50ms stability delay
+        }, 30); // Reduced delay for better responsiveness
       }
     } else {
-      // Non-task drag - clear state
       if (prevDragOverStateRef.current !== null) {
         setDragOverState(null);
         prevDragOverStateRef.current = null;
@@ -281,26 +314,19 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
-    // Clear all timeouts
-    if (dragOverTimeoutRef.current) {
-      clearTimeout(dragOverTimeoutRef.current);
-      dragOverTimeoutRef.current = null;
-    }
-    if (stabilityTimeoutRef.current) {
-      clearTimeout(stabilityTimeoutRef.current);
-      stabilityTimeoutRef.current = null;
-    }
+    console.log('🏁 Drag ended:', event.active.id);
+
+    // Clear all timeouts and state
+    clearDragOverState();
 
     setActiveId(null);
     setActiveTask(null);
     setActiveTaskHeight(null);
-    setDragOverState(null);
-    prevDragOverStateRef.current = null;
-    pendingStateRef.current = null;
+
     onDragEnd?.(event);
   };
 
-  // Cleanup timeout on unmount
+  // Cleanup on unmount
   React.useEffect(() => {
     return () => {
       if (dragOverTimeoutRef.current) {
@@ -320,25 +346,34 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     activeTask,
     activeTaskHeight,
     dragOverState,
+    isWeb,
+    isMobile,
   };
 
-  if (Platform.OS === 'web') {
+  if (isWeb) {
     return (
       <DragDropContext.Provider value={contextValue}>
         <DndContext
           sensors={sensors}
+          collisionDetection={closestCorners}
           onDragStart={handleDragStart}
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}>
           {children}
-          <DragOverlay>
+          <DragOverlay
+            dropAnimation={{
+              duration: 200,
+              easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+            }}>
             {activeTask ? (
               <div
                 style={{
                   cursor: 'grabbing',
-                  transform: 'rotate(5deg)',
+                  transform: 'rotate(3deg)',
                   opacity: 0.95,
-                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
+                  boxShadow: '0 15px 35px rgba(0, 0, 0, 0.25)',
+                  borderRadius: '8px',
+                  maxWidth: '280px',
                 }}>
                 <TaskCard
                   task={activeTask}
@@ -361,7 +396,7 @@ export const DragDropProvider: React.FC<DragDropProviderProps> = ({
     );
   }
 
-  // For mobile, we wrap with View and provide context
+  // For React Native, provide context without dnd-kit
   return (
     <View style={{ flex: 1 }}>
       <DragDropContext.Provider value={contextValue}>

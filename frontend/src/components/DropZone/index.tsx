@@ -1,7 +1,8 @@
 import React, { ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { WebDropZone } from '../WebDropZone';
 import { MobileDropZone } from '../MobileDropZone/mobileDropZone';
+import { useDragDropContext } from '../DragDropContext';
 
 interface DropZoneProps {
   id: string;
@@ -14,17 +15,24 @@ interface DropZoneProps {
 }
 
 const DropZone: React.FC<DropZoneProps> = (props) => {
-  // Only render for web platform since mobile uses react-native-draggable-flatlist
-  if (Platform.OS === 'web') {
+  const { isWeb, isMobile } = useDragDropContext();
+
+  // Use web drop zone for web platform with dnd-kit
+  if (isWeb) {
     return <WebDropZone {...props} />;
   }
 
-  if (Platform.OS === 'ios' || Platform.OS === 'android') {
+  // Use mobile drop zone for React Native platforms with gesture handlers
+  if (isMobile) {
     return <MobileDropZone {...props} />;
   }
 
-  // For mobile, return a simple View since we handle dropping differently
-  return <View style={props.style}>{props.children}</View>;
+  // Fallback for unknown platforms - render a simple View
+  return (
+    <View style={props.style} testID={`drop-zone-fallback-${props.id}`}>
+      {props.children}
+    </View>
+  );
 };
 
 export default DropZone;

@@ -1,9 +1,6 @@
 import { apiService } from './api';
-import {
-  Category,
-  CreateCategoryDto,
-  UpdateCategoryOrderDto,
-} from '../types/board';
+import { Category, CreateCategoryDto } from '../types/category';
+import { UpdateCategoryOrderDto } from '../types/board';
 
 export class CategoryService {
   async getCategories(boardId: string): Promise<Category[]> {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
-import { Category } from '../../types/board';
+import { Category } from '../../types/category';
 import { useThemeColors } from '../../hooks/useThemeColors';
 
 interface InlineTaskCreatorProps {
