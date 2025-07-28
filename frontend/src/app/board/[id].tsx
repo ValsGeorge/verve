@@ -491,7 +491,7 @@ const BoardDetail = () => {
     return (
       <View className="flex-1 bg-primary">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex-1 justify-center items-center">
+        <View className="items-center justify-center flex-1">
           <Text className="text-text">Please log in to view this board</Text>
         </View>
       </View>
@@ -502,7 +502,7 @@ const BoardDetail = () => {
     return (
       <View className="flex-1 bg-primary">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex-1 justify-center items-center">
+        <View className="items-center justify-center flex-1">
           <Text className="text-text">Loading board...</Text>
         </View>
       </View>
@@ -513,7 +513,7 @@ const BoardDetail = () => {
     return (
       <View className="flex-1 bg-primary">
         {Platform.OS === 'web' && !isWebMobile && <Navbar />}
-        <View className="flex-1 justify-center items-center">
+        <View className="items-center justify-center flex-1">
           <Text className="text-text">Board not found</Text>
         </View>
       </View>
@@ -537,10 +537,10 @@ const BoardDetail = () => {
                 <Timer boardId={id} />
               </View>
             </View>
-            <View className="overflow-hidden flex-1 todos">
+            <View className="flex-1 overflow-hidden todos">
               <View className="flex flex-col h-full text-base test text-text">
                 {/* Fixed top bar */}
-                <View className="flex flex-row justify-between items-center py-1 mx-4 rounded-lg border bg-primary border-accent">
+                <View className="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-accent">
                   <View className="flex items-center">
                     <Text className="p-1 mr-2 rounded-md hover:bg-hover text-text">
                       Filter
@@ -555,7 +555,7 @@ const BoardDetail = () => {
 
                 {/* Board View */}
                 <View
-                  className="overflow-x-auto overflow-y-hidden flex-1"
+                  className="flex-1 overflow-x-auto overflow-y-hidden"
                   style={{
                     backgroundColor: 'red',
                     height: '100%',
@@ -606,7 +606,7 @@ const BoardDetail = () => {
             onDeleteTask={handleDeleteTask}
             onUpdateTask={handleUpdateTask}
             onTaskDrop={handleTaskDrop}
-            onCategoryDrop={handleCategoryDrop}
+            // onCategoryDrop={handleCategoryDrop}
             onDeleteCategory={handleDeleteCategory}
             onCreateCategory={handleCreateCategory}
             displayTasks={getDisplayTasks}
