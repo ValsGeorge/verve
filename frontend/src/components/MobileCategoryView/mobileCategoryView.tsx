@@ -40,6 +40,15 @@ export interface MobileScrollContext {
   flatListRef: React.RefObject<GHFlatList<any> | null>;
 }
 
+// Define placeholder state interface
+interface PlaceholderState {
+  categoryId: string;
+  insertionIndex: number;
+  type: 'local' | 'cross-category';
+  draggedTaskId: string;
+  draggedTask?: Task;
+}
+
 interface MobileCategoryViewProps {
   categories: Category[];
   currentCategoryIndex: number;
@@ -90,6 +99,8 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
   const [localTasks, setLocalTasks] = useState<Record<string, Task[]>>({});
   const [isSnapMode, setIsSnapMode] = useState(true);
   const [isComponentReady, setIsComponentReady] = useState(false);
+  const [placeholderState, setPlaceholderState] =
+    useState<PlaceholderState | null>(null);
   const currentOffsetRef = useRef(0);
   const currentOffsetShared = useSharedValue(0);
 
@@ -342,6 +353,130 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     }
   };
 
+  // Calculate insertion index within a category based on Y position
+  const calculateInsertionIndex = (
+    categoryId: string,
+    absoluteY: number,
+    categoryTopY: number
+  ): number => {
+    try {
+      const tasks = localTasks[categoryId] || [];
+
+      // Very conservative measurements + adjustment offset
+      const mainHeaderHeight = 60; // Further reduced
+      const categoryHeaderHeight = 40; // Further reduced
+      const containerPadding = 8;
+      const taskCardHeight = 60; // Further reduced
+      const taskMarginVertical = 8;
+      const totalTaskHeight = taskCardHeight + taskMarginVertical;
+      const positionAdjustment = 20; // Add extra offset to push placeholder down
+
+      // Calculate with adjustment
+      const tasksAreaStartY =
+        mainHeaderHeight +
+        categoryHeaderHeight +
+        containerPadding -
+        positionAdjustment;
+      const relativeY = absoluteY - tasksAreaStartY;
+
+      console.log('📐 Ultra-conservative calculation:', {
+        absoluteY,
+        mainHeaderHeight,
+        categoryHeaderHeight,
+        containerPadding,
+        positionAdjustment,
+        tasksAreaStartY,
+        relativeY,
+        taskCardHeight,
+        totalTaskHeight,
+        tasksCount: tasks.length,
+      });
+
+      // Even more lenient threshold
+      if (relativeY <= -20) {
+        console.log('📍 Insert at beginning (way above)');
+        return 0;
+      }
+
+      // Simplified calculation - just divide by task height
+      const rawIndex = Math.floor(relativeY / totalTaskHeight);
+      const insertionIndex = Math.max(0, Math.min(rawIndex, tasks.length));
+
+      console.log('📍 Simplified insertion calculation:', {
+        rawIndex,
+        insertionIndex,
+        totalTasks: tasks.length,
+        relativeY,
+        totalTaskHeight,
+      });
+
+      return insertionIndex;
+    } catch (error) {
+      console.error('Error calculating insertion index:', error);
+      return 0;
+    }
+  };
+
+  // Get category position information for more accurate calculations
+  const getCategoryPosition = (categoryIndex: number) => {
+    // For mobile, categories are in a horizontal carousel
+    // Y position is consistent across all categories
+    const mainHeaderHeight = 60; // Match the ultra-conservative calculation
+    return mainHeaderHeight;
+  };
+
+  // Update placeholder state during drag
+  const updatePlaceholderState = (
+    draggedTask: Task,
+    sourceCategoryId: string,
+    absoluteX: number,
+    absoluteY: number
+  ) => {
+    try {
+      const targetCategoryInfo = getCategoryAtPosition(absoluteX);
+
+      if (!targetCategoryInfo) {
+        setPlaceholderState(null);
+        return;
+      }
+
+      // Get more accurate category position
+      const categoryTopY = getCategoryPosition(targetCategoryInfo.index);
+      const insertionIndex = calculateInsertionIndex(
+        targetCategoryInfo.category.id,
+        absoluteY,
+        categoryTopY
+      );
+
+      const isLocalDrag = targetCategoryInfo.category.id === sourceCategoryId;
+
+      setPlaceholderState({
+        categoryId: targetCategoryInfo.category.id,
+        insertionIndex,
+        type: isLocalDrag ? 'local' : 'cross-category',
+        draggedTaskId: draggedTask.id,
+        draggedTask: draggedTask,
+      });
+
+      console.log('📍 Placeholder updated:', {
+        categoryId: targetCategoryInfo.category.id,
+        categoryName: targetCategoryInfo.category.name,
+        insertionIndex,
+        type: isLocalDrag ? 'local' : 'cross-category',
+        taskTitle: draggedTask.title,
+        absoluteY,
+        categoryTopY,
+      });
+    } catch (error) {
+      console.error('Error updating placeholder state:', error);
+    }
+  };
+
+  // Clear placeholder state
+  const clearPlaceholderState = () => {
+    setPlaceholderState(null);
+  };
+
   // Handle cross-category drops
   const handleCrossCategoryDrop = (
     task: Task,
@@ -381,9 +516,22 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         return false;
       }
 
-      // Calculate the drop position within the target category
-      const targetTasks = localTasks[targetCategoryInfo.category.id] || [];
-      const newOrder = targetTasks.length; // Drop at the end by default
+      // Use placeholder state for insertion index if available
+      let newOrder = 0;
+      if (
+        placeholderState &&
+        placeholderState.categoryId === targetCategoryInfo.category.id
+      ) {
+        newOrder = placeholderState.insertionIndex;
+      } else {
+        // Fallback: calculate insertion index with improved positioning
+        const categoryTopY = getCategoryPosition(targetCategoryInfo.index);
+        newOrder = calculateInsertionIndex(
+          targetCategoryInfo.category.id,
+          absoluteY,
+          categoryTopY
+        );
+      }
 
       console.log('✅ Cross-category drop confirmed:', {
         taskId: task.id,
@@ -392,7 +540,6 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         to: targetCategoryInfo.category.id,
         targetCategoryName: targetCategoryInfo.category.name,
         newOrder,
-        targetTasksCount: targetTasks.length,
       });
 
       // Call the cross-category drop handler
@@ -483,6 +630,120 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
     };
   }, [isSnapMode, categories.length]);
 
+  // Render placeholder component
+  const renderPlaceholder = (categoryId: string, index: number) => {
+    if (
+      !placeholderState ||
+      placeholderState.categoryId !== categoryId ||
+      placeholderState.insertionIndex !== index
+    ) {
+      return null;
+    }
+
+    const draggedTask = placeholderState.draggedTask;
+    if (!draggedTask) {
+      return null;
+    }
+
+    // Match the exact TaskCard styling for mobile with showCompactView={true}
+    return (
+      <View
+        style={{
+          opacity: 0.4, // Lower opacity for placeholder effect
+          marginVertical: 4,
+          marginHorizontal: 8,
+        }}>
+        <View
+          className="flex flex-row justify-between overflow-hidden rounded-xl border bg-secondary align-items-start text-text border-neutral mb-0.5 min-h-[32px]"
+          style={{
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.05,
+            shadowRadius: 2,
+            elevation: 1,
+          }}>
+          {/* Label bars - show multiple (same as TaskCard) */}
+          {draggedTask.labels && draggedTask.labels.length > 0 && (
+            <View className="flex flex-row">
+              {draggedTask.labels.map((label, labelIndex) => (
+                <View
+                  key={label.id || labelIndex}
+                  className="w-1.5 rounded-r-sm min-h-[32px]"
+                  style={{ backgroundColor: label.color }}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* Task content (same structure as TaskCard) */}
+          <View
+            className={`flex-1 px-2 py-1 ${
+              draggedTask.labels && draggedTask.labels.length > 0 ? 'pl-4' : ''
+            }`}>
+            <View className="flex flex-row items-center justify-between">
+              <View className="flex-1 pr-1">
+                <Text
+                  className={`font-medium text-text text-sm leading-tight ${
+                    draggedTask.completed ? 'line-through opacity-60' : ''
+                  }`}
+                  numberOfLines={1}>
+                  {draggedTask.title}
+                </Text>
+              </View>
+
+              {/* Right side controls (simplified for placeholder) */}
+              <View className="flex flex-row items-center space-x-1">
+                {/* Completion checkbox (same as TaskCard) */}
+                <View className="p-0.5">
+                  <View
+                    className="items-center justify-center w-3 h-3 border-2 rounded"
+                    style={{
+                      borderColor: draggedTask.completed
+                        ? '#10b981'
+                        : '#6b7280',
+                      backgroundColor: draggedTask.completed
+                        ? '#10b981'
+                        : 'transparent',
+                    }}>
+                    {draggedTask.completed && (
+                      <View style={{ width: 8, height: 8 }}>
+                        {/* Simple checkmark representation */}
+                        <View
+                          style={{
+                            width: 8,
+                            height: 8,
+                            backgroundColor: 'white',
+                            borderRadius: 1,
+                          }}
+                        />
+                      </View>
+                    )}
+                  </View>
+                </View>
+
+                {/* Menu icon for compact view if has additional properties */}
+                {(draggedTask.description ||
+                  draggedTask.dueDate ||
+                  (draggedTask.members && draggedTask.members.length > 0)) && (
+                  <View className="relative items-center justify-center p-1 rounded bg-primary">
+                    <View
+                      style={{
+                        width: 16,
+                        height: 16,
+                        backgroundColor: '#6b7280',
+                        borderRadius: 2,
+                      }}
+                    />
+                  </View>
+                )}
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
   const renderCategoryItem = ({
     item,
     index,
@@ -512,63 +773,78 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
         <View className="flex-1 rounded-b-lg bg-opacity-20 bg-secondary">
           <View style={{ flex: 1 }}>
             <View style={{ flex: 1, padding: 8 }}>
+              {/* Placeholder at the top */}
+              {renderPlaceholder(item.id, 0)}
+
               {tasks.map((task, taskIndex) => (
-                <DraggableTaskCard
-                  key={task.id}
-                  task={task}
-                  onPress={() => onEditTask(task)}
-                  onDelete={() => onDeleteTask(task.id)}
-                  onDrop={(
-                    taskId: string,
-                    sourceCategoryId: string,
-                    targetCategoryId: string,
-                    newOrder: number
-                  ) =>
-                    onTaskDrop(
-                      taskId,
-                      sourceCategoryId,
-                      targetCategoryId,
-                      newOrder
-                    )
-                  }
-                  onEdit={() => onEditTask(task)}
-                  onDuplicate={() => {
-                    console.log('Duplicate task:', task.id);
-                  }}
-                  onToggleComplete={() => {
-                    onUpdateTask(task.id, { completed: !task.completed });
-                  }}
-                  onUpdateTask={onUpdateTask}
-                  showCompactView={true}
-                  taskPropertiesVisibility={{
-                    description: true,
-                    dueDate: true,
-                    labels: true,
-                    members: true,
-                  }}
-                  categoryId={item.id}
-                  index={taskIndex}
-                  boardId={boardId}
-                  userId={userId}
-                  // Mobile-specific props
-                  onReorder={(fromIndex, toIndex) =>
-                    handleManualReorder(item.id, fromIndex, toIndex)
-                  }
-                  categoryIndex={index}
-                  // Pass mobile scroll context
-                  mobileScrollContext={mobileScrollContext}
-                  onCrossCategoryDrop={handleCrossCategoryDrop}
-                />
+                <React.Fragment key={task.id}>
+                  <DraggableTaskCard
+                    task={task}
+                    onPress={() => onEditTask(task)}
+                    onDelete={() => onDeleteTask(task.id)}
+                    onDrop={(
+                      taskId: string,
+                      sourceCategoryId: string,
+                      targetCategoryId: string,
+                      newOrder: number
+                    ) =>
+                      onTaskDrop(
+                        taskId,
+                        sourceCategoryId,
+                        targetCategoryId,
+                        newOrder
+                      )
+                    }
+                    onEdit={() => onEditTask(task)}
+                    onDuplicate={() => {
+                      console.log('Duplicate task:', task.id);
+                    }}
+                    onToggleComplete={() => {
+                      onUpdateTask(task.id, { completed: !task.completed });
+                    }}
+                    onUpdateTask={onUpdateTask}
+                    showCompactView={true}
+                    taskPropertiesVisibility={{
+                      description: true,
+                      dueDate: true,
+                      labels: true,
+                      members: true,
+                    }}
+                    categoryId={item.id}
+                    index={taskIndex}
+                    boardId={boardId}
+                    userId={userId}
+                    // Mobile-specific props
+                    onReorder={(fromIndex, toIndex) =>
+                      handleManualReorder(item.id, fromIndex, toIndex)
+                    }
+                    categoryIndex={index}
+                    // Pass mobile scroll context
+                    mobileScrollContext={mobileScrollContext}
+                    onCrossCategoryDrop={handleCrossCategoryDrop}
+                    // Placeholder callbacks
+                    onDragUpdate={updatePlaceholderState}
+                    onDragEnd={clearPlaceholderState}
+                  />
+
+                  {/* Placeholder after each task */}
+                  {renderPlaceholder(item.id, taskIndex + 1)}
+                </React.Fragment>
               ))}
+
               {tasks.length === 0 && (
-                <Text
-                  style={{
-                    color: 'blue',
-                    textAlign: 'center',
-                    marginTop: 20,
-                  }}>
-                  No tasks in this category
-                </Text>
+                <View>
+                  {/* Placeholder in empty category */}
+                  {renderPlaceholder(item.id, 0)}
+                  <Text
+                    style={{
+                      color: 'blue',
+                      textAlign: 'center',
+                      marginTop: 20,
+                    }}>
+                    No tasks in this category
+                  </Text>
+                </View>
               )}
             </View>
           </View>

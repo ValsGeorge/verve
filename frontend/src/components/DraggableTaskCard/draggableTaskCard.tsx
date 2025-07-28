@@ -50,6 +50,14 @@ interface DraggableTaskCardProps {
     absoluteX: number,
     absoluteY: number
   ) => boolean;
+  // Placeholder callbacks for mobile
+  onDragUpdate?: (
+    draggedTask: Task,
+    sourceCategoryId: string,
+    absoluteX: number,
+    absoluteY: number
+  ) => void;
+  onDragEnd?: () => void;
 }
 
 // Web Implementation using dnd-kit
@@ -151,6 +159,8 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
   categoryIndex,
   mobileScrollContext,
   onCrossCategoryDrop,
+  onDragUpdate,
+  onDragEnd,
 }) => {
   const translateY = useSharedValue(0);
   const translateX = useSharedValue(0);
@@ -172,6 +182,23 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
     return gestureTranslationX.value;
   });
 
+  // Helper function to update placeholder on JS thread
+  const updatePlaceholderJS = (absoluteX: number, absoluteY: number) => {
+    try {
+      if (onDragUpdate) {
+        console.log('🎯 Updating placeholder position:', {
+          absoluteX,
+          absoluteY,
+          taskTitle: task.title,
+          categoryId,
+        });
+        onDragUpdate(task, categoryId, absoluteX, absoluteY);
+      }
+    } catch (error) {
+      console.error('Error updating placeholder:', error);
+    }
+  };
+
   // Helper function to handle cross-category drop on JS thread
   const handleCrossCategoryDropJS = (
     absoluteX: number,
@@ -180,6 +207,11 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
   ) => {
     try {
       console.log('🎯 Handling drop for task:', task.title);
+
+      // Clear placeholder first
+      if (onDragEnd) {
+        onDragEnd();
+      }
 
       if (onCrossCategoryDrop && mobileScrollContext) {
         const handledAsCrossCategoryDrop = onCrossCategoryDrop(
@@ -238,6 +270,11 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
     .onUpdate((event) => {
       translateY.value = event.translationY;
       gestureTranslationX.value = event.translationX;
+
+      // Update placeholder position - less aggressive throttling for better accuracy
+      if (Math.abs(event.translationY) % 3 < 1) {
+        runOnJS(updatePlaceholderJS)(event.absoluteX, event.absoluteY);
+      }
 
       // Auto-scroll logic for mobile
       if (mobileScrollContext && !mobileScrollContext.isSnapMode) {
@@ -317,7 +354,7 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
       { translateY: translateY.value },
       { translateX: compensatedTranslateX.value },
     ],
-    opacity: isDragging.value ? 0.8 : 1,
+    opacity: isDragging.value ? 0 : 1, // Hide original task completely when dragging (like web version)
     zIndex: isDragging.value ? 1000 : 1,
   }));
 
