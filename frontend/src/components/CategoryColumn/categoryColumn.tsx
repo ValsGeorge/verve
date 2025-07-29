@@ -119,49 +119,28 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
     return shouldShow;
   };
 
-  // Master function to determine which type of placeholder to show
-  const getPlaceholderType = (
-    index: number
-  ): 'local' | 'cross-category' | 'none' => {
-    // Use unified drag placeholder system
-    if (shouldShowDragPlaceholder(index)) {
-      // Show different placeholder based on drag type
-      if (dragOverState && dragOverState.sourceCategoryId !== category.id) {
-        return 'cross-category'; // Task preview for cross-category drags
-      } else {
-        return 'local'; // Simple line for same-category drags
-      }
-    }
-
-    return 'none';
+  const shouldShowDropBorder = (taskIndex: number) => {
+    return (
+      dragOverState &&
+      dragOverState.targetCategoryId === category.id &&
+      dragOverState.insertionIndex === taskIndex &&
+      activeTask &&
+      activeId &&
+      // Don't show border on the task being dragged itself
+      activeId !== displayTasks[taskIndex]?.id
+    );
   };
 
-  // Render a placeholder for the dragged task with dynamic height
-  const renderTaskPlaceholder = () => {
-    if (!activeTask) return null;
-
-    const placeholderHeight = activeTaskHeight || 60; // Fallback to 60px if measurement failed
-
+  // Check if we should show a line indicator between tasks
+  const shouldShowLineIndicator = (taskIndex: number) => {
     return (
-      <View
-        style={{
-          height: placeholderHeight,
-          opacity: 0.3,
-          overflow: 'hidden',
-          marginBottom: 8, // Increased bottom margin for better separation
-          marginTop: 4, // Small top margin for balance
-        }}>
-        <View style={{ opacity: 0.7 }}>
-          <TaskCard
-            task={activeTask}
-            onPress={() => {}} // Non-interactive
-            onDelete={() => {}} // Non-interactive
-            onDrop={() => {}} // Non-interactive
-            showCompactView={showCompactView}
-            taskPropertiesVisibility={taskPropertiesVisibility}
-          />
-        </View>
-      </View>
+      dragOverState &&
+      dragOverState.targetCategoryId === category.id &&
+      dragOverState.insertionIndex === taskIndex &&
+      activeTask &&
+      activeId &&
+      // Only show line for local drags (same category)
+      dragOverState.sourceCategoryId === category.id
     );
   };
 
@@ -175,7 +154,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
       {/* Category Name */}
       <View className="p-3 border-b name-wrapper border-accent">
         {!isEditing ? (
-          <View className="flex flex-row justify-between items-center w-full">
+          <View className="flex flex-row items-center justify-between w-full">
             <Pressable onPress={() => setIsEditing(true)} className="flex-1">
               <Text className="text-lg font-semibold text-text">
                 {category.name}
@@ -190,7 +169,7 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
               onChangeText={setCategoryName}
               onBlur={handleEditCategory}
               onEndEditing={handleEditCategory}
-              className="p-1 m-1 w-full rounded-md bg-secondary text-text"
+              className="w-full p-1 m-1 rounded-md bg-secondary text-text"
               autoFocus
             />
           </View>
@@ -212,83 +191,90 @@ const CategoryColumn: React.FC<CategoryColumnProps> = ({
             }}
             nestedScrollEnabled={true}>
             <View className={`${isMobile ? 'space-y-2' : 'space-y-1'}`}>
-              {/* Placeholder at the top */}
-              {(() => {
-                const placeholderType = getPlaceholderType(0);
-                if (placeholderType === 'local') {
-                  return (
-                    <View
-                      style={{
-                        backgroundColor: '#f6523b',
-                        height: 4,
-                        marginHorizontal: 8,
-                        marginVertical: 2,
-                        borderRadius: 2,
-                      }}
-                    />
-                  );
-                } else if (placeholderType === 'cross-category') {
-                  return renderTaskPlaceholder();
-                }
-                return null;
-              })()}
+              {/* Line indicator at the top for local drags */}
+              {shouldShowLineIndicator(0) && (
+                <View
+                  style={{
+                    height: 2,
+                    backgroundColor: '#f6523b',
+                    marginHorizontal: 8,
+                    marginVertical: 4,
+                    borderRadius: 1,
+                    opacity: 0.8,
+                  }}
+                />
+              )}
 
               {displayTasks?.map((task, taskIndex) => (
                 <React.Fragment key={task.id}>
-                  <DraggableTaskCard
-                    task={task}
-                    onPress={() => onEditTask(task)}
-                    onDelete={() => onDeleteTask(task.id)}
-                    onDrop={(
-                      taskId: string,
-                      sourceCategoryId: string,
-                      targetCategoryId: string,
-                      newOrder: number
-                    ) =>
-                      onTaskDrop(
-                        taskId,
-                        sourceCategoryId,
-                        targetCategoryId,
-                        newOrder
-                      )
-                    }
-                    onEdit={() => onEditTask(task)}
-                    onDuplicate={() => {
-                      // You can implement duplicate logic here
-                      console.log('Duplicate task:', task.id);
-                    }}
-                    onToggleComplete={() => {
-                      onUpdateTask(task.id, { completed: !task.completed });
-                    }}
-                    onUpdateTask={onUpdateTask}
-                    showCompactView={isMobile ? true : showCompactView}
-                    taskPropertiesVisibility={taskPropertiesVisibility}
-                    categoryId={category.id}
-                    index={taskIndex}
-                    boardId={boardId}
-                    userId={userId}
-                  />
+                  <View style={{ position: 'relative' }}>
+                    <DraggableTaskCard
+                      task={task}
+                      onPress={() => onEditTask(task)}
+                      onDelete={() => onDeleteTask(task.id)}
+                      onDrop={(
+                        taskId: string,
+                        sourceCategoryId: string,
+                        targetCategoryId: string,
+                        newOrder: number
+                      ) =>
+                        onTaskDrop(
+                          taskId,
+                          sourceCategoryId,
+                          targetCategoryId,
+                          newOrder
+                        )
+                      }
+                      onEdit={() => onEditTask(task)}
+                      onDuplicate={() => {
+                        // You can implement duplicate logic here
+                        console.log('Duplicate task:', task.id);
+                      }}
+                      onToggleComplete={() => {
+                        onUpdateTask(task.id, { completed: !task.completed });
+                      }}
+                      onUpdateTask={onUpdateTask}
+                      showCompactView={isMobile ? true : showCompactView}
+                      taskPropertiesVisibility={taskPropertiesVisibility}
+                      categoryId={category.id}
+                      index={taskIndex}
+                      boardId={boardId}
+                      userId={userId}
+                    />
 
-                  {/* Placeholder after each task */}
-                  {(() => {
-                    const placeholderType = getPlaceholderType(taskIndex + 1);
-                    if (placeholderType === 'local') {
-                      return (
-                        <View
-                          style={{
-                            backgroundColor: '#f6523b',
-                            height: 4,
-                            marginHorizontal: 8,
-                            marginVertical: 2,
-                            borderRadius: 2,
-                          }}
-                        />
-                      );
-                    } else if (placeholderType === 'cross-category') {
-                      return renderTaskPlaceholder();
-                    }
-                    return null;
-                  })()}
+                    {/* Overlay border for drop target */}
+                    {shouldShowDropBorder(taskIndex) && (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          borderWidth: 2,
+                          borderColor: '#f6523b',
+                          borderStyle: 'dashed',
+                          borderRadius: 8,
+                          backgroundColor: 'rgba(246, 82, 59, 0.05)',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    )}
+                  </View>
+
+                  {/* Line indicator after each task for local drags */}
+                  {shouldShowLineIndicator(taskIndex + 1) && (
+                    <View
+                      style={{
+                        height: 2,
+                        backgroundColor: '#f6523b',
+                        marginHorizontal: 8,
+                        marginVertical: 4,
+                        borderRadius: 1,
+                        opacity: 0.8,
+                      }}
+                    />
+                  )}
                 </React.Fragment>
               ))}
             </View>

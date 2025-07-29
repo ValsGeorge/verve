@@ -136,11 +136,11 @@ const MobileCategoryView: React.FC<MobileCategoryViewProps> = ({
 
   // Animated styles for edge indicators
   const leftEdgeIndicatorStyle = useAnimatedStyle(() => ({
-    opacity: isScrollingLeft.value ? 1 : 0.5,
+    opacity: 0, // Keep it hidden, we can change this for debugging
   }));
 
   const rightEdgeIndicatorStyle = useAnimatedStyle(() => ({
-    opacity: isScrollingRight.value ? 1 : 0.5,
+    opacity: 0, // Keep it hidden, we can change this for debugging
   }));
 
   // Initialize and update local tasks state

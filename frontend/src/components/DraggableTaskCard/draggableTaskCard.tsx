@@ -104,6 +104,18 @@ const WebDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
     cursor: isDragging ? 'grabbing' : 'grab',
   };
 
+  // Debug logging to check if isDragging is working
+  React.useEffect(() => {
+    if (isDragging) {
+      console.log(
+        '🎯 Task is being dragged:',
+        task.title,
+        'isDragging:',
+        isDragging
+      );
+    }
+  }, [isDragging, task.title]);
+
   return (
     <div
       ref={setNodeRef}
@@ -116,6 +128,8 @@ const WebDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
           : isDragging
             ? 'grabbing'
             : 'grab',
+        // Ensure opacity is explicitly set and not overridden
+        opacity: isDragging ? 0 : 1,
       }}
       data-task-id={task.id}
       {...(contextMenuVisible ? {} : attributes)}
@@ -354,7 +368,7 @@ const MobileDraggableTaskCard: React.FC<DraggableTaskCardProps> = ({
       { translateY: translateY.value },
       { translateX: compensatedTranslateX.value },
     ],
-    opacity: isDragging.value ? 0 : 1, // Hide original task completely when dragging (like web version)
+    opacity: isDragging.value ? 0.8 : 1,
     zIndex: isDragging.value ? 1000 : 1,
   }));
 
