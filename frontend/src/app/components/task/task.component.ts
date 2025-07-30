@@ -122,14 +122,10 @@ export class TaskComponent implements OnInit, OnDestroy {
   taskPropertiesPopupY = 0;
 
   // Optimized predicate for category sorting
-  sortPredicate = (index: number, item: CdkDrag<Category>) => {
-    return true; // Allow all moves but use minimal calculation
-  };
+  sortPredicate = () => true;
 
   // Optimized predicate for task sorting
-  sortTaskPredicate = (index: number, item: CdkDrag<Task>) => {
-    return true; // Allow all moves but use minimal calculation
-  };
+  sortTaskPredicate = () => true;
 
   constructor(
     private taskService: TaskService,
@@ -818,13 +814,7 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   dragTask(value: boolean) {
-    if (value) {
-      this.taskDragged = true;
-      // Remove the flash effect after 1 second
-      setTimeout(() => {
-        this.taskDragged = false;
-      }, 500); // 1 second
-    }
+    this.taskDragged = value;
   }
 
   toggleTaskCompletion(task: Task, event: Event) {
@@ -1251,5 +1241,28 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   closeTaskPropertiesPopup() {
     this.taskPropertiesPopupTask = null;
+  }
+
+  onImageError(event: Event) {
+    const img = event.target as HTMLImageElement;
+    // Hide the broken image and show a fallback with initials
+    img.style.display = 'none';
+    
+    // Create fallback with user initials
+    const memberUsername = img.alt || 'User';
+    const initials = memberUsername.split(' ').map(name => name.charAt(0)).join('').toUpperCase();
+    
+    const fallbackDiv = document.createElement('div');
+    fallbackDiv.className = 'flex items-center justify-center w-full h-full bg-accent text-text text-xs font-medium rounded-full';
+    fallbackDiv.textContent = initials;
+    
+    // Insert fallback after the img
+    img.parentNode?.insertBefore(fallbackDiv, img.nextSibling);
+  }
+
+  onImageLoad(event: Event) {
+    const img = event.target as HTMLImageElement;
+    // Image loaded successfully
+    img.style.display = 'block';
   }
 }
