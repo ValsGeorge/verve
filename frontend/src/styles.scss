@@ -1,9 +1,13 @@
-@use "tailwindcss/base";
-@use "tailwindcss/components";
-@use "tailwindcss/utilities";
+@use 'tailwindcss/base';
+@use 'tailwindcss/components';
+@use 'tailwindcss/utilities';
 
 html,
 body {
   height: 100%;
 }
+
+// Import mobile-specific styles
+@import './styles.mobile.scss';
+
 // ... rest of your styles

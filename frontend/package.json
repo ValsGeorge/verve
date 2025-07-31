@@ -8,7 +8,11 @@
     "build:prod": "ng build --configuration=production --aot",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "config": "ts-node scripts/set-env.ts"
+    "config": "ts-node scripts/set-env.ts",
+    "cap:sync": "npm run build && npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "cap:run:android": "npx cap run android",
+    "cap:build:android": "npm run build && npx cap sync && npx cap open android"
   },
   "private": true,
   "dependencies": {
@@ -27,8 +31,9 @@
     "@angular/platform-browser-dynamic": "^17.3.12",
     "@angular/router": "^17.3.12",
     "@angular/service-worker": "^17.3.12",
+    "@capacitor/android": "^7.4.2",
     "@capacitor/cli": "^7.3.0",
-    "@capacitor/core": "^7.3.0",
+    "@capacitor/core": "^7.4.2",
     "@tailwindcss/typography": "^0.5.15",
     "autoprefixer": "^10.4.16",
     "chart.js": "^4.4.3",

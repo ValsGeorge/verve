@@ -12,7 +12,14 @@ import morgan from 'morgan';
 import { connect, set } from 'mongoose';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS } from './config';
+import {
+  NODE_ENV,
+  PORT,
+  LOG_FORMAT,
+  ORIGIN,
+  CREDENTIALS,
+  corsOptions,
+} from './config';
 import { dbConnection } from '@databases';
 import { Routes } from '@interfaces/routes.interface';
 import errorMiddleware from '@middlewares/error.middleware';
@@ -44,17 +51,7 @@ class App {
 
     // Initialize Socket.IO with the HTTP server
     this.io = new Server(this.server, {
-      cors: {
-        origin: [
-          'http://localhost:4200',
-          'http://localhost:8080',
-          'http://192.168.1.2:8080',
-          'https://verve-iie4.onrender.com',
-          // Add any other origins you need
-        ],
-        methods: ['GET', 'POST'],
-        credentials: true,
-      },
+      cors: corsOptions,
     });
   }
 
@@ -115,19 +112,10 @@ class App {
 
   private initializeMiddleware() {
     this.app.use(morgan(LOG_FORMAT, { stream }));
-    this.app.use(
-      cors({
-        origin: [
-          'http://localhost:4200',
-          'http://localhost:8080',
-          'http://192.168.1.2:8080',
-          'https://verve-iie4.onrender.com',
-        ],
-        credentials: true,
-        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization'],
-      })
-    );
+
+    // Use the new CORS configuration
+    this.app.use(cors(corsOptions));
+
     this.app.use(hpp());
 
     // Configure helmet with specific options

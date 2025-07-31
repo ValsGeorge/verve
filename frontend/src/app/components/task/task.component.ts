@@ -1242,27 +1242,4 @@ export class TaskComponent implements OnInit, OnDestroy {
   closeTaskPropertiesPopup() {
     this.taskPropertiesPopupTask = null;
   }
-
-  onImageError(event: Event) {
-    const img = event.target as HTMLImageElement;
-    // Hide the broken image and show a fallback with initials
-    img.style.display = 'none';
-    
-    // Create fallback with user initials
-    const memberUsername = img.alt || 'User';
-    const initials = memberUsername.split(' ').map(name => name.charAt(0)).join('').toUpperCase();
-    
-    const fallbackDiv = document.createElement('div');
-    fallbackDiv.className = 'flex items-center justify-center w-full h-full bg-accent text-text text-xs font-medium rounded-full';
-    fallbackDiv.textContent = initials;
-    
-    // Insert fallback after the img
-    img.parentNode?.insertBefore(fallbackDiv, img.nextSibling);
-  }
-
-  onImageLoad(event: Event) {
-    const img = event.target as HTMLImageElement;
-    // Image loaded successfully
-    img.style.display = 'block';
-  }
 }
