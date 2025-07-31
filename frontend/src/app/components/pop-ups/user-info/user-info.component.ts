@@ -56,4 +56,21 @@ export class UserInfoComponent {
   themeVisibility() {
     this.themeVisible = !this.themeVisible;
   }
+
+  getModalPosition(): 'center' | 'top-right' {
+    const isMobile = window.innerWidth <= 768;
+    return isMobile ? 'center' : 'top-right';
+  }
+
+  getModalStyle(): string {
+    const isMobile = window.innerWidth <= 768;
+
+    if (isMobile) {
+      // Mobile: Full width with padding
+      return 'bg-secondary w-[calc(100vw-32px)] max-w-[400px] h-auto max-h-[80vh] mx-4';
+    } else {
+      // Desktop: Fixed width
+      return 'bg-secondary w-[320px] h-[400px]';
+    }
+  }
 }

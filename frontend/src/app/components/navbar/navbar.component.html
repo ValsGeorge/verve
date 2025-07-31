@@ -1,31 +1,34 @@
 <!-- navbar.component.html -->
 <nav class="py-1 pb-0 bg-transparent border-b text-text border-accent h-[36px]">
     <div class="max-w-[1400px] h-full mx-auto px-4">
-        <div class="flex items-center h-full gap-4">
-            <!-- Logo/Brand -->
-            <div class="md:hidden">
-                <button (click)="toggleSidePanel()" id="menuToggle">
-                    <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
-                </button>
+        <div class="flex items-center justify-between h-full">
+            <!-- Left side: Menu button (mobile) and navigation links (desktop) -->
+            <div class="flex items-center gap-4">
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button (click)="toggleSidePanel()" id="menuToggle">
+                        <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
+                    </button>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="items-center hidden gap-2 md:flex">
+                    <ng-container *ngFor="let link of navLinks">
+                        <div *ngIf="link.show" [routerLink]="link.routerLink"
+                            class="px-3 py-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card"
+                            tabindex="0">
+                            <div *ngIf="!link.action" class="flex items-center">{{ link.label }}</div>
+                        </div>
+                    </ng-container>
+                </div>
             </div>
 
-            <!-- Desktop Navigation -->
-            <div class="items-center hidden gap-2 md:flex">
-                <ng-container *ngFor="let link of navLinks">
-                    <div *ngIf="link.show" [routerLink]="link.routerLink"
-                        class="px-3 py-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card"
-                        tabindex="0">
-                        <div *ngIf="!link.action" class="flex items-center">{{ link.label }}</div>
-                    </div>
-                </ng-container>
-            </div>
-
-            <!-- Board Title -->
-            <div class="absolute -translate-x-1/2 left-1/2" *ngIf="boardName">
+            <!-- Center: Board Title -->
+            <div class="flex justify-center flex-1" *ngIf="boardName">
                 <app-board-title-name></app-board-title-name>
             </div>
 
-            <!-- User Profile -->
+            <!-- Right side: User Profile -->
             <div class="flex items-center">
                 <app-user-info *ngIf="user.username" class="rounded-full cursor-pointer" tabindex="0">
                 </app-user-info>

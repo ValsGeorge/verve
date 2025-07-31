@@ -24,6 +24,29 @@ textarea {
   .body {
     padding-top: 60px;
   }
+
+  /* Mobile navbar specific styles */
+  nav {
+    min-height: 44px; /* Minimum touch target size */
+  }
+
+  /* Ensure proper spacing for mobile navbar elements */
+  nav .flex {
+    gap: 0.5rem;
+  }
+
+  /* Center board title on mobile */
+  nav .flex-1 {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Ensure user profile is properly positioned */
+  nav .flex.items-center:last-child {
+    margin-left: auto;
+  }
 }
 
 /* Mobile-specific safe area support */
