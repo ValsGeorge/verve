@@ -1,10 +1,47 @@
 <div class="flex flex-col w-screen h-screen text-base bg-primary body">
-    <app-navbar class=""></app-navbar>
-    <div class="flex flex-row z-[1] flex-1">
-        <div class="w-[240px] side-panel">
-            <app-panel></app-panel>
+    <!-- Desktop Layout -->
+    <div class="hidden w-full h-full md:flex md:flex-col">
+        <app-navbar class=""></app-navbar>
+        <div class="flex flex-row z-[1] flex-1">
+            <div class="w-[240px] side-panel">
+                <app-panel></app-panel>
+            </div>
+            <div class="flex-1 overflow-hidden todos">
+                <app-task class="w-full h-full"></app-task>
+            </div>
         </div>
-        <div class="flex-1 overflow-hidden todos">
+    </div>
+
+    <!-- Mobile Layout -->
+    <div class="flex flex-col w-full h-full md:hidden">
+        <!-- Mobile Header with Controls -->
+        <div class="flex items-center justify-between p-4 border-b bg-primary border-accent">
+            <!-- Timer Button -->
+            <button (click)="openTimer()"
+                class="flex items-center px-3 py-2 transition-colors duration-200 rounded-md bg-accent hover:bg-hover">
+                <svg class="w-4 h-4 mr-2 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-sm font-medium text-text">Timer</span>
+            </button>
+
+            <!-- App Title -->
+            <h1 class="text-lg font-semibold text-text">Verve</h1>
+
+            <!-- Menu Button -->
+            <button (click)="openNavbar()"
+                class="flex items-center px-3 py-2 transition-colors duration-200 rounded-md bg-accent hover:bg-hover">
+                <svg class="w-4 h-4 mr-2 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+                <span class="text-sm font-medium text-text">Menu</span>
+            </button>
+        </div>
+
+        <!-- Mobile Main Content -->
+        <div class="flex-1 overflow-hidden">
             <app-task class="w-full h-full"></app-task>
         </div>
     </div>

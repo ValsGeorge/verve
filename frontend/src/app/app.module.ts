@@ -67,6 +67,8 @@ import { ActivityComponent } from './components/activity/activity.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { MobileTouchDirective } from './directives/mobile-touch.directive';
 import { PlatformService } from './services/platform/platform.service';
+import { ModalPanelComponent } from './components/modal-panel/modal-panel.component';
+import { MobileNavbarComponent } from './components/mobile-navbar/mobile-navbar.component';
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -124,6 +126,8 @@ export function initializeAuthFactory(
     MembersComponent,
     ActivityComponent,
     MobileTouchDirective,
+    ModalPanelComponent,
+    MobileNavbarComponent,
   ],
   imports: [
     BrowserModule,

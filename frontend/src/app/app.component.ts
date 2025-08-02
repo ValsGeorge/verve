@@ -1,23 +1,32 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
 import { AuthService } from './services/auth/auth.service';
 import { SocketService } from './services/socket/socket.service';
+import { ModalPanelService } from './services/modal-panel/modal-panel.service';
 import { environment } from 'src/environments/environment';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
-export class AppComponent {
+export class AppComponent implements OnInit, OnDestroy {
   title = 'Verve';
 
   isLoading = true;
+  modalVisible: boolean = false;
+  modalDirection: 'left' | 'right' | 'top' | 'bottom' = 'left';
+  modalContent: 'navbar' | 'timer' | 'custom' = 'navbar';
+  private subscriptions: Subscription[] = [];
+
   constructor(
     private lightdarkService: LightdarkService,
     private authService: AuthService,
-    private socketService: SocketService
+    private socketService: SocketService,
+    private modalPanelService: ModalPanelService
   ) {}
+
   ngOnInit(): void {
     this.authService.refreshToken().subscribe({
       next: (res) => {},
@@ -44,6 +53,34 @@ export class AppComponent {
     this.isLoading = false;
 
     this.socketService.setupSocketConnection();
+
+    // Setup modal panel subscription
+    this.setupModalPanelSubscription();
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
+  private setupModalPanelSubscription() {
+    const subscription = this.modalPanelService
+      .getPanelState()
+      .subscribe((config) => {
+        this.modalVisible = config.visible;
+        this.modalDirection = config.direction;
+        this.modalContent = config.content;
+      });
+    this.subscriptions.push(subscription);
+  }
+
+  onModalVisibilityChange(visible: boolean) {
+    if (!visible) {
+      this.modalPanelService.close();
+    }
+  }
+
+  onModalClosed() {
+    this.modalPanelService.close();
   }
 
   toggleTheme(color: string): void {

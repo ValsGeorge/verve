@@ -6,8 +6,15 @@
             <div class="flex items-center gap-4">
                 <!-- Mobile Menu Button -->
                 <div class="md:hidden">
-                    <button (click)="toggleSidePanel()" id="menuToggle">
-                        <app-svg iconName="menu" [size]="24" otherClasses="text-text"></app-svg>
+                    <!-- Mobile Navigation -->
+                    <button (click)="openNavbar()"
+                        class="flex items-center px-3 py-2 transition-colors duration-200 rounded-md bg-accent hover:bg-hover">
+                        <svg class="w-4 h-4 mr-2 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16">
+                            </path>
+                        </svg>
+                        <span class="text-sm font-medium text-text">Menu</span>
                     </button>
                 </div>
 
@@ -32,30 +39,6 @@
             <div class="flex items-center">
                 <app-user-info *ngIf="user.username" class="rounded-full cursor-pointer" tabindex="0">
                 </app-user-info>
-            </div>
-        </div>
-    </div>
-
-    <!-- Mobile Navigation -->
-    <div *ngIf="isSidePanelOpen" #sidePanel
-        class="fixed top-0 right-0 h-screen w-64 bg-transparent shadow-lg overflow-y-auto z-[2000] md:hidden">
-        <div class="h-full backdrop-filter backdrop-blur-md">
-            <div class="flex items-center p-4 pt-10">
-                <p class="text-xl font-bold">Verve</p>
-                <button (click)="toggleSidePanel()" class="ml-auto">
-                    <app-svg iconName="close" [size]="24" otherClasses="text-text"></app-svg>
-                </button>
-            </div>
-
-            <div class="mx-4 border-b border-text-faded"></div>
-
-            <div class="flex flex-col p-4 space-y-4">
-                <ng-container *ngFor="let link of navLinks">
-                    <div *ngIf="link.show" [routerLink]="link.routerLink"
-                        class="p-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card" tabindex="0">
-                        <div *ngIf="!link.action">{{ link.label }}</div>
-                    </div>
-                </ng-container>
             </div>
         </div>
     </div>

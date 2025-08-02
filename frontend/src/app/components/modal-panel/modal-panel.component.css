@@ -1,0 +1,88 @@
+/* Modal Panel Component Styles */
+
+/* Ensure the panel is above other content */
+.modal-panel {
+  z-index: 9999;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .modal-panel-left,
+  .modal-panel-right {
+    width: 100vw;
+    max-width: 320px;
+  }
+
+  .modal-panel-top,
+  .modal-panel-bottom {
+    height: 100vh;
+    max-height: 400px;
+  }
+}
+
+/* Smooth transitions */
+.modal-panel {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Overlay backdrop */
+.modal-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Prevent body scroll when modal is open */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Custom scrollbar for panel content */
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 3px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.7);
+}
+
+/* Animation classes for different directions */
+.slide-left-enter {
+  transform: translateX(-100%);
+}
+
+.slide-left-enter-active {
+  transform: translateX(0);
+}
+
+.slide-right-enter {
+  transform: translateX(100%);
+}
+
+.slide-right-enter-active {
+  transform: translateX(0);
+}
+
+.slide-top-enter {
+  transform: translateY(-100%);
+}
+
+.slide-top-enter-active {
+  transform: translateY(0);
+}
+
+.slide-bottom-enter {
+  transform: translateY(100%);
+}
+
+.slide-bottom-enter-active {
+  transform: translateY(0);
+}
