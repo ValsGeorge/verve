@@ -5,6 +5,7 @@ import { ModalPanelService } from '../../services/modal-panel/modal-panel.servic
 import { User } from '../../models/user.model';
 
 interface NavLink {
+  icon: string;
   label: string;
   routerLink: string;
   show: boolean;
@@ -56,21 +57,43 @@ export class MobileNavbarComponent implements OnInit {
 
   private updateNavLinks() {
     this.navLinks = [
-      { label: 'Boards', routerLink: '/boards', show: !!this.user.username },
-      { label: 'Profile', routerLink: '/profile', show: !!this.user.username },
+      {
+        label: 'Boards',
+        routerLink: '/boards',
+        show: !!this.user.username,
+        icon: '',
+      },
+      {
+        label: 'Profile',
+        routerLink: '/profile',
+        show: !!this.user.username,
+        icon: '',
+      },
       {
         label: 'Settings',
         routerLink: '/settings',
         show: !!this.user.username,
+        icon: 'gear',
       },
       {
         label: 'Logout',
         routerLink: '',
         show: !!this.user.username,
         action: 'logout',
+        icon: '',
       },
-      { label: 'Login', routerLink: '/login', show: !this.user.username },
-      { label: 'Register', routerLink: '/register', show: !this.user.username },
+      {
+        label: 'Login',
+        routerLink: '/login',
+        show: !this.user.username,
+        icon: '',
+      },
+      {
+        label: 'Register',
+        routerLink: '/register',
+        show: !this.user.username,
+        icon: '',
+      },
     ];
   }
 

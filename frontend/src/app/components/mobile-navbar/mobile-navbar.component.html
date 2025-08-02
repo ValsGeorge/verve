@@ -1,11 +1,15 @@
 <div class="flex flex-col h-full bg-primary text-text">
   <!-- Header -->
   <div class="flex items-center justify-between p-4 border-b cursor-pointer border-accent" (click)="closeNavbar()">
-    <h1 class="text-xl font-bold">Verve</h1>
-    <div class="flex items-center space-x-2">
-      <div *ngIf="user.username" class="flex items-center space-x-2">
-        <img *ngIf="user.profilePicture" [src]="user.profilePicture" [alt]="user.username" class="w-8 h-8 rounded-full">
-        <span class="text-sm font-medium">{{ user.username }}</span>
+    <div class="flex flex-col">
+      <h1 class="text-xl font-bold">Verve</h1>
+
+      <div class="flex items-center space-x-2">
+        <div *ngIf="user.username" class="flex items-center space-x-2">
+          <img *ngIf="user.profilePicture" [src]="user.profilePicture" [alt]="user.username"
+            class="w-8 h-8 rounded-full">
+          <span class="text-sm font-medium">{{ user.username }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -14,17 +18,11 @@
   <div class="flex-1 p-4 space-y-2">
     <ng-container *ngFor="let link of navLinks">
       <div *ngIf="link.show" (click)="handleNavClick(link)" [routerLink]="link.routerLink"
-        class="flex items-center px-4 py-3 text-left transition-colors duration-200 rounded-lg cursor-pointer hover:bg-accent">
-        <span class="text-base font-medium">{{ link.label }}</span>
+        class="flex items-center px-1 py-1 text-left transition-colors duration-200 rounded-lg cursor-pointer hover:bg-accent">
+        <app-svg iconName="{{ link.icon }}" otherClasses="text-text" [size]="16" *ngIf="link.icon"></app-svg>
+        <div *ngIf="!link.icon || link.icon === '' || link.icon === null" class="w-4 h-4"></div>
+        <span class="ml-1 text-small">{{ link.label }}</span>
       </div>
     </ng-container>
-  </div>
-
-  <!-- Footer -->
-  <div class="p-4 border-t cursor-pointer border-accent" (click)="closeNavbar()">
-    <div class="text-sm text-center text-text-faded">
-      <p>Verve Task Manager</p>
-      <p class="mt-1">Version 1.0.0</p>
-    </div>
   </div>
 </div>
