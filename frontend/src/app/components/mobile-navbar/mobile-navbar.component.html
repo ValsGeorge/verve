@@ -1,6 +1,6 @@
 <div class="flex flex-col h-full bg-primary text-text">
   <!-- Header -->
-  <div class="flex items-center justify-between p-4 border-b border-accent cursor-pointer" (click)="closeNavbar()">
+  <div class="flex items-center justify-between p-4 border-b cursor-pointer border-accent" (click)="closeNavbar()">
     <h1 class="text-xl font-bold">Verve</h1>
     <div class="flex items-center space-x-2">
       <div *ngIf="user.username" class="flex items-center space-x-2">
@@ -21,8 +21,8 @@
   </div>
 
   <!-- Footer -->
-  <div class="p-4 border-t border-accent cursor-pointer" (click)="closeNavbar()">
-    <div class="text-center text-sm text-text-faded">
+  <div class="p-4 border-t cursor-pointer border-accent" (click)="closeNavbar()">
+    <div class="text-sm text-center text-text-faded">
       <p>Verve Task Manager</p>
       <p class="mt-1">Version 1.0.0</p>
     </div>
