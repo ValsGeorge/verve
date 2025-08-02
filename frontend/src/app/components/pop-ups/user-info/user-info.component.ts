@@ -70,7 +70,7 @@ export class UserInfoComponent {
       return 'bg-secondary w-[calc(100vw-32px)] max-w-[400px] h-auto max-h-[80vh] mx-4';
     } else {
       // Desktop: Fixed width
-      return 'bg-secondary w-[320px] h-[400px]';
+      return 'bg-secondary w-[320px] h-[400px] mr-4 mt-10';
     }
   }
 }
