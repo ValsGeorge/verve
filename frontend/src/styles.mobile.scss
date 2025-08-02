@@ -19,10 +19,11 @@ textarea {
     z-index: 1000;
     background: var(--background-color);
     border-bottom: 1px solid var(--border-color);
+    padding-top: env(safe-area-inset-top);
   }
 
   .body {
-    padding-top: 60px;
+    padding-top: calc(60px + env(safe-area-inset-top));
   }
 
   /* Mobile navbar specific styles */
