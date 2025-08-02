@@ -11,6 +11,7 @@ import { User } from 'src/app/models/user.model';
 import { ActivatedRoute } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
+import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.service';
 
 @Component({
   selector: 'app-timer',
@@ -121,7 +122,8 @@ export class TimerComponent implements OnInit {
     private toastService: ToastService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private modalPanelService: ModalPanelService
   ) {}
 
   ngOnInit(): void {
@@ -140,10 +142,23 @@ export class TimerComponent implements OnInit {
     });
 
     // Get Board
-    const boardId = this.route.snapshot.params['boardId'];
-    this.boardService.getBoard(boardId).subscribe((board: Board) => {
-      this.board = board;
-    });
+    let boardId = this.route.snapshot.params['boardId'];
+
+    // If boardId is not available from route, try to get it from modal panel data
+    if (!boardId) {
+      this.modalPanelService.getPanelState().subscribe((panelState) => {
+        if (panelState.data?.boardId) {
+          boardId = panelState.data.boardId;
+          this.boardService.getBoard(boardId).subscribe((board: Board) => {
+            this.board = board;
+          });
+        }
+      });
+    } else {
+      this.boardService.getBoard(boardId).subscribe((board: Board) => {
+        this.board = board;
+      });
+    }
 
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
@@ -198,8 +213,23 @@ export class TimerComponent implements OnInit {
       }
     });
 
-    // Get board timer
-    const boardId = this.route.snapshot.params['boardId'];
+    // Get boardId from route params or modal panel data
+    let boardId = this.route.snapshot.params['boardId'];
+
+    // If boardId is not available from route, try to get it from modal panel data
+    if (!boardId) {
+      this.modalPanelService.getPanelState().subscribe((panelState) => {
+        if (panelState.data?.boardId) {
+          boardId = panelState.data.boardId;
+          this.getBoardTimer(boardId);
+        }
+      });
+    } else {
+      this.getBoardTimer(boardId);
+    }
+  }
+
+  private getBoardTimer(boardId: string) {
     this.timerService.getBoardTimer(boardId).subscribe((data) => {
       this.boardTimer = data;
       if (!this.isIndividualTimer) {

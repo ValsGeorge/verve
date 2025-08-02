@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { ModalPanelService } from '../../services/modal-panel/modal-panel.service';
 
 @Component({
@@ -8,12 +9,21 @@ import { ModalPanelService } from '../../services/modal-panel/modal-panel.servic
 })
 export class CoreComponent implements OnInit {
   isMobile: boolean = false;
+  boardId: string = '';
 
-  constructor(private modalPanelService: ModalPanelService) {}
+  constructor(
+    private modalPanelService: ModalPanelService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit() {
     this.checkScreenSize();
     this.setupResizeListener();
+
+    // Get boardId from route params
+    this.route.params.subscribe((params) => {
+      this.boardId = params['boardId'];
+    });
   }
 
   private checkScreenSize() {
@@ -31,6 +41,6 @@ export class CoreComponent implements OnInit {
   }
 
   openTimer() {
-    this.modalPanelService.openMobileTimer();
+    this.modalPanelService.openMobileTimer({ boardId: this.boardId });
   }
 }

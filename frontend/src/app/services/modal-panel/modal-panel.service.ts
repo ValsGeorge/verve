@@ -15,6 +15,7 @@ export interface ModalPanelConfig {
   showOverlay?: boolean;
   closeOnOverlayClick?: boolean;
   closeOnEscape?: boolean;
+  data?: any; // Add data property to pass information to components
 }
 
 @Injectable({
@@ -52,7 +53,7 @@ export class ModalPanelService {
     this.panelState.next(newState);
   }
 
-  openTimer(direction: SlideDirection = 'left'): void {
+  openTimer(direction: SlideDirection = 'left', data?: any): void {
     this.panelState.next({
       visible: true,
       direction,
@@ -62,6 +63,7 @@ export class ModalPanelService {
       showOverlay: true,
       closeOnOverlayClick: true,
       closeOnEscape: true,
+      data,
     });
   }
 
@@ -106,8 +108,8 @@ export class ModalPanelService {
     this.openNavbar('right');
   }
 
-  openMobileTimer(): void {
-    this.openTimer('left');
+  openMobileTimer(data?: any): void {
+    this.openTimer('left', data);
   }
 
   // Check if we're on mobile
