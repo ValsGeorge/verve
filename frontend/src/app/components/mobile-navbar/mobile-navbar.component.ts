@@ -61,13 +61,13 @@ export class MobileNavbarComponent implements OnInit {
         label: 'Boards',
         routerLink: '/boards',
         show: !!this.user.username,
-        icon: '',
+        icon: 'distribute',
       },
       {
         label: 'Profile',
         routerLink: '/profile',
         show: !!this.user.username,
-        icon: '',
+        icon: 'user',
       },
       {
         label: 'Settings',

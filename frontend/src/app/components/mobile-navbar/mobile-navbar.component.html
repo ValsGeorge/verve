@@ -18,7 +18,7 @@
   <div class="flex-1 p-4 space-y-2">
     <ng-container *ngFor="let link of navLinks">
       <div *ngIf="link.show" (click)="handleNavClick(link)" [routerLink]="link.routerLink"
-        class="flex items-center px-1 py-1 text-left transition-colors duration-200 rounded-lg cursor-pointer hover:bg-accent">
+        class="flex items-center h-8 text-left transition-colors duration-200 rounded-lg cursor-pointer hover:bg-accent">
         <app-svg iconName="{{ link.icon }}" otherClasses="text-text" [size]="16" *ngIf="link.icon"></app-svg>
         <div *ngIf="!link.icon || link.icon === '' || link.icon === null" class="w-4 h-4"></div>
         <span class="ml-1 text-small">{{ link.label }}</span>
