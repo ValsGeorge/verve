@@ -98,7 +98,7 @@
   "main": "ecosystem.config.js",
   "keywords": [],
   "engines": {
-    "node": "18.x",
+    "node": "20.x",
     "npm": "10.x"
   },
   "_moduleAliases": {

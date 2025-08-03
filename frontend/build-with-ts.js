@@ -12,11 +12,10 @@ process.env.TYPESCRIPT_PATH = localTscPath;
 
 console.log('Using TypeScript from:', localTscPath);
 
-// Run the Angular CLI build
-const ngPath = path.join(__dirname, 'node_modules', '.bin', 'ng');
+// Run the Angular CLI build using npx
 const args = process.argv.slice(2);
 
-const child = spawn(ngPath, args, {
+const child = spawn('npx', ['ng', ...args], {
   stdio: 'inherit',
   env: {
     ...process.env,

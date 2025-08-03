@@ -8,10 +8,10 @@
     "build:frontend": "cd frontend && npm install --legacy-peer-deps && npm run build:prod",
     "build:backend": "cd backend && npm install --legacy-peer-deps && npm run build",
     "build": "npm run build:frontend && npm run build:backend",
-    "postbuild": "ls -la frontend/dist/frontend"
+    "postbuild": "dir frontend\\dist\\frontend"
   },
   "engines": {
-    "node": "18.x",
+    "node": "20.x",
     "npm": "10.x"
   },
   "cacheDirectories": [
