@@ -1,0 +1,44 @@
+<!-- Overlay -->
+<div *ngIf="visible && showOverlay" [ngClass]="getOverlayClasses()" (click)="onOverlayClick($event)"
+  class="backdrop-blur-sm">
+</div>
+
+<!-- Modal Panel -->
+<div *ngIf="visible" [ngClass]="getPanelClasses()" (click)="onPanelClick($event)" class="text-text">
+
+  <!-- Close button -->
+  <button *ngIf="direction === 'left' || direction === 'right'" (click)="close()"
+    class="absolute top-4 right-4 p-2 rounded-md bg-accent hover:bg-hover transition-colors duration-200 z-10">
+    <svg class="w-5 h-5 text-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+  </button>
+
+  <!-- Content Container -->
+  <div [ngClass]="getContentClasses()">
+
+    <!-- Navbar Content -->
+    <div *ngIf="content === 'navbar'" class="flex-1">
+      <app-mobile-navbar></app-mobile-navbar>
+    </div>
+
+    <!-- Timer Content -->
+    <div *ngIf="content === 'timer'" class="flex-1">
+      <app-timer></app-timer>
+    </div>
+
+    <!-- Custom Content -->
+    <div *ngIf="content === 'custom' && customContent" class="flex-1">
+      <ng-container [ngTemplateOutlet]="customContent"></ng-container>
+    </div>
+
+    <!-- Default Content -->
+    <div *ngIf="content === 'custom' && !customContent" class="flex-1 p-4">
+      <div class="text-center text-text-faded">
+        <p>Custom content not provided</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>

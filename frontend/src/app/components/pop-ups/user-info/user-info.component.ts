@@ -56,4 +56,29 @@ export class UserInfoComponent {
   themeVisibility() {
     this.themeVisible = !this.themeVisible;
   }
+
+  onThemeVisibilityChange(visible: boolean) {
+    this.themeVisible = visible;
+  }
+
+  closeTheme() {
+    this.themeVisible = false;
+  }
+
+  getModalPosition(): 'center' | 'top-right' | 'top-center' {
+    const isMobile = window.innerWidth <= 768;
+    return isMobile ? 'top-center' : 'top-right';
+  }
+
+  getModalStyle(): string {
+    const isMobile = window.innerWidth <= 768;
+
+    if (isMobile) {
+      // Mobile: Full width with padding and top margin for header
+      return 'bg-secondary w-[calc(100vw-32px)] max-w-[400px] h-auto max-h-[80vh] mx-4 mt-16';
+    } else {
+      // Desktop: Fixed width
+      return 'bg-secondary w-[320px] h-[400px] mr-4 mt-10';
+    }
+  }
 }

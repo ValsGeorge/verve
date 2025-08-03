@@ -3,3 +3,9 @@
 </div>
 <app-toast class="z-50"></app-toast>
 <router-outlet class="body"></router-outlet>
+
+<!-- Global Modal Panel -->
+<app-modal-panel [visible]="modalVisible" [direction]="modalDirection" [content]="modalContent" [width]="'w-80'"
+    [height]="'h-full'" [showOverlay]="true" [closeOnOverlayClick]="true" [closeOnEscape]="true"
+    (visibleChange)="onModalVisibilityChange($event)" (closed)="onModalClosed()">
+</app-modal-panel>

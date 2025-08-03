@@ -1,11 +1,12 @@
 <!-- dialog.component.html -->
 <div *ngIf="visible" [class]="positionClasses" [ngClass]="alignmentClasses"
-    style="display: flex; z-index: 50; background-color: rgba(0, 0, 0, 0.5);"
-    (click)="closeOnClickOutside ? close() : null">
+    style="display: flex; z-index: 10000; background-color: rgba(0, 0, 0, 0.5);"
+    class="transition-all duration-300 ease-in-out backdrop-blur-sm" (click)="closeOnClickOutside ? close() : null">
 
     <!-- Dialog Box -->
-    <div #dialog class="relative p-2 transition-all border-2 rounded-lg shadow-lg border-accent" [ngClass]="style"
-        (click)="$event.stopPropagation()">
+    <div #dialog
+        class="relative p-2 transition-all border-2 rounded-lg shadow-lg border-accent backdrop-blur-sm bg-secondary/95"
+        [ngClass]="style" (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">

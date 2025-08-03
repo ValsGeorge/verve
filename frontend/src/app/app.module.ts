@@ -65,6 +65,10 @@ import { TaskPropertiesPopupComponent } from './components/pop-ups/task-properti
 import { MembersComponent } from './components/pop-ups/members/members.component';
 import { ActivityComponent } from './components/activity/activity.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
+import { MobileTouchDirective } from './directives/mobile-touch.directive';
+import { PlatformService } from './services/platform/platform.service';
+import { ModalPanelComponent } from './components/modal-panel/modal-panel.component';
+import { MobileNavbarComponent } from './components/mobile-navbar/mobile-navbar.component';
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -121,6 +125,9 @@ export function initializeAuthFactory(
     TaskPropertiesPopupComponent,
     MembersComponent,
     ActivityComponent,
+    MobileTouchDirective,
+    ModalPanelComponent,
+    MobileNavbarComponent,
   ],
   imports: [
     BrowserModule,
@@ -140,13 +147,14 @@ export function initializeAuthFactory(
       enabled: !isDevMode(),
       // Register the ServiceWorker as soon as the application is stable
       // or after 30 seconds (whichever comes first).
-      registrationStrategy: 'registerWhenStable:30000'
+      registrationStrategy: 'registerWhenStable:30000',
     }),
   ],
   providers: [
     DatePipe,
     ToastService,
     AuthService,
+    PlatformService,
     {
       provide: APP_INITIALIZER,
       useFactory: initializeAuthFactory,

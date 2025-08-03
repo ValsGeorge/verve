@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
-import { Input } from '@angular/core';
+import { Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-theme',
@@ -9,12 +9,14 @@ import { Input } from '@angular/core';
 })
 export class ThemeComponent {
   @Input() themeVisible = false;
+  @Output() themeVisibilityChange = new EventEmitter<boolean>();
   accentColor: string = localStorage.getItem('accentColor') || '#007bff'; // Default blue
 
   constructor(private themeService: LightdarkService) {}
 
   toggleThemeVisibility(): void {
     this.themeVisible = !this.themeVisible;
+    this.themeVisibilityChange.emit(this.themeVisible);
   }
 
   toggleTheme(): void {

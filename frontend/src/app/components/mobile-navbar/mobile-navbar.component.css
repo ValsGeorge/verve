@@ -1,0 +1,43 @@
+/* Mobile Navbar Component Styles */
+
+.mobile-navbar {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Custom scrollbar */
+.mobile-navbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mobile-navbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mobile-navbar::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.3);
+  border-radius: 2px;
+}
+
+.mobile-navbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.5);
+}
+
+/* Navigation link hover effects */
+.nav-link {
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-link:hover {
+  transform: translateX(4px);
+}
+
+/* User profile image */
+.user-avatar {
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.user-avatar:hover {
+  border-color: var(--accent-color);
+}

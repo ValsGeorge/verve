@@ -1,0 +1,20 @@
+/* Mobile layout adjustments */
+@media (max-width: 768px) {
+  .body {
+    height: 100vh;
+    height: 100dvh; /* Dynamic viewport height for mobile */
+    box-sizing: border-box;
+    overflow: hidden; /* Prevent any overflow */
+  }
+
+  /* Ensure the task component fits properly */
+  .todos {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Ensure the side panel fits properly */
+  .side-panel {
+    height: 100%;
+  }
+}

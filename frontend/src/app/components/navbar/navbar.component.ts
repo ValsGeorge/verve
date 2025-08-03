@@ -5,6 +5,7 @@ import { AuthService } from 'src/app/services/auth/auth.service';
 import { BoardNameService } from 'src/app/services/board-name/board-name.service';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
 import { UserInfoComponent } from '../pop-ups/user-info/user-info.component';
+import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.service';
 
 @Component({
   selector: 'app-navbar',
@@ -73,7 +74,8 @@ export class NavbarComponent {
   constructor(
     private authService: AuthService,
     private boardNameService: BoardNameService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private modalPanelService: ModalPanelService
   ) {}
 
   ngOnInit(): void {
@@ -140,5 +142,9 @@ export class NavbarComponent {
         console.log('error', error);
       },
     });
+  }
+
+  openNavbar() {
+    this.modalPanelService.openNavbar('left');
   }
 }

@@ -86,8 +86,8 @@ export class DialogComponent {
 
   // Update the positioning classes
   get positionClasses() {
-    const baseClasses = this.nested ? 'fixed' : 'absolute';
-    return `${baseClasses} left-0 right-0 top-0 bottom-0`;
+    // Always use fixed positioning for modals to ensure they're positioned relative to viewport
+    return 'fixed left-0 right-0 top-0 bottom-0';
   }
 
   get alignmentClasses() {
