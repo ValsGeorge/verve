@@ -57,6 +57,14 @@ export class UserInfoComponent {
     this.themeVisible = !this.themeVisible;
   }
 
+  onThemeVisibilityChange(visible: boolean) {
+    this.themeVisible = visible;
+  }
+
+  closeTheme() {
+    this.themeVisible = false;
+  }
+
   getModalPosition(): 'center' | 'top-right' | 'top-center' {
     const isMobile = window.innerWidth <= 768;
     return isMobile ? 'top-center' : 'top-right';

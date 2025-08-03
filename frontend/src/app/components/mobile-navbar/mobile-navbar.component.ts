@@ -64,12 +64,6 @@ export class MobileNavbarComponent implements OnInit {
         icon: 'distribute',
       },
       {
-        label: 'Profile',
-        routerLink: '/profile',
-        show: !!this.user.username,
-        icon: 'user',
-      },
-      {
         label: 'Settings',
         routerLink: '/settings',
         show: !!this.user.username,

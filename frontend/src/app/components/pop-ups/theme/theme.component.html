@@ -1,8 +1,8 @@
-<button (click)="toggleThemeVisibility()" class="w-full text-left">Theme</button>
+<div class="w-full text-left">Theme</div>
 
 <div *ngIf="themeVisible"
-    class="absolute left-[-200px] top-[100px] w-[200px] p-4 rounded-l-lg text-text bg-primary border-l-2 border-t-2 border-b-2 border-neutral"
-    appClickStopPropagation>
+    class="absolute left-[-200px] top-[100px] w-[200px] p-4 rounded-l-lg text-text bg-secondary border-l-2 border-t-2 border-b-2 border-neutral sm:left-[0px] sm:top-[320px] sm:w-[300px] sm:border-r-2 sm:rounded-r-lg"
+    appClickStopPropagation (click)="$event.stopPropagation()">
     <!-- Theme Options and Color Picker -->
     <div class="mb-2 text-sm font-semibold">Select Theme:</div>
     <div class="p-1 rounded cursor-pointer hover:bg-color-accent" appTextAccent>Light Theme</div>

@@ -9,7 +9,7 @@
 <app-dialog [visible]="infoVisible" [modal]="true" [closable]="false" [position]="getModalPosition()"
     [closeOnClickOutside]="true" [footer]="false" [header]="false" [style]="getModalStyle()" [resizable]="false"
     (onClose)="closeInfo()">
-    <div class="flex flex-col text-text" (mousedown)="themeVisible=false">
+    <div class="flex flex-col text-text" (click)="closeTheme()">
         <div class="flex flex-col">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Account</div>
             <div class="flex flex-row justify-start">
@@ -35,9 +35,11 @@
                     appTextAccent>Profile</button>
                 <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/settings'"
                     appTextAccent>Settings</button>
-                <div (click)="themeVisibility()" class="w-full p-1 text-left rounded hover:bg-color-accent"
-                    appTextAccent [ngClass]="!themeVisible ? 'hover:bg-color-accent' : ''">
-                    <app-theme [themeVisible]="themeVisible" class="text-text" appTextAccent>
+                <div (click)="themeVisibility(); $event.stopPropagation()"
+                    class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent
+                    [ngClass]="themeVisible ? 'bg-color-accent' : 'hover:bg-color-accent'">
+                    <app-theme [themeVisible]="themeVisible" class="text-text" appTextAccent
+                        (themeVisibilityChange)="onThemeVisibilityChange($event)">
                         Theme
                     </app-theme>
                 </div>
