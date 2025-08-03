@@ -49,9 +49,9 @@ module.exports = {
       },
       dark: {
         // Core Background Colors - Pure Black & Gray Scale
-        primary: '#000000', // Pure black
-        secondary: '#1a1a1a', // Dark charcoal
-        hover: '#2a2a2a', // Medium charcoal for hover states
+        primary: '#0a0a0a', // Pure black
+        secondary: '#141415', // Dark charcoal
+        hover: '#262626', // Medium charcoal for hover states
 
         // Accent Colors - Gray Scale Only
         accent: '#404040', // Medium gray (instead of blue)

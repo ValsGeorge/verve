@@ -33,6 +33,25 @@ export class DialogComponent {
   @Input() closeOnClickOutside: boolean = true; // Close dialog on click outside
   @Input() nested: boolean = false; // Add this property
 
+  // Computed property to determine if style is an object or string
+  get isStyleObject(): boolean {
+    return typeof this.style === 'object' && this.style !== null;
+  }
+
+  // Computed property to determine if custom background is provided
+  get hasCustomBackground(): boolean {
+    if (this.isStyleObject) {
+      return (
+        this.style &&
+        (this.style['background-color'] || this.style['background'])
+      );
+    } else {
+      // Check if the CSS class string contains background-related classes
+      const styleString = this.style || '';
+      return styleString.includes('bg-') || styleString.includes('background');
+    }
+  }
+
   @Output() onClose = new EventEmitter<void>(); // Event emitted when dialog closes
 
   @ViewChild('dialog', { static: true }) dialog!: ElementRef;

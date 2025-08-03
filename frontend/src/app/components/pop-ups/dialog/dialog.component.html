@@ -4,9 +4,9 @@
     class="transition-all duration-300 ease-in-out backdrop-blur-sm" (click)="closeOnClickOutside ? close() : null">
 
     <!-- Dialog Box -->
-    <div #dialog
-        class="relative p-2 transition-all border-2 rounded-lg shadow-lg border-accent backdrop-blur-sm bg-secondary/95"
-        [ngClass]="style" (click)="$event.stopPropagation()">
+    <div #dialog class="relative p-2 transition-all border-2 rounded-lg shadow-lg border-accent backdrop-blur-sm"
+        [ngClass]="!isStyleObject ? style : (hasCustomBackground ? '' : 'bg-secondary')"
+        [ngStyle]="isStyleObject ? style : {}" (click)="$event.stopPropagation()">
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">

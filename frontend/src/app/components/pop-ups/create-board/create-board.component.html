@@ -1,12 +1,11 @@
 <div class="flex card justify-content-center">
-    <p-dialog [(visible)]="visible" [transitionOptions]="'100ms'" [modal]="true" [closable]="false"
-        [style]="{ width: '70vw', height: '50vw', 'background-color': 'bg-secondary-accent'}" [resizable]="false"
-        [baseZIndex]="9999">
-        <ng-template pTemplate="headless">
+    <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="closeDialog()" (onClose)="closeDialog()"
+        [header]="false" [footer]="false" [resizable]="false" [style]="'w-auto h-auto bg-primary border-accent'">
+        <div class="flex flex-col w-full h-full rounded-lg text-text">
             <div class="flex items-center justify-center w-full h-full rounded-lg text-text">
-                <div class="absolute top-0 right-0 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
+                <div class="absolute top-0 right-0 z-50 mt-2 mr-2 text-3xl cursor-pointer" (click)="closeDialog()">
                     <span
-                        class="bg-accent hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
+                        class="hover:bg-hover transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
                         <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
                     </span>
                 </div>
@@ -14,10 +13,6 @@
                 <div class="relative w-full max-w-md p-8">
                     <div class="flex items-center justify-between mb-6">
                         <h1 class="text-3xl font-bold">{{ isJoinMode ? 'Join Board' : 'Create New Board' }}</h1>
-                        <button (click)="toggleMode()"
-                            class="px-4 py-2 text-sm rounded-md bg-accent text-text hover:opacity-90">
-                            {{ isJoinMode ? 'Create Instead' : 'Join Instead' }}
-                        </button>
                     </div>
 
                     <!-- Create Board Form -->
@@ -34,8 +29,14 @@
                             </textarea>
                         </div>
                         <div class="flex justify-end">
-                            <button class="px-4 py-2 rounded-md bg-accent text-text hover:opacity-90"
-                                (click)="createBoard()">Create</button>
+                            <button (click)="toggleMode()"
+                                class="px-4 py-2 mr-2 text-sm rounded-md text-text hover:bg-hover">
+                                {{ isJoinMode ? 'Create Instead' : 'Join Instead' }}
+                            </button>
+                            <div class="flex justify-end">
+                                <button class="px-4 py-2 rounded-md text-text hover:bg-hover"
+                                    (click)="createBoard()">Create</button>
+                            </div>
                         </div>
                     </div>
 
@@ -49,18 +50,18 @@
                         </div>
 
                         <!-- Board Preview -->
-                        <div *ngIf="previewBoard" class="p-4 rounded-md bg-secondary">
+                        <div *ngIf="previewBoard" class="p-4 rounded-md bg-secondary text-text">
                             <p class="mt-2">Name: {{ previewBoard.name }}</p>
                             <p class="mt-1">Description: {{ previewBoard.description }}</p>
                         </div>
 
                         <div class="flex justify-end">
-                            <button class="px-4 py-2 rounded-md bg-accent text-text hover:opacity-90"
-                                [disabled]="!previewBoard" (click)="joinBoard()">Join Board</button>
+                            <button class="px-4 py-2 rounded-md text-text hover:bg-hover" [disabled]="!previewBoard"
+                                (click)="joinBoard()">Join Board</button>
                         </div>
                     </div>
                 </div>
             </div>
-        </ng-template>
-    </p-dialog>
+        </div>
+    </app-dialog>
 </div>

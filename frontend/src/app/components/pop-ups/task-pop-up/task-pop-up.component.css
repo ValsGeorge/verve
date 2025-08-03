@@ -1,10 +1,10 @@
 :host ::ng-deep .p-dialog-header {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 
 :host ::ng-deep .p-dialog-content {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 :host ::ng-deep .p-dialog-footer {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
