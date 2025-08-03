@@ -7,7 +7,7 @@
     "start": "cd backend && npm start",
     "prebuild": "npm install",
     "verify:typescript": "echo 'Root TypeScript version:' && npx tsc --version && echo 'Frontend TypeScript version:' && cd frontend && npx tsc --version && cd .. && echo 'Backend TypeScript version:' && cd backend && npx tsc --version && cd ..",
-    "build:frontend": "cd frontend && rm -rf node_modules package-lock.json && npm install --legacy-peer-deps && npx tsc --version && npm run build:prod",
+    "build:frontend": "cd frontend && rm -rf node_modules package-lock.json && npm cache clean --force && npm install --legacy-peer-deps && npx tsc --version && npm run build:prod",
     "build:backend": "cd backend && npm install --legacy-peer-deps && npm run build",
     "build": "npm run verify:typescript && npm run build:frontend && npm run build:backend",
     "postbuild": "ls -la frontend/dist/frontend"
