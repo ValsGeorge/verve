@@ -4,13 +4,16 @@
   "description": "Verve is a project management tool",
   "main": "backend/dist/server.js",
   "scripts": {
-    "start": "cd backend && npm start",
-    "prebuild": "npm install",
-    "verify:typescript": "echo 'Root TypeScript version:' && npx tsc --version && echo 'Frontend TypeScript version:' && cd frontend && npx tsc --version && cd .. && echo 'Backend TypeScript version:' && cd backend && npx tsc --version && cd ..",
-    "build:frontend": "cd frontend && rm -rf node_modules package-lock.json && npm cache clean --force && npm install --legacy-peer-deps && npx tsc --version && npm run build:prod",
-    "build:backend": "cd backend && npm install --legacy-peer-deps && npm run build",
-    "build": "npm run verify:typescript && npm run build:frontend && npm run build:backend",
-    "postbuild": "ls -la frontend/dist/frontend"
+    "start": "node dist/server.js",
+    "dev": "cross-env NODE_ENV=development nodemon",
+    "build": "tsc --skipLibCheck && tsc-alias",
+    "build:tsc": "tsc && tsc-alias",
+    "test": "jest --forceExit --detectOpenHandles",
+    "lint": "eslint --ignore-path .gitignore --ext .ts src/",
+    "lint:fix": "npm run lint -- --fix",
+    "deploy:prod": "npm run build && pm2 start ecosystem.config.js --only prod",
+    "deploy:dev": "pm2 start ecosystem.config.js --only dev",
+    "postinstall": "npm run build"
   },
   "engines": {
     "node": "18.x",
@@ -26,6 +29,6 @@
     "@types/express-serve-static-core": "^4.17.33",
     "@types/node": "^17.0.45",
     "express-rate-limit": "^7.5.0",
-    "typescript": "^5.4.5"
+    "typescript": "5.4.5"
   }
 }
