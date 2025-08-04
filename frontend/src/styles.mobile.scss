@@ -19,35 +19,38 @@ textarea {
     z-index: 1000;
     background: var(--background-color);
     border-bottom: 1px solid var(--border-color);
-    padding-top: env(safe-area-inset-top);
   }
 
   .body {
-    padding-top: calc(60px + env(safe-area-inset-top));
+    padding-top: 30px;
   }
 
-  /* Mobile navbar specific styles */
-  nav {
-    min-height: 44px; /* Minimum touch target size */
+  /* Mobile board layout adjustments */
+  .side-panel {
+    display: none; /* Hide side panel on mobile */
   }
 
-  /* Ensure proper spacing for mobile navbar elements */
-  nav .flex {
-    gap: 0.5rem;
+  .main-panel {
+    width: 100% !important; /* Force full width on mobile */
   }
 
-  /* Center board title on mobile */
-  nav .flex-1 {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  /* Ensure board cards are visible on mobile */
+  .board-card {
+    min-width: 140px !important;
+    margin: 0.5rem;
   }
 
-  /* Ensure user profile is properly positioned */
-  nav .flex.items-center:last-child {
-    margin-left: auto;
+  /* Make board container scrollable on mobile */
+  .test {
+    padding: 0.5rem;
+    overflow-x: auto;
   }
+}
+
+/* Mobile-specific status bar spacing */
+.status-bar {
+  height: 20px;
+  background: var(--primary-color);
 }
 
 /* Mobile-specific safe area support */
