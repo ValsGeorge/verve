@@ -9,13 +9,19 @@
         class="toast-item relative inline-flex min-h-[80px] min-w-[300px] h-full flex-col justify-between border-l-4 p-4 rounded text-sm bg-secondary shadow-lg text-text"
         (mouseenter)="pauseTimer(toast)" (mouseleave)="resumeTimer(toast)">
         <div class="flex items-center justify-between w-full">
-            <strong class="text-base toast-title">{{ toast.title }}</strong>
-            <button class="text-lg leading-none close-btn" (click)="dismiss(toast)">X</button>
+            <div class="flex items-center space-x-2">
+                <app-svg [iconName]="getIconName(toast.state)" [size]="16" [otherClasses]="'text-text'"></app-svg>
+                <strong class="text-md toast-title">{{ toast.title }}</strong>
+            </div>
+            <button class="text-lg leading-none close-btn" (click)="dismiss(toast)">
+                <app-svg iconName="close" [size]="16" [otherClasses]="'w-4 h-4 text-text-faded'"></app-svg>
+            </button>
         </div>
-        <div class="max-w-xs mt-2 toast-message">
+        <div class="max-w-xs mt-2 mb-2 toast-message text-text">
             {{ toast.message }}
         </div>
-        <div class="progress-bar-container h-[4px] w-full rounded-sm" *ngIf="toast.remainingTime > 0">
+        <div class="progress-bar-container h-[4px] w-full rounded-sm bg-neutral-light/30"
+            *ngIf="toast.remainingTime > 0">
             <div [ngClass]="{
                 'bg-green-500': toast.state === 'success-toast',
                 'bg-orange-500': toast.state === 'warning-toast',

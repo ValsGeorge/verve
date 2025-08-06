@@ -100,4 +100,19 @@ export class ToastComponent implements OnInit, OnDestroy {
   resumeTimer(toast: Toast): void {
     toast.paused = false;
   }
+
+  getIconName(state: string): string {
+    switch (state) {
+      case 'success-toast':
+        return 'success';
+      case 'warning-toast':
+        return 'warning';
+      case 'error-toast':
+        return 'error';
+      case 'info-toast':
+        return 'info';
+      default:
+        return 'info';
+    }
+  }
 }

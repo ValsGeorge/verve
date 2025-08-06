@@ -222,6 +222,31 @@ export class SvgComponent {
     <path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="currentColor" stroke-width="${this.strokeWidth}" />
 </svg>
   `,
+    error:
+      () => `<svg class="${this.otherClasses}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.viewBoxSize} ${this.viewBoxSize}" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M15.5 8.5L12 12M12 12L8.5 15.5M12 12L15.5 15.5M12 12L8.5 8.5" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="${this.strokeWidth}" />
+</svg>
+  `,
+    warning:
+      () => ` <sv class="${this.otherClasses}"g xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.viewBoxSize} ${this.viewBoxSize}" width="${this.size}" height="${this.size}" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></circle>
+    <path d="M12 8V12.5" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M12 15.9883V15.9983" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></path>
+</sv>
+  `,
+    info: () => `<svg class="${this.otherClasses}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.viewBoxSize} ${this.viewBoxSize}" width="${this.size}" height="${this.size}" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></circle>
+    <path d="M12 16V11.5" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M12 8.01172V8.00172" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+  `,
+    success:
+      () => ` <svg class="${this.otherClasses}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.viewBoxSize} ${this.viewBoxSize}" width="${this.size}" height="${this.size}" fill="none">
+    <path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="${this.strokeWidth}"></path>
+    <path d="M8 12.75C8 12.75 9.6 13.6625 10.4 15C10.4 15 12.8 9.75 16 8" stroke="currentColor" stroke-width="${this.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+  `,
   };
 
   get icon(): string {
