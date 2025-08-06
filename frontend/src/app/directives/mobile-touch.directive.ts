@@ -36,6 +36,7 @@ export class MobileTouchDirective {
     this.startY = touch.clientY;
     this.startTime = Date.now();
 
+    // Start long press timer
     this.longPressTimer = setTimeout(() => {
       this.longPress.emit();
     }, this.longPressDelay);
@@ -45,6 +46,7 @@ export class MobileTouchDirective {
   onTouchEnd(event: TouchEvent) {
     if (!this.platformService.isTouchDevice()) return;
 
+    // Clear long press timer
     if (this.longPressTimer) {
       clearTimeout(this.longPressTimer);
       this.longPressTimer = null;
@@ -59,10 +61,12 @@ export class MobileTouchDirective {
     const deltaY = endY - this.startY;
     const deltaTime = endTime - this.startTime;
 
+    // Check if it's a tap (short duration, small distance)
     if (deltaTime < 300 && Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) {
       this.tap.emit();
     }
 
+    // Check if it's a swipe (longer distance)
     const minSwipeDistance = 50;
     if (
       Math.abs(deltaX) > minSwipeDistance ||
@@ -78,6 +82,7 @@ export class MobileTouchDirective {
   onTouchMove(event: TouchEvent) {
     if (!this.platformService.isTouchDevice()) return;
 
+    // Clear long press timer on movement
     if (this.longPressTimer) {
       clearTimeout(this.longPressTimer);
       this.longPressTimer = null;

@@ -58,13 +58,6 @@ export const getCorsOrigins = () => {
     'file://',
     'http://localhost',
     'https://localhost',
-    'capacitor://',
-    'ionic://',
-    'file://',
-    'http://10.0.2.2', // Android emulator localhost
-    'https://10.0.2.2', // Android emulator localhost
-    'http://10.0.3.2', // Genymotion emulator localhost
-    'https://10.0.3.2', // Genymotion emulator localhost
   ];
 
   if (env === 'development') {

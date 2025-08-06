@@ -10,9 +10,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "config": "ts-node scripts/set-env.ts",
-    "cap:sync": "npm run build:prod && npx cap sync",
+    "cap:sync": "npm run build && npx cap sync",
     "cap:open:android": "npx cap open android",
     "cap:run:android": "npx cap run android",
+    "cap:build:android": "npm run build && npx cap sync && npx cap open android"
     "cap:build:android": "npm run build:prod && npx cap sync && npx cap open android",
     "cap-build-and-run-android": "npm run build:prod && npx cap sync && npx cap run android",
     "cap-build-and-run-android:dev": "npm run build:dev && npx cap sync && npx cap run android"
