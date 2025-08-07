@@ -1,5 +1,5 @@
 <div *ngIf="visible"
-    class="labels-popup fixed z-[9999] rounded-lg shadow-lg bg-primary border border-neutral w-72 text-text flex flex-col max-h-[400px] cursor-auto"
+    class="labels-popup fixed z-[10001] rounded-lg shadow-lg bg-primary border border-neutral w-72 text-text flex flex-col max-h-[400px] cursor-auto"
     [style.left.px]="position.x" [style.top.px]="position.y" (click)="$event.stopPropagation()"
     (mousedown)="$event.stopPropagation()" (mousemove)="$event.stopPropagation()" (mouseup)="$event.stopPropagation()"
     (dragstart)="$event.stopPropagation(); $event.preventDefault()">

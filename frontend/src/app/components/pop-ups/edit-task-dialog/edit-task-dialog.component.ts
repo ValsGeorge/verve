@@ -298,11 +298,53 @@ export class EditTaskDialogComponent implements OnChanges {
     const popupWidth = 288; // w-72 = 18rem = 288px
     const popupHeight = 400; // approximate height
 
-    this.labelsPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
-    this.labelsPopupY = Math.min(
-      event.clientY + window.scrollY,
-      viewportHeight - popupHeight
-    );
+    // Get the button element that was clicked
+    const buttonElement = event.currentTarget as HTMLElement;
+    const buttonRect = buttonElement.getBoundingClientRect();
+
+    // Calculate position relative to the button (already in viewport coordinates)
+    let x = buttonRect.left;
+    let y = buttonRect.bottom + 5; // 5px gap below button
+
+    // Ensure popup doesn't go off the right edge
+    if (x + popupWidth > viewportWidth) {
+      x = viewportWidth - popupWidth - 10;
+    }
+
+    // Ensure popup doesn't go off the bottom edge
+    if (y + popupHeight > viewportHeight) {
+      // Position above the button instead
+      y = buttonRect.top - popupHeight - 5;
+    }
+
+    // Ensure popup doesn't go off the left edge
+    if (x < 10) {
+      x = 10;
+    }
+
+    // Ensure popup doesn't go off the top edge
+    if (y < 10) {
+      y = 10;
+    }
+
+    // For mobile, center the popup horizontally
+    if (window.innerWidth < 768) {
+      // mobile breakpoint
+      x = (viewportWidth - popupWidth) / 2;
+      y = Math.max(10, Math.min(y, viewportHeight - popupHeight - 10));
+    }
+
+    this.labelsPopupX = x;
+    this.labelsPopupY = y;
+
+    // Debug logging
+    console.log('Labels popup position:', {
+      x,
+      y,
+      viewportWidth,
+      viewportHeight,
+      buttonRect,
+    });
 
     this.showLabelsPopup = true;
   }
@@ -317,11 +359,44 @@ export class EditTaskDialogComponent implements OnChanges {
     const popupWidth = 288; // w-72 = 18rem = 288px
     const popupHeight = 400; // approximate height
 
-    this.membersPopupX = Math.min(event.clientX, viewportWidth - popupWidth);
-    this.membersPopupY = Math.min(
-      event.clientY + window.scrollY,
-      viewportHeight - popupHeight
-    );
+    // Get the button element that was clicked
+    const buttonElement = event.currentTarget as HTMLElement;
+    const buttonRect = buttonElement.getBoundingClientRect();
+
+    // Calculate position relative to the button
+    let x = buttonRect.left;
+    let y = buttonRect.bottom + 5; // 5px gap below button
+
+    // Ensure popup doesn't go off the right edge
+    if (x + popupWidth > viewportWidth) {
+      x = viewportWidth - popupWidth - 10;
+    }
+
+    // Ensure popup doesn't go off the bottom edge
+    if (y + popupHeight > viewportHeight) {
+      // Position above the button instead
+      y = buttonRect.top - popupHeight - 5;
+    }
+
+    // Ensure popup doesn't go off the left edge
+    if (x < 10) {
+      x = 10;
+    }
+
+    // Ensure popup doesn't go off the top edge
+    if (y < 10) {
+      y = 10;
+    }
+
+    // For mobile, center the popup horizontally
+    if (window.innerWidth < 768) {
+      // mobile breakpoint
+      x = (viewportWidth - popupWidth) / 2;
+      y = Math.max(10, Math.min(y, viewportHeight - popupHeight - 10));
+    }
+
+    this.membersPopupX = x;
+    this.membersPopupY = y;
 
     if (!this.board?.id) {
       // Only fetch board if we don't have it already
