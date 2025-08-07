@@ -29,7 +29,11 @@ export class EditTaskDialogComponent implements OnChanges {
   saveTask() {
     this.taskService.updateTask(this.editableTask, this.boardId).subscribe({
       next: (res) => {
-        this.closeDialog();
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Task updated successfully'
+        );
       },
       error: (err) => {
         console.log('err: ', err);
