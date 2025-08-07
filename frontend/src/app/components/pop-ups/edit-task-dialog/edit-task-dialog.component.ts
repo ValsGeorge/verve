@@ -112,9 +112,40 @@ export class EditTaskDialogComponent implements OnChanges {
   isUploading = false;
   uploadProgress = 0;
 
+  // Mobile action buttons for carousel
+  mobileActionButtons: Array<{
+    label: string;
+    icon: string;
+    action: (event: any) => void;
+  }> = [];
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
       this.editableTask = { ...this.task };
+    }
+  }
+
+  initializeMobileActionButtons() {
+    this.mobileActionButtons = [
+      {
+        label: 'Members',
+        icon: 'plus',
+        action: (event: any) => this.openMembersPopup(event),
+      },
+      {
+        label: 'Labels',
+        icon: 'label',
+        action: (event: any) => this.openLabelsPopup(event),
+      },
+    ];
+
+    // Add checklist button only if no checklists exist and section is not shown
+    if (this.checklists.length === 0 && !this.showChecklistSection) {
+      this.mobileActionButtons.push({
+        label: 'Checklist',
+        icon: 'check_box_marked',
+        action: (event: any) => (this.showChecklistSection = true),
+      });
     }
   }
 
@@ -122,6 +153,9 @@ export class EditTaskDialogComponent implements OnChanges {
     if (this.task.id) {
       this.loadChecklists();
     }
+
+    // Initialize mobile action buttons
+    this.initializeMobileActionButtons();
   }
 
   loadChecklists() {

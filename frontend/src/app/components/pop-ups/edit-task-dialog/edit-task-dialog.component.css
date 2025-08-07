@@ -1,10 +1,43 @@
 :host ::ng-deep .p-dialog-header {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 
 :host ::ng-deep .p-dialog-content {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 :host ::ng-deep .p-dialog-footer {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
+}
+
+/* Mobile Action Carousel Styles */
+:host ::ng-deep .mobile-action-carousel .p-carousel-indicators {
+  margin-top: 8px;
+}
+
+:host ::ng-deep .mobile-action-carousel .p-carousel-indicators button {
+  background-color: theme('colors.neutral');
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+}
+
+:host
+  ::ng-deep
+  .mobile-action-carousel
+  .p-carousel-indicators
+  button.p-highlight {
+  background-color: theme('colors.accent');
+}
+
+:host ::ng-deep .mobile-action-carousel .p-carousel-container {
+  padding: 0;
+}
+
+:host ::ng-deep .mobile-action-carousel .p-carousel-items-container {
+  gap: 8px;
+}
+
+:host ::ng-deep .mobile-action-carousel .p-carousel-item {
+  padding: 0;
 }

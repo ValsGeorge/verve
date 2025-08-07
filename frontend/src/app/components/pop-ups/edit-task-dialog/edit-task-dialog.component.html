@@ -301,25 +301,21 @@
             </div>
         </div>
 
-        <!-- Mobile Action Buttons - Fixed positioning above save button -->
+        <!-- Mobile Action Buttons - Carousel above save button -->
         <div
             class="fixed left-0 right-0 z-10 flex justify-center w-full p-4 border-t bottom-16 md:hidden bg-primary border-accent">
-            <div class="flex w-full max-w-sm space-x-2">
-                <button class="flex-1 px-4 py-3 text-sm rounded-md bg-secondary text-text hover:bg-hover"
-                    (click)="openMembersPopup($event)">
-                    <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-2"></app-svg>
-                    Members
-                </button>
-                <button class="flex-1 px-4 py-3 text-sm rounded-md bg-secondary text-text hover:bg-hover"
-                    (click)="openLabelsPopup($event)">
-                    <app-svg iconName="label" [size]="16" otherClasses="text-text mr-2"></app-svg>
-                    Labels
-                </button>
-                <button class="flex-1 px-4 py-3 text-sm rounded-md bg-secondary text-text hover:bg-hover"
-                    (click)="showChecklistSection = true" *ngIf="checklists.length === 0 && !showChecklistSection">
-                    <app-svg iconName="check_box_marked" [size]="16" otherClasses="text-text mr-2"></app-svg>
-                    Checklist
-                </button>
+            <div class="w-full max-w-sm">
+                <p-carousel [value]="mobileActionButtons" [numVisible]="2" [numScroll]="1" [autoplayInterval]="0"
+                    [showNavigators]="true" [showIndicators]="false" class="mobile-action-carousel">
+                    <ng-template let-button pTemplate="item">
+                        <button
+                            class="w-full px-4 py-3 text-sm transition-all duration-200 rounded-md bg-secondary text-text hover:bg-hover"
+                            (click)="button.action($event)">
+                            <app-svg [iconName]="button.icon" [size]="16" otherClasses="text-text mr-2"></app-svg>
+                            {{ button.label }}
+                        </button>
+                    </ng-template>
+                </p-carousel>
             </div>
         </div>
 
