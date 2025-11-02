@@ -107,3 +107,6 @@ jspm_packages/
 .env
 .env.test
 .env.production
+
+# Github copilot instructions
+/.github
