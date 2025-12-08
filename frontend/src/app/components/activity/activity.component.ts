@@ -1,4 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnInit,
+} from '@angular/core';
 import { Activities, ActivityType } from '../../models/activities.model';
 import { ActivityService } from '../../services/activity/activity.service';
 import { SocketService } from '../../services/socket/socket.service';
@@ -15,6 +20,7 @@ interface ProcessedActivity extends Activities {
   templateUrl: './activity.component.html',
   styleUrls: ['./activity.component.scss'],
   providers: [CustomDatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActivityComponent implements OnInit {
   @Input() taskId!: string;

@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from '@angular/core';
 import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
 import { ToastService } from 'src/app/services/toast/toast.service';
@@ -7,6 +13,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
   selector: 'app-create-board',
   templateUrl: './create-board.component.html',
   styleUrls: ['./create-board.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateBoardComponent {
   constructor(

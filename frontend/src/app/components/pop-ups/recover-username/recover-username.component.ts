@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
   selector: 'app-recover-username',
   templateUrl: './recover-username.component.html',
   styleUrls: ['./recover-username.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecoverUsernameComponent {
   usernameForm: FormGroup;

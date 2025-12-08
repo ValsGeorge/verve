@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Input } from '@angular/core';
 
 @Component({
   selector: 'app-svg',
   templateUrl: './svg.component.html',
   styleUrls: ['./svg.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SvgComponent {
   @Input() iconName: string = '';

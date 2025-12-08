@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BoardNameService } from '../../services/board-name/board-name.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -8,6 +8,7 @@ import { Subject } from 'rxjs';
   selector: 'app-board-title-name',
   templateUrl: './board-title-name.component.html',
   styleUrls: ['./board-title-name.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardTitleNameComponent implements OnInit {
   boardName: string = '';

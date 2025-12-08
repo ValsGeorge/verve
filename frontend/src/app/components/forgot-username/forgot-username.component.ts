@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
@@ -8,6 +8,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
   selector: 'app-forgot-username',
   templateUrl: './forgot-username.component.html',
   styleUrls: ['./forgot-username.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotUsernameComponent {
   usernameForm: FormGroup;

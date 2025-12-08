@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth/auth.service';
 import { ModalPanelService } from '../../services/modal-panel/modal-panel.service';
@@ -16,6 +16,7 @@ interface NavLink {
   selector: 'app-mobile-navbar',
   templateUrl: './mobile-navbar.component.html',
   styleUrls: ['./mobile-navbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MobileNavbarComponent implements OnInit {
   user: User = {

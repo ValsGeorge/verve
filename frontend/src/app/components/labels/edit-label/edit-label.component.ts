@@ -1,10 +1,18 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Label } from 'src/app/models/label.model';
 
 @Component({
   selector: 'app-edit-label',
   templateUrl: './edit-label.component.html',
   styleUrls: ['./edit-label.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditLabelComponent implements OnInit {
   @Input() label!: Label;

@@ -1,4 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 interface ContextOption {
   label: string;
@@ -10,6 +16,7 @@ interface ContextOption {
   selector: 'app-context-dialog',
   templateUrl: './context-dialog.component.html',
   styleUrls: ['./context-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContextDialogComponent {
   @Input() options: ContextOption[] = [];

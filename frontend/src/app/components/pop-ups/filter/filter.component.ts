@@ -6,6 +6,7 @@ import {
   OnInit,
   SimpleChanges,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
@@ -40,6 +41,7 @@ export interface FilterOptions {
   selector: 'app-filter',
   templateUrl: './filter.component.html',
   styleUrls: ['./filter.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterComponent implements OnInit {
   @Input() set visible(value: boolean) {

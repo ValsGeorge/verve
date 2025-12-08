@@ -4,6 +4,7 @@ import {
   Input,
   Output,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { Category } from 'src/app/models/category.model';
@@ -14,6 +15,7 @@ import { TaskService } from 'src/app/services/task/task.service';
   selector: 'app-task-pop-up',
   templateUrl: './task-pop-up.component.html',
   styleUrls: ['./task-pop-up.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskPopUpComponent {
   constructor(private taskService: TaskService) {}

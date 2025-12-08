@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from '@angular/core';
 import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 
@@ -6,6 +12,7 @@ import { TimerService } from 'src/app/services/timer/timer.service';
   selector: 'app-timer-settings',
   templateUrl: './timer-settings.component.html',
   styleUrls: ['./timer-settings.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimerSettingsComponent {
   constructor(private timerService: TimerService) {}

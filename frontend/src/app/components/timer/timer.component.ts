@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
@@ -17,6 +17,7 @@ import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.serv
   selector: 'app-timer',
   templateUrl: './timer.component.html',
   styleUrls: ['./timer.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimerComponent implements OnInit {
   showTimerSettings: boolean = false;

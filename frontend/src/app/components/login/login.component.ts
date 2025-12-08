@@ -5,11 +5,12 @@ import { AuthService } from 'src/app/services/auth/auth.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { ForgotPasswordComponent } from '../pop-ups/forgot-password/forgot-password.component';
 import { RecoverUsernameComponent } from '../pop-ups/recover-username/recover-username.component';
-
+import { ChangeDetectionStrategy } from '@angular/core';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
   loginForm: FormGroup;

@@ -1,4 +1,9 @@
-import { Component, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import { EventEmitter, Input, Output } from '@angular/core';
@@ -17,6 +22,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
   selector: 'app-edit-task-dialog',
   templateUrl: './edit-task-dialog.component.html',
   styleUrls: ['./edit-task-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditTaskDialogComponent implements OnChanges {
   constructor(

@@ -1242,4 +1242,12 @@ export class TaskComponent implements OnInit, OnDestroy {
   closeTaskPropertiesPopup() {
     this.taskPropertiesPopupTask = null;
   }
+
+  trackByCategory(index: number, category: Category): string {
+    return category.id;
+  }
+
+  trackByTask(index: number, task: Task): string {
+    return task.id;
+  }
 }

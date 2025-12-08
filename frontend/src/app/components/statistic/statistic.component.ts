@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { TaskService } from 'src/app/services/task/task.service';
 import { Category } from 'src/app/models/category.model';
@@ -11,6 +11,7 @@ import { Board } from 'src/app/models/board.model';
   selector: 'app-statistic',
   templateUrl: './statistic.component.html',
   styleUrls: ['./statistic.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatisticComponent {
   categories: Category[] = [];

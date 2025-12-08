@@ -1,4 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import {
   DisplayService,
@@ -9,6 +15,7 @@ import {
   selector: 'app-task-properties-popup',
   templateUrl: './task-properties-popup.component.html',
   styleUrls: ['./task-properties-popup.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskPropertiesPopupComponent {
   @Input() x: number = 0;

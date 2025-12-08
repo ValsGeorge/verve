@@ -6,6 +6,7 @@ import {
   OnInit,
   OnDestroy,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 export type SlideDirection = 'left' | 'right' | 'top' | 'bottom';
@@ -15,6 +16,7 @@ export type PanelContent = 'navbar' | 'timer' | 'custom';
   selector: 'app-modal-panel',
   templateUrl: './modal-panel.component.html',
   styleUrls: ['./modal-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalPanelComponent implements OnInit, OnDestroy {
   @Input() visible: boolean = false;

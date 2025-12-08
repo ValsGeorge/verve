@@ -5,6 +5,7 @@ import {
   EventEmitter,
   HostListener,
   OnInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   FilterOperator,
@@ -20,6 +21,7 @@ import { FilterService } from 'src/app/services/filter/filter.service';
 @Component({
   selector: 'app-active-filters',
   templateUrl: './active-filters.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActiveFiltersComponent implements OnInit {
   @Input() boardId: string = '';

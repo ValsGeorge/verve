@@ -5,6 +5,7 @@ import {
   OnInit,
   Output,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Board } from 'src/app/models/board.model';
 import { Task } from 'src/app/models/task.model';
@@ -14,6 +15,7 @@ import { User } from 'src/app/models/user.model';
   selector: 'app-members',
   templateUrl: './members.component.html',
   styleUrls: ['./members.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MembersComponent implements OnInit {
   @Input() visible: boolean = false;

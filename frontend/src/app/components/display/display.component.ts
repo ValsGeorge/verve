@@ -5,6 +5,7 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   DisplayService,
@@ -16,6 +17,7 @@ import {
   selector: 'app-display',
   templateUrl: './display.component.html',
   styleUrls: ['./display.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DisplayComponent implements OnInit {
   @Input() set visible(value: boolean) {

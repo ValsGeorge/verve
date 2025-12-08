@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { Session } from 'src/app/models/session.model';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
@@ -8,6 +8,7 @@ import { SessionService } from 'src/app/services/session/session.service';
   selector: 'app-graph',
   templateUrl: './graph.component.html',
   styleUrls: ['./graph.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GraphComponent implements OnInit {
   constructor(

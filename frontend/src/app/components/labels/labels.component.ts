@@ -5,6 +5,7 @@ import {
   Output,
   OnInit,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
@@ -13,6 +14,7 @@ import { LabelService } from 'src/app/services/label/label.service';
   selector: 'app-labels',
   templateUrl: './labels.component.html',
   styleUrls: ['./labels.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabelsComponent implements OnInit {
   @Input() visible: boolean = false;

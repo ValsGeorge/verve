@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Message } from 'src/app/models/message.model';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
@@ -8,6 +8,7 @@ import { MessagesService } from 'src/app/services/messages/messages.service';
   selector: 'app-user-info',
   templateUrl: './user-info.component.html',
   styleUrls: ['./user-info.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserInfoComponent {
   infoVisible = false;

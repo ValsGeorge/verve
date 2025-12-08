@@ -1,4 +1,9 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   animate,
   state,
@@ -31,6 +36,7 @@ import { takeWhile, tap } from 'rxjs/operators';
       transition('open <=> close', [animate('300ms ease-in-out')]),
     ]),
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToastComponent implements OnInit, OnDestroy {
   intervalSubscriptions: { [key: string]: Subscription } = {};

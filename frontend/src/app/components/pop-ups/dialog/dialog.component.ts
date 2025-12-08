@@ -6,12 +6,14 @@ import {
   HostListener,
   ElementRef,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 @Component({
   selector: 'app-dialog',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DialogComponent {
   @Input() title: string = '';

@@ -5,6 +5,7 @@ import {
   Output,
   OnInit,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 
@@ -12,6 +13,7 @@ import { Task } from 'src/app/models/task.model';
   selector: 'app-calendar',
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarComponent implements OnInit {
   @Input()

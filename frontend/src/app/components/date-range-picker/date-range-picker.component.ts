@@ -4,12 +4,14 @@ import {
   Input,
   Output,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CalendarComponent } from '../calendar/calendar.component';
 
 @Component({
   selector: 'app-date-range-picker',
   templateUrl: './date-range-picker.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateRangePickerComponent extends CalendarComponent {
   @Input() startDate: Date | null = null;

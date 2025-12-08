@@ -7,7 +7,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { RegisterComponent } from './register.component';
@@ -19,6 +19,7 @@ import { User } from 'src/app/models/user.model';
 @Component({
   selector: 'app-navbar',
   template: '',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class NavbarStubComponent {}
 

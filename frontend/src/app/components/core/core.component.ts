@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ModalPanelService } from '../../services/modal-panel/modal-panel.service';
 
@@ -6,6 +6,7 @@ import { ModalPanelService } from '../../services/modal-panel/modal-panel.servic
   selector: 'app-core',
   templateUrl: './core.component.html',
   styleUrls: ['./core.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CoreComponent implements OnInit {
   isMobile: boolean = false;

@@ -4,6 +4,7 @@ import {
   OnInit,
   ViewChild,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { User } from 'src/app/models/user.model';
@@ -52,6 +53,7 @@ import { Subscription } from 'rxjs';
       transition('out => in', [animate('0.5s ease-out')]),
     ]),
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComponent implements OnInit, OnDestroy {
   user: User = {
