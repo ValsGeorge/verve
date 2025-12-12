@@ -14,6 +14,7 @@ import {
   transferArrayItem,
   CdkDrag,
 } from '@angular/cdk/drag-drop';
+import { Subscription } from 'rxjs';
 import { TaskService } from 'src/app/services/task/task.service';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { ActivatedRoute } from '@angular/router';
@@ -61,6 +62,9 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   tasks: Task[] = [];
   categories: Category[] = [];
+  isLoadingCategories: boolean = true;
+  skeletonCategories: any[] = [1, 2, 3]; // Dummy categories for skeleton
+  skeletonTasks: any[] = [1, 2, 3]; // Dummy tasks for skeleton
 
   contextMenuTask: Task | null = null;
   contextMenuX = 0;
@@ -73,7 +77,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   today: Date = new Date();
 
-  private subscriptions: any[] = [];
+  private subscriptions: Subscription[] = [];
 
   labels: Label[] = [];
 
@@ -144,6 +148,7 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.route.params.subscribe((params) => {
         const boardId = params['boardId'];
         this.boardId = boardId;
+        this.isLoadingCategories = true;
         this.fetchLabels();
         this.getCategories(this.boardId);
 
@@ -452,7 +457,7 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Update the subscription to handle specific task updates
-    this.taskService.taskUpdated$.subscribe((update) => {
+    const taskUpdateSub = this.taskService.taskUpdated$.subscribe((update) => {
       if (update.action === 'update') {
         // Find and update the specific task
         this.categories.forEach((category) => {
@@ -475,6 +480,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }
     });
+    this.subscriptions.push(taskUpdateSub);
 
     // Initialize display settings for this board if needed
     if (!this.displayService.getViewType(this.boardId)) {
@@ -499,12 +505,10 @@ export class TaskComponent implements OnInit, OnDestroy {
       this.currentFilterGroups = savedFilters;
       this.handleFilterChange(savedFilters);
     }
-
-    this.fetchCategories();
-    this.fetchLabels();
   }
 
   fetchCategories() {
+    this.isLoadingCategories = true;
     this.categoryService.getCategories(this.boardId).subscribe(
       (categories) => {
         this.categories = categories;
@@ -518,6 +522,8 @@ export class TaskComponent implements OnInit, OnDestroy {
       },
       (error) => {
         console.error('Error:', error);
+        this.isLoadingCategories = false;
+        this.cdr.detectChanges();
       }
     );
   }
@@ -596,17 +602,14 @@ export class TaskComponent implements OnInit, OnDestroy {
   getTasks() {
     this.taskService.getTasks(this.boardId).subscribe(
       (tasks: Task[]) => {
+        // Store original unfiltered tasks first
         this.categories.forEach((category) => {
-          // Store original unfiltered tasks
           this.originalTasks[category.id] = tasks
             .filter((task) => task.category.id === category.id)
             .sort((a, b) => a.order - b.order);
-
-          // Set initial tasks
-          category.tasks = [...this.originalTasks[category.id]];
         });
 
-        // Apply filters after all tasks are loaded
+        // Apply filters immediately if they exist, otherwise show all tasks
         if (this.currentFilters && this.currentFilters.length > 0) {
           this.categories.forEach((category) => {
             category.tasks = this.originalTasks[category.id].filter((task) => {
@@ -617,13 +620,23 @@ export class TaskComponent implements OnInit, OnDestroy {
             });
             category.tasks.sort((a, b) => a.order - b.order);
           });
+        } else {
+          // Only assign all tasks if no filters exist
+          this.categories.forEach((category) => {
+            category.tasks = [...this.originalTasks[category.id]];
+          });
         }
 
-        // Manually trigger change detection
+        // Loading complete
+        this.isLoadingCategories = false;
+
+        // Manually trigger change detection once, after filtering is applied
         this.cdr.detectChanges();
       },
       (error) => {
         console.error('Error:', error);
+        this.isLoadingCategories = false;
+        this.cdr.detectChanges();
       }
     );
   }
