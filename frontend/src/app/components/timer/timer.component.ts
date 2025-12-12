@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+} from '@angular/core';
 import { OnInit } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { Session } from 'src/app/models/session.model';
@@ -19,7 +25,7 @@ import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.serv
   styleUrls: ['./timer.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TimerComponent implements OnInit {
+export class TimerComponent implements OnInit, OnDestroy {
   showTimerSettings: boolean = false;
 
   timer: Timer = {
@@ -115,6 +121,10 @@ export class TimerComponent implements OnInit {
   isIndividualTimer: boolean = true;
 
   private isResetting: boolean = false;
+  private timerStartTime: number = 0;
+  private timerTargetSeconds: number = 0;
+  private originalTitle: string = '';
+  private visibilityChangeListener: () => void;
 
   constructor(
     private timerService: TimerService,
@@ -124,11 +134,30 @@ export class TimerComponent implements OnInit {
     private authService: AuthService,
     private route: ActivatedRoute,
     private boardService: BoardService,
-    private modalPanelService: ModalPanelService
-  ) {}
+    private modalPanelService: ModalPanelService,
+    private cdr: ChangeDetectorRef,
+    private titleService: Title
+  ) {
+    // Save original title
+    this.originalTitle = this.titleService.getTitle();
+
+    // Setup visibility change listener
+    this.visibilityChangeListener = () => {
+      if (!document.hidden) {
+        // Page is visible again, restore original title
+        this.titleService.setTitle(this.originalTitle);
+      }
+    };
+  }
 
   ngOnInit(): void {
     this.getTimers();
+
+    // Add visibility change listener
+    document.addEventListener(
+      'visibilitychange',
+      this.visibilityChangeListener
+    );
 
     this.timerService.timerUpdated$.subscribe(() => {
       this.getTimers();
@@ -168,6 +197,11 @@ export class TimerComponent implements OnInit {
         case 'start':
           if (!this.isBoardTimerRunning) {
             this.isBoardTimerRunning = true;
+            // Set start time for board timer
+            this.timerStartTime = Date.now();
+            this.timerTargetSeconds =
+              this.hours * 3600 + this.minutes * 60 + this.seconds;
+
             if (this.timerInterval) clearInterval(this.timerInterval);
             this.timerInterval = setInterval(() => {
               this.updateTimer();
@@ -251,6 +285,11 @@ export class TimerComponent implements OnInit {
     if (this.isIndividualTimer) {
       if (!this.isIndividualTimerRunning) {
         this.isIndividualTimerRunning = true;
+        // Record the start time and calculate total seconds remaining
+        this.timerStartTime = Date.now();
+        this.timerTargetSeconds =
+          this.hours * 3600 + this.minutes * 60 + this.seconds;
+
         if (this.timerInterval) clearInterval(this.timerInterval);
         this.timerInterval = setInterval(() => {
           this.updateTimer();
@@ -259,6 +298,11 @@ export class TimerComponent implements OnInit {
     } else {
       // Board timer
       if (!this.isBoardTimerRunning) {
+        // Record the start time for board timer too
+        this.timerStartTime = Date.now();
+        this.timerTargetSeconds =
+          this.hours * 3600 + this.minutes * 60 + this.seconds;
+
         this.socketService.socket?.emit('startTimer', {
           hours: this.hours,
           minutes: this.minutes,
@@ -295,6 +339,10 @@ export class TimerComponent implements OnInit {
         seconds: this.seconds,
       });
       clearInterval(this.timerInterval);
+
+      // Reset timer tracking
+      this.timerStartTime = 0;
+      this.timerTargetSeconds = 0;
     }
   }
 
@@ -356,7 +404,28 @@ export class TimerComponent implements OnInit {
   }
 
   updateTimer(): void {
-    if (this.minutes == 0 && this.seconds == 0) {
+    // Calculate elapsed time since start
+    const elapsedMs = Date.now() - this.timerStartTime;
+    const elapsedSeconds = Math.floor(elapsedMs / 1000);
+
+    // Calculate remaining time
+    const remainingSeconds = Math.max(
+      0,
+      this.timerTargetSeconds - elapsedSeconds
+    );
+
+    // Update display time
+    this.hours = Math.floor(remainingSeconds / 3600);
+    this.minutes = Math.floor((remainingSeconds % 3600) / 60);
+    this.seconds = remainingSeconds % 60;
+
+    // Update session data
+    this.sessionData.sessionHours = Math.floor(elapsedSeconds / 3600);
+    this.sessionData.sessionMinutes = Math.floor((elapsedSeconds % 3600) / 60);
+    this.sessionData.sessionSeconds = elapsedSeconds % 60;
+
+    // Check if timer has finished
+    if (remainingSeconds <= 0) {
       this.pauseTimer();
       this.saveSession(this.sessionData);
       this.isWorkInterval = !this.isWorkInterval; // Toggle between work and break intervals
@@ -371,35 +440,27 @@ export class TimerComponent implements OnInit {
         this.seconds = this.timer.breakSeconds;
       }
 
+      // Reset title when timer completes
+      this.titleService.setTitle(this.originalTitle);
+
       this.startTimer();
-    } else {
-      if (this.hours > 0 && this.minutes === 0 && this.seconds === 0) {
-        this.hours--;
-        this.minutes = 59;
-        this.seconds = 59;
-      } else if (this.seconds === 0) {
-        this.minutes--;
-        this.seconds = 59;
-      } else {
-        this.seconds--;
-      }
-      if (
-        this.sessionData.sessionMinutes === 59 &&
-        this.sessionData.sessionSeconds === 59
-      ) {
-        this.sessionData.sessionHours++;
-        this.sessionData.sessionMinutes = 0;
-        this.sessionData.sessionSeconds = 0;
-      } else if (this.sessionData.sessionSeconds === 59) {
-        this.sessionData.sessionMinutes++;
-        this.sessionData.sessionSeconds = 0;
-      } else {
-        this.sessionData.sessionSeconds++;
-      }
     }
-    // this.titleService.setTitle(
-    //   this.minutes + ':' + this.seconds + ' - ' + 'Todo'
-    // );
+
+    // Update page title with timer if running and page is hidden
+    if (
+      document.hidden &&
+      (this.isIndividualTimerRunning || this.isBoardTimerRunning)
+    ) {
+      const formattedTime = `${this.originalTitle} - ${this.hours
+        .toString()
+        .padStart(2, '0')}:${this.minutes
+        .toString()
+        .padStart(2, '0')}:${this.seconds.toString().padStart(2, '0')}`;
+      this.titleService.setTitle(`${formattedTime}`);
+    }
+
+    // Manually trigger change detection for OnPush strategy
+    this.cdr.markForCheck();
   }
 
   switchTimerType(type: string): void {
@@ -423,5 +484,21 @@ export class TimerComponent implements OnInit {
 
   isOwner(): boolean {
     return this.board?.owner?.id === this.user?.id;
+  }
+
+  ngOnDestroy(): void {
+    // Clean up visibility listener
+    document.removeEventListener(
+      'visibilitychange',
+      this.visibilityChangeListener
+    );
+
+    // Clear timer interval
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+
+    // Restore original title
+    this.titleService.setTitle(this.originalTitle);
   }
 }
