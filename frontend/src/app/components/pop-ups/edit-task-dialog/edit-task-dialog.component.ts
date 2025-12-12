@@ -257,7 +257,7 @@ export class EditTaskDialogComponent implements OnChanges {
   }
 
   @HostListener('document:keydown.enter', ['$event'])
-  handleEnterKey(event: KeyboardEvent) {
+  handleEnterKey(event: Event) {
     // Prevent enter from triggering if focus is on textarea
     if (event.target instanceof HTMLTextAreaElement) {
       return;
