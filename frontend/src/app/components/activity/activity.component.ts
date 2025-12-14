@@ -158,6 +158,12 @@ export class ActivityComponent implements OnInit {
   getActivityText(activity: Activities): string {
     switch (activity.type) {
       case ActivityType.TASK_CREATED:
+        const categoryChange = activity.changes?.find(
+          (change) => change.field === 'category'
+        );
+        if (categoryChange?.newValue) {
+          return `Created this task in "${categoryChange.newValue.name}"`;
+        }
         return 'Created this task';
 
       case ActivityType.TASK_UPDATED:
@@ -256,11 +262,11 @@ export class ActivityComponent implements OnInit {
         return `Uncompleted checklist "${uncompletedChecklist.name}"`;
 
       case ActivityType.TASK_MOVED:
-        const categoryChange = activity.changes?.find(
+        const movedCategoryChange = activity.changes?.find(
           (change) => change.field === 'category'
         );
-        const oldCategory = categoryChange?.oldValue;
-        const newCategory = categoryChange?.newValue;
+        const oldCategory = movedCategoryChange?.oldValue;
+        const newCategory = movedCategoryChange?.newValue;
 
         if (!oldCategory || !newCategory) {
           return 'Moved task to a different category';

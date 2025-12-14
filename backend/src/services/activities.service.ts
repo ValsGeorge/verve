@@ -110,19 +110,25 @@ class ActivityService {
           }
         } else if (change.field === 'checklist') {
           if (change.newValue) {
-            const checklist = await this.checklistModel.findById(
-              change.newValue
-            ).lean();
+            const checklist = await this.checklistModel
+              .findById(change.newValue)
+              .lean();
             if (checklist) {
-              change.newValue = { ...checklist, id: (checklist as any)._id.toString() };
+              change.newValue = {
+                ...checklist,
+                id: (checklist as any)._id.toString(),
+              };
               delete (change.newValue as any)._id;
             }
           } else if (change.oldValue) {
-            const checklist = await this.checklistModel.findById(
-              change.oldValue
-            ).lean();
+            const checklist = await this.checklistModel
+              .findById(change.oldValue)
+              .lean();
             if (checklist) {
-              change.oldValue = { ...checklist, id: (checklist as any)._id.toString() };
+              change.oldValue = {
+                ...checklist,
+                id: (checklist as any)._id.toString(),
+              };
               delete (change.oldValue as any)._id;
             }
           }
@@ -130,20 +136,26 @@ class ActivityService {
           console.log('change.newValue:', change.newValue);
           console.log('change.oldValue:', change.oldValue);
           if (change.newValue) {
-            const category = await this.categories.findById(
-              change.newValue.toString()
-            ).lean();
+            const category = await this.categories
+              .findById(change.newValue.toString())
+              .lean();
             if (category) {
-              change.newValue = { ...category, id: (category as any)._id.toString() };
+              change.newValue = {
+                ...category,
+                id: (category as any)._id.toString(),
+              };
               delete (change.newValue as any)._id;
             }
           }
           if (change.oldValue) {
-            const category = await this.categories.findById(
-              change.oldValue.toString()
-            ).lean();
+            const category = await this.categories
+              .findById(change.oldValue.toString())
+              .lean();
             if (category) {
-              change.oldValue = { ...category, id: (category as any)._id.toString() };
+              change.oldValue = {
+                ...category,
+                id: (category as any)._id.toString(),
+              };
               delete (change.oldValue as any)._id;
             }
           }
