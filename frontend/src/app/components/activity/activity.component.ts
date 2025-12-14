@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   Input,
   OnInit,
@@ -25,6 +26,7 @@ interface ProcessedActivity extends Activities {
 export class ActivityComponent implements OnInit {
   @Input() taskId!: string;
   activities: Activities[] = [];
+  isLoading: boolean = true;
 
   displayedActivities: ProcessedActivity[] = [];
 
@@ -32,7 +34,8 @@ export class ActivityComponent implements OnInit {
     private activityService: ActivityService,
     private socketService: SocketService,
     private customDatePipe: CustomDatePipe,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -42,6 +45,7 @@ export class ActivityComponent implements OnInit {
 
   private loadActivities() {
     console.log('taskId:', this.taskId);
+    this.isLoading = true;
     this.activityService.getTaskActivities(this.taskId).subscribe(
       (activities) => {
         console.log('activities:', activities);
@@ -60,8 +64,14 @@ export class ActivityComponent implements OnInit {
             'MMM d, y, h:mm a'
           ),
         }));
+        this.isLoading = false;
+        this.cdr.markForCheck();
       },
-      (error) => console.error('Error loading activities:', error)
+      (error) => {
+        console.error('Error loading activities:', error);
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      }
     );
   }
 
@@ -76,6 +86,7 @@ export class ActivityComponent implements OnInit {
           ),
         };
         this.displayedActivities.unshift(processedActivity);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -250,6 +261,10 @@ export class ActivityComponent implements OnInit {
         );
         const oldCategory = categoryChange?.oldValue;
         const newCategory = categoryChange?.newValue;
+
+        if (!oldCategory || !newCategory) {
+          return 'Moved task to a different category';
+        }
 
         if (oldCategory.id === newCategory.id) {
           return `Moved task within "${oldCategory.name}"`;

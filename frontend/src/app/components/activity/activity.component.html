@@ -3,31 +3,48 @@
     <h3 class="text-lg font-medium">Activity</h3>
 </div>
 <div class="">
-    <div *ngFor="let activity of displayedActivities" class="flex items-start p-2 mb-2 rounded-lg">
-        <!-- User Avatar -->
-        <img [src]="activity.performedBy.profilePicture" [alt]="activity.performedBy.username"
-            class="w-8 h-8 mr-3 rounded-full">
-
-        <!-- Activity Content -->
-        <div class="flex flex-col flex-1">
-            <!-- Title -->
-            <div class="text-sm font-medium text-text">
-                {{ activity.displayTitle }}
+    <!-- Loading Skeleton -->
+    <ng-container *ngIf="isLoading">
+        <div *ngFor="let i of [1, 2, 3]" class="flex items-start p-2 mb-2 rounded-lg animate-pulse">
+            <!-- Avatar Skeleton -->
+            <div class="w-8 h-8 mr-3 rounded-full bg-hover"></div>
+            <!-- Content Skeleton -->
+            <div class="flex flex-col flex-1 gap-2">
+                <div class="w-32 h-4 rounded bg-hover"></div>
+                <div class="w-48 h-3 rounded bg-hover"></div>
+                <div class="w-20 h-2 rounded bg-hover"></div>
             </div>
-
-            <!-- Detailed Text -->
-            <div class="text-sm text-text-faded" [innerHTML]="activity.displayText">
-            </div>
-
-            <!-- Timestamp -->
-            <span class="mt-1 text-xs text-text-faded">
-                {{ activity.displayTime }}
-            </span>
         </div>
-    </div>
+    </ng-container>
 
-    <!-- Empty State -->
-    <div *ngIf="!displayedActivities.length" class="py-4 text-center text-text-faded">
-        No activity recorded yet
-    </div>
+    <!-- Activity List -->
+    <ng-container *ngIf="!isLoading">
+        <div *ngFor="let activity of displayedActivities" class="flex items-start p-2 mb-2 rounded-lg">
+            <!-- User Avatar -->
+            <img [src]="activity.performedBy.profilePicture" [alt]="activity.performedBy.username"
+                class="w-8 h-8 mr-3 rounded-full">
+
+            <!-- Activity Content -->
+            <div class="flex flex-col flex-1">
+                <!-- Title -->
+                <div class="text-sm font-medium text-text">
+                    {{ activity.displayTitle }}
+                </div>
+
+                <!-- Detailed Text -->
+                <div class="text-sm text-text-faded" [innerHTML]="activity.displayText">
+                </div>
+
+                <!-- Timestamp -->
+                <span class="mt-1 text-xs text-text-faded">
+                    {{ activity.displayTime }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!displayedActivities.length" class="py-4 text-center text-text-faded">
+            No activity recorded yet
+        </div>
+    </ng-container>
 </div>
