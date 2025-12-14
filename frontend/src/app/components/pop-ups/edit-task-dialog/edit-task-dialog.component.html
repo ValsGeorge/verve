@@ -75,8 +75,8 @@
                                     <label for="label" class="text-sm text-text md:text-base">Labels</label>
                                     <div class="flex flex-wrap cursor-pointer labels-trigger"
                                         (click)="openLabelsPopup($event)">
-                                        <div class="flex items-center justify-center w-auto px-2 m-1 text-xs text-center rounded h-7 min-w-14 md:text-sm"
-                                            [ngStyle]="{'background-color': label.color}"
+                                        <div class="flex items-center justify-center w-auto px-2 m-1 text-xs text-center border-2 rounded h-7 min-w-14 md:text-sm"
+                                            [ngStyle]="{'border-color': label.color}"
                                             *ngFor="let label of editableTask.labels">
                                             {{ label.name }}
                                         </div>
@@ -88,7 +88,7 @@
                                     <label for="members" class="text-sm text-text md:text-base">Members</label>
                                     <div class="flex flex-wrap cursor-pointer members-trigger">
                                         <div *ngFor="let member of editableTask.members"
-                                            class="flex items-center p-1 m-1 rounded-md bg-accent">
+                                            class="flex items-center p-2 m-1 rounded-md bg-neutral hover:bg-hover">
                                             <img [src]="member.profilePicture" alt="Profile Picture"
                                                 class="w-5 h-5 mr-2 rounded-full md:w-6 md:h-6">
                                             <span class="text-xs text-text md:text-sm">{{member.username}}</span>
@@ -103,7 +103,7 @@
                             <label for="description" class="text-sm md:text-base">Description</label>
                             <textarea id="description" name="description" [(ngModel)]="editableTask.description"
                                 rows="4" md:rows="5"
-                                class="w-full p-2 overflow-hidden text-sm transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-accent focus:bg-accent md:text-base"
+                                class="w-full p-2 overflow-hidden text-sm transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-hover focus:bg-hover md:text-base"
                                 (input)="autoResize($event); hasChanges=true">
                             </textarea>
                             <div *ngIf="hasChanges" class="flex mt-2 space-x-2">
@@ -162,7 +162,7 @@
                             <div class="flex flex-col items-center mt-2 space-y-2 md:flex-row md:space-y-0"
                                 *ngIf="isAddingChecklist">
                                 <input type="text" [(ngModel)]="newChecklistName" placeholder="Add new checklist item"
-                                    class="flex-grow p-2 mr-0 text-sm rounded-md md:mr-2 bg-secondary hover:bg-accent focus:bg-accent md:text-base"
+                                    class="flex-grow p-2 mr-0 text-sm rounded-md md:mr-2 bg-neutral hover:bg-hover focus:bg-hover md:text-base"
                                     (keyup.enter)="addChecklist()">
                                 <div class="flex w-full gap-2 md:w-auto">
                                     <button (click)="addChecklist()"
@@ -189,7 +189,7 @@
                             <div class="space-y-2"
                                 *ngIf="editableTask.attachments && editableTask.attachments.length > 0">
                                 <div *ngFor="let attachment of editableTask.attachments"
-                                    class="flex items-center p-2 border rounded border-accent group">
+                                    class="flex items-center p-2 rounded bg-neutral group">
 
                                     <!-- Show image preview for image files -->
                                     <div *ngIf="attachment.url.includes('.jpg') || attachment.url.includes('.jpeg') || 
@@ -273,19 +273,19 @@
 
             <!-- Sidebar - Hidden on mobile, shown on desktop -->
             <div class="hidden md:block h-full w-[220px] shrink-0">
-                <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
+                <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover"
                     (click)="openMembersPopup($event)">
                     <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                     <span class="text-text">Add Members</span>
                 </button>
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
-                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover">
+                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Label</span>
                     </button>
                 </div>
                 <div class="flex flex-row" *ngIf="checklists.length === 0 && !showChecklistSection">
-                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-accent hover:bg-hover"
+                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover"
                         (click)="showChecklistSection = true">
                         <app-svg iconName="check_box_marked" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Checklist</span>
@@ -322,7 +322,7 @@
         <!-- Footer section with fixed positioning -->
         <div class="absolute bottom-0 right-0 z-20 flex justify-end w-full p-4 border-t bg-primary border-accent">
             <button
-                class="px-4 py-2 text-sm transition-all duration-300 rounded-md md:px-4 md:py-2 bg-secondary text-text hover:bg-accent-green hover:bg-hover md:text-base"
+                class="px-4 py-2 text-sm transition-all duration-300 rounded-md md:px-4 md:py-2 bg-secondary text-text hover:bg-hover md:text-base"
                 (click)="saveTask()">Save</button>
         </div>
     </app-dialog>

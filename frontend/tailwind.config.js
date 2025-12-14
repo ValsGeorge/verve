@@ -49,8 +49,8 @@ module.exports = {
       },
       dark: {
         // Core Background Colors - Pure Black & Gray Scale
-        primary: '#0a0a0a', // Pure black
-        secondary: '#141415', // Dark charcoal
+        primary: '#0f0f0f', // Pure black
+        secondary: '#141414', // Dark charcoal
         hover: '#262626', // Medium charcoal for hover states
 
         // Accent Colors - Gray Scale Only
@@ -59,7 +59,7 @@ module.exports = {
         'accent-light': '#6b6b6b', // Light gray for highlights
 
         // Neutral Colors - Gray Scale
-        neutral: '#333333', // Dark gray
+        neutral: '#161616', // Dark gray
         'neutral-light': '#4d4d4d', // Medium gray for borders
         'neutral-dark': '#1f1f1f', // Very dark gray for subtle backgrounds
 
@@ -77,7 +77,7 @@ module.exports = {
         // Additional UI Colors - Gray Scale
         surface: '#0a0a0a', // Very dark gray for cards
         'surface-hover': '#1a1a1a', // Dark gray for hover state
-        border: '#2d2d2d', // Medium gray for borders
+        border: '#262626', // Medium gray for borders
         shadow: '#000000', // Pure black for shadows
       },
     }),
