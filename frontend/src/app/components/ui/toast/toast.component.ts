@@ -3,6 +3,7 @@ import {
   OnInit,
   OnDestroy,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import {
   animate,
@@ -41,7 +42,10 @@ import { takeWhile, tap } from 'rxjs/operators';
 export class ToastComponent implements OnInit, OnDestroy {
   intervalSubscriptions: { [key: string]: Subscription } = {};
 
-  constructor(public toastService: ToastService) {}
+  constructor(
+    public toastService: ToastService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.toastService.toasts$.subscribe((toasts) => {
@@ -73,6 +77,7 @@ export class ToastComponent implements OnInit, OnDestroy {
           const elapsed = Date.now() - startTime;
           toast.remainingTime = originalTimeout - elapsed;
           toast.progress = this.calculateProgress(toast, originalTimeout);
+          this.cdr.markForCheck();
           if (toast.remainingTime <= 0) {
             this.dismiss(toast);
           }
