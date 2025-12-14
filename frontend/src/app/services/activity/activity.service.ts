@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Activities } from '../../models/activities.model';
+import { Activities, PaginatedActivities } from '../../models/activities.model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +12,22 @@ export class ActivityService {
 
   constructor(private http: HttpClient) {}
 
-  getTaskActivities(taskId: string): Observable<Activities[]> {
-    return this.http.get<Activities[]>(`${this.baseUrl}/task/${taskId}`, {
-      withCredentials: true,
-    });
+  getTaskActivities(
+    taskId: string,
+    cursor?: string,
+    limit: number = 25
+  ): Observable<PaginatedActivities> {
+    let params = new HttpParams().set('limit', limit.toString());
+    if (cursor) {
+      params = params.set('cursor', cursor);
+    }
+
+    return this.http.get<PaginatedActivities>(
+      `${this.baseUrl}/task/${taskId}`,
+      {
+        params,
+        withCredentials: true,
+      }
+    );
   }
 }

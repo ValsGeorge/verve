@@ -85,6 +85,7 @@ activitySchema.virtual('taskDetails', {
 
 // Create a non-unique index for better query performance
 activitySchema.index({ task: 1, type: 1, performedBy: 1 });
+activitySchema.index({ task: 1, createdAt: -1, _id: -1 });
 
 const activityModel = model<Activities & Document>('Activity', activitySchema);
 

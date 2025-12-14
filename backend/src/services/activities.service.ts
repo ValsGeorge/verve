@@ -1,6 +1,9 @@
 import { CreateActivityDto } from '@/dtos/activities.dto';
 import { HttpException } from '@/exceptions/HttpException';
-import { Activities } from '@/interfaces/activities.interface';
+import {
+  Activities,
+  PaginatedActivities,
+} from '@/interfaces/activities.interface';
 import { Task } from '@/interfaces/tasks.interface';
 import { User } from '@/interfaces/users.interface';
 import activityModel from '@/models/activities.model';
@@ -44,8 +47,9 @@ class ActivityService {
 
   public async findAllActivitiesByTaskId(
     taskId: string,
-    userId: string
-  ): Promise<Activities[]> {
+    userId: string,
+    options?: { limit?: number; cursor?: string }
+  ): Promise<PaginatedActivities> {
     if (isEmpty(taskId)) throw new HttpException(400, 'Task Id is empty');
     const user: User = await new userService().findUserById(userId);
     if (!user) throw new HttpException(404, 'User not found');
@@ -53,10 +57,41 @@ class ActivityService {
     const findTask: Task = await new taskService().findTaskById(taskId);
     if (!findTask) throw new HttpException(404, 'Task not found');
 
-    const findActivity: Activities[] = await this.activities
-      .find({
-        task: new Types.ObjectId(taskId),
-      })
+    const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
+    const cursorId = options?.cursor;
+
+    let cursorActivity: any | null = null;
+    if (cursorId) {
+      if (!Types.ObjectId.isValid(cursorId)) {
+        throw new HttpException(400, 'Invalid cursor');
+      }
+
+      cursorActivity = await this.activities.findById(cursorId).lean();
+      if (!cursorActivity) {
+        throw new HttpException(404, 'Cursor activity not found');
+      }
+    }
+
+    const filter: any = {
+      task: new Types.ObjectId(taskId),
+    };
+
+    if (cursorActivity) {
+      filter.$or = [
+        {
+          createdAt: { $lt: cursorActivity.createdAt },
+        },
+        {
+          createdAt: cursorActivity.createdAt,
+          _id: { $lt: cursorActivity._id },
+        },
+      ];
+    }
+
+    const activities = await this.activities
+      .find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
       .populate('performedBy')
       .populate({
         path: 'task',
@@ -66,104 +101,114 @@ class ActivityService {
       })
       .lean();
 
-    // Populate references in changes array
-    for (const activity of findActivity) {
-      if (!activity.changes?.length) continue;
+    const hasMore = activities.length > limit;
+    const trimmedActivities = hasMore ? activities.slice(0, limit) : activities;
+    const nextCursor = hasMore
+      ? trimmedActivities[trimmedActivities.length - 1]._id.toString()
+      : null;
 
-      // Transform activity to have id instead of _id
-      if ((activity as any)._id) {
-        (activity as any).id = (activity as any)._id.toString();
-      }
+    for (const activity of trimmedActivities) {
+      this.normalizeActivity(activity);
+      await this.hydrateChanges(activity);
+    }
 
-      for (const change of activity.changes) {
-        if (change.field === 'label') {
-          if (change.newValue) {
-            const label = await this.labels.findById(change.newValue).lean();
-            if (label) {
-              change.newValue = { ...label, id: (label as any)._id.toString() };
-              delete (change.newValue as any)._id;
-            }
+    return {
+      items: trimmedActivities as unknown as Activities[],
+      nextCursor,
+      hasMore,
+    };
+  }
+
+  private normalizeActivity(activity: any) {
+    if ((activity as any)._id) {
+      (activity as any).id = (activity as any)._id.toString();
+      delete (activity as any)._id;
+    }
+  }
+
+  private async hydrateChanges(activity: any): Promise<void> {
+    if (!activity.changes?.length) return;
+
+    for (const change of activity.changes) {
+      if (change.field === 'label') {
+        if (change.newValue) {
+          const label = await this.labels.findById(change.newValue).lean();
+          if (label) {
+            change.newValue = { ...label, id: (label as any)._id.toString() };
+            delete (change.newValue as any)._id;
           }
-          if (change.oldValue) {
-            const label = await this.labels.findById(change.oldValue).lean();
-            if (label) {
-              change.oldValue = { ...label, id: (label as any)._id.toString() };
-              delete (change.oldValue as any)._id;
-            }
+        }
+        if (change.oldValue) {
+          const label = await this.labels.findById(change.oldValue).lean();
+          if (label) {
+            change.oldValue = { ...label, id: (label as any)._id.toString() };
+            delete (change.oldValue as any)._id;
           }
-        } else if (change.field === 'member') {
-          if (change.newValue) {
-            const member = await new userService().findUserById(
-              change.newValue
-            );
-            if (member) {
-              change.newValue = member;
-            }
+        }
+      } else if (change.field === 'member') {
+        if (change.newValue) {
+          const member = await new userService().findUserById(change.newValue);
+          if (member) {
+            change.newValue = member;
           }
-          if (change.oldValue) {
-            const member = await new userService().findUserById(
-              change.oldValue
-            );
-            if (member) {
-              change.oldValue = member;
-            }
+        }
+        if (change.oldValue) {
+          const member = await new userService().findUserById(change.oldValue);
+          if (member) {
+            change.oldValue = member;
           }
-        } else if (change.field === 'checklist') {
-          if (change.newValue) {
-            const checklist = await this.checklistModel
-              .findById(change.newValue)
-              .lean();
-            if (checklist) {
-              change.newValue = {
-                ...checklist,
-                id: (checklist as any)._id.toString(),
-              };
-              delete (change.newValue as any)._id;
-            }
-          } else if (change.oldValue) {
-            const checklist = await this.checklistModel
-              .findById(change.oldValue)
-              .lean();
-            if (checklist) {
-              change.oldValue = {
-                ...checklist,
-                id: (checklist as any)._id.toString(),
-              };
-              delete (change.oldValue as any)._id;
-            }
+        }
+      } else if (change.field === 'checklist') {
+        if (change.newValue) {
+          const checklist = await this.checklistModel
+            .findById(change.newValue)
+            .lean();
+          if (checklist) {
+            change.newValue = {
+              ...checklist,
+              id: (checklist as any)._id.toString(),
+            };
+            delete (change.newValue as any)._id;
           }
-        } else if (change.field === 'category') {
-          console.log('change.newValue:', change.newValue);
-          console.log('change.oldValue:', change.oldValue);
-          if (change.newValue) {
-            const category = await this.categories
-              .findById(change.newValue.toString())
-              .lean();
-            if (category) {
-              change.newValue = {
-                ...category,
-                id: (category as any)._id.toString(),
-              };
-              delete (change.newValue as any)._id;
-            }
+        } else if (change.oldValue) {
+          const checklist = await this.checklistModel
+            .findById(change.oldValue)
+            .lean();
+          if (checklist) {
+            change.oldValue = {
+              ...checklist,
+              id: (checklist as any)._id.toString(),
+            };
+            delete (change.oldValue as any)._id;
           }
-          if (change.oldValue) {
-            const category = await this.categories
-              .findById(change.oldValue.toString())
-              .lean();
-            if (category) {
-              change.oldValue = {
-                ...category,
-                id: (category as any)._id.toString(),
-              };
-              delete (change.oldValue as any)._id;
-            }
+        }
+      } else if (change.field === 'category') {
+        if (change.newValue) {
+          const category = await this.categories
+            .findById(change.newValue.toString())
+            .lean();
+          if (category) {
+            change.newValue = {
+              ...category,
+              id: (category as any)._id.toString(),
+            };
+            delete (change.newValue as any)._id;
+          }
+        }
+        if (change.oldValue) {
+          const category = await this.categories
+            .findById(change.oldValue.toString())
+            .lean();
+          if (category) {
+            change.oldValue = {
+              ...category,
+              id: (category as any)._id.toString(),
+            };
+            delete (change.oldValue as any)._id;
           }
         }
       }
     }
-
-    return findActivity;
   }
 
   public async createActivity(

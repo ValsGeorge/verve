@@ -3,6 +3,10 @@ import {
   ChangeDetectorRef,
   Component,
   Input,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  ViewChild,
   OnInit,
 } from '@angular/core';
 import { Activities, ActivityType } from '../../models/activities.model';
@@ -23,12 +27,22 @@ interface ProcessedActivity extends Activities {
   providers: [CustomDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ActivityComponent implements OnInit {
+export class ActivityComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() taskId!: string;
   activities: Activities[] = [];
   isLoading: boolean = true;
+  isLoadingMore: boolean = false;
+
+  pageSize = 25;
+  nextCursor: string | null = null;
+  hasMore: boolean = false;
 
   displayedActivities: ProcessedActivity[] = [];
+
+  @ViewChild('loadMoreSentinel', { static: false })
+  loadMoreSentinel?: ElementRef<HTMLElement>;
+
+  private intersectionObserver: IntersectionObserver | null = null;
 
   constructor(
     private activityService: ActivityService,
@@ -39,40 +53,98 @@ export class ActivityComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadActivities();
+    this.fetchActivities();
     this.setupSocketListener();
   }
 
-  private loadActivities() {
-    console.log('taskId:', this.taskId);
-    this.isLoading = true;
-    this.activityService.getTaskActivities(this.taskId).subscribe(
-      (activities) => {
-        console.log('activities:', activities);
-        this.activities = activities.sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-        this.displayedActivities = this.activities.map((activity) => ({
-          ...activity,
-          displayTitle: this.getActivityTitle(activity),
-          displayText: this.sanitizer.bypassSecurityTrustHtml(
-            this.getActivityText(activity)
-          ),
-          displayTime: this.customDatePipe.transform(
-            activity.createdAt,
-            'MMM d, y, h:mm a'
-          ),
-        }));
-        this.isLoading = false;
-        this.cdr.markForCheck();
+  ngAfterViewInit(): void {
+    this.setupInfiniteScroll();
+  }
+
+  ngOnDestroy(): void {
+    this.intersectionObserver?.disconnect();
+  }
+
+  loadMore() {
+    if (!this.hasMore || !this.nextCursor || this.isLoadingMore) {
+      return;
+    }
+
+    this.fetchActivities(this.nextCursor);
+  }
+
+  private setupInfiniteScroll() {
+    if (!this.loadMoreSentinel) return;
+
+    this.intersectionObserver?.disconnect();
+    this.intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            this.loadMore();
+          }
+        });
       },
-      (error) => {
-        console.error('Error loading activities:', error);
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      }
+      { threshold: 0.1, rootMargin: '0px 0px 200px 0px' }
     );
+
+    this.intersectionObserver.observe(this.loadMoreSentinel.nativeElement);
+  }
+
+  private fetchActivities(cursor?: string) {
+    this.isLoading = !cursor;
+    this.isLoadingMore = !!cursor;
+
+    // Force change detection to show loading state
+    if (cursor) {
+      this.cdr.detectChanges();
+    }
+
+    this.activityService
+      .getTaskActivities(this.taskId, cursor, this.pageSize)
+      .subscribe(
+        (response) => {
+          const mapped = this.mapActivitiesToDisplay(response.items);
+          this.activities = cursor
+            ? [...this.activities, ...response.items]
+            : response.items;
+
+          if (cursor) {
+            this.displayedActivities = [...this.displayedActivities, ...mapped];
+          } else {
+            this.displayedActivities = mapped;
+          }
+
+          this.nextCursor = response.nextCursor;
+          this.hasMore = response.hasMore;
+          this.isLoading = false;
+          this.isLoadingMore = false;
+          this.cdr.detectChanges();
+          this.setupInfiniteScroll();
+        },
+        (error) => {
+          console.error('Error loading activities:', error);
+          this.isLoading = false;
+          this.isLoadingMore = false;
+          this.cdr.markForCheck();
+        }
+      );
+  }
+
+  private mapActivitiesToDisplay(
+    activities: Activities[]
+  ): ProcessedActivity[] {
+    return activities.map((activity) => ({
+      ...activity,
+      displayTitle: this.getActivityTitle(activity),
+      displayText: this.sanitizer.bypassSecurityTrustHtml(
+        this.getActivityText(activity)
+      ),
+      displayTime: this.customDatePipe.transform(
+        activity.createdAt,
+        'MMM d, y, h:mm a'
+      ),
+    }));
   }
 
   private setupSocketListener() {

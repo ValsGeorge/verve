@@ -33,3 +33,9 @@ export interface Activities {
     newValue: any;
   }[];
 }
+
+export interface PaginatedActivities {
+  items: Activities[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}

@@ -46,5 +46,28 @@
         <div *ngIf="!displayedActivities.length" class="py-4 text-center text-text-faded">
             No activity recorded yet
         </div>
+
+        <!-- Infinite scroll sentinel and status -->
+        <div #loadMoreSentinel class="w-full h-10" *ngIf="!isLoadingMore"></div>
+
+        <!-- Loading more skeleton -->
+        <div *ngIf="displayedActivities.length && isLoadingMore" class="mt-2">
+            <div *ngFor="let i of [1, 2]" class="flex items-start p-2 rounded-lg animate-pulse">
+                <!-- Avatar Skeleton -->
+                <div class="w-8 h-8 mr-3 rounded-full bg-hover"></div>
+                <!-- Content Skeleton -->
+                <div class="flex flex-col flex-1 gap-2">
+                    <div class="w-32 h-4 rounded bg-hover"></div>
+                    <div class="w-48 h-3 rounded bg-hover"></div>
+                    <div class="w-20 h-2 rounded bg-hover"></div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="displayedActivities.length && !hasMore && !isLoadingMore"
+            class="flex items-center justify-center w-full py-3 mt-2 text-sm rounded bg-hover/50 text-text">
+            <app-svg iconName="check" [size]="16" otherClasses="text-text mr-2"></app-svg>
+            <span>All caught up</span>
+        </div>
     </ng-container>
 </div>
