@@ -7,7 +7,7 @@
         <div class="flex items-center justify-between p-2 md:p-4">
             <div class="flex-grow mr-2 text-lg font-semibold md:mr-4 md:text-xl">
                 <input type="text" [(ngModel)]="editableTask.title" (ngModelChange)="onTaskFieldChange()"
-                    class="w-full p-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent md:text-base">
+                    class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent md:text-lg">
             </div>
             <div class="cursor-pointer" (click)="closeDialog()">
                 <span
