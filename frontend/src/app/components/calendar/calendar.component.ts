@@ -73,6 +73,11 @@ export class CalendarComponent implements OnInit {
   displayHour: string = '00';
   displayMinute: string = '00';
 
+  mouseX: number = 0;
+  mouseY: number = 0;
+  popupWidth: number = 300;
+  popupHeight: number = 450;
+
   ngOnInit() {
     this.generateCalendar();
   }
@@ -170,6 +175,46 @@ export class CalendarComponent implements OnInit {
     this.showCalendar = false;
   }
 
+  openCalendar(event: MouseEvent) {
+    this.mouseX = event.clientX;
+    this.mouseY = event.clientY;
+    this.showCalendar = true;
+  }
+
+  getPopupStyle() {
+    let left = this.mouseX;
+    let top = this.mouseY;
+
+    // Get viewport dimensions
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // Adjust horizontal position if popup would overflow right edge
+    if (left + this.popupWidth > viewportWidth) {
+      left = viewportWidth - this.popupWidth - 10; // 10px margin
+    }
+
+    // Adjust horizontal position if popup would overflow left edge
+    if (left < 10) {
+      left = 10;
+    }
+
+    // Adjust vertical position if popup would overflow bottom edge
+    if (top + this.popupHeight > viewportHeight) {
+      top = viewportHeight - this.popupHeight - 10; // 10px margin
+    }
+
+    // Adjust vertical position if popup would overflow top edge
+    if (top < 10) {
+      top = 10;
+    }
+
+    return {
+      left: `${left}px`,
+      top: `${top}px`,
+    };
+  }
+
   validateHour() {
     if (this.selectedHour < 0) this.selectedHour = 0;
     if (this.selectedHour > 23) this.selectedHour = 23;
@@ -205,9 +250,9 @@ export class CalendarComponent implements OnInit {
     this.formatTimeDisplay();
   }
 
-  @HostListener('keydown.enter', ['$event'])
+  @HostListener('keydown', ['$event'])
   handleEnterKey(event: KeyboardEvent) {
-    if (this.showCalendar) {
+    if (this.showCalendar && event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
       this.saveDate();
