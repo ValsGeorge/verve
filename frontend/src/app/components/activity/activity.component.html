@@ -63,11 +63,5 @@
                 </div>
             </div>
         </div>
-
-        <div *ngIf="displayedActivities.length && !hasMore && !isLoadingMore"
-            class="flex items-center justify-center w-full py-3 mt-2 text-sm rounded bg-hover/50 text-text">
-            <app-svg iconName="check" [size]="16" otherClasses="text-text mr-2"></app-svg>
-            <span>All caught up</span>
-        </div>
     </ng-container>
 </div>

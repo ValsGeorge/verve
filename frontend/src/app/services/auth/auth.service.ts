@@ -88,8 +88,6 @@ export class AuthService {
         this.accessToken = response.accessToken;
         this.accessTokenSubject.next(this.accessToken);
 
-        console.log('accessToken: ', this.accessToken);
-
         // Store user data
         const user = response.user;
         this.userSubject.next(user);
