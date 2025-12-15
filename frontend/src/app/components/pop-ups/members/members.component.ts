@@ -76,7 +76,7 @@ export class MembersComponent implements OnInit {
 
   ngOnInit(): void {
     this.members = this.board.members;
-    this.existingMembers = this.task.members;
+    this.existingMembers = this.task.members ? [...this.task.members] : [];
   }
 
   toggleMember(member: User) {

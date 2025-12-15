@@ -40,6 +40,8 @@ export class EditTaskDialogComponent implements OnChanges {
           'Success',
           'Task updated successfully'
         );
+        this.originalSnapshot = this.createSnapshot(this.editableTask);
+        this.hasChanges = false;
       },
       error: (err) => {
         console.log('err: ', err);
@@ -75,6 +77,7 @@ export class EditTaskDialogComponent implements OnChanges {
   @Input() boardId: string = '';
 
   editableTask: Task = { ...this.task };
+  private originalSnapshot: any = this.createSnapshot(this.task);
 
   @Output() modalClosed = new EventEmitter<void>();
 
@@ -127,8 +130,35 @@ export class EditTaskDialogComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['task'] && this.task) {
-      this.editableTask = { ...this.task };
+      this.syncEditableFromTask();
     }
+  }
+
+  private syncEditableFromTask() {
+    this.editableTask = {
+      ...this.task,
+      labels: this.task.labels ? [...this.task.labels] : [],
+      members: this.task.members ? [...this.task.members] : [],
+    };
+    this.originalSnapshot = this.createSnapshot(this.editableTask);
+    this.hasChanges = false;
+  }
+
+  private createSnapshot(task: Task) {
+    return {
+      title: task.title || '',
+      description: task.description || '',
+      completed: !!task.completed,
+      dueDate: task.dueDate ? new Date(task.dueDate).toISOString() : null,
+      labels: (task.labels || []).map((l: any) => l.id).sort(),
+      members: (task.members || []).map((m: any) => m.id).sort(),
+    };
+  }
+
+  private recomputeHasChanges() {
+    const currentSnapshot = this.createSnapshot(this.editableTask);
+    this.hasChanges =
+      JSON.stringify(currentSnapshot) !== JSON.stringify(this.originalSnapshot);
   }
 
   initializeMobileActionButtons() {
@@ -244,9 +274,8 @@ export class EditTaskDialogComponent implements OnChanges {
     if (this.showLabelsPopup) {
       this.showLabelsPopup = false;
     }
-    this.editableTask = { ...this.task };
+    this.syncEditableFromTask();
     this.visible = false;
-    this.hasChanges = false;
     this.modalClosed.emit();
   }
 
@@ -417,7 +446,7 @@ export class EditTaskDialogComponent implements OnChanges {
   }
   updateTaskLabels(labels: Label[]): void {
     this.editableTask.labels = labels;
-    this.hasChanges = true;
+    this.recomputeHasChanges();
   }
 
   handleDialogContentClick(event: MouseEvent): void {
@@ -441,7 +470,7 @@ export class EditTaskDialogComponent implements OnChanges {
   toggleTaskCompletion(event: Event): void {
     event.stopPropagation();
     this.editableTask.completed = !this.editableTask.completed;
-    this.hasChanges = true;
+    this.recomputeHasChanges();
   }
 
   getCompletionPercentage(): string {
@@ -467,11 +496,15 @@ export class EditTaskDialogComponent implements OnChanges {
     if (!this.editableTask.members) {
       this.editableTask.members = [];
     }
+    console.log('Adding member: ', member);
+    console.log('Editable task before: ', this.editableTask);
 
     // Check if member is already in the list
     if (!this.editableTask.members.some((m) => m.id === member.id)) {
       this.editableTask.members.push(member);
-      this.hasChanges = true;
+      console.log('hasChanges: ', this.hasChanges);
+      this.recomputeHasChanges();
+      console.log('hasChanges after: ', this.hasChanges);
     }
   }
 
@@ -479,7 +512,16 @@ export class EditTaskDialogComponent implements OnChanges {
     this.editableTask.members = this.editableTask.members.filter(
       (m) => m.id !== member.id
     );
-    this.hasChanges = true;
+    this.recomputeHasChanges();
+  }
+
+  onTaskFieldChange(): void {
+    this.recomputeHasChanges();
+  }
+
+  onDueDateChange(date: any): void {
+    this.editableTask.dueDate = date;
+    this.recomputeHasChanges();
   }
 
   // Method to handle file selection
