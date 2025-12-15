@@ -1,197 +1,189 @@
-import { NextFunction, Request, Response } from "express";
-import { CreateUserDto } from "@dtos/users.dto";
-import { RequestWithUser } from "../types/express";
-import { User } from "@interfaces/users.interface";
-import AuthService from "@services/auth.service";
-import UserService from "@/services/users.service";
-import { sendEmail } from "@utils/email";
-import { createHash } from "crypto";
-import { HttpException } from "@exceptions/HttpException";
-import passwordResetModel from "@/models/passwordReset.model";
+import { NextFunction, Request, Response } from 'express';
+import { CreateUserDto } from '@dtos/users.dto';
+import { RequestWithUser } from '../types/express';
+import { User } from '@interfaces/users.interface';
+import AuthService from '@services/auth.service';
+import UserService from '@/services/users.service';
+import { sendEmail } from '@utils/email';
+import { createHash } from 'crypto';
+import { HttpException } from '@exceptions/HttpException';
+import passwordResetModel from '@/models/passwordReset.model';
 
 class AuthController {
-    public authService = new AuthService();
-    public userService = new UserService();
+  public authService = new AuthService();
+  public userService = new UserService();
 
-    public signUp = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userData: CreateUserDto = req.body;
-            const signUpUserData: User = await this.authService.signup(
-                userData
-            );
+  public signUp = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userData: CreateUserDto = req.body;
+      const signUpUserData: User = await this.authService.signup(userData);
 
-            res.status(201).json(signUpUserData);
-        } catch (error) {
-            next(error);
-        }
-    };
+      res.status(201).json(signUpUserData);
+    } catch (error) {
+      next(error);
+    }
+  };
 
-    public logIn = async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const userData: CreateUserDto = req.body;
-            const { cookie, refreshCookie, findUser } =
-                await this.authService.login(userData);
+  public logIn = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userData: CreateUserDto = req.body;
+      const { accessToken, refreshCookie, findUser } =
+        await this.authService.login(userData);
 
-            // Set the access and refresh tokens as cookies in the response header
-            res.setHeader("Set-Cookie", [refreshCookie]);
+      // Set only the refresh token as a cookie
+      res.setHeader('Set-Cookie', [refreshCookie]);
 
-            res.status(200).json({ cookie, user: findUser });
-        } catch (error) {
-            next(error);
-        }
-    };
+      res.status(200).json({ accessToken, user: findUser });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-    public logOut = async (
-        req: RequestWithUser,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const userData: User = req.user;
-            await this.authService.logout(userData);
+  public logOut = async (
+    req: RequestWithUser,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const userData: User = req.user;
+      await this.authService.logout(userData);
 
-            res.setHeader("Set-Cookie", [
-                "Auth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-            ]);
-            res.status(200).json({ message: "Logged out" });
-        } catch (error) {
-            next(error);
-        }
-    };
+      const isProduction = process.env.NODE_ENV === 'production';
+      const secureCookie = isProduction ? 'Secure;' : '';
+      const sameSite = isProduction ? 'SameSite=None;' : 'SameSite=Lax;';
 
-    public refreshToken = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const refreshToken = req.cookies["Auth"];
-            const authService = new AuthService();
-            const tokenData = await authService.verifyRefreshToken(
-                refreshToken
-            );
+      res.setHeader('Set-Cookie', [
+        `Auth=; Path=/; HttpOnly; ${secureCookie} ${sameSite} Max-Age=0`
+          .replace(/\s+/g, ' ')
+          .trim(),
+      ]);
+      res.status(200).json({ message: 'Logged out' });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-            const findUser: User = await this.userService.findUserById(
-                tokenData._id
-            );
+  public refreshToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const refreshToken = req.cookies['Auth'];
+      const authService = new AuthService();
+      const tokenData = await authService.verifyRefreshToken(refreshToken);
 
-            // Transform the user object to match the interface
-            const userResponse = {
-                id: findUser.id.toString(),
-                username: findUser.username,
-                email: findUser.email,
-                profilePicture: findUser.profilePicture,
-                createdAt: findUser.createdAt,
-                updatedAt: findUser.updatedAt,
-            };
+      const findUser: User = await this.userService.findUserById(tokenData._id);
 
-            const newAccessToken = authService.createToken(findUser);
+      // Transform the user object to match the interface
+      const userResponse = {
+        id: findUser.id.toString(),
+        username: findUser.username,
+        email: findUser.email,
+        profilePicture: findUser.profilePicture,
+        createdAt: findUser.createdAt,
+        updatedAt: findUser.updatedAt,
+      };
 
-            res.status(200).json({
-                accessToken: newAccessToken.token,
-                user: userResponse,
-            });
-        } catch (error) {
-            next(error);
-        }
-    };
+      const newAccessToken = authService.createToken(findUser);
 
-    public forgotPassword = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const { email } = req.body;
-            const resetToken = await this.authService.createPasswordResetToken(
-                email
-            );
-            const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+      res.status(200).json({
+        accessToken: newAccessToken.token,
+        user: userResponse,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-            const message = `Forgot your password? Click here to reset: ${resetUrl}`;
+  public forgotPassword = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const { email } = req.body;
+      const resetToken = await this.authService.createPasswordResetToken(email);
+      const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
-            await sendEmail({
-                email,
-                subject: "Password Reset Request",
-                message,
-            });
+      const message = `Forgot your password? Click here to reset: ${resetUrl}`;
 
-            res.status(200).json({ message: "Reset link sent to email" });
-        } catch (error) {
-            next(error);
-        }
-    };
+      await sendEmail({
+        email,
+        subject: 'Password Reset Request',
+        message,
+      });
 
-    public resetPassword = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            console.log("resetPassword");
-            const { token } = req.params;
-            const { password, confirmPassword } = req.body;
+      res.status(200).json({ message: 'Reset link sent to email' });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-            await this.authService.resetPassword(
-                token,
-                password,
-                confirmPassword
-            );
+  public resetPassword = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      console.log('resetPassword');
+      const { token } = req.params;
+      const { password, confirmPassword } = req.body;
 
-            res.status(200).json({ message: "Password successfully reset" });
-        } catch (error) {
-            next(error);
-        }
-    };
+      await this.authService.resetPassword(token, password, confirmPassword);
 
-    public forgotUsername = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const { email } = req.body;
-            const username = await this.authService.findUsernameByEmail(email);
+      res.status(200).json({ message: 'Password successfully reset' });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-            const message = `Your username is: ${username}`;
+  public forgotUsername = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const { email } = req.body;
+      const username = await this.authService.findUsernameByEmail(email);
 
-            await sendEmail({
-                email,
-                subject: "Username Recovery",
-                message,
-            });
+      const message = `Your username is: ${username}`;
 
-            res.status(200).json({ message: "Username sent to email" });
-        } catch (error) {
-            next(error);
-        }
-    };
+      await sendEmail({
+        email,
+        subject: 'Username Recovery',
+        message,
+      });
 
-    public validateResetToken = async (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => {
-        try {
-            const { token } = req.params;
-            const hashedToken = createHash("sha256")
-                .update(token)
-                .digest("hex");
+      res.status(200).json({ message: 'Username sent to email' });
+    } catch (error) {
+      next(error);
+    }
+  };
 
-            const resetRecord = await passwordResetModel.findOne({
-                token: hashedToken,
-                expiresAt: { $gt: new Date() },
-            });
+  public validateResetToken = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const { token } = req.params;
+      const hashedToken = createHash('sha256').update(token).digest('hex');
 
-            if (!resetRecord) {
-                throw new HttpException(400, "Token is invalid or has expired");
-            }
+      const resetRecord = await passwordResetModel.findOne({
+        token: hashedToken,
+        expiresAt: { $gt: new Date() },
+      });
 
-            res.status(200).json({ valid: true });
-        } catch (error) {
-            next(error);
-        }
-    };
+      if (!resetRecord) {
+        throw new HttpException(400, 'Token is invalid or has expired');
+      }
+
+      res.status(200).json({ valid: true });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export default AuthController;
