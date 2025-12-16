@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   HostListener,
@@ -82,7 +83,8 @@ export class NavbarComponent {
     private authService: AuthService,
     private boardNameService: BoardNameService,
     private route: ActivatedRoute,
-    private modalPanelService: ModalPanelService
+    private modalPanelService: ModalPanelService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -108,10 +110,12 @@ export class NavbarComponent {
     if (boardId) {
       this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
         this.boardName = board.name;
+        this.cdr.markForCheck();
       });
     }
     this.boardNameService.boardName$.subscribe((boardName) => {
       this.boardName = boardName;
+      this.cdr.markForCheck();
     });
   }
 

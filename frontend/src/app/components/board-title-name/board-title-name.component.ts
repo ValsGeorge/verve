@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { BoardNameService } from '../../services/board-name/board-name.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -19,7 +24,8 @@ export class BoardTitleNameComponent implements OnInit {
 
   constructor(
     private boardNameService: BoardNameService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {
     // Remove the debounce subscription
   }
@@ -29,10 +35,12 @@ export class BoardTitleNameComponent implements OnInit {
     if (boardId) {
       this.boardNameService.getBoardInfo(boardId).subscribe((board: any) => {
         this.boardName = board.name;
+        this.cdr.markForCheck();
       });
     }
     this.boardNameService.boardName$.subscribe((boardName) => {
       this.boardName = boardName;
+      this.cdr.markForCheck();
     });
   }
 
