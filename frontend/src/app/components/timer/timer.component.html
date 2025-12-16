@@ -112,15 +112,15 @@
     <!-- Switch Timer Indicator -->
     <div class="flex justify-center items-start mt-4 w-[240px]">
         <button (click)="switchTimerType('individual')"
-            class="w-4 h-4 mr-2 transition-all duration-200 border-2 rounded-full" [ngClass]="{
+            class="w-6 h-6 mr-2 transition-all duration-200 border rounded-full" [ngClass]="{
                 'bg-hover border-hover': isIndividualTimer,
-                'bg-secondary border-neutral': !isIndividualTimer
+                'bg-neutral border-hover': !isIndividualTimer
             }">
         </button>
-        <button (click)="switchTimerType('board')" class="w-4 h-4 transition-all duration-200 border-2 rounded-full"
+        <button (click)="switchTimerType('board')" class="w-6 h-6 transition-all duration-200 border-2 rounded-full"
             [ngClass]="{
                 'bg-hover border-hover': !isIndividualTimer,
-                'bg-secondary border-neutral': isIndividualTimer
+                'bg-neutral border-hover': isIndividualTimer
             }">
         </button>
     </div>
@@ -128,3 +128,5 @@
 
 <app-timer-settings [visible]="showTimerSettings" [timer]="timer" [boardTimer]="boardTimer"
     (modalClosed)="closeTimerSettings()"></app-timer-settings>
+
+<app-toast></app-toast>

@@ -472,14 +472,17 @@ export class TimerComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         if (!this.isBoardTimerRunning && !this.isIndividualTimerRunning)
           this.assignTimerValues(this.individualTimer);
+        this.cdr.markForCheck();
       }, 250);
     } else {
       this.timer = this.boardTimer;
       setTimeout(() => {
         if (!this.isIndividualTimerRunning && !this.isBoardTimerRunning)
           this.assignTimerValues(this.boardTimer);
+        this.cdr.markForCheck();
       }, 250);
     }
+    this.cdr.markForCheck();
   }
 
   isOwner(): boolean {
