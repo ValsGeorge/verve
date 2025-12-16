@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+} from '@angular/core';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { TaskService } from 'src/app/services/task/task.service';
 import { Category } from 'src/app/models/category.model';
@@ -7,6 +11,7 @@ import { Session } from 'src/app/models/session.model';
 import { SessionService } from 'src/app/services/session/session.service';
 import { BoardService } from 'src/app/services/board.service';
 import { Board } from 'src/app/models/board.model';
+import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-statistic',
   templateUrl: './statistic.component.html',
@@ -52,7 +57,8 @@ export class StatisticComponent {
     private categoryService: CategoryService,
     private taskService: TaskService,
     private sessionService: SessionService,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -68,21 +74,43 @@ export class StatisticComponent {
       this.boardService.getBoards().subscribe((boards: Board[]) => {
         console.log('boards: ', boards);
         this.boards = boards;
-        this.boards.forEach((board) => {
-          this.taskService.getTasks(board.id).subscribe((tasks: Task[]) => {
-            this.tasks = tasks;
-            this.calculateMostUsedCategory();
-            this.calculateCompletionStats();
-            this.calculateTimeStats();
-            this.calculateLabelStats();
-            this.calculateProductivityStats();
-            this.calculateCategoryDistribution();
-          });
-          this.categoryService
-            .getCategories(board.id)
-            .subscribe((categories: Category[]) => {
-              this.categories = categories;
-            });
+
+        if (boards.length === 0) {
+          this.cdr.markForCheck();
+          return;
+        }
+
+        // Collect all task and category observables
+        const taskObservables = boards.map((board) =>
+          this.taskService.getTasks(board.id)
+        );
+        const categoryObservables = boards.map((board) =>
+          this.categoryService.getCategories(board.id)
+        );
+
+        // Fetch all tasks from all boards
+        forkJoin(taskObservables).subscribe((tasksArrays: Task[][]) => {
+          // Flatten all tasks from all boards into a single array
+          this.tasks = tasksArrays.flat();
+
+          // Fetch all categories from all boards
+          forkJoin(categoryObservables).subscribe(
+            (categoriesArrays: Category[][]) => {
+              // Flatten all categories from all boards into a single array
+              this.categories = categoriesArrays.flat();
+
+              // Now calculate all statistics
+              this.calculateMostUsedCategory();
+              this.calculateCompletionStats();
+              this.calculateTimeStats();
+              this.calculateLabelStats();
+              this.calculateProductivityStats();
+              this.calculateCategoryDistribution();
+
+              // Trigger change detection
+              this.cdr.markForCheck();
+            }
+          );
         });
       });
     });
