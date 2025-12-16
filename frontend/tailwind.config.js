@@ -74,6 +74,8 @@ module.exports = {
         error: '#3a3a3a', // Darker gray for errors
         info: '#4f4f4f', // Medium gray for info
 
+        reverse: '#f2f2f2', // Very light gray for reverse colors
+
         // Additional UI Colors - Gray Scale
         surface: '#0a0a0a', // Very dark gray for cards
         'surface-hover': '#1a1a1a', // Dark gray for hover state
