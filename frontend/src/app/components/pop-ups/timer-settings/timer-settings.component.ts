@@ -99,7 +99,33 @@ export class TimerSettingsComponent implements OnChanges {
     }
   }
 
+  private getTotalSeconds(
+    hours: number,
+    minutes: number,
+    seconds: number
+  ): number {
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+
   save() {
+    const targetTimer =
+      this.activeTab === 'personal' ? this.timer : this.boardTimer;
+    const totalSeconds = this.getTotalSeconds(
+      targetTimer.workHours,
+      targetTimer.workMinutes,
+      targetTimer.workSeconds
+    );
+
+    // Validate minimum 1 minute (60 seconds)
+    if (totalSeconds < 60) {
+      this.toastService.showToast(
+        'error-toast',
+        'Error',
+        'Timer must be at least 1 minute'
+      );
+      return;
+    }
+
     // Update original values so closeDialog doesn't restore old values
     this.originalTimer = { ...this.timer };
     this.originalBoardTimer = { ...this.boardTimer };
