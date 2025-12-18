@@ -5,6 +5,7 @@ import {
   ViewChild,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  ViewEncapsulation,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
@@ -51,6 +52,7 @@ interface TaskPropertiesVisibility {
   templateUrl: './task.component.html',
   styleUrls: ['./task.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
 })
 export class TaskComponent implements OnInit, OnDestroy {
   showTaskPopUp: string | null = null;
