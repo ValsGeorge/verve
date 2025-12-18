@@ -59,7 +59,7 @@ module.exports = {
         'accent-light': '#6b6b6b', // Light gray for highlights
 
         // Neutral Colors - Gray Scale
-        neutral: '#161616', // Dark gray
+        neutral: '#202020', // Dark gray
         'neutral-light': '#4d4d4d', // Medium gray for borders
         'neutral-dark': '#1f1f1f', // Very dark gray for subtle backgrounds
 
