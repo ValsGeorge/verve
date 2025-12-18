@@ -170,6 +170,9 @@ class App {
           '/tasks/',
           '/timers/',
           '/sessions/',
+          '/activities/',
+          '/checklists/',
+          '/labels/',
           '/api/',
           '/uploads/',
         ];

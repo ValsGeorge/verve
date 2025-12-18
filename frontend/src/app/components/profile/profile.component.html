@@ -22,10 +22,9 @@
                             <p class="mt-3 text-sm text-text-faded">PNG or JPG up to 2MB</p>
                         </div>
                         <div class="flex items-center justify-center flex-1">
-                            <button type="button"
+                            <button type="button" (click)="fileInput.click()"
                                 class="flex items-center justify-center h-8 p-2 mt-3 text-sm rounded-md w-30 text-primary bg-reverse hover:bg-reverse/80">
-                                Change
-                                Photo</button>
+                                Change Avatar</button>
                             <input type="file" accept=".png, .jpg" (change)="onFileSelected($event)"
                                 style="display:none" #fileInput />
                         </div>
