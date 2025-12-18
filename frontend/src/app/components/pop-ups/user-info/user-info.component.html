@@ -31,10 +31,12 @@
         <div class="flex flex-col ">
             <div class="mt-4 mb-1 text-xs font-bold uppercase">Verve</div>
             <div class="w-full">
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/profile'"
+                <button (click)="$event.stopPropagation(); closeInfo()"
+                    class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/settings/profile'"
                     appTextAccent>Profile</button>
-                <button class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/settings'"
-                    appTextAccent>Settings</button>
+                <button (click)="$event.stopPropagation(); closeInfo()"
+                    class="w-full p-1 text-left rounded hover:bg-color-accent" [routerLink]="'/settings/statistics'"
+                    appTextAccent>Statistics</button>
                 <div (click)="themeVisibility(); $event.stopPropagation()"
                     class="w-full p-1 text-left rounded hover:bg-color-accent" appTextAccent
                     [ngClass]="themeVisible ? 'bg-color-accent' : 'hover:bg-color-accent'">
