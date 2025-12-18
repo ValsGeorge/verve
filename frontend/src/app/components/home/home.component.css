@@ -5,19 +5,19 @@
 }
 
 .body::before {
-  content: "";
+  content: '';
   position: absolute;
   width: 400px;
   height: 400px;
   left: -10%;
   top: 20%;
-  background-color: theme("colors.color-accent");
+  background-color: theme('colors.color-accent');
   filter: blur(200px);
   pointer-events: none;
 }
 
 @property --rotate {
-  syntax: "<angle>";
+  syntax: '<angle>';
   initial-value: 132deg;
   inherits: false;
 }
@@ -25,11 +25,11 @@
 .biscord-card {
   border-image: linear-gradient(
       var(--rotate),
-      theme("colors.primary"),
-      theme("colors.color-accent") 43%,
-      theme("colors.primary"),
-      theme("colors.color-accent") 43%,
-      theme("colors.primary")
+      theme('colors.primary'),
+      theme('colors.color-accent') 43%,
+      theme('colors.primary'),
+      theme('colors.color-accent') 43%,
+      theme('colors.primary')
     )
     1;
   animation: spin 5s linear infinite;
