@@ -67,6 +67,27 @@
 <app-create-board [visible]="showCreateBoard" (modalClosed)="closeModal()"
     (boardCreated)="onBoardCreated($event)"></app-create-board>
 
+<!-- Delete Confirmation Dialog -->
+<app-dialog [visible]="showDeleteConfirmation" [modal]="true" [closable]="true" [header]="true" [footer]="false"
+    title="Delete Board" [closeOnClickOutside]="false" (onClose)="cancelDelete()"
+    [style]="{width: '400px', 'background-color': 'var(--primary)'}">
+    <div class="py-4 text-text">
+        <p class="mb-4">Are you sure you want to delete <span class="font-semibold">"{{ boardToDelete?.name }}"</span>?
+        </p>
+        <p class="text-sm text-text-faded">This action cannot be undone.</p>
+    </div>
+    <div class="flex justify-end gap-2 mt-4">
+        <button (click)="cancelDelete()"
+            class="px-4 py-2 transition-colors duration-200 rounded-md text-text hover:bg-hover">
+            Cancel
+        </button>
+        <button (click)="confirmDelete()"
+            class="px-4 py-2 text-white transition-colors duration-200 bg-red-500 rounded-md hover:bg-red-600">
+            Delete
+        </button>
+    </div>
+</app-dialog>
+
 <!-- Add context menu at the bottom of the template -->
 <div *ngIf="contextMenuBoard" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
     [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
@@ -74,8 +95,7 @@
         (click)="editBoard(contextMenuBoard); closeContextMenu()">
         Edit
     </div>
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
-        (click)="deleteBoard(contextMenuBoard); closeContextMenu()">
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteBoard(contextMenuBoard)">
         Delete
     </div>
     <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"

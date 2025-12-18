@@ -78,6 +78,7 @@ export class CreateBoardComponent {
           'Successfully joined the board'
         );
         this.modalClosed.emit();
+        this.boardCreated.emit(res as Board);
       },
       error: (err) => {
         this.toastService.showToast(

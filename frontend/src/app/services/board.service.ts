@@ -36,6 +36,11 @@ export class BoardService {
     }
   }
 
+  addBoard(board: Board) {
+    const currentBoards = this.boardsSubject.value;
+    this.boardsSubject.next([...currentBoards, board]);
+  }
+
   url = `${environment.baseUrl}/boards`;
 
   getBoards() {

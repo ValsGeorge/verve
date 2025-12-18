@@ -6,6 +6,7 @@ import {
   OnInit,
   OnDestroy,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
@@ -30,7 +31,8 @@ export class BoardComponent implements OnInit, OnDestroy {
     private router: Router,
     private toastService: ToastService,
     private socketService: SocketService,
-    private messagesService: MessagesService
+    private messagesService: MessagesService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -111,6 +113,9 @@ export class BoardComponent implements OnInit, OnDestroy {
   contextMenuX = 0;
   contextMenuY = 0;
 
+  showDeleteConfirmation: boolean = false;
+  boardToDelete: Board | null = null;
+
   createBoard() {
     this.showCreateBoard = true;
   }
@@ -134,15 +139,29 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   deleteBoard(board: any) {
-    this.boardService.deleteBoard(board.id).subscribe({
+    this.boardToDelete = board;
+    this.showDeleteConfirmation = true;
+    this.closeContextMenu();
+    this.cdr.markForCheck();
+  }
+
+  confirmDelete() {
+    if (!this.boardToDelete) return;
+
+    this.boardService.deleteBoard(this.boardToDelete.id).subscribe({
       next: (response) => {
         // Remove the board from local array
-        this.boards = this.boards.filter((b) => b.id !== board.id);
+        this.boards = this.boards.filter(
+          (b) => b.id !== this.boardToDelete!.id
+        );
         this.toastService.showToast(
           'success-toast',
           'Success',
           'Board deleted successfully'
         );
+        this.showDeleteConfirmation = false;
+        this.boardToDelete = null;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.toastService.showToast(
@@ -150,8 +169,17 @@ export class BoardComponent implements OnInit, OnDestroy {
           'Error',
           'Failed to delete board'
         );
+        this.showDeleteConfirmation = false;
+        this.boardToDelete = null;
+        this.cdr.markForCheck();
       },
     });
+  }
+
+  cancelDelete() {
+    this.showDeleteConfirmation = false;
+    this.boardToDelete = null;
+    this.cdr.markForCheck();
   }
 
   showOptions(board: any) {
@@ -268,7 +296,9 @@ export class BoardComponent implements OnInit, OnDestroy {
   }
 
   onBoardCreated(board: Board) {
-    this.boards = [...this.boards, board];
+    // Add to the service's board list (this will update all subscribers)
+    this.boardService.addBoard(board);
     this.showCreateBoard = false;
+    this.cdr.markForCheck();
   }
 }
