@@ -56,6 +56,7 @@ export class DisplayComponent implements OnInit {
           description: true,
           dueDate: true,
           labels: true,
+          members: true,
         },
       };
       this.currentView = boardSettings.viewType;

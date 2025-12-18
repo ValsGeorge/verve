@@ -36,6 +36,8 @@
                     (click)="toggleTaskProperty('dueDate')">Due Date</button>
                 <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskProperties.labels}"
                     (click)="toggleTaskProperty('labels')">Labels</button>
+                <button class="px-3 py-1 rounded-md text-text" [ngClass]="{'bg-accent': taskProperties.members}"
+                    (click)="toggleTaskProperty('members')">Members</button>
             </div>
         </div>
     </div>
