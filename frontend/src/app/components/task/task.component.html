@@ -30,7 +30,7 @@
     <!--? Board View -->
     <div *ngIf="currentView === 'board'" class="flex-1 overflow-x-auto overflow-y-hidden custom-scroll"
         (click)="closeContextMenu()">
-        <div class="flex flex-row items-start min-w-[1000px]" cdkDropList cdkDropListOrientation="horizontal"
+        <div class="flex flex-row items-start min-w-[1000px] ml-2" cdkDropList cdkDropListOrientation="horizontal"
             cdkDropListGroup [cdkDropListData]="categories" (cdkDropListDropped)="dropCategory($event)"
             [cdkDropListSortPredicate]="sortPredicate">
 
@@ -55,7 +55,7 @@
 
             <!-- Loop through each category -->
             <ng-container *ngIf="!isLoadingCategories">
-                <div class="flex flex-col self-start p-2 m-1 text-base border-2 rounded-lg shadow w-72 shrink-0 bg-secondary text-text border-neutral shadow-neutral"
+                <div class="flex flex-col self-start p-1 m-1 text-base border-2 rounded-lg shadow bg-secondary w-72 shrink-0 text-text border-neutral shadow-neutral"
                     *ngFor="let category of categories; trackBy: trackByCategory" cdkDrag [cdkDragData]="category">
                     <!-- Display the category name -->
                     <div class="name-wrapper">
@@ -89,7 +89,7 @@
                     <!-- Tasks container -->
                     <div class="flex-1 rounded-lg">
                         <div cdkDropList [cdkDropListData]="category.tasks"
-                            class="min-h-[60px] max-h-[70vh] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-light scrollbar-track-transparent custom-scroll"
+                            class="min-h-[60px] max-h-[70vh] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-light scrollbar-track-transparent custom-scroll bg-neutral-dark p-1 rounded-md"
                             (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
                             [cdkDropListSortPredicate]="sortTaskPredicate">
                             <!-- Loop through tasks within the category -->
