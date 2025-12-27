@@ -46,6 +46,7 @@ module.exports = {
         neutral: '#6c757d', // grey (neutral)
         text: '#212529', // black (text)
         'text-faded': '#6c757d', // grey (faded text)
+        reverse: '#ffffff', // white for reverse text in light mode
       },
       dark: {
         // Core Background Colors - Pure Black & Gray Scale

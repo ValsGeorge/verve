@@ -1,12 +1,12 @@
 :host ::ng-deep .p-dialog-header {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 
 :host ::ng-deep .p-dialog-content {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 :host ::ng-deep .p-dialog-footer {
-  background-color: theme("colors.primary");
+  background-color: theme('colors.primary');
 }
 :host ::ng-deep .p-dialog .p-dialog-header {
   display: none;
@@ -17,7 +17,7 @@
 .test::-webkit-scrollbar {
   width: 10px;
   height: 12px;
-  background-color: theme("colors.accent");
+  background-color: theme('colors.accent');
 }
 
 .test::-webkit-scrollbar-thumb {
