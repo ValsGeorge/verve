@@ -7,6 +7,7 @@ import { CoreComponent } from './components/core/core.component';
 import { ProfileComponent } from './components/profile/profile.component';
 import { BoardComponent } from './components/board/board.component';
 import { AuthGuard } from './guard/auth.guard';
+import { LoginGuard } from './guard/login.guard';
 import { SettingsComponent } from './components/settings/settings.component';
 import { StatisticComponent } from './components/statistic/statistic.component';
 import { SecurityComponent } from './components/security/security/security.component';
@@ -16,8 +17,8 @@ import { ForgotUsernameComponent } from './components/forgot-username/forgot-use
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
+  { path: 'login', component: LoginComponent, canActivate: [LoginGuard] },
+  { path: 'register', component: RegisterComponent, canActivate: [LoginGuard] },
   {
     path: 'core/:boardId',
     component: CoreComponent,
