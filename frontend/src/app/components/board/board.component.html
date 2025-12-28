@@ -7,11 +7,11 @@
         <div class="w-full main-panel">
             <ng-container *ngIf="selectedTab.name === 'Boards'">
                 <div class="flex flex-row items-center justify-between">
-                    <div class="text-2xl font-semibold text-text">Boards</div>
+                    <div class="text-2xl font-semibold text-text mt-2">Boards</div>
                 </div>
                 <div class="flex flex-row items-center p-2 space-x-2 overflow-x-auto whitespace-nowrap">
                     <!-- Create New Board -->
-                    <div class="relative flex flex-col justify-around w-40 h-24 p-2 m-2 transition-all duration-300 border rounded-lg board-card bg-secondary border-accent hover:bg-accent"
+                    <div class="relative flex flex-col justify-around w-40 h-24 text-center m-2 transition-all duration-300 border rounded-lg board-card bg-secondary border-accent hover:bg-accent"
                         (mousemove)="handleMouseMove($event, '0')" (mouseenter)="handleMouseEnter('0')"
                         (mouseleave)="handleMouseLeave()" (focus)="handleFocus('0')" tabindex="0"
                         (click)="createBoard()">
@@ -28,7 +28,7 @@
                         cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropBoard($event)">
                         <!-- Board cards with drag and drop functionality -->
                         <div *ngFor="let board of boards; let i = index" cdkDrag
-                            class="relative flex flex-col justify-around w-40 min-w-[160px] h-24 p-2 m-2 border rounded-lg board-card bg-secondary border-accent hover:bg-accent transition-all duration-300"
+                            class="relative flex flex-col justify-around w-40 min-w-[160px] h-24 text-left pl-2 m-2 border rounded-lg board-card bg-secondary border-accent hover:bg-accent transition-all duration-300"
                             (cdkDragStarted)="dragStarted()" (cdkDragEnded)="dragEnded()"
                             (mouseenter)="showOptions(board)" (mouseleave)="hideOptions()"
                             (mousemove)="handleMouseMove($event, board.id)" (mouseenter)="handleMouseEnter(board.id)"
@@ -44,12 +44,15 @@
                             <div *ngIf="showBoardOptions === board.id" class="absolute right-0 flex mt-1 mr-1 -top-3"
                                 appClickStopPropagation>
                                 <button (click)="editBoard(board)"
-                                    class="z-10 p-2 rounded bg-accent-2 text-text hover:bg-color-accent">
-                                    <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
+                                    class="z-10 p-2 rounded bg-accent-2 text-text hover:bg-color-accent"
+                                    [ngClass]="accentTextClass">
+                                    <app-svg iconName="pencil_edit_01" [size]="20"
+                                        otherClasses="accentTextClass"></app-svg>
                                 </button>
                                 <button (click)="deleteBoard(board)"
-                                    class="z-10 p-2 ml-1 rounded bg-accent-2 text-text hover:bg-color-accent">
-                                    <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
+                                    class="z-10 p-2 ml-1 rounded bg-accent-2 text-text hover:bg-color-accent"
+                                    [ngClass]="accentTextClass">
+                                    <app-svg iconName="trash" [size]="20" otherClasses="accentTextClass"></app-svg>
                                 </button>
                             </div>
                             <!-- Add unread messages indicator -->
@@ -91,14 +94,15 @@
 <!-- Add context menu at the bottom of the template -->
 <div *ngIf="contextMenuBoard" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
     [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
         (click)="editBoard(contextMenuBoard); closeContextMenu()">
         Edit
     </div>
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" (click)="deleteBoard(contextMenuBoard)">
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
+        (click)="deleteBoard(contextMenuBoard)">
         Delete
     </div>
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent"
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
         (click)="getBoardCode(contextMenuBoard); closeContextMenu()">
         Share
     </div>

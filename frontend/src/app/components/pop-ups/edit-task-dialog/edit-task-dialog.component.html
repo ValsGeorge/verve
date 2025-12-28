@@ -267,19 +267,24 @@
 
             <!-- Sidebar - Hidden on mobile, shown on desktop -->
             <div class="hidden md:block h-full w-[220px] shrink-0">
-                <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover"
-                    (click)="openMembersPopup($event)">
-                    <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
-                    <span class="text-text">Add Members</span>
-                </button>
+                <div class="flex flex-row">
+                    <button
+                        class="flex items-center justify-start w-full h-8 m-1 mr-0 rounded border border-neutral hover:bg-hover"
+                        (click)="openMembersPopup($event)">
+                        <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
+                        <span class="text-text">Add Members</span>
+                    </button>
+                </div>
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
-                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover">
+                    <button
+                        class="flex items-center justify-start w-full h-8 rounded m-1 mr-0 border border-neutral hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Label</span>
                     </button>
                 </div>
                 <div class="flex flex-row" *ngIf="checklists.length === 0 && !showChecklistSection">
-                    <button class="flex items-center justify-start w-full h-8 m-1 rounded bg-neutral hover:bg-hover"
+                    <button
+                        class="flex items-center justify-start w-full h-8 m-1 mr-0 rounded border border-neutral hover:bg-hover"
                         (click)="showChecklistSection = true">
                         <app-svg iconName="check_box_marked" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Checklist</span>

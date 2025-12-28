@@ -40,14 +40,39 @@ module.exports = {
   plugins: [
     createThemes({
       light: {
-        primary: '#ffffff', // white
-        secondary: '#f0f0f0', // light grey
-        accent: '#007bff', // blue (accent)
-        neutral: '#6c757d', // grey (neutral)
-        text: '#212529', // black (text)
-        'text-faded': '#6c757d', // grey (faded text)
-        reverse: '#ffffff', // white for reverse text in light mode
+        // Core Background Colors - Very light spectrum
+        primary: '#ffffff', // Pure white
+        secondary: '#f8f9fa', // Almost white (cards)
+        hover: '#f0f0f0', // Light gray (hover states)
+
+        // Accent Colors - Subtle grays (NOT dark!)
+        accent: '#d9d9d9', // Your original - this was RIGHT
+        'accent-hover': '#cccccc', // Slightly darker on hover
+        'accent-light': '#e8e8e8', // Very light for highlights
+
+        // Neutral Colors - Light grays (like Trello)
+        neutral: '#d0d0d0', // Light gray
+        'neutral-light': '#e8e8e8', // Very light
+        'neutral-dark': '#b0b0b0', // Darker but still light
+
+        // Text Colors - Dark (for contrast on white)
+        text: '#0f1419', // Dark gray-black (like Trello)
+        'text-faded': '#626262', // Medium gray (secondary text)
+        'text-muted': '#8c8c8c', // Light gray (tertiary text)
+
+        // Status Colors - Actual colors
+        success: '#31a24c', // Green
+        warning: '#f2a600', // Orange
+        error: '#ee5a24', // Red
+        info: '#0066cc', // Blue
+
+        // UI Elements
+        border: '#d0d0d0', // Like Trello
+        surface: '#ffffff', // Card surface
+        'surface-hover': '#f8f9fa', // Hover surface
+        shadow: 'rgba(0, 0, 0, 0.05)', // Subtle shadow
       },
+
       dark: {
         // Core Background Colors - Pure Black & Gray Scale
         primary: '#0f0f0f', // Pure black

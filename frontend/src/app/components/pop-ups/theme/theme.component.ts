@@ -19,11 +19,10 @@ export class ThemeComponent {
     this.themeVisibilityChange.emit(this.themeVisible);
   }
 
-  toggleTheme(): void {
-    const currentTheme =
-      localStorage.getItem('themeColor') === 'light' ? 'dark' : 'light';
-    localStorage.setItem('themeColor', currentTheme);
-    this.themeService.toggleTheme(currentTheme);
+  toggleTheme(theme: string): void {
+    console.log('theme toggle:', theme);
+    localStorage.setItem('themeColor', theme);
+    this.themeService.toggleTheme(theme);
   }
 
   changeAccentColorFromEvent(event: Event): void {

@@ -50,8 +50,6 @@ export class UserInfoComponent {
 
     // Subscribe to accent color changes to trigger change detection
     this.lightdarkService.colorChange$.subscribe((color) => {
-      console.log('Accent color changed to:', color);
-      console.log('Is accent light (needs dark text):', this.isAccentLight());
       // Trigger change detection when accent color changes
       this.cdr.markForCheck();
     });
@@ -102,56 +100,8 @@ export class UserInfoComponent {
     }
   }
 
-  /**
-   * Calculate relative luminance of a color
-   * Based on WCAG 2.0 formula
-   */
-  private getLuminance(hexColor: string): number {
-    // Remove # if present
-    const hex = hexColor.replace('#', '');
-
-    // Convert hex to RGB
-    const r = parseInt(hex.substr(0, 2), 16) / 255;
-    const g = parseInt(hex.substr(2, 2), 16) / 255;
-    const b = parseInt(hex.substr(4, 2), 16) / 255;
-
-    // Apply gamma correction
-    const rLinear =
-      r <= 0.03928 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
-    const gLinear =
-      g <= 0.03928 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
-    const bLinear =
-      b <= 0.03928 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
-
-    // Calculate luminance
-    return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;
-  }
-
-  /**
-   * Determine if we should use reverse text color based on accent brightness
-   * Returns true if the accent is light (needs dark text), false if dark (needs light text)
-   */
-  isAccentLight(): boolean {
-    // Read the accent color from CSS variable (current active value)
-    const accentColor = getComputedStyle(document.documentElement)
-      .getPropertyValue('--accent')
-      .trim();
-
-    if (!accentColor || accentColor.length < 6) {
-      return false;
-    }
-
-    const luminance = this.getLuminance(accentColor);
-    // If luminance > 0.5, the accent is light and needs dark text
-    return luminance > 0.5;
-  }
-
-  /**
-   * Get text color class for buttons with accent background
-   * Only applies on hover when bg-color-accent is visible
-   */
+  // Provide accent-aware text class via theme service
   getButtonTextColorClass(): string {
-    // If accent is light, use dark text on hover; if accent is dark, use light text on hover
-    return this.isAccentLight() ? 'hover:!text-black' : 'hover:!text-white';
+    return this.lightdarkService.getAccentTextClass();
   }
 }

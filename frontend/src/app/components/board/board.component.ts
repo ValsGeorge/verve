@@ -15,6 +15,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { MessagesService } from 'src/app/services/messages/messages.service';
 import { Subscription } from 'rxjs';
+import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
 
 @Component({
   selector: 'app-board',
@@ -32,6 +33,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private socketService: SocketService,
     private messagesService: MessagesService,
+    private lightdarkService: LightdarkService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -40,6 +42,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.boardService.boards$.subscribe((boards) => {
         this.boards = boards.sort((a, b) => a.order - b.order);
+        this.cdr.markForCheck();
       })
     );
 
@@ -50,6 +53,7 @@ export class BoardComponent implements OnInit, OnDestroy {
           ...board,
           unreadCount: counts[board.id] || 0,
         }));
+        this.cdr.markForCheck();
       })
     );
 
@@ -62,6 +66,15 @@ export class BoardComponent implements OnInit, OnDestroy {
         ) {
           this.messagesService.incrementUnreadCount(message.board);
         }
+      })
+    );
+
+    // Keep accent-aware text classes updated for OnPush change detection
+    this.accentTextClass = this.lightdarkService.getAccentTextClass();
+    this.subscriptions.push(
+      this.lightdarkService.colorChange$.subscribe(() => {
+        this.accentTextClass = this.lightdarkService.getAccentTextClass();
+        this.cdr.markForCheck();
       })
     );
   }
@@ -104,6 +117,8 @@ export class BoardComponent implements OnInit, OnDestroy {
   selectedSubTab = this.selectedTab.subTabs[0];
 
   boards: Board[] = [];
+
+  accentTextClass = '';
 
   showBoardOptions: string | null = null;
   showCreateBoard: boolean = false;
