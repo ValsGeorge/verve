@@ -339,12 +339,16 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Subscribe to task reorder updates
     this.subscriptions.push(
       this.socketService.taskReorder$.subscribe((data) => {
+        console.log('Processing task reorder data:', data);
         const sourceCategory = this.categories.find(
           (c) => c.id === data.sourceCategory
         );
+
+        // console.log('Source Category:', sourceCategory);
         const targetCategory = this.categories.find(
           (c) => c.id === data.targetCategory
         );
+        // console.log('Target Category:', targetCategory);
 
         if (
           sourceCategory &&
@@ -352,19 +356,44 @@ export class TaskComponent implements OnInit, OnDestroy {
           data.sourceTasks &&
           data.targetTasks
         ) {
-          // Update only the order of existing tasks
+          console.log('Updating tasks in source and target categories');
+          console.log('data.sourceTasks:', data.sourceTasks);
+          // Update orders for source category tasks
           data.sourceTasks.forEach(({ id, order }) => {
+            console.log(
+              'sourceCategory.tasks before update:',
+              sourceCategory.tasks
+            );
             const task = sourceCategory.tasks.find((t) => t.id === id);
-            if (task) task.order = order;
+            console.log('data.sourceTasks.id: ', id);
+            console.log('sourceCategory.task.id: ', task?.id);
+            if (task) {
+              task.order = order;
+            }
           });
+          // console.log(
+          //   'Source category tasks after update:',
+          //   sourceCategory.tasks
+          // );
+
+          // Update orders for target category tasks
           data.targetTasks.forEach(({ id, order }) => {
             const task = targetCategory.tasks.find((t) => t.id === id);
-            if (task) task.order = order;
+            if (task) {
+              task.order = order;
+            }
           });
+
+          // console.log(
+          //   'Target category tasks after update:',
+          //   targetCategory.tasks
+          // );
 
           // Sort both categories
           sourceCategory.tasks.sort((a, b) => a.order - b.order);
           targetCategory.tasks.sort((a, b) => a.order - b.order);
+
+          this.cdr.detectChanges();
         }
       })
     );

@@ -265,12 +265,17 @@ class TaskService {
         await this.handleSameCategoryReorder(task, order, sourceCategory);
 
         // Return minimal task data
-        const updatedTasks = await this.tasks
+        // Use _id with lean and normalize to { id, order }
+        const updatedTasksRaw = await this.tasks
           .find({ category: targetCategory })
-          .select('id order')
+          .select('_id order')
           .sort({ order: 1 })
           .lean()
           .exec();
+        const updatedTasks = updatedTasksRaw.map((t: any) => ({
+          id: t._id.toString(),
+          order: t.order,
+        }));
 
         // Create activity for task reorder
         await this.activities.create({
@@ -297,20 +302,28 @@ class TaskService {
         await this.handleCategoryChange(task, order, targetCategory);
 
         // Return minimal task data
-        const [sourceTasks, targetTasks] = await Promise.all([
+        const [sourceTasksRaw, targetTasksRaw] = await Promise.all([
           this.tasks
             .find({ category: sourceCategory })
-            .select('id order')
+            .select('_id order')
             .sort({ order: 1 })
             .lean()
             .exec(),
           this.tasks
             .find({ category: targetCategory })
-            .select('id order')
+            .select('_id order')
             .sort({ order: 1 })
             .lean()
             .exec(),
         ]);
+        const sourceTasks = sourceTasksRaw.map((t: any) => ({
+          id: t._id.toString(),
+          order: t.order,
+        }));
+        const targetTasks = targetTasksRaw.map((t: any) => ({
+          id: t._id.toString(),
+          order: t.order,
+        }));
 
         // Create activity for task reorder
         await this.activities.create({
