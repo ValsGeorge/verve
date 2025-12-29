@@ -120,7 +120,7 @@ openMobileNavbar() {
 The component uses Tailwind CSS classes and follows your existing design system:
 
 - **Background**: `bg-primary`
-- **Border**: `border-accent`
+- **Border**: `border-neutral`
 - **Text**: `text-text`
 - **Hover**: `hover:bg-hover`
 - **Transitions**: `transition-all duration-300`

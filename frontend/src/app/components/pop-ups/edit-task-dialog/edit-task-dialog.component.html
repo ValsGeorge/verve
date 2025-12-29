@@ -131,7 +131,7 @@
                             <!-- Checklist items -->
                             <div class="space-y-2">
                                 <div *ngFor="let item of checklists"
-                                    class="flex items-center p-2 m-1 border rounded md:p-1 border-accent group">
+                                    class="flex items-center p-2 m-1 border rounded md:p-1 border-neutral group">
                                     <input type="checkbox" [checked]="item.completed" (change)="toggleChecklist(item)"
                                         class="w-4 h-4 mr-2 md:w-auto md:h-auto">
                                     <span class="flex-grow p-1 text-sm md:text-base"
@@ -234,11 +234,11 @@
                                     selectedFile.name }}</span>
                                 <div class="flex w-full gap-2 md:w-auto">
                                     <button (click)="uploadAttachment()"
-                                        class="flex-1 px-3 py-2 text-sm border rounded-md md:flex-none md:px-4 md:py-2 bg-secondary border-accent hover:bg-hover md:text-base">
+                                        class="flex-1 px-3 py-2 text-sm border rounded-md md:flex-none md:px-4 md:py-2 bg-secondary border-neutral hover:bg-hover md:text-base">
                                         Upload
                                     </button>
                                     <button (click)="selectedFile = null"
-                                        class="flex-1 px-3 py-2 text-sm border rounded-md md:flex-none md:px-4 md:py-2 bg-secondary border-accent hover:bg-hover md:text-base">
+                                        class="flex-1 px-3 py-2 text-sm border rounded-md md:flex-none md:px-4 md:py-2 bg-secondary border-neutral hover:bg-hover md:text-base">
                                         Cancel
                                     </button>
                                 </div>
@@ -302,7 +302,7 @@
 
         <!-- Mobile Action Buttons - Carousel above save button -->
         <div
-            class="fixed left-0 right-0 z-10 flex justify-center w-full p-4 border-t bottom-16 md:hidden bg-primary border-accent">
+            class="fixed left-0 right-0 z-10 flex justify-center w-full p-4 border-t bottom-16 md:hidden bg-primary border-neutral">
             <div class="w-full max-w-sm">
                 <p-carousel [value]="mobileActionButtons" [numVisible]="2" [numScroll]="1" [autoplayInterval]="0"
                     [showNavigators]="true" [showIndicators]="false" class="mobile-action-carousel">
@@ -319,7 +319,7 @@
         </div>
 
         <!-- Footer section with fixed positioning -->
-        <div class="absolute bottom-0 right-0 z-20 flex justify-end w-full p-4 border-t bg-primary border-accent">
+        <div class="absolute bottom-0 right-0 z-20 flex justify-end w-full p-4 border-t bg-primary border-neutral">
             <button class="px-4 py-2 text-sm transition-all duration-300 rounded-md md:px-4 md:py-2 md:text-base"
                 [ngClass]="{'bg-neutral text-text hover:bg-hover border border-hover': hasChanges, 'bg-neutral text-text-faded cursor-not-allowed': !hasChanges}"
                 [disabled]="!hasChanges" (click)="saveTask()">Save

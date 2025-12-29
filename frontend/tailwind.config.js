@@ -40,37 +40,31 @@ module.exports = {
   plugins: [
     createThemes({
       light: {
-        // Core Background Colors - Very light spectrum
-        primary: '#ffffff', // Pure white
-        secondary: '#f8f9fa', // Almost white (cards)
-        hover: '#f0f0f0', // Light gray (hover states)
+        primary: '#f8f9fa', // light gray
+        secondary: '#ffffff', // pure white
+        hover: '#f0f0f0', // slightly darker gray for hover states
 
-        // Accent Colors - Subtle grays (NOT dark!)
-        accent: '#d9d9d9', // Your original - this was RIGHT
-        'accent-hover': '#cccccc', // Slightly darker on hover
-        'accent-light': '#e8e8e8', // Very light for highlights
+        accent: '#5555ff',
+        'accent-hover': '#cccccc',
+        'accent-light': '#e8e8e8',
 
-        // Neutral Colors - Light grays (like Trello)
-        neutral: '#d0d0d0', // Light gray
-        'neutral-light': '#e8e8e8', // Very light
-        'neutral-dark': '#b0b0b0', // Darker but still light
+        neutral: '#d0d0d0',
+        'neutral-light': '#e8e8e8',
+        'neutral-dark': '#ffffff',
 
-        // Text Colors - Dark (for contrast on white)
-        text: '#0f1419', // Dark gray-black (like Trello)
-        'text-faded': '#626262', // Medium gray (secondary text)
-        'text-muted': '#8c8c8c', // Light gray (tertiary text)
+        text: '#0f1419',
+        'text-faded': '#626262',
+        'text-muted': '#8c8c8c',
 
-        // Status Colors - Actual colors
         success: '#31a24c', // Green
         warning: '#f2a600', // Orange
         error: '#ee5a24', // Red
         info: '#0066cc', // Blue
 
-        // UI Elements
-        border: '#d0d0d0', // Like Trello
-        surface: '#ffffff', // Card surface
-        'surface-hover': '#f8f9fa', // Hover surface
-        shadow: 'rgba(0, 0, 0, 0.05)', // Subtle shadow
+        border: '#d0d0d0',
+        surface: '#ffffff',
+        'surface-hover': '#f8f9fa',
+        shadow: 'rgba(0, 0, 0, 0.05)',
       },
 
       dark: {
@@ -80,7 +74,7 @@ module.exports = {
         hover: '#262626', // Medium charcoal for hover states
 
         // Accent Colors - Gray Scale Only
-        accent: '#404040', // Medium gray (instead of blue)
+        accent: '#5555ff', // Medium gray (instead of blue)
         'accent-hover': '#525252', // Lighter gray for hover
         'accent-light': '#6b6b6b', // Light gray for highlights
 

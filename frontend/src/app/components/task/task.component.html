@@ -1,6 +1,6 @@
 <div class="flex flex-col h-full text-base test text-text">
     <!-- Fixed top bar -->
-    <div class="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-accent">
+    <div class="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-neutral">
         <div class="flex items-center">
             <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)" data-filter-trigger>
                 <div class="flex items-center">
@@ -16,7 +16,7 @@
         </app-active-filters>
 
         <div class="flex items-center space-x-2">
-            <button class="p-1 rounded-md bg-accent hover:bg-hover" (click)="openDisplayPopup($event)"
+            <button class="p-1 rounded-md bg-neutral hover:bg-hover" (click)="openDisplayPopup($event)"
                 data-display-trigger>
                 <div class="flex items-center">
                     <app-svg [iconName]="currentView === 'board' ? 'board' : 'list'" [size]="16"
@@ -46,7 +46,7 @@
                     <!-- Skeleton tasks -->
                     <div class="flex-1 space-y-2">
                         <div *ngFor="let taskSkeleton of skeletonTasks"
-                            class="h-20 border rounded-lg bg-accent/30 border-neutral/30"></div>
+                            class="h-20 border rounded-lg bg-neutral/30 border-neutral/30"></div>
                     </div>
                     <!-- Skeleton add button -->
                     <div class="w-full h-8 mt-2 rounded bg-secondary/50"></div>
@@ -62,7 +62,7 @@
                         <ng-container *ngIf="!category.isEditing && !category.isFiltering">
                             <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
                             <button
-                                class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-accent hover:bg-hover"
+                                class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-neutral hover:bg-hover"
                                 (click)="openCategoryContextMenu($event, category)">
                                 <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
@@ -80,7 +80,7 @@
                                 <input type="text" [(ngModel)]="categoryFilters[category.id]" name="filterTask"
                                     (input)="filterTasks(category)" placeholder="Filter by label"
                                     class="flex-grow w-full p-1 m-1 rounded-md bg-secondary" autofocus="true" />
-                                <button class="p-1 m-1 rounded-md bg-accent hover:bg-hover">
+                                <button class="p-1 m-1 rounded-md bg-neutral hover:bg-hover">
                                     <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
                                 </button>
                             </div>
@@ -93,7 +93,7 @@
                             (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
                             [cdkDropListSortPredicate]="sortTaskPredicate">
                             <!-- Loop through tasks within the category -->
-                            <div class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-accent/50"
+                            <div class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
                                 *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
                                 (cdkDragStarted)="dragTask(true)" (cdkDragEnded)="dragTask(false)"
                                 (contextmenu)="openTaskContextMenu($event, task)" (mousedown)="closeContextMenu()"
@@ -146,7 +146,7 @@
                                                 <app-svg iconName="note_edit" [size]="16"
                                                     otherClasses="text-text/60"></app-svg>
                                                 <span
-                                                    class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                    class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
                                                     Description: {{ task.description }}
                                                 </span>
                                             </div>
@@ -165,7 +165,7 @@
                                                 </div>
 
                                                 <!-- Hover state for completion toggle -->
-                                                <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-accent"
+                                                <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-neutral"
                                                     (click)="$event.stopPropagation()">
                                                     <label class="flex items-center text-xs cursor-pointer">
                                                         <input type="checkbox" [checked]="task.completed"
@@ -245,10 +245,11 @@
                 </div>
             </ng-container>
 
-            <div class="inline-block h-full p-2 m-1 border-2 rounded-lg shadow bg-primary text-text w-72 border-accent">
+            <div
+                class="inline-block h-full p-2 m-1 border-2 rounded-lg shadow bg-primary text-text w-72 border-neutral">
                 <input type="text" placeholder="Add new category" [(ngModel)]="newCategoryName"
                     (keyup.enter)="createCategory()"
-                    class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-accent duration-100 transition-all mx-auto block">
+                    class="w-[90%] bg-secondary text-text border-none rounded-md py-1 p-2 mt-1 mb-1 hover:bg-neutral duration-100 transition-all mx-auto block">
                 <button class="flex flex-row justify-center shrink-0 w-72 add-btn hover:bg-hover"
                     (click)="createCategory()">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
@@ -270,7 +271,7 @@
                             <h3 class="my-auto text-lg font-semibold">{{ category.name }}</h3>
                             <div class="flex-1 h-[1px] bg-neutral my-auto mr-2"></div>
                         </div>
-                        <button class="p-1 rounded-md bg-accent hover:bg-hover"
+                        <button class="p-1 rounded-md bg-neutral hover:bg-hover"
                             (click)="openCategoryContextMenu($event, category)">
                             <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
                         </button>
@@ -280,7 +281,7 @@
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
                         [cdkDropListSortPredicate]="sortTaskPredicate">
                         <!-- Loop through tasks within the category -->
-                        <div class="relative flex flex-col h-auto my-2 overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-accent/50"
+                        <div class="relative flex flex-col h-auto my-2 overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral/50"
                             *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
                             (cdkDragStarted)="dragTask(true)" (cdkDragEnded)="dragTask(false)"
                             (contextmenu)="openTaskContextMenu($event, task)" (mousedown)="closeContextMenu()"
@@ -322,7 +323,7 @@
                                             <app-svg iconName="note_edit" [size]="16"
                                                 otherClasses="text-text/60"></app-svg>
                                             <span
-                                                class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                                                class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
                                                 Description: {{ task.description }}
                                             </span>
                                         </div>
@@ -341,7 +342,7 @@
                                             </div>
 
                                             <!-- Hover state for completion toggle -->
-                                            <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-accent/80"
+                                            <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-neutral/80"
                                                 (click)="$event.stopPropagation()">
                                                 <label class="flex items-center text-xs cursor-pointer">
                                                     <input type="checkbox" [checked]="task.completed"
@@ -379,7 +380,7 @@
                 </div>
             </div>
             <div class="flex flex-row justify-center">
-                <button class="flex flex-row items-center p-1 rounded-md bg-accent hover:bg-hover">
+                <button class="flex flex-row items-center p-1 rounded-md bg-neutral hover:bg-hover">
                     <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
                     Add Category
                 </button>

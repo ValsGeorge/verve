@@ -1,4 +1,4 @@
-<div *ngIf="visible" class="fixed z-50 p-2 border rounded-lg shadow-lg bg-primary border-accent" [style.left.px]="x"
+<div *ngIf="visible" class="fixed z-50 p-2 border rounded-lg shadow-lg bg-primary border-neutral" [style.left.px]="x"
     [style.top.px]="y" clickOutside (clickOutside)="onClickOutside()">
     <div class="flex flex-row gap-2">
         <!-- Description icon -->
@@ -43,7 +43,7 @@
         <div *ngIf="task.members && task.members.length > 0" class="relative group">
             <div class="flex flex-row items-center">
                 <div *ngFor="let member of task.members"
-                    class="h-[20px] w-[20px] overflow-hidden rounded-full ml-1 border border-accent"
+                    class="h-[20px] w-[20px] overflow-hidden rounded-full ml-1 border border-neutral"
                     [title]="member.username">
                     <img [src]="member.profilePicture" alt="Member" class="object-cover w-full h-full">
                 </div>

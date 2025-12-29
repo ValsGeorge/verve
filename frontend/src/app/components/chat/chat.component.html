@@ -1,5 +1,5 @@
 <div class="absolute bottom-0 right-0 mr-[20px] mb-[20px]" *ngIf="!chatVisible">
-    <div class="flex justify-center items-center w-[50px] h-[50px] bg-accent-2 rounded">
+    <div class="flex justify-center items-center w-[50px] h-[50px] bg-neutral rounded">
         <!-- Unread messages indicator -->
         <div *ngIf="unreadMessages > 0"
             class="absolute top-0 right-0 w-[20px] h-[20px] bg-red-600 rounded-full flex items-center justify-center">
@@ -12,8 +12,7 @@
 
 <app-dialog [visible]="chatVisible" [modal]="true" [closable]="false" (onHide)="closeDialog()" (onClose)="closeDialog()"
     [footer]="false" [header]="false" [position]="'bottom-right'"
-    [style]="{width: '400px', height: '448px', 'background-color': 'bg-secondary', 'bottom':'24px', 'right':'24px'}"
-    [resizable]="false">
+    [style]="'bg-secondary w-[400px] h-[448px] bottom-[24px] right-[24px]'" [resizable]="false">
     <div>
         <div class="flex flex-col w-full h-full">
             <div class="flex flex-col w-full h-full item">
@@ -75,7 +74,7 @@
                                             </div>
                                             <!-- Tooltip for username -->
                                             <div
-                                                class="absolute p-1 mb-1 text-sm transition-opacity duration-300 transform -translate-x-1/2 rounded shadow-lg opacity-0 -translate-y-14 border-1 border-accent-2 text-text bg-accent left-1/2 group-hover:opacity-100">
+                                                class="absolute p-1 mb-1 text-sm transition-opacity duration-300 transform -translate-x-1/2 rounded shadow-lg opacity-0 -translate-y-14 border-1 border-neutral text-text bg-secondary left-1/2 group-hover:opacity-100">
                                                 {{ user.username }}
                                             </div>
                                         </div>
@@ -99,11 +98,11 @@
                         <div class="absolute right-0 flex mt-1 mr-1 -top-3"
                             *ngIf="showOptionsForMessage === message.id && !message.isEditing">
                             <button (click)="handleEditClick(message)"
-                                class="p-2 rounded bg-accent-2 text-text bg-secondary hover:bg-color-accent">
+                                class="p-2 rounded text-text bg-secondary hover:bg-color-accent">
                                 <app-svg iconName="pencil_edit_01" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
                             <button (click)="deleteMessage(message)"
-                                class="p-2 ml-1 rounded bg-accent-2 text-text bg-secondary hover:bg-color-accent">
+                                class="p-2 ml-1 rounded text-text bg-secondary hover:bg-color-accent">
                                 <app-svg iconName="trash" [size]="20" otherClasses="text-text"></app-svg>
                             </button>
                         </div>
@@ -113,10 +112,10 @@
             </div>
 
             <div class="flex flex-row mx-2">
-                <input type="text" class="w-full h-full p-2 mt-2 rounded shadow-lg bg-accent text-text"
+                <input type="text" class="w-full h-full p-2 mt-2 rounded shadow-lg bg-neutral text-text"
                     placeholder="Type a message..." [(ngModel)]="msg" (keydown.enter)="sendMessage()">
                 <button
-                    class="h-full p-2 mt-2 ml-1 transition-transform transform rounded shadow-lg bg-accent text-text hover:bg-accent"
+                    class="h-full p-2 mt-2 ml-1 transition-transform transform rounded shadow-lg bg-neutral text-text hover:bg-neutral"
                     (click)="sendMessage()">
                     Send
                 </button>

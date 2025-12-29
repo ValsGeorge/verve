@@ -77,7 +77,7 @@ export class ModalPanelComponent implements OnInit, OnDestroy {
 
   getPanelClasses(): string {
     const baseClasses =
-      'fixed z-50 bg-primary border-accent shadow-lg transition-all duration-300 ease-in-out';
+      'fixed z-50 bg-primary border-neutral shadow-lg transition-all duration-300 ease-in-out';
 
     switch (this.direction) {
       case 'left':

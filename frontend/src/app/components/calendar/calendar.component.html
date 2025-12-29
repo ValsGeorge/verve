@@ -14,7 +14,7 @@
     </button>
 
     <div *ngIf="showCalendar"
-        class="fixed z-50 overflow-auto bg-secondary rounded-lg shadow-lg w-[300px] max-h-[450px] border border-accent"
+        class="fixed z-50 overflow-auto bg-secondary rounded-lg shadow-lg w-[300px] max-h-[450px] border border-neutral"
         [style.top]="'50%'" [style.left]="'50%'" [style.transform]="'translate(-50%, -50%)'" tabindex="0"
         [attr.tabindex]="showCalendar ? 0 : -1" (keydown.enter)="saveDate(); $event.stopPropagation()">
         <div class="p-4">
