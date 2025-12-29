@@ -211,7 +211,6 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   // Add task update handler
   socket.on('taskUpdate', async (data) => {
     try {
-      console.log('taskUpdate: ', data);
       socket.to(`board:${data.board}`).emit('taskUpdate', {
         action: data.action,
         task: data.task,
@@ -237,7 +236,6 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   // Add task reorder handler
   socket.on('taskReorder', async (data) => {
     try {
-      console.log('taskReorder: ', data);
       if (data && data.sourceTasks && data.targetTasks) {
         io.to(`board:${data.boardId}`).emit('taskReorder', {
           sourceCategory: data.sourceCategory,

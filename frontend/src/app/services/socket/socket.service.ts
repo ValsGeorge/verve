@@ -159,7 +159,6 @@ export class SocketService implements OnDestroy {
       });
 
       this.socket.on('taskUpdate', (data: any) => {
-        console.log('Received task update data:', data);
         this.taskUpdateSubject.next(data);
       });
 
@@ -169,7 +168,6 @@ export class SocketService implements OnDestroy {
 
       this.socket.on('taskReorder', (data: TaskReorderData) => {
         if (data && data.sourceTasks && data.targetTasks) {
-          console.log('Received task reorder data:', data);
           this.taskReorderSubject.next(data);
         } else {
           console.error('Invalid task reorder data received:', data);

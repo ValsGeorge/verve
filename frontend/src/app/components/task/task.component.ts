@@ -219,71 +219,6 @@ export class TaskComponent implements OnInit, OnDestroy {
               (t) => t.id !== data.task.id
             );
           });
-        } else if (data.action === 'reorder') {
-          // Find the task in all categories and update its order
-          this.categories.forEach((category) => {
-            // First update the specific task that was moved
-            const taskIndex = category.tasks.findIndex(
-              (t) => t.id === data.task.id
-            );
-            if (taskIndex !== -1) {
-              // Update task order and category
-              category.tasks[taskIndex].order = data.task.order;
-              category.tasks[taskIndex].category = data.task.category;
-            }
-
-            // Update the order of all tasks in the category
-            if (category.id === data.task.category) {
-              // Re-order all tasks in the target category
-              category.tasks.forEach((task, index) => {
-                if (task.id !== data.task.id) {
-                  // Shift tasks down if they're after the insertion point
-                  if (task.order >= data.task.order) {
-                    task.order = task.order + 1;
-                  }
-                }
-              });
-            }
-
-            // Sort tasks by order
-            category.tasks.sort((a, b) => a.order - b.order);
-          });
-
-          // Handle moving task between categories
-          const sourceCategory = this.categories.find((c) =>
-            c.tasks.some((t) => t.id === data.task.id)
-          );
-          const targetCategory = this.categories.find(
-            (c) => c.id === data.task.category
-          );
-
-          if (
-            sourceCategory &&
-            targetCategory &&
-            sourceCategory.id !== targetCategory.id
-          ) {
-            // Move task to new category
-            const taskToMove = sourceCategory.tasks.find(
-              (t) => t.id === data.task.id
-            );
-            if (taskToMove) {
-              // Remove from source category
-              sourceCategory.tasks = sourceCategory.tasks.filter(
-                (t) => t.id !== data.task.id
-              );
-
-              // Update orders in source category
-              sourceCategory.tasks.forEach((task, index) => {
-                task.order = index;
-              });
-
-              // Add to target category
-              targetCategory.tasks.push(taskToMove);
-
-              // Sort target category tasks
-              targetCategory.tasks.sort((a, b) => a.order - b.order);
-            }
-          }
         }
       })
     );
@@ -344,11 +279,11 @@ export class TaskComponent implements OnInit, OnDestroy {
           (c) => c.id === data.sourceCategory
         );
 
-        // console.log('Source Category:', sourceCategory);
+        console.log('Source Category:', sourceCategory);
         const targetCategory = this.categories.find(
           (c) => c.id === data.targetCategory
         );
-        // console.log('Target Category:', targetCategory);
+        console.log('Target Category:', targetCategory);
 
         if (
           sourceCategory &&
@@ -356,40 +291,56 @@ export class TaskComponent implements OnInit, OnDestroy {
           data.sourceTasks &&
           data.targetTasks
         ) {
-          console.log('Updating tasks in source and target categories');
-          console.log('data.sourceTasks:', data.sourceTasks);
-          // Update orders for source category tasks
-          data.sourceTasks.forEach(({ id, order }) => {
-            console.log(
-              'sourceCategory.tasks before update:',
-              sourceCategory.tasks
-            );
+          // Normalize to Set of ids for quick lookup
+          const sourceIds = new Set<string>(
+            (data.sourceTasks || []).map((t: any) => t.id)
+          );
+          const targetIds = new Set<string>(
+            (data.targetTasks || []).map((t: any) => t.id)
+          );
+
+          // Move tasks that left the source category to the target category
+          const movedOut: Task[] = [];
+          sourceCategory.tasks = sourceCategory.tasks.filter((t) => {
+            if (!sourceIds.has(t.id)) {
+              movedOut.push(t);
+              return false; // remove from source
+            }
+            return true;
+          });
+
+          movedOut.forEach((t) => {
+            // Only add if not already present in target
+            if (!targetCategory.tasks.find((x) => x.id === t.id)) {
+              t.category.id = targetCategory.id; // reflect new category
+              targetCategory.tasks.push(t);
+            }
+          });
+
+          // Update orders in source category
+          (data.sourceTasks || []).forEach(({ id, order }: any) => {
             const task = sourceCategory.tasks.find((t) => t.id === id);
-            console.log('data.sourceTasks.id: ', id);
-            console.log('sourceCategory.task.id: ', task?.id);
-            if (task) {
-              task.order = order;
-            }
-          });
-          // console.log(
-          //   'Source category tasks after update:',
-          //   sourceCategory.tasks
-          // );
-
-          // Update orders for target category tasks
-          data.targetTasks.forEach(({ id, order }) => {
-            const task = targetCategory.tasks.find((t) => t.id === id);
-            if (task) {
-              task.order = order;
-            }
+            if (task) task.order = order;
           });
 
-          // console.log(
-          //   'Target category tasks after update:',
-          //   targetCategory.tasks
-          // );
+          // Ensure any tasks missing in target (edge case) are not duplicated
+          // and update orders in target category
+          (data.targetTasks || []).forEach(({ id, order }: any) => {
+            let task = targetCategory.tasks.find((t) => t.id === id);
+            if (!task) {
+              // Edge case: not found in target; try to locate in source (should not be there now)
+              task = movedOut.find((t) => t.id === id);
+              if (task) {
+                if (!targetCategory.tasks.find((x) => x.id === task!.id)) {
+                  task.category.id = targetCategory.id;
+                  targetCategory.tasks.push(task);
+                }
+              }
+            }
+            if (task) task.order = order;
+          });
 
-          // Sort both categories
+          // Sort both categories after updates
           sourceCategory.tasks.sort((a, b) => a.order - b.order);
           targetCategory.tasks.sort((a, b) => a.order - b.order);
 
