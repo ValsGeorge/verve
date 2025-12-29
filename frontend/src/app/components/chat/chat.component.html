@@ -12,7 +12,7 @@
 
 <app-dialog [visible]="chatVisible" [modal]="true" [closable]="false" (onHide)="closeDialog()" (onClose)="closeDialog()"
     [footer]="false" [header]="false" [position]="'bottom-right'"
-    [style]="'bg-secondary w-[400px] h-[448px] bottom-[24px] right-[24px]'" [resizable]="false">
+    [style]="'bg-primary w-[400px] h-[448px] bottom-[24px] right-[24px]'" [resizable]="false">
     <div>
         <div class="flex flex-col w-full h-full">
             <div class="flex flex-col w-full h-full item">
@@ -112,10 +112,10 @@
             </div>
 
             <div class="flex flex-row mx-2">
-                <input type="text" class="w-full h-full p-2 mt-2 rounded shadow-lg bg-neutral text-text"
+                <input type="text" class="w-full h-full p-2.5 mt-2 rounded shadow-lg bg-secondary text-text"
                     placeholder="Type a message..." [(ngModel)]="msg" (keydown.enter)="sendMessage()">
                 <button
-                    class="h-full p-2 mt-2 ml-1 transition-transform transform rounded shadow-lg bg-neutral text-text hover:bg-neutral"
+                    class="h-full p-2 mt-2 ml-1 transition-transform transform rounded shadow-lg bg-secondary text-text hover:bg-hover"
                     (click)="sendMessage()">
                     Send
                 </button>

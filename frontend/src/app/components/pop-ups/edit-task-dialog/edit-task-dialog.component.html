@@ -7,11 +7,11 @@
         <div class="flex items-center justify-between p-2 md:p-4">
             <div class="flex-grow mr-2 text-lg font-semibold md:mr-4 md:text-xl">
                 <input type="text" [(ngModel)]="editableTask.title" (ngModelChange)="onTaskFieldChange()"
-                    class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-accent focus:bg-accent md:text-lg">
+                    class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-neutral focus:bg-neutral md:text-lg">
             </div>
             <div class="cursor-pointer" (click)="closeDialog()">
                 <span
-                    class="bg-accent hover:bg-red-500 transition-all duration-300 w-[32px] h-[32px] md:w-[30px] md:h-[30px] flex justify-center items-center rounded-md">
+                    class="bg-neutral hover:bg-red-500 transition-all duration-300 w-[32px] h-[32px] md:w-[30px] md:h-[30px] flex justify-center items-center rounded-md">
                     <app-svg iconName="close" [size]="18" otherClasses="text-text md:text-base"></app-svg>
                 </span>
             </div>
@@ -269,7 +269,7 @@
             <div class="hidden md:block h-full w-[220px] shrink-0">
                 <div class="flex flex-row">
                     <button
-                        class="flex items-center justify-start w-full h-8 m-1 mr-0 rounded border border-neutral hover:bg-hover"
+                        class="flex items-center justify-start w-full h-8 m-1 mr-0 border rounded border-neutral hover:bg-hover"
                         (click)="openMembersPopup($event)">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Members</span>
@@ -277,14 +277,14 @@
                 </div>
                 <div class="flex flex-row" *ngIf="editableTask.labels.length === 0" (click)="openLabelsPopup($event)">
                     <button
-                        class="flex items-center justify-start w-full h-8 rounded m-1 mr-0 border border-neutral hover:bg-hover">
+                        class="flex items-center justify-start w-full h-8 m-1 mr-0 border rounded border-neutral hover:bg-hover">
                         <app-svg iconName="plus" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Label</span>
                     </button>
                 </div>
                 <div class="flex flex-row" *ngIf="checklists.length === 0 && !showChecklistSection">
                     <button
-                        class="flex items-center justify-start w-full h-8 m-1 mr-0 rounded border border-neutral hover:bg-hover"
+                        class="flex items-center justify-start w-full h-8 m-1 mr-0 border rounded border-neutral hover:bg-hover"
                         (click)="showChecklistSection = true">
                         <app-svg iconName="check_box_marked" [size]="20" otherClasses="text-text mx-1"></app-svg>
                         <span class="text-text">Add Checklist</span>
