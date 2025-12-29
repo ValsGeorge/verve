@@ -1,7 +1,7 @@
 <div *ngIf="visible" class="fixed z-50 border rounded shadow border-neutral shadow-neutral" [style.left.px]="x"
     [style.top.px]="y" (clickOutside)="closeDialog()">
     <div class="w-48 py-1 rounded shadow-lg bg-primary text-text">
-        <div *ngFor="let option of options" class="flex items-center gap-2 px-4 py-2 cursor-pointer hover:bg-accent"
+        <div *ngFor="let option of options" class="flex items-center gap-2 px-4 py-2 cursor-pointer hover:bg-neutral"
             (click)="option.action(); closeDialog()">
             <app-svg *ngIf="option.icon" [iconName]="option.icon" [size]="20" otherClasses="text-text"></app-svg>
             {{ option.label }}

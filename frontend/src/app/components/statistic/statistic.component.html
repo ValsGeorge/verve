@@ -26,7 +26,7 @@
                             <span class="font-semibold text-red-500">{{completionStats.overdueTasks}}</span>
                         </div>
                         <div class="w-full h-2 mt-2 overflow-hidden rounded-full bg-neutral/20">
-                            <div class="h-full transition-all duration-300 bg-accent"
+                            <div class="h-full transition-all duration-300 bg-neutral"
                                 [style.width.%]="completionStats.completionRate"></div>
                         </div>
                         <p class="text-sm text-text-faded">{{completionStats.completionRate | number:'1.0-0'}}%
@@ -81,7 +81,7 @@
                                     <span class="w-2 h-2 rounded-full" [style.backgroundColor]="label.color"></span>
                                     <span class="ml-2 text-text">{{label.name}}</span>
                                 </div>
-                                <span class="px-2 py-1 text-sm rounded-full bg-accent/20">{{label.count}}
+                                <span class="px-2 py-1 text-sm rounded-full bg-neutral/20">{{label.count}}
                                 </span>
                             </div>
                         </div>
@@ -131,7 +131,7 @@
                             <span>{{category.name}}</span>
                             <div class="flex items-center gap-2">
                                 <div class="w-24 h-2 overflow-hidden rounded-full bg-neutral/20">
-                                    <div class="h-full bg-accent" [style.width.%]="category.percentage"></div>
+                                    <div class="h-full bg-neutral" [style.width.%]="category.percentage"></div>
                                 </div>
                                 <span class="text-sm">{{category.percentage}}%</span>
                             </div>

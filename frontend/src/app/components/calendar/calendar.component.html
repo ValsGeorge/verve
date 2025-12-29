@@ -20,13 +20,13 @@
         <div class="p-4">
             <!-- Calendar Header -->
             <div class="flex items-center justify-between mb-4">
-                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="prevMonth()">
+                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-neutral" (click)="prevMonth()">
                     <app-svg iconName="previous" [size]="20"></app-svg>
                 </button>
                 <span class="text-lg font-semibold">
                     {{ months[currentMonth] }} {{ currentYear }}
                 </span>
-                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-accent" (click)="nextMonth()">
+                <button class="p-2 transition-colors duration-200 rounded-full hover:bg-neutral" (click)="nextMonth()">
                     <app-svg iconName="next" [size]="20"></app-svg>
                 </button>
             </div>
@@ -46,8 +46,8 @@
                         [ngClass]="{
                             'ring-2 ring-color-accent': isSelected(date),
                             'text-text-faded': !isSameMonth(date),
-                            'hover:bg-accent': !isSelected(date),
-                            'bg-accent': isToday(date),
+                            'hover:bg-neutral': !isSelected(date),
+                            'bg-neutral': isToday(date),
                             'invisible': !shouldShowDate(date, week)
                         }">
                         {{ date.getDate() }}
@@ -71,11 +71,11 @@
                 </button>
                 <div class="flex gap-2">
                     <button (click)="saveDate()"
-                        class="px-3 py-1 text-sm transition-colors duration-200 rounded-md text-text bg-accent hover:bg-hover">
+                        class="px-3 py-1 text-sm transition-colors duration-200 rounded-md text-text bg-neutral hover:bg-hover">
                         Save
                     </button>
                     <button (click)="cancelDate()"
-                        class="px-3 py-1 text-sm transition-colors duration-200 rounded-md text-text bg-accent hover:bg-hover">
+                        class="px-3 py-1 text-sm transition-colors duration-200 rounded-md text-text bg-neutral hover:bg-hover">
                         Cancel
                     </button>
                 </div>

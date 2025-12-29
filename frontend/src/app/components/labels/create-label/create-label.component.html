@@ -18,10 +18,10 @@
         </div>
 
         <div class="flex justify-end space-x-2">
-            <button class="px-3 py-1 rounded bg-secondary hover:bg-accent" (click)="cancel.emit()">
+            <button class="px-3 py-1 rounded bg-secondary hover:bg-neutral" (click)="cancel.emit()">
                 Cancel
             </button>
-            <button class="px-3 py-1 rounded bg-accent hover:bg-accent/80" [disabled]="!label.color"
+            <button class="px-3 py-1 rounded bg-neutral hover:bg-neutral/80" [disabled]="!label.color"
                 (click)="save.emit(label)">
                 Create
             </button>

@@ -5,7 +5,7 @@
         <div *ngIf="task.description && taskPropertiesVisibility.description" class="relative group">
             <app-svg iconName="note_edit" [size]="20" otherClasses="text-text"></app-svg>
             <span
-                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
                 Description: {{ task.description }}
             </span>
         </div>
@@ -34,7 +34,7 @@
                 </label>
             </div>
             <span
-                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-accent rounded shadow-md whitespace-nowrap z-[100]">
+                class="absolute hidden group-hover:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
                 Due date: {{ task.dueDate | customDate }}
             </span>
         </div>

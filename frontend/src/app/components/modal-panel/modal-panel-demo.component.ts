@@ -12,7 +12,7 @@ import { SlideDirection } from './modal-panel.component';
         <!-- Navbar from Left -->
         <button
           (click)="openNavbar('left')"
-          class="p-3 rounded-lg bg-accent hover:bg-hover transition-colors duration-200">
+          class="p-3 rounded-lg bg-neutral hover:bg-hover transition-colors duration-200">
           <div class="text-center">
             <div class="text-sm font-medium text-text">Navbar</div>
             <div class="text-xs text-text-faded">From Left</div>
@@ -22,7 +22,7 @@ import { SlideDirection } from './modal-panel.component';
         <!-- Timer from Right -->
         <button
           (click)="openTimer('right')"
-          class="p-3 rounded-lg bg-accent hover:bg-hover transition-colors duration-200">
+          class="p-3 rounded-lg bg-neutral hover:bg-hover transition-colors duration-200">
           <div class="text-center">
             <div class="text-sm font-medium text-text">Timer</div>
             <div class="text-xs text-text-faded">From Right</div>
@@ -32,7 +32,7 @@ import { SlideDirection } from './modal-panel.component';
         <!-- Navbar from Top -->
         <button
           (click)="openNavbar('top')"
-          class="p-3 rounded-lg bg-accent hover:bg-hover transition-colors duration-200">
+          class="p-3 rounded-lg bg-neutral hover:bg-hover transition-colors duration-200">
           <div class="text-center">
             <div class="text-sm font-medium text-text">Navbar</div>
             <div class="text-xs text-text-faded">From Top</div>
@@ -42,7 +42,7 @@ import { SlideDirection } from './modal-panel.component';
         <!-- Timer from Bottom -->
         <button
           (click)="openTimer('bottom')"
-          class="p-3 rounded-lg bg-accent hover:bg-hover transition-colors duration-200">
+          class="p-3 rounded-lg bg-neutral hover:bg-hover transition-colors duration-200">
           <div class="text-center">
             <div class="text-sm font-medium text-text">Timer</div>
             <div class="text-xs text-text-faded">From Bottom</div>

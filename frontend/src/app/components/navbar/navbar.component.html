@@ -21,7 +21,7 @@
                 <div class="items-center hidden gap-2 md:flex">
                     <ng-container *ngFor="let link of navLinks">
                         <div *ngIf="link.show" [routerLink]="link.routerLink"
-                            class="px-3 py-2 transition-colors duration-300 rounded-lg hover:bg-accent board-card"
+                            class="px-3 py-2 transition-colors duration-300 rounded-lg hover:bg-neutral board-card"
                             tabindex="0">
                             <div *ngIf="!link.action" class="flex items-center">{{ link.label }}</div>
                         </div>

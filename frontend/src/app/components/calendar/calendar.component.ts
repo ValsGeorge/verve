@@ -34,7 +34,7 @@ export class CalendarComponent implements OnInit {
     this.formatTimeDisplay();
   }
 
-  @Input() backgroundStyle: string = 'bg-accent';
+  @Input() backgroundStyle: string = 'bg-neutral';
 
   get selectedDate(): Date | null {
     return this._selectedDate;

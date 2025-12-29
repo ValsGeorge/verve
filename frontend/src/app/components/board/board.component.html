@@ -44,13 +44,13 @@
                             <div *ngIf="showBoardOptions === board.id" class="absolute right-0 flex mt-1 mr-1 -top-3"
                                 appClickStopPropagation>
                                 <button (click)="editBoard(board)"
-                                    class="z-10 p-2 rounded bg-accent-2 text-text hover:bg-color-accent"
+                                    class="z-10 p-2 rounded bg-neutral-2 text-text hover:bg-color-accent"
                                     [ngClass]="accentTextClass">
                                     <app-svg iconName="pencil_edit_01" [size]="20"
                                         otherClasses="accentTextClass"></app-svg>
                                 </button>
                                 <button (click)="deleteBoard(board)"
-                                    class="z-10 p-2 ml-1 rounded bg-accent-2 text-text hover:bg-color-accent"
+                                    class="z-10 p-2 ml-1 rounded bg-neutral-2 text-text hover:bg-color-accent"
                                     [ngClass]="accentTextClass">
                                     <app-svg iconName="trash" [size]="20" otherClasses="accentTextClass"></app-svg>
                                 </button>
@@ -94,15 +94,15 @@
 <!-- Add context menu at the bottom of the template -->
 <div *ngIf="contextMenuBoard" class="absolute rounded shadow w-28 bg-primary text-text shadow-neutral"
     [style.left.px]="contextMenuX" [style.top.px]="contextMenuY">
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-neutral" [ngClass]="accentTextClass"
         (click)="editBoard(contextMenuBoard); closeContextMenu()">
         Edit
     </div>
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-neutral" [ngClass]="accentTextClass"
         (click)="deleteBoard(contextMenuBoard)">
         Delete
     </div>
-    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-accent" [ngClass]="accentTextClass"
+    <div class="p-2 mx-2 my-1 rounded cursor-pointer hover:bg-neutral" [ngClass]="accentTextClass"
         (click)="getBoardCode(contextMenuBoard); closeContextMenu()">
         Share
     </div>
