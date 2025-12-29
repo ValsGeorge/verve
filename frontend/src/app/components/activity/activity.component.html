@@ -19,7 +19,7 @@
 
     <!-- Activity List -->
     <ng-container *ngIf="!isLoading">
-        <div *ngFor="let activity of displayedActivities" class="flex items-start p-2 mb-2 rounded-lg bg-neutral">
+        <div *ngFor="let activity of displayedActivities" class="flex items-start p-2 mb-2 rounded-lg bg-secondary">
             <!-- User Avatar -->
             <img [src]="activity.performedBy.profilePicture" [alt]="activity.performedBy.username"
                 class="w-8 h-8 mr-3 rounded-full">
