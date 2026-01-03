@@ -171,7 +171,10 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     console.log('getBoardTimer: ', data);
     const boardId = state.userBoards[userId]?.[0];
     if (boardId && state.boardHosts[boardId] === userId) {
-      io.to(`board:${boardId}`).emit('updateBoardTimer', data);
+      io.to(`board:${boardId}`).emit('updateBoardTimer', {
+        message: 'BoardTimerUpdated',
+        data,
+      });
     }
   });
 
@@ -190,8 +193,8 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
         console.error('Error updating board timer:', error);
       });
     }
-    const boardId = state.userBoards[userId]?.[0];
-    io.to(`board:${boardId}`).emit('BoardTimerUpdated', data);
+    // Broadcast to the specific board room, not just the first board
+    io.to(`board:${data.board}`).emit('BoardTimerUpdated', data);
   });
 
   // Error handling

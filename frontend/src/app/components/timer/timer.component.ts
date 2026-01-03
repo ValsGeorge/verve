@@ -193,6 +193,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     // Listen for timer events
     this.socketService.board$.subscribe((data) => {
       // Handle board timer events at all times
+      console.log('Received socket data in TimerComponent: ', data);
       switch (data.message) {
         case 'start':
           if (!this.isBoardTimerRunning) {
@@ -220,21 +221,35 @@ export class TimerComponent implements OnInit, OnDestroy {
             this.resetTimer();
           }
           break;
-        case 'BoardTimerUpdated':
-          console.log('BoardTimerUpdated event in TimerComponent: ', data);
-          // Update timer values
-          if (data.timerData) {
-            this.hours = data.timerData.hours;
-            this.minutes = data.timerData.minutes;
-            this.seconds = data.timerData.seconds;
-          }
-          break;
       }
 
       if (data.timerData) {
         this.hours = data.timerData.hours;
         this.minutes = data.timerData.minutes;
         this.seconds = data.timerData.seconds;
+      }
+    });
+
+    // Listen for board timer updates separately
+    this.socketService.boardTimer$.subscribe((data) => {
+      console.log('BoardTimerUpdated event in TimerComponent: ', data);
+      // Update board timer values from socket data
+      if (data && data.workHours !== undefined) {
+        this.boardTimer.workHours = data.workHours;
+        this.boardTimer.workMinutes = data.workMinutes;
+        this.boardTimer.workSeconds = data.workSeconds;
+        this.boardTimer.breakHours = data.breakHours;
+        this.boardTimer.breakMinutes = data.breakMinutes;
+        this.boardTimer.breakSeconds = data.breakSeconds;
+        this.boardTimer.autoRestart = data.autoRestart;
+
+        // Also update the display values if board timer is active
+        if (!this.isIndividualTimer) {
+          this.hours = data.workHours;
+          this.minutes = data.workMinutes;
+          this.seconds = data.workSeconds;
+        }
+        this.cdr.detectChanges();
       }
     });
   }

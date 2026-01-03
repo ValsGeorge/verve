@@ -46,6 +46,9 @@ export class SocketService implements OnDestroy {
   private boardSubject = new Subject<any>();
   board$ = this.boardSubject.asObservable();
 
+  private boardTimerSubject = new Subject<any>();
+  boardTimer$ = this.boardTimerSubject.asObservable();
+
   private socketConnectionSubject = new Subject<boolean>();
   socketConnection$ = this.socketConnectionSubject.asObservable();
 
@@ -157,7 +160,7 @@ export class SocketService implements OnDestroy {
       });
       this.socket.on('BoardTimerUpdated', (data: any) => {
         console.log('BoardTimerUpdated received: ', data);
-        this.boardSubject.next(data);
+        this.boardTimerSubject.next(data);
       });
 
       this.socket.on('board', (data: any) => {

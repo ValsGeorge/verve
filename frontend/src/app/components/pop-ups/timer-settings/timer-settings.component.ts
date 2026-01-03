@@ -156,11 +156,6 @@ export class TimerSettingsComponent implements OnChanges {
         },
       });
     } else {
-      const duration = this.formatTimerDuration(
-        this.boardTimer.workHours,
-        this.boardTimer.workMinutes,
-        this.boardTimer.workSeconds
-      );
       console.log('BoardTimer: ', this.boardTimer);
       this.socketService.socket?.emit('BoardTimerUpdated', this.boardTimer);
       this.toastService.showToast(
