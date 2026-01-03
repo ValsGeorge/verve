@@ -5,7 +5,7 @@ import UserService from './services/users.service';
 import BoardService from './services/boards.service';
 import TimerService from './services/timers.service';
 import MessageService from './services/messages.service';
-import { Boards } from './interfaces/boards.interface';
+import { Timer } from './interfaces/timers.interface';
 
 interface ISocket extends Socket {
   decoded?: any;
@@ -175,6 +175,25 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
     }
   });
 
+  socket.on('BoardTimerUpdated', async (data) => {
+    console.log('BoardTimerUpdated: ', data);
+
+    const timerService = new TimerService();
+    const timer = await timerService
+      .findBoardTimerByBoardId(data.board)
+      .catch((error) => {
+        console.error('Error getting board timer:', error);
+      });
+    console.log('timer: ', timer);
+    if (timer) {
+      await timerService.updateBoardTimer(timer.id, data).catch((error) => {
+        console.error('Error updating board timer:', error);
+      });
+    }
+    const boardId = state.userBoards[userId]?.[0];
+    io.to(`board:${boardId}`).emit('BoardTimerUpdated', data);
+  });
+
   // Error handling
   socket.on('error', (error) => {
     console.error('Socket error for user', userId, ':', error);
@@ -223,6 +242,7 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   // Add category update handler
   socket.on('categoryUpdate', async (data) => {
     try {
+      console.log('categoryUpdate: ', data);
       socket.to(`board:${data.board}`).emit('categoryUpdate', {
         // action can be create, update or delete
         action: data.action,

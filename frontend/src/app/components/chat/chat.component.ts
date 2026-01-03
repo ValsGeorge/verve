@@ -146,13 +146,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       })
     );
 
-    // Listen for timer events
-    this.subscriptions.push(
-      this.socketService.board$.subscribe((data) => {
-        console.log('Timer event:', data);
-      })
-    );
-
     // Subscribe to new messages
     this.subscriptions.push(
       this.messagesService.newMessage$.subscribe((message: Message) => {

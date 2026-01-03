@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { error } from 'console';
 import { Timer } from 'src/app/models/timer.model';
+import { SocketService } from 'src/app/services/socket/socket.service';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 
@@ -23,7 +24,8 @@ export class TimerSettingsComponent implements OnChanges {
   constructor(
     private timerService: TimerService,
     private toastService: ToastService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private socketService: SocketService
   ) {}
 
   @Input() visible: boolean = false;
@@ -154,28 +156,19 @@ export class TimerSettingsComponent implements OnChanges {
         },
       });
     } else {
-      this.timerService.updateBoardTimer(this.boardTimer).subscribe({
-        next: (response: any) => {
-          const duration = this.formatTimerDuration(
-            this.boardTimer.workHours,
-            this.boardTimer.workMinutes,
-            this.boardTimer.workSeconds
-          );
-          this.toastService.showToast(
-            'success-toast',
-            'Success',
-            `Board timer updated to ${duration}`
-          );
-          console.log('Board timer updated to: ', this.boardTimer);
-        },
-        error: (err: any) => {
-          this.toastService.showToast(
-            'error-toast',
-            'Error',
-            'There was an error updating the board timer'
-          );
-        },
-      });
+      const duration = this.formatTimerDuration(
+        this.boardTimer.workHours,
+        this.boardTimer.workMinutes,
+        this.boardTimer.workSeconds
+      );
+      console.log('BoardTimer: ', this.boardTimer);
+      this.socketService.socket?.emit('BoardTimerUpdated', this.boardTimer);
+      this.toastService.showToast(
+        'success-toast',
+        'Success',
+        `Board timer updated to ${this.boardTimer}`
+      );
+      console.log('Board timer updated to: ', this.boardTimer);
     }
     this.closeDialog();
   }

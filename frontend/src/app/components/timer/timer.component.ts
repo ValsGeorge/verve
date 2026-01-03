@@ -220,6 +220,15 @@ export class TimerComponent implements OnInit, OnDestroy {
             this.resetTimer();
           }
           break;
+        case 'BoardTimerUpdated':
+          console.log('BoardTimerUpdated event in TimerComponent: ', data);
+          // Update timer values
+          if (data.timerData) {
+            this.hours = data.timerData.hours;
+            this.minutes = data.timerData.minutes;
+            this.seconds = data.timerData.seconds;
+          }
+          break;
       }
 
       if (data.timerData) {

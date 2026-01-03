@@ -353,15 +353,19 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Data received should be categoryId and order | use this to update the order of the categories
     this.subscriptions.push(
       this.socketService.categoryReorder$.subscribe((data) => {
-        // Check the new order of the categories and update the order of the categories
-        this.categories.forEach((category) => {
-          const newOrder = data.categories.find(
-            (c: any) => c.id === category.id
-          )?.order;
-          category.order = newOrder;
-          // force the categories to be sorted by order
-          this.categories.sort((a, b) => a.order - b.order);
+        // Update category orders from socket data
+        data.categories.forEach((updatedCategory: any) => {
+          const category = this.categories.find(
+            (c) => c.id === updatedCategory.id
+          );
+          if (category) {
+            category.order = updatedCategory.order;
+          }
         });
+        // Sort categories by order
+        this.categories.sort((a, b) => a.order - b.order);
+        // Trigger change detection to ensure UI updates
+        this.cdr.detectChanges();
       })
     );
 
