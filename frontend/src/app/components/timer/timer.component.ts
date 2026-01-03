@@ -198,21 +198,30 @@ export class TimerComponent implements OnInit, OnDestroy {
         case 'start':
           if (!this.isBoardTimerRunning) {
             this.isBoardTimerRunning = true;
-            // Set start time for board timer
+            // Set start time for board timer using board timer values, not personal timer
             this.timerStartTime = Date.now();
             this.timerTargetSeconds =
-              this.hours * 3600 + this.minutes * 60 + this.seconds;
+              this.boardTimer.workHours * 3600 +
+              this.boardTimer.workMinutes * 60 +
+              this.boardTimer.workSeconds;
+
+            // Update display to show board timer values
+            this.hours = this.boardTimer.workHours;
+            this.minutes = this.boardTimer.workMinutes;
+            this.seconds = this.boardTimer.workSeconds;
 
             if (this.timerInterval) clearInterval(this.timerInterval);
             this.timerInterval = setInterval(() => {
               this.updateTimer();
             }, 1000);
+            this.cdr.detectChanges();
           }
           break;
         case 'pause':
           if (this.isBoardTimerRunning) {
             this.isBoardTimerRunning = false;
             if (this.timerInterval) clearInterval(this.timerInterval);
+            this.cdr.detectChanges();
           }
           break;
         case 'reset':
@@ -232,7 +241,6 @@ export class TimerComponent implements OnInit, OnDestroy {
 
     // Listen for board timer updates separately
     this.socketService.boardTimer$.subscribe((data) => {
-      console.log('BoardTimerUpdated event in TimerComponent: ', data);
       // Update board timer values from socket data
       if (data && data.workHours !== undefined) {
         this.boardTimer.workHours = data.workHours;
@@ -328,6 +336,7 @@ export class TimerComponent implements OnInit, OnDestroy {
           this.hours * 3600 + this.minutes * 60 + this.seconds;
 
         this.socketService.socket?.emit('startTimer', {
+          boardId: this.board.id,
           hours: this.hours,
           minutes: this.minutes,
           seconds: this.seconds,
@@ -358,6 +367,7 @@ export class TimerComponent implements OnInit, OnDestroy {
       }
       this.sessionData.sessionEnd = new Date();
       this.socketService.socket?.emit('pauseTimer', {
+        boardId: this.board.id,
         hours: this.hours,
         minutes: this.minutes,
         seconds: this.seconds,
@@ -375,6 +385,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     if (!this.isIndividualTimer && !this.isResetting) {
       this.isResetting = true; // Add this flag as a class property
       this.socketService.socket?.emit('resetTimer', {
+        boardId: this.board.id,
         hours: this.timer.workHours,
         minutes: this.timer.workMinutes,
         seconds: this.timer.workSeconds,

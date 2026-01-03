@@ -136,9 +136,8 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   // Timer events
   socket.on('startTimer', async (data) => {
     console.log('startTimer: ', data);
-    const boardId = state.userBoards[userId]?.[0];
-    if (boardId && state.boardHosts[boardId] === userId) {
-      io.to(`board:${boardId}`).emit('board', {
+    if (data.boardId) {
+      io.to(`board:${data.boardId}`).emit('board', {
         message: 'start',
         timerData: data,
       });
@@ -147,9 +146,8 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
 
   socket.on('pauseTimer', async (data) => {
     console.log('pauseTimer: ', data);
-    const boardId = state.userBoards[userId]?.[0];
-    if (boardId && state.boardHosts[boardId] === userId) {
-      io.to(`board:${boardId}`).emit('board', {
+    if (data.boardId) {
+      io.to(`board:${data.boardId}`).emit('board', {
         message: 'pause',
         timerData: data,
       });
@@ -158,9 +156,8 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
 
   socket.on('resetTimer', async (data) => {
     console.log('resetTimer: ', data);
-    const boardId = state.userBoards[userId]?.[0];
-    if (boardId && state.boardHosts[boardId] === userId) {
-      io.to(`board:${boardId}`).emit('board', {
+    if (data.boardId) {
+      io.to(`board:${data.boardId}`).emit('board', {
         message: 'reset',
         timerData: data,
       });
@@ -168,7 +165,6 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   });
 
   socket.on('getBoardTimer', (data) => {
-    console.log('getBoardTimer: ', data);
     const boardId = state.userBoards[userId]?.[0];
     if (boardId && state.boardHosts[boardId] === userId) {
       io.to(`board:${boardId}`).emit('updateBoardTimer', {
@@ -179,15 +175,12 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
   });
 
   socket.on('BoardTimerUpdated', async (data) => {
-    console.log('BoardTimerUpdated: ', data);
-
     const timerService = new TimerService();
     const timer = await timerService
       .findBoardTimerByBoardId(data.board)
       .catch((error) => {
         console.error('Error getting board timer:', error);
       });
-    console.log('timer: ', timer);
     if (timer) {
       await timerService.updateBoardTimer(timer.id, data).catch((error) => {
         console.error('Error updating board timer:', error);
