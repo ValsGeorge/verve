@@ -10,6 +10,7 @@ import {
   EventEmitter,
   Input,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
@@ -113,7 +114,8 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     private messagesService: MessagesService,
     private formBuilder: FormBuilder,
     private route: ActivatedRoute,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private cdr: ChangeDetectorRef
   ) {
     this.editMessageForm = this.formBuilder.group({
       editedContent: [''],
@@ -150,6 +152,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.messagesService.newMessage$.subscribe((message: Message) => {
         this.messages = [...this.messages, message];
+        this.cdr.markForCheck();
         if (this.chatVisible) {
           const container = this.messageContainer.nativeElement;
           const isAtBottom =
@@ -171,6 +174,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         if (index !== -1) {
           this.messages[index] = message;
           this.messages = [...this.messages];
+          this.cdr.markForCheck();
         }
       })
     );
@@ -178,6 +182,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to message deletions
     this.subscriptions.push(
       this.messagesService.deleteMessage$.subscribe((messageId: any) => {
+        this.cdr.markForCheck();
         this.messages = this.messages.filter((m) => m.id !== messageId);
       })
     );
@@ -190,6 +195,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
         );
         if (messageToUpdate) {
           messageToUpdate.seenBy = seenMessage.seenBy;
+          this.cdr.markForCheck();
           this.messages = [...this.messages];
         }
       })
