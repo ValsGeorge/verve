@@ -30,6 +30,7 @@ import {
   FilterGroup,
   FILTER_GROUPS,
   FilterType,
+  FilterOperator,
 } from 'src/app/models/filter.model';
 import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
 import { FilterService } from 'src/app/services/filter/filter.service';
@@ -1086,89 +1087,9 @@ export class TaskComponent implements OnInit, OnDestroy {
       );
       this.categories.forEach((category) => {
         category.tasks = this.originalTasks[category.id].filter((task) => {
-          return this.currentFilterGroups!.every((group) => {
-            // If group has no active options, consider it passed
-            if (!group.activeOptions?.length) return true;
-
-            // For labels and members, evaluate using the group's activeOptions directly
-            // This ensures separate filter groups work correctly
-            if (group.type === 'labels' || group.type === 'members') {
-              const activeOptions = group.activeOptions;
-              if (activeOptions.length === 0) return true;
-
-              // Get the operator from the first option (all options in a group share the same operator)
-              const operator = activeOptions[0].operator || 'is';
-
-              if (activeOptions.length === 1) {
-                // Single filter
-                const option = activeOptions[0];
-                if (group.type === 'labels') {
-                  if (operator === 'is') {
-                    return task.labels.some((l) => l.id === option.id);
-                  }
-                  if (operator === 'is not') {
-                    return !task.labels.some((l) => l.id === option.id);
-                  }
-                } else if (group.type === 'members') {
-                  if (operator === 'is') {
-                    return (
-                      task.members?.some((m) => m.id === option.id) || false
-                    );
-                  }
-                  if (operator === 'is not') {
-                    return !task.members?.some((m) => m.id === option.id);
-                  }
-                }
-              } else {
-                // Multiple filters in same group
-                if (operator === 'is any of') {
-                  if (group.type === 'labels') {
-                    return task.labels.some((taskLabel) =>
-                      activeOptions.some((filter) => filter.id === taskLabel.id)
-                    );
-                  } else if (group.type === 'members') {
-                    return (
-                      task.members?.some((taskMember) =>
-                        activeOptions.some(
-                          (filter) => filter.id === taskMember.id
-                        )
-                      ) || false
-                    );
-                  }
-                } else if (operator === 'all') {
-                  if (group.type === 'labels') {
-                    return activeOptions.every((filter) =>
-                      task.labels.some(
-                        (taskLabel) => taskLabel.id === filter.id
-                      )
-                    );
-                  } else if (group.type === 'members') {
-                    return activeOptions.every((filter) =>
-                      task.members?.some(
-                        (taskMember) => taskMember.id === filter.id
-                      )
-                    );
-                  }
-                } else if (operator === 'is not') {
-                  if (group.type === 'labels') {
-                    return !task.labels.some((taskLabel) =>
-                      activeOptions.some((filter) => filter.id === taskLabel.id)
-                    );
-                  } else if (group.type === 'members') {
-                    return !task.members?.some((taskMember) =>
-                      activeOptions.some(
-                        (filter) => filter.id === taskMember.id
-                      )
-                    );
-                  }
-                }
-              }
-              return false;
-            }
-
-            // For other filter types, use the apply function
-            return group.activeOptions.some((option) => option.apply(task));
-          });
+          return this.currentFilterGroups!.every((group) =>
+            this.evaluateFilterGroup(group, task)
+          );
         });
         category.tasks.sort((a, b) => a.order - b.order);
       });
@@ -1197,88 +1118,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         // Update tasks with remaining filters
         this.categories.forEach((category) => {
           category.tasks = this.originalTasks[category.id].filter((task) => {
-            return this.currentFilterGroups!.every((group) => {
-              if (!group.activeOptions?.length) return true;
-
-              // For labels and members, evaluate using the group's activeOptions directly
-              if (group.type === 'labels' || group.type === 'members') {
-                const activeOptions = group.activeOptions;
-                if (activeOptions.length === 0) return true;
-
-                const operator = activeOptions[0].operator || 'is';
-
-                if (activeOptions.length === 1) {
-                  const option = activeOptions[0];
-                  if (group.type === 'labels') {
-                    if (operator === 'is') {
-                      return task.labels.some((l) => l.id === option.id);
-                    }
-                    if (operator === 'is not') {
-                      return !task.labels.some((l) => l.id === option.id);
-                    }
-                  } else if (group.type === 'members') {
-                    if (operator === 'is') {
-                      return (
-                        task.members?.some((m) => m.id === option.id) || false
-                      );
-                    }
-                    if (operator === 'is not') {
-                      return !task.members?.some((m) => m.id === option.id);
-                    }
-                  }
-                } else {
-                  if (operator === 'is any of') {
-                    if (group.type === 'labels') {
-                      return task.labels.some((taskLabel) =>
-                        activeOptions.some(
-                          (filter) => filter.id === taskLabel.id
-                        )
-                      );
-                    } else if (group.type === 'members') {
-                      return (
-                        task.members?.some((taskMember) =>
-                          activeOptions.some(
-                            (filter) => filter.id === taskMember.id
-                          )
-                        ) || false
-                      );
-                    }
-                  } else if (operator === 'all') {
-                    if (group.type === 'labels') {
-                      return activeOptions.every((filter) =>
-                        task.labels.some(
-                          (taskLabel) => taskLabel.id === filter.id
-                        )
-                      );
-                    } else if (group.type === 'members') {
-                      return activeOptions.every((filter) =>
-                        task.members?.some(
-                          (taskMember) => taskMember.id === filter.id
-                        )
-                      );
-                    }
-                  } else if (operator === 'is not') {
-                    if (group.type === 'labels') {
-                      return !task.labels.some((taskLabel) =>
-                        activeOptions.some(
-                          (filter) => filter.id === taskLabel.id
-                        )
-                      );
-                    } else if (group.type === 'members') {
-                      return !task.members?.some((taskMember) =>
-                        activeOptions.some(
-                          (filter) => filter.id === taskMember.id
-                        )
-                      );
-                    }
-                  }
-                }
-                return false;
-              }
-
-              // For other filter types, use the apply function
-              return group.activeOptions.some((option) => option.apply(task));
-            });
+            return this.currentFilterGroups!.every((group) =>
+              this.evaluateFilterGroup(group, task)
+            );
           });
           category.tasks.sort((a, b) => a.order - b.order);
         });
@@ -1405,5 +1247,111 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   trackByTask(index: number, task: Task): string {
     return task.id;
+  }
+
+  /**
+   * Evaluates a filter group against a task.
+   * This method is extensible - add new filter types by extending the evaluation logic.
+   * @param group - The filter group to evaluate
+   * @param task - The task to evaluate against
+   * @returns true if the task matches the filter group, false otherwise
+   */
+  private evaluateFilterGroup(group: FilterGroup, task: Task): boolean {
+    if (!group.activeOptions?.length) return true;
+
+    const activeOptions = group.activeOptions;
+    const operator = activeOptions[0].operator || 'is';
+
+    // Multi-select filter types that need special handling
+    // Add new multi-select filter types here by extending this object
+    const multiSelectEvaluators: {
+      [key in FilterType]?: (
+        task: Task,
+        activeOptions: FilterOption[],
+        operator: FilterOperator
+      ) => boolean;
+    } = {
+      labels: (task, options, op) => {
+        const taskItems = task.labels || [];
+        return this.evaluateMultiSelectFilter(
+          taskItems,
+          options,
+          op,
+          (item) => item.id
+        );
+      },
+      members: (task, options, op) => {
+        const taskItems = task.members || [];
+        return this.evaluateMultiSelectFilter(
+          taskItems,
+          options,
+          op,
+          (item) => item.id
+        );
+      },
+    };
+
+    // Check if this filter type has a custom evaluator
+    const customEvaluator = multiSelectEvaluators[group.type];
+    if (customEvaluator) {
+      return customEvaluator(task, activeOptions, operator);
+    }
+
+    // For other filter types, use the apply function
+    // Note: The apply function should work correctly for single filters
+    // For multi-select filters, ensure the apply function uses the group's activeOptions
+    return activeOptions.some((option) => option.apply(task));
+  }
+
+  /**
+   * Generic helper to evaluate multi-select filters (labels, members, etc.)
+   * @param taskItems - The items from the task (e.g., task.labels, task.members)
+   * @param filterOptions - The active filter options
+   * @param operator - The filter operator
+   * @param getId - Function to extract the ID from a task item
+   * @returns true if the task matches the filter criteria
+   */
+  private evaluateMultiSelectFilter<T>(
+    taskItems: T[],
+    filterOptions: FilterOption[],
+    operator: FilterOperator,
+    getId: (item: T) => string | undefined
+  ): boolean {
+    if (filterOptions.length === 0) return true;
+
+    if (filterOptions.length === 1) {
+      // Single filter
+      const option = filterOptions[0];
+      const hasItem = taskItems.some((item) => getId(item) === option.id);
+
+      if (operator === 'is') {
+        return hasItem;
+      }
+      if (operator === 'is not') {
+        return !hasItem;
+      }
+      return false;
+    }
+
+    // Multiple filters
+    if (operator === 'is any of') {
+      return taskItems.some((item) =>
+        filterOptions.some((filter) => getId(item) === filter.id)
+      );
+    }
+
+    if (operator === 'all') {
+      return filterOptions.every((filter) =>
+        taskItems.some((item) => getId(item) === filter.id)
+      );
+    }
+
+    if (operator === 'is not') {
+      return !taskItems.some((item) =>
+        filterOptions.some((filter) => getId(item) === filter.id)
+      );
+    }
+
+    return false;
   }
 }
