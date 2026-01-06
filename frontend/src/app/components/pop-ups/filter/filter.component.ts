@@ -253,11 +253,15 @@ export class FilterComponent implements OnInit {
     // Use editingGroupId if we're editing an existing filter
     if (this.editingGroupId) {
       group.id = this.editingGroupId;
-    } else if (!group.id) {
-      // Only generate new ID if we don't have one and we're not editing
-      group.id = `filter_${Date.now()}_${Math.random()
-        .toString(36)
-        .substr(2, 9)}`;
+    } else {
+      // Only generate new ID if group has no active options (fresh start)
+      // If group already has active options, reuse the existing ID (same session)
+      if (!group.id || group.activeOptions.length === 0) {
+        group.id = `filter_${Date.now()}_${Math.random()
+          .toString(36)
+          .substr(2, 9)}`;
+      }
+      // Otherwise, reuse the existing group.id (multiple selections in same session)
     }
 
     // Now use the group's ID for all operations
@@ -276,6 +280,12 @@ export class FilterComponent implements OnInit {
 
       // Update operators based on number of active options
       const activeCount = group.activeOptions.length;
+      console.log(
+        'Active options count for group',
+        activeCount,
+        'from group:',
+        group
+      );
       if (activeCount === 1) {
         // If only one option is active, set appropriate operator
         const singleOption = group.activeOptions[0];
@@ -296,6 +306,11 @@ export class FilterComponent implements OnInit {
           });
         }
       } else if (activeCount > 1) {
+        console.log(
+          'Multiple active options in group:',
+          group.type,
+          group.activeOptions
+        );
         // If multiple options are active, ensure operators are appropriate
         if (['members', 'labels'].includes(group.type)) {
           const multiOperators: FilterOperator[] = [
@@ -378,6 +393,7 @@ export class FilterComponent implements OnInit {
     );
 
     this.filterChange.emit(activeFilters);
+    console.log('adding filters:', this.activeFilterGroups);
     this.filterService.addFilter(this.activeFilterGroups);
   }
 
@@ -473,32 +489,14 @@ export class FilterComponent implements OnInit {
               this.tempTextValue = '';
             }
           });
-          // Creating new filter - generate new ID
+          // Clear activeOptions and generate new ID for fresh filter
+          group.activeOptions = [];
           group.id = `filter_${Date.now()}_${Math.random()
             .toString(36)
             .substr(2, 9)}`;
         }
       }
     }
-  }
-
-  applyFilters() {
-    this.filterChange.emit(
-      this.activeFilterGroups.flatMap(
-        (group) =>
-          group.activeOptions?.map((option) => ({
-            ...option,
-            groupId: group.id,
-            operator: option.operator || 'is',
-          })) || []
-      )
-    );
-    this.filterService.addFilter(this.activeFilterGroups);
-  }
-
-  applyAndClose() {
-    this.applyFilters();
-    this.close();
   }
 
   close() {
@@ -533,6 +531,11 @@ export class FilterComponent implements OnInit {
           // Add new group
           this.existingFilterGroups.push(groupCopy);
         }
+      } else {
+        // Clear ID and activeOptions for groups without active filters
+        // This ensures a clean state for next time the popup opens
+        group.id = undefined;
+        group.activeOptions = [];
       }
     });
 

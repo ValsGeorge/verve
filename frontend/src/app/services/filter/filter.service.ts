@@ -31,19 +31,26 @@ export class FilterService {
    */
   addFilter(filters: FilterGroup[]) {
     // Sort filters by creation timestamp
+    console.log('Received filters to add:', filters);
     const sortedFilters = filters.sort((a, b) => {
       if (!a.id || !b.id) return 0;
       return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
     });
+    console.log('Adding filters:', sortedFilters);
 
     // Merge new filters with existing ones, preserving existing filters that don't conflict
-    const existingFilters = this.filters.filter(
-      (existingGroup) =>
-        !sortedFilters.some((newGroup) => newGroup.id === existingGroup.id)
-    );
+    const existingFilters = this.filters.filter((existingGroup) => {
+      console.log('Checking existing group:', existingGroup.id);
+      !sortedFilters.some((newGroup) => {
+        console.log('Comparing with new group:', newGroup.id);
+        newGroup.id === existingGroup.id;
+      });
+    });
+    console.log('Existing filters after merge:', existingFilters);
 
     this.filters = [...existingFilters, ...sortedFilters].sort((a, b) => {
       if (!a.id || !b.id) return 0;
+      console.log('Sorting filters:', a.id, b.id);
       return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
     });
 
@@ -106,6 +113,12 @@ export class FilterService {
    */
   toggleFilterOperator(filter: FilterOption) {
     const filterGroup = this.filters.find((f) => f.id === filter.groupId);
+    console.log(
+      'Toggling operator for filter:',
+      filter,
+      'in group:',
+      filterGroup
+    );
     if (filterGroup) {
       const option = filterGroup.activeOptions?.find((o) => o.id === filter.id);
       if (option) {

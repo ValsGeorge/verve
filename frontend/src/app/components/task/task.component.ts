@@ -1068,8 +1068,10 @@ export class TaskComponent implements OnInit, OnDestroy {
           (existingGroup) =>
             !filters.some((newGroup) => newGroup.id === existingGroup.id)
         );
+        console.log('Merging filter groups:', existingGroups, filters);
         this.currentFilterGroups = [...existingGroups, ...filters];
       } else {
+        console.log('Setting filter groups:', filters);
         this.currentFilterGroups = filters;
       }
 
@@ -1087,7 +1089,84 @@ export class TaskComponent implements OnInit, OnDestroy {
           return this.currentFilterGroups!.every((group) => {
             // If group has no active options, consider it passed
             if (!group.activeOptions?.length) return true;
-            // Check if any active option in the group applies to the task
+
+            // For labels and members, evaluate using the group's activeOptions directly
+            // This ensures separate filter groups work correctly
+            if (group.type === 'labels' || group.type === 'members') {
+              const activeOptions = group.activeOptions;
+              if (activeOptions.length === 0) return true;
+
+              // Get the operator from the first option (all options in a group share the same operator)
+              const operator = activeOptions[0].operator || 'is';
+
+              if (activeOptions.length === 1) {
+                // Single filter
+                const option = activeOptions[0];
+                if (group.type === 'labels') {
+                  if (operator === 'is') {
+                    return task.labels.some((l) => l.id === option.id);
+                  }
+                  if (operator === 'is not') {
+                    return !task.labels.some((l) => l.id === option.id);
+                  }
+                } else if (group.type === 'members') {
+                  if (operator === 'is') {
+                    return (
+                      task.members?.some((m) => m.id === option.id) || false
+                    );
+                  }
+                  if (operator === 'is not') {
+                    return !task.members?.some((m) => m.id === option.id);
+                  }
+                }
+              } else {
+                // Multiple filters in same group
+                if (operator === 'is any of') {
+                  if (group.type === 'labels') {
+                    return task.labels.some((taskLabel) =>
+                      activeOptions.some((filter) => filter.id === taskLabel.id)
+                    );
+                  } else if (group.type === 'members') {
+                    return (
+                      task.members?.some((taskMember) =>
+                        activeOptions.some(
+                          (filter) => filter.id === taskMember.id
+                        )
+                      ) || false
+                    );
+                  }
+                } else if (operator === 'all') {
+                  if (group.type === 'labels') {
+                    return activeOptions.every((filter) =>
+                      task.labels.some(
+                        (taskLabel) => taskLabel.id === filter.id
+                      )
+                    );
+                  } else if (group.type === 'members') {
+                    return activeOptions.every((filter) =>
+                      task.members?.some(
+                        (taskMember) => taskMember.id === filter.id
+                      )
+                    );
+                  }
+                } else if (operator === 'is not') {
+                  if (group.type === 'labels') {
+                    return !task.labels.some((taskLabel) =>
+                      activeOptions.some((filter) => filter.id === taskLabel.id)
+                    );
+                  } else if (group.type === 'members') {
+                    return !task.members?.some((taskMember) =>
+                      activeOptions.some(
+                        (filter) => filter.id === taskMember.id
+                      )
+                    );
+                  }
+                }
+              }
+              return false;
+            }
+
+            // For other filter types, use the apply function
             return group.activeOptions.some((option) => option.apply(task));
           });
         });
@@ -1120,6 +1199,84 @@ export class TaskComponent implements OnInit, OnDestroy {
           category.tasks = this.originalTasks[category.id].filter((task) => {
             return this.currentFilterGroups!.every((group) => {
               if (!group.activeOptions?.length) return true;
+
+              // For labels and members, evaluate using the group's activeOptions directly
+              if (group.type === 'labels' || group.type === 'members') {
+                const activeOptions = group.activeOptions;
+                if (activeOptions.length === 0) return true;
+
+                const operator = activeOptions[0].operator || 'is';
+
+                if (activeOptions.length === 1) {
+                  const option = activeOptions[0];
+                  if (group.type === 'labels') {
+                    if (operator === 'is') {
+                      return task.labels.some((l) => l.id === option.id);
+                    }
+                    if (operator === 'is not') {
+                      return !task.labels.some((l) => l.id === option.id);
+                    }
+                  } else if (group.type === 'members') {
+                    if (operator === 'is') {
+                      return (
+                        task.members?.some((m) => m.id === option.id) || false
+                      );
+                    }
+                    if (operator === 'is not') {
+                      return !task.members?.some((m) => m.id === option.id);
+                    }
+                  }
+                } else {
+                  if (operator === 'is any of') {
+                    if (group.type === 'labels') {
+                      return task.labels.some((taskLabel) =>
+                        activeOptions.some(
+                          (filter) => filter.id === taskLabel.id
+                        )
+                      );
+                    } else if (group.type === 'members') {
+                      return (
+                        task.members?.some((taskMember) =>
+                          activeOptions.some(
+                            (filter) => filter.id === taskMember.id
+                          )
+                        ) || false
+                      );
+                    }
+                  } else if (operator === 'all') {
+                    if (group.type === 'labels') {
+                      return activeOptions.every((filter) =>
+                        task.labels.some(
+                          (taskLabel) => taskLabel.id === filter.id
+                        )
+                      );
+                    } else if (group.type === 'members') {
+                      return activeOptions.every((filter) =>
+                        task.members?.some(
+                          (taskMember) => taskMember.id === filter.id
+                        )
+                      );
+                    }
+                  } else if (operator === 'is not') {
+                    if (group.type === 'labels') {
+                      return !task.labels.some((taskLabel) =>
+                        activeOptions.some(
+                          (filter) => filter.id === taskLabel.id
+                        )
+                      );
+                    } else if (group.type === 'members') {
+                      return !task.members?.some((taskMember) =>
+                        activeOptions.some(
+                          (filter) => filter.id === taskMember.id
+                        )
+                      );
+                    }
+                  }
+                }
+                return false;
+              }
+
+              // For other filter types, use the apply function
               return group.activeOptions.some((option) => option.apply(task));
             });
           });

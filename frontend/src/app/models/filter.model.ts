@@ -191,54 +191,60 @@ export const FILTER_GROUPS: FilterGroup[] = [
       operator: 'is',
       operators: ['is', 'is not'],
       apply: function (task: Task) {
+        // Try to find active filters in the same group from the template
+        // This works when filters are grouped together in the same session
         const activeFilters = this.groupId
           ? FILTER_GROUPS[0].activeOptions?.filter(
               (opt) => opt.groupId === this.groupId
             ) || []
           : [];
 
+        // If no active filters found in template (separate filter groups),
+        // use this option as a single filter
+        const filtersToUse = activeFilters.length > 0 ? activeFilters : [this];
+
         // Set available operators based on number of filters
         this.operators =
-          activeFilters.length > 1
+          filtersToUse.length > 1
             ? ['is any of', 'all', 'is not']
             : ['is', 'is not'];
 
         // Default to 'is any of' if multiple filters and current operator is 'is'
         this.operator =
-          activeFilters.length > 1 && this.operator === 'is'
+          filtersToUse.length > 1 && this.operator === 'is'
             ? 'is any of'
             : this.operator;
 
         // Single filter cases
-        if (activeFilters.length === 1) {
+        if (filtersToUse.length === 1) {
           if (this.operator === 'is') {
             // Return tasks that have this label
-            return task.labels.some((l) => l.id === activeFilters[0].id);
+            return task.labels.some((l) => l.id === filtersToUse[0].id);
           }
           if (this.operator === 'is not') {
             // Return tasks that don't have this label
-            return !task.labels.some((l) => l.id === activeFilters[0].id);
+            return !task.labels.some((l) => l.id === filtersToUse[0].id);
           }
         }
 
         // Multiple filter cases
-        if (activeFilters.length > 1) {
+        if (filtersToUse.length > 1) {
           if (this.operator === 'is any of') {
             // Return tasks that have any of the selected labels
             return task.labels.some((taskLabel) =>
-              activeFilters.some((filter) => filter.id === taskLabel.id)
+              filtersToUse.some((filter) => filter.id === taskLabel.id)
             );
           }
           if (this.operator === 'all') {
             // Return tasks that have all selected labels
-            return activeFilters.every((filter) =>
+            return filtersToUse.every((filter) =>
               task.labels.some((taskLabel) => taskLabel.id === filter.id)
             );
           }
           if (this.operator === 'is not') {
             // Return tasks that have none of the selected labels
             return !task.labels.some((taskLabel) =>
-              activeFilters.some((filter) => filter.id === taskLabel.id)
+              filtersToUse.some((filter) => filter.id === taskLabel.id)
             );
           }
         }
@@ -262,6 +268,8 @@ export const FILTER_GROUPS: FilterGroup[] = [
       operator: 'is',
       operators: ['is', 'is not'],
       apply: function (task: Task) {
+        // Try to find active filters in the same group from the template
+        // This works when filters are grouped together in the same session
         const activeFilters = this.groupId
           ? FILTER_GROUPS.find(
               (g) => g.type === 'members'
@@ -269,52 +277,56 @@ export const FILTER_GROUPS: FilterGroup[] = [
             []
           : [];
 
+        // If no active filters found in template (separate filter groups),
+        // use this option as a single filter
+        const filtersToUse = activeFilters.length > 0 ? activeFilters : [this];
+
         // Set available operators based on number of filters
         this.operators =
-          activeFilters.length > 1
+          filtersToUse.length > 1
             ? ['is any of', 'all', 'is not']
             : ['is', 'is not'];
 
         // Default to 'is any of' if multiple filters and current operator is 'is'
         this.operator =
-          activeFilters.length > 1 && this.operator === 'is'
+          filtersToUse.length > 1 && this.operator === 'is'
             ? 'is any of'
             : this.operator;
 
         // Single filter cases
-        if (activeFilters.length === 1) {
+        if (filtersToUse.length === 1) {
           if (this.operator === 'is') {
             // Return tasks that have this member
             return (
-              task.members?.some((m) => m.id === activeFilters[0].id) || false
+              task.members?.some((m) => m.id === filtersToUse[0].id) || false
             );
           }
           if (this.operator === 'is not') {
             // Return tasks that don't have this member
-            return !task.members?.some((m) => m.id === activeFilters[0].id);
+            return !task.members?.some((m) => m.id === filtersToUse[0].id);
           }
         }
 
         // Multiple filter cases
-        if (activeFilters.length > 1) {
+        if (filtersToUse.length > 1) {
           if (this.operator === 'is any of') {
             // Return tasks that have any of the selected members
             return (
               task.members?.some((taskMember) =>
-                activeFilters.some((filter) => filter.id === taskMember.id)
+                filtersToUse.some((filter) => filter.id === taskMember.id)
               ) || false
             );
           }
           if (this.operator === 'all') {
             // Return tasks that have all selected members
-            return activeFilters.every((filter) =>
+            return filtersToUse.every((filter) =>
               task.members?.some((taskMember) => taskMember.id === filter.id)
             );
           }
           if (this.operator === 'is not') {
             // Return tasks that have none of the selected members
             return !task.members?.some((taskMember) =>
-              activeFilters.some((filter) => filter.id === taskMember.id)
+              filtersToUse.some((filter) => filter.id === taskMember.id)
             );
           }
         }
