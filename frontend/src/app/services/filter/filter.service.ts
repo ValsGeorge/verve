@@ -58,9 +58,7 @@ export class FilterService {
 
     // Merge new filters with existing ones, preserving existing filters that don't conflict
     const existingFilters = this.filters.filter((existingGroup) => {
-      console.log('Checking existing group:', existingGroup.id);
       return !sortedFilters.some((newGroup) => {
-        console.log('Comparing with new group:', newGroup.id);
         return newGroup.id === existingGroup.id;
       });
     });

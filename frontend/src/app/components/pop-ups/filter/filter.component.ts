@@ -454,8 +454,13 @@ export class FilterComponent implements OnInit, OnDestroy {
     );
 
     this.filterChange.emit(activeFilters);
-    console.log('adding filters:', this.activeFilterGroups);
-    this.filterService.addFilter(this.activeFilterGroups);
+
+    // Only update service if there are active filter groups
+    // This prevents unnecessary calls with empty arrays
+    if (this.activeFilterGroups.length > 0) {
+      console.log('adding filters:', this.activeFilterGroups);
+      this.filterService.addFilter(this.activeFilterGroups);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -565,10 +570,17 @@ export class FilterComponent implements OnInit, OnDestroy {
       // Only apply text search if we have a temporary value
       if (this.tempTextValue !== '') {
         this.applyTextSearch();
+        // applyTextSearch already calls updateActiveFilters, so we're done
+        this.filterService.closeFilterEdit();
+        this.visible = false;
+        this.visibleChange.emit(false);
+        return;
       }
     }
 
     // Save all groups with active filters to existingFilterGroups
+    // This is for internal state management only - filter updates are already
+    // handled by toggleFilter(), selectDueDate(), onRangeSelected(), etc.
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.selected);
       if (hasActiveFilters) {
@@ -602,9 +614,6 @@ export class FilterComponent implements OnInit, OnDestroy {
 
     // Clear temporary text value
     this.tempTextValue = '';
-
-    // Emit current active filters
-    this.updateActiveFilters();
 
     // Close editing state in service
     this.filterService.closeFilterEdit();
