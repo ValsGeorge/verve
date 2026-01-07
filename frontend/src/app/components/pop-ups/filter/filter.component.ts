@@ -220,7 +220,6 @@ export class FilterComponent implements OnInit, OnDestroy {
 
   initializeLabelFilters() {
     const labelGroup = this.filterGroups.find((g) => g.type === 'labels');
-    // console.log('labelGroup', labelGroup);
     if (labelGroup && this.availableLabels) {
       labelGroup.options = this.availableLabels
         .filter((label) => label.id)
@@ -458,7 +457,6 @@ export class FilterComponent implements OnInit, OnDestroy {
     // Only update service if there are active filter groups
     // This prevents unnecessary calls with empty arrays
     if (this.activeFilterGroups.length > 0) {
-      console.log('adding filters:', this.activeFilterGroups);
       this.filterService.addFilter(this.activeFilterGroups);
     }
   }
