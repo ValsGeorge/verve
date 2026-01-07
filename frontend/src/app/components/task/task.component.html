@@ -11,8 +11,7 @@
         </div>
 
         <app-active-filters [currentFilterGroups]="currentFilterGroups" [labels]="labels" [boardId]="boardId"
-            (filterRemoved)="handleFilterRemove($event)" (filterClicked)="handleFilterClick($event)"
-            (toggleOperator)="toggleFilterOperator($event)" (clearAll)="clearAllFilters()">
+            (filterRemoved)="handleFilterRemove($event)" (clearAll)="clearAllFilters()">
         </app-active-filters>
 
         <div class="flex items-center space-x-2">
