@@ -35,16 +35,6 @@ export class ActiveFiltersComponent implements OnInit {
 
   @Input() labels: Label[] = [];
   @Output() filterRemoved = new EventEmitter<string>();
-  @Output() filterClicked = new EventEmitter<{
-    type: FilterType;
-    groupId: string;
-    event: MouseEvent;
-    customRange?: { start: Date | null; end: Date | null };
-  }>();
-  @Output() toggleOperator = new EventEmitter<{
-    type: FilterType;
-    filter: FilterOption;
-  }>();
   @Output() clearAll = new EventEmitter<void>();
 
   showOperatorPopup = false;
@@ -132,13 +122,10 @@ export class ActiveFiltersComponent implements OnInit {
       // Update the operator locally first
       this.selectedFilter.operator = operator as FilterOperator;
 
-      // Emit the change
-      this.toggleOperator.emit({
-        type: this.selectedFilter.type,
-        filter: {
-          ...this.selectedFilter,
-          operator: operator as FilterOperator,
-        },
+      // Use service to update operator
+      this.filterService.toggleFilterOperator({
+        ...this.selectedFilter,
+        operator: operator as FilterOperator,
       });
 
       // Close the popup
@@ -152,16 +139,18 @@ export class ActiveFiltersComponent implements OnInit {
         ?.find((g) => g.id === groupId)
         ?.activeOptions?.find((f) => f.type === type);
       if (filter?.id === 'customRange' && filter.customRange) {
-        this.filterClicked.emit({
-          type,
+        // Use service to open filter for editing with custom range
+        this.filterService.openFilterForEdit(
           groupId,
+          type,
           event,
-          customRange: filter.customRange,
-        });
+          filter.customRange
+        );
         return;
       }
     }
-    this.filterClicked.emit({ type, groupId, event });
+    // Use service to open filter for editing
+    this.filterService.openFilterForEdit(groupId, type, event);
   }
 
   getAvailableOperators(
@@ -201,13 +190,10 @@ export class ActiveFiltersComponent implements OnInit {
       // Update the operator locally first
       this.selectedFilter.operator = operator as FilterOperator;
 
-      // Emit the change
-      this.toggleOperator.emit({
-        type: this.selectedFilter.type,
-        filter: {
-          ...this.selectedFilter,
-          operator: operator as FilterOperator,
-        },
+      // Use service to update operator
+      this.filterService.toggleFilterOperator({
+        ...this.selectedFilter,
+        operator: operator as FilterOperator,
       });
 
       // Close the popup

@@ -384,6 +384,26 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
+    // Subscribe to filter editing state to open filter popup when needed
+    this.subscriptions.push(
+      this.filterService.editingState$.subscribe((editingState) => {
+        if (editingState.isEditing && editingState.groupId) {
+          // Update local state for filter component
+          this.editingGroupId = editingState.groupId;
+          this.currentFilterView = editingState.filterType || 'main';
+
+          // If custom range is provided, filter component handles date range picker directly
+          // Otherwise, open the filter popup if we have an event
+          if (!editingState.customRange && editingState.event) {
+            this.openFilterPopup(editingState.event);
+          }
+        } else {
+          // Clear editing state
+          this.editingGroupId = null;
+        }
+      })
+    );
+
     // Subscribe to view type changes
     this.subscriptions.push(
       this.displayService.displaySettings$.subscribe((settings) => {
@@ -1069,10 +1089,8 @@ export class TaskComponent implements OnInit, OnDestroy {
           (existingGroup) =>
             !filters.some((newGroup) => newGroup.id === existingGroup.id)
         );
-        console.log('Merging filter groups:', existingGroups, filters);
         this.currentFilterGroups = [...existingGroups, ...filters];
       } else {
-        console.log('Setting filter groups:', filters);
         this.currentFilterGroups = filters;
       }
 
@@ -1147,59 +1165,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     });
   }
 
-  handleFilterClick(event: {
-    type: FilterType;
-    groupId: string;
-    event: MouseEvent;
-    customRange?: { start: Date | null; end: Date | null };
-  }) {
-    this.currentFilterView = event.type;
-    this.editingGroupId = event.groupId;
-
-    if (event.customRange) {
-      // Only show date range picker, not the filter popup
-      this.filterComponent.showDateRangePicker = true;
-      this.filterComponent.selectedCustomRange = {
-        start: new Date(event.customRange.start!),
-        end: new Date(event.customRange.end!),
-      };
-      this.filterComponent.currentView = event.type;
-
-      // Position the date range picker
-      const rect = (event.event.target as HTMLElement).getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const dateRangeWidth = 300; // Width of date range picker
-
-      // Ensure the date range picker stays within viewport
-      this.filterComponent.dateRangeX = Math.min(
-        rect.right + 10,
-        viewportWidth - dateRangeWidth - 20
-      );
-      this.filterComponent.dateRangeY = rect.top;
-      return;
-    }
-
-    this.openFilterPopup(event.event);
-  }
-
-  toggleFilterOperator(data: { type: FilterType; filter: FilterOption }) {
-    if (!this.currentFilterGroups) return;
-
-    this.filterService.toggleFilterOperator(data.filter);
-
-    // const group = this.currentFilterGroups.find((g) =>
-    //   g.activeOptions?.some((opt) => opt.id === data.filter.id)
-    // );
-    // if (group && group.activeOptions) {
-    //   const option = group.activeOptions.find(
-    //     (opt) => opt.id === data.filter.id
-    //   );
-    //   if (option) {
-    //     option.operator = data.filter.operator;
-    //     this.handleFilterChange(this.currentFilterGroups);
-    //   }
-    // }
-  }
+  // Removed handleFilterClick - now handled by service
+  // Removed toggleFilterOperator - now handled directly by active-filters component via service
 
   openDisplayPopup(event: MouseEvent) {
     event.preventDefault();

@@ -4,9 +4,11 @@ import {
   Input,
   Output,
   OnInit,
+  OnDestroy,
   SimpleChanges,
   HostListener,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { Task } from 'src/app/models/task.model';
 import { Label } from 'src/app/models/label.model';
@@ -19,6 +21,7 @@ import {
   FilterOperator,
 } from 'src/app/models/filter.model';
 import { FilterService } from 'src/app/services/filter/filter.service';
+import { Subscription } from 'rxjs';
 export interface FilterOptions {
   labels: string[];
   dueDate: {
@@ -43,7 +46,7 @@ export interface FilterOptions {
   styleUrls: ['./filter.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FilterComponent implements OnInit {
+export class FilterComponent implements OnInit, OnDestroy {
   @Input() set visible(value: boolean) {
     if (this._visible !== value) {
       this._visible = value;
@@ -94,7 +97,7 @@ export class FilterComponent implements OnInit {
 
   existingFilterGroups: FilterGroup[] = [];
 
-  @Input() editingGroupId: string | null = null;
+  @Input() editingGroupId: string | null = null; // Keep for backward compatibility
 
   showDateRangePicker = false;
   selectedCustomRange: { start: Date | null; end: Date | null } = {
@@ -114,6 +117,11 @@ export class FilterComponent implements OnInit {
   // Add this property to store temporary text value
   private tempTextValue: string = '';
 
+  private originalTextValue: string = '';
+
+  // Subscription for editing state
+  private editingStateSubscription?: Subscription;
+
   // Helper methods to filter groups
   getContainGroups(): FilterGroup[] {
     return this.filterGroups.filter((g) =>
@@ -127,7 +135,10 @@ export class FilterComponent implements OnInit {
     );
   }
 
-  constructor(private filterService: FilterService) {}
+  constructor(
+    private filterService: FilterService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.initializeLabelFilters();
@@ -144,6 +155,68 @@ export class FilterComponent implements OnInit {
             (f) => f.type === group.type
           ),
         }));
+    }
+
+    // Subscribe to editing state from service
+    this.editingStateSubscription = this.filterService.editingState$.subscribe(
+      (editingState) => {
+        if (editingState.isEditing && editingState.groupId) {
+          // Update editing state
+          this.editingGroupId = editingState.groupId;
+          this.currentView = editingState.filterType || 'main';
+
+          // Handle custom range for date filters
+          if (
+            editingState.customRange &&
+            ['dueDate', 'createdAt', 'updatedAt'].includes(
+              editingState.filterType || ''
+            )
+          ) {
+            this.selectedCustomRange = {
+              start: editingState.customRange.start
+                ? new Date(editingState.customRange.start)
+                : null,
+              end: editingState.customRange.end
+                ? new Date(editingState.customRange.end)
+                : null,
+            };
+
+            // Show date range picker directly (no need to open filter popup)
+            if (editingState.event) {
+              const rect = (
+                editingState.event.target as HTMLElement
+              ).getBoundingClientRect();
+              const viewportWidth = window.innerWidth;
+              const dateRangeWidth = 300;
+              this.dateRangeX = Math.min(
+                rect.right + 10,
+                viewportWidth - dateRangeWidth - 20
+              );
+              this.dateRangeY = rect.top;
+            }
+            this.showDateRangePicker = true;
+            this.cdr.markForCheck();
+            return; // Don't sync options for custom range - date range picker handles it
+          }
+
+          // For non-custom-range filters, sync options if popup is visible
+          if (this.visible) {
+            this.syncOptionsFromExistingGroup(editingState.groupId);
+          }
+
+          this.cdr.markForCheck();
+        } else if (!editingState.isEditing) {
+          // Clear editing state when not editing
+          this.editingGroupId = null;
+          this.cdr.markForCheck();
+        }
+      }
+    );
+  }
+
+  ngOnDestroy() {
+    if (this.editingStateSubscription) {
+      this.editingStateSubscription.unsubscribe();
     }
   }
 
@@ -280,12 +353,6 @@ export class FilterComponent implements OnInit {
 
       // Update operators based on number of active options
       const activeCount = group.activeOptions.length;
-      console.log(
-        'Active options count for group',
-        activeCount,
-        'from group:',
-        group
-      );
       if (activeCount === 1) {
         // If only one option is active, set appropriate operator
         const singleOption = group.activeOptions[0];
@@ -306,11 +373,6 @@ export class FilterComponent implements OnInit {
           });
         }
       } else if (activeCount > 1) {
-        console.log(
-          'Multiple active options in group:',
-          group.type,
-          group.activeOptions
-        );
         // If multiple options are active, ensure operators are appropriate
         if (['members', 'labels'].includes(group.type)) {
           const multiOperators: FilterOperator[] = [
@@ -393,8 +455,12 @@ export class FilterComponent implements OnInit {
     );
 
     this.filterChange.emit(activeFilters);
-    console.log('adding filters:', this.activeFilterGroups);
-    this.filterService.addFilter(this.activeFilterGroups);
+
+    // Only update service if there are active filter groups
+    // This prevents unnecessary calls with empty arrays
+    if (this.activeFilterGroups.length > 0) {
+      this.filterService.addFilter(this.activeFilterGroups);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -461,6 +527,7 @@ export class FilterComponent implements OnInit {
         if (option.type === 'text') {
           option.value = activeOpt.value;
           this.tempTextValue = activeOpt.value;
+          this.originalTextValue = activeOpt.value;
         }
       }
     });
@@ -502,12 +569,22 @@ export class FilterComponent implements OnInit {
   close() {
     if (this.currentView === 'text') {
       // Only apply text search if we have a temporary value
-      if (this.tempTextValue !== '') {
+      if (
+        this.tempTextValue !== '' &&
+        this.tempTextValue !== this.originalTextValue
+      ) {
         this.applyTextSearch();
+        // applyTextSearch already calls updateActiveFilters, so we're done
+        this.filterService.closeFilterEdit();
+        this.visible = false;
+        this.visibleChange.emit(false);
+        return;
       }
     }
 
     // Save all groups with active filters to existingFilterGroups
+    // This is for internal state management only - filter updates are already
+    // handled by toggleFilter(), selectDueDate(), onRangeSelected(), etc.
     this.filterGroups.forEach((group) => {
       const hasActiveFilters = group.options.some((opt) => opt.selected);
       if (hasActiveFilters) {
@@ -542,8 +619,8 @@ export class FilterComponent implements OnInit {
     // Clear temporary text value
     this.tempTextValue = '';
 
-    // Emit current active filters
-    this.updateActiveFilters();
+    // Close editing state in service
+    this.filterService.closeFilterEdit();
 
     this.visible = false;
     this.visibleChange.emit(false);

@@ -1,11 +1,20 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import {
   FilterGroup,
   FILTER_GROUPS,
   FilterOperator,
   FilterOption,
+  FilterType,
 } from 'src/app/models/filter.model';
+
+export interface FilterEditingState {
+  isEditing: boolean;
+  groupId: string | null;
+  filterType: FilterType | 'main' | null;
+  customRange?: { start: Date | null; end: Date | null };
+  event?: MouseEvent;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +23,15 @@ export class FilterService {
   filters: FilterGroup[] = [];
   private filterSubject = new BehaviorSubject<FilterGroup[]>([]);
   filter$ = this.filterSubject.asObservable();
+
+  // Filter editing state management
+  private editingStateSubject = new BehaviorSubject<FilterEditingState>({
+    isEditing: false,
+    groupId: null,
+    filterType: null,
+  });
+  editingState$: Observable<FilterEditingState> =
+    this.editingStateSubject.asObservable();
 
   constructor() {}
 
@@ -31,26 +49,20 @@ export class FilterService {
    */
   addFilter(filters: FilterGroup[]) {
     // Sort filters by creation timestamp
-    console.log('Received filters to add:', filters);
     const sortedFilters = filters.sort((a, b) => {
       if (!a.id || !b.id) return 0;
       return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
     });
-    console.log('Adding filters:', sortedFilters);
 
     // Merge new filters with existing ones, preserving existing filters that don't conflict
     const existingFilters = this.filters.filter((existingGroup) => {
-      console.log('Checking existing group:', existingGroup.id);
-      !sortedFilters.some((newGroup) => {
-        console.log('Comparing with new group:', newGroup.id);
-        newGroup.id === existingGroup.id;
+      return !sortedFilters.some((newGroup) => {
+        return newGroup.id === existingGroup.id;
       });
     });
-    console.log('Existing filters after merge:', existingFilters);
 
     this.filters = [...existingFilters, ...sortedFilters].sort((a, b) => {
       if (!a.id || !b.id) return 0;
-      console.log('Sorting filters:', a.id, b.id);
       return this.getFilterTimestamp(a.id) - this.getFilterTimestamp(b.id);
     });
 
@@ -113,12 +125,6 @@ export class FilterService {
    */
   toggleFilterOperator(filter: FilterOption) {
     const filterGroup = this.filters.find((f) => f.id === filter.groupId);
-    console.log(
-      'Toggling operator for filter:',
-      filter,
-      'in group:',
-      filterGroup
-    );
     if (filterGroup) {
       const option = filterGroup.activeOptions?.find((o) => o.id === filter.id);
       if (option) {
@@ -380,5 +386,45 @@ export class FilterService {
         console.error('Error clearing filters:', error);
       }
     }
+  }
+
+  /**
+   * Opens the filter popup for editing a specific filter
+   * @param groupId - The ID of the filter group to edit
+   * @param filterType - The type of filter being edited
+   * @param event - Optional mouse event for positioning
+   * @param customRange - Optional custom date range for date filters
+   */
+  openFilterForEdit(
+    groupId: string,
+    filterType: FilterType,
+    event?: MouseEvent,
+    customRange?: { start: Date | null; end: Date | null }
+  ): void {
+    this.editingStateSubject.next({
+      isEditing: true,
+      groupId,
+      filterType,
+      customRange,
+      event,
+    });
+  }
+
+  /**
+   * Closes the filter editing state
+   */
+  closeFilterEdit(): void {
+    this.editingStateSubject.next({
+      isEditing: false,
+      groupId: null,
+      filterType: null,
+    });
+  }
+
+  /**
+   * Gets the current editing state
+   */
+  getEditingState(): FilterEditingState {
+    return this.editingStateSubject.value;
   }
 }
