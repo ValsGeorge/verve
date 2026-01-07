@@ -117,6 +117,8 @@ export class FilterComponent implements OnInit, OnDestroy {
   // Add this property to store temporary text value
   private tempTextValue: string = '';
 
+  private originalTextValue: string = '';
+
   // Subscription for editing state
   private editingStateSubscription?: Subscription;
 
@@ -525,6 +527,7 @@ export class FilterComponent implements OnInit, OnDestroy {
         if (option.type === 'text') {
           option.value = activeOpt.value;
           this.tempTextValue = activeOpt.value;
+          this.originalTextValue = activeOpt.value;
         }
       }
     });
@@ -566,7 +569,10 @@ export class FilterComponent implements OnInit, OnDestroy {
   close() {
     if (this.currentView === 'text') {
       // Only apply text search if we have a temporary value
-      if (this.tempTextValue !== '') {
+      if (
+        this.tempTextValue !== '' &&
+        this.tempTextValue !== this.originalTextValue
+      ) {
         this.applyTextSearch();
         // applyTextSearch already calls updateActiveFilters, so we're done
         this.filterService.closeFilterEdit();
