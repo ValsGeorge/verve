@@ -37,6 +37,7 @@ import { FilterService } from 'src/app/services/filter/filter.service';
 import {
   DisplayService,
   ViewType,
+  BackgroundSettings,
 } from '../../services/display/display.service';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
@@ -127,6 +128,8 @@ export class TaskComponent implements OnInit, OnDestroy {
   taskPropertiesPopupTask: Task | null = null;
   taskPropertiesPopupX = 0;
   taskPropertiesPopupY = 0;
+
+  backgroundSettings: BackgroundSettings = { type: 'default' };
 
   // Optimized predicate for category sorting
   sortPredicate = () => true;
@@ -414,11 +417,17 @@ export class TaskComponent implements OnInit, OnDestroy {
             description: true,
             dueDate: true,
             labels: true,
+            members: true,
+          },
+          background: {
+            type: 'default',
           },
         };
         this.currentView = boardSettings.viewType;
         this.showCompactView = boardSettings.compactView;
         this.taskPropertiesVisibility = boardSettings.taskProperties;
+        this.backgroundSettings = boardSettings.background || { type: 'default' };
+        this.cdr.detectChanges();
       })
     );
 
@@ -1214,6 +1223,23 @@ export class TaskComponent implements OnInit, OnDestroy {
 
   trackByTask(index: number, task: Task): string {
     return task.id;
+  }
+
+  getBackgroundStyle(): { [key: string]: string } {
+    if (this.backgroundSettings.type === 'color' && this.backgroundSettings.color) {
+      return {
+        'background-color': this.backgroundSettings.color,
+      };
+    } else if (this.backgroundSettings.type === 'image' && this.backgroundSettings.imageUrl) {
+      return {
+        'background-image': `url(${this.backgroundSettings.imageUrl})`,
+        'background-size': 'cover',
+        'background-position': 'center',
+        'background-repeat': 'no-repeat',
+        'background-attachment': 'fixed',
+      };
+    }
+    return {};
   }
 
   /**
