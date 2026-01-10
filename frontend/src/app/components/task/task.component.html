@@ -2,7 +2,7 @@
     <!-- Fixed top bar -->
     <div class="flex flex-row items-center justify-between py-1 mx-4 border rounded-lg bg-primary border-neutral">
         <div class="flex items-center">
-            <button class="p-1 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)" data-filter-trigger>
+            <button class="p-2 mr-2 rounded-md hover:bg-hover" (click)="openFilterPopup($event)" data-filter-trigger>
                 <div class="flex items-center">
                     <app-svg iconName="filter" [size]="16" otherClasses="text-text mr-1"></app-svg>
                     Filter
@@ -15,7 +15,7 @@
         </app-active-filters>
 
         <div class="flex items-center space-x-2">
-            <button class="p-1 rounded-md bg-neutral hover:bg-hover" (click)="openDisplayPopup($event)"
+            <button class="p-2 rounded-md bg-neutral hover:bg-hover" (click)="openDisplayPopup($event)"
                 data-display-trigger>
                 <div class="flex items-center">
                     <app-svg [iconName]="currentView === 'board' ? 'board' : 'list'" [size]="16"
@@ -219,7 +219,7 @@
                                             </div>
                                         </div>
 
-                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members"
+                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
                                             class="flex items-center space-x-1">
                                             <div *ngFor="let member of task.members; let i = index"
                                                 class="w-5 h-5 overflow-hidden border rounded-full border-neutral-light hover:border-neutral"
@@ -280,7 +280,7 @@
                         (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
                         [cdkDropListSortPredicate]="sortTaskPredicate">
                         <!-- Loop through tasks within the category -->
-                        <div class="relative flex flex-col h-auto my-2 overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral/50"
+                        <div class="relative flex flex-col h-auto my-2 overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
                             *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
                             (cdkDragStarted)="dragTask(true)" (cdkDragEnded)="dragTask(false)"
                             (contextmenu)="openTaskContextMenu($event, task)" (mousedown)="closeContextMenu()"
@@ -363,7 +363,7 @@
                                     </div>
 
                                     <!-- Members -->
-                                    <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members"
+                                    <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
                                         class="flex items-center space-x-1">
                                         <div *ngFor="let member of task.members"
                                             class="w-6 h-6 overflow-hidden transition-colors border-2 rounded-full border-neutral-light hover:border-neutral"
