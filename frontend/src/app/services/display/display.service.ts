@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export type ViewType = 'board' | 'list';
+export type BackgroundType = 'default' | 'color' | 'image';
 export interface TaskPropertiesVisibility {
   description: boolean;
   dueDate: boolean;
@@ -9,10 +10,17 @@ export interface TaskPropertiesVisibility {
   members: boolean;
 }
 
+export interface BackgroundSettings {
+  type: BackgroundType;
+  color?: string;
+  imageUrl?: string;
+}
+
 export interface DisplaySettings {
   viewType: ViewType;
   compactView: boolean;
   taskProperties: TaskPropertiesVisibility;
+  background?: BackgroundSettings;
 }
 
 @Injectable({
@@ -53,6 +61,9 @@ export class DisplayService {
         dueDate: true,
         labels: true,
         members: true,
+      },
+      background: {
+        type: 'default',
       },
     };
   }
@@ -105,5 +116,14 @@ export class DisplayService {
 
   getTaskPropertyVisibility(boardId: string): TaskPropertiesVisibility {
     return this.getBoardSettings(boardId).taskProperties;
+  }
+
+  setBackground(background: BackgroundSettings, boardId: string) {
+    const settings = this.getBoardSettings(boardId);
+    this.saveSettings(boardId, { ...settings, background });
+  }
+
+  getBackground(boardId: string): BackgroundSettings {
+    return this.getBoardSettings(boardId).background || { type: 'default' };
   }
 }
