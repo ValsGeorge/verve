@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Board } from 'src/app/models/board.model';
 import { DisplayService } from 'src/app/services/display/display.service';
+import { BoardService } from 'src/app/services/board.service';
+import { ToastService } from 'src/app/services/toast/toast.service';
 @Component({
   selector: 'app-edit-board',
   templateUrl: './edit-board.component.html',
@@ -27,7 +29,13 @@ export class EditBoardComponent {
     },
   };
 
-  constructor(private displayService: DisplayService) {}
+  hasChanges: boolean = false;
+
+  constructor(
+    private displayService: DisplayService,
+    private boardService: BoardService,
+    private toastService: ToastService
+  ) {}
 
   @Output() modalClosed = new EventEmitter<void>();
 
@@ -77,5 +85,17 @@ export class EditBoardComponent {
   hasColorBackground(boardId: string): boolean {
     const backgroundSettings = this.displayService.getBackground(boardId);
     return backgroundSettings.type === 'color' && !!backgroundSettings.color;
+  }
+
+  saveChanges() {
+    this.boardService.updateBoard(this.board.id, this.board).subscribe({
+      next: (res) => {
+        this.toastService.showToast(
+          'success-toast',
+          'Success',
+          'Board updated successfully'
+        );
+      },
+    });
   }
 }

@@ -91,4 +91,9 @@ export class BoardService {
       withCredentials: true,
     });
   }
+
+  updateBoard(id: string, board: Board) {
+    const url = `${this.url}/${id}`;
+    return this.http.put(url, board, { withCredentials: true });
+  }
 }
