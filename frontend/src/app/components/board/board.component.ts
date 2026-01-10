@@ -16,6 +16,10 @@ import { SocketService } from 'src/app/services/socket/socket.service';
 import { MessagesService } from 'src/app/services/messages/messages.service';
 import { Subscription } from 'rxjs';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
+import {
+  DisplayService,
+  BackgroundSettings,
+} from 'src/app/services/display/display.service';
 
 @Component({
   selector: 'app-board',
@@ -34,6 +38,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     private socketService: SocketService,
     private messagesService: MessagesService,
     private lightdarkService: LightdarkService,
+    private displayService: DisplayService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -74,6 +79,13 @@ export class BoardComponent implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.lightdarkService.colorChange$.subscribe(() => {
         this.accentTextClass = this.lightdarkService.getAccentTextClass();
+        this.cdr.markForCheck();
+      })
+    );
+
+    // Subscribe to display settings changes to update board backgrounds
+    this.subscriptions.push(
+      this.displayService.displaySettings$.subscribe(() => {
         this.cdr.markForCheck();
       })
     );
@@ -315,5 +327,44 @@ export class BoardComponent implements OnInit, OnDestroy {
     this.boardService.addBoard(board);
     this.showCreateBoard = false;
     this.cdr.markForCheck();
+  }
+
+  getBoardBackgroundStyle(boardId: string): { [key: string]: string } {
+    const backgroundSettings = this.displayService.getBackground(boardId);
+
+    if (backgroundSettings.type === 'color' && backgroundSettings.color) {
+      return {
+        'background-color': backgroundSettings.color,
+      };
+    } else if (
+      backgroundSettings.type === 'image' &&
+      backgroundSettings.imageUrl
+    ) {
+      return {
+        'background-image': `url(${backgroundSettings.imageUrl})`,
+        'background-size': 'cover',
+        'background-position': 'center',
+        'background-repeat': 'no-repeat',
+      };
+    }
+    return {};
+  }
+
+  hasImageBackground(boardId: string): boolean {
+    const backgroundSettings = this.displayService.getBackground(boardId);
+    return backgroundSettings.type === 'image' && !!backgroundSettings.imageUrl;
+  }
+
+  hasCustomBackground(boardId: string): boolean {
+    const backgroundSettings = this.displayService.getBackground(boardId);
+    return (
+      (backgroundSettings.type === 'color' && !!backgroundSettings.color) ||
+      (backgroundSettings.type === 'image' && !!backgroundSettings.imageUrl)
+    );
+  }
+
+  hasColorBackground(boardId: string): boolean {
+    const backgroundSettings = this.displayService.getBackground(boardId);
+    return backgroundSettings.type === 'color' && !!backgroundSettings.color;
   }
 }
