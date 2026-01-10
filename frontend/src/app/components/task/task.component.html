@@ -219,7 +219,7 @@
                                             </div>
                                         </div>
 
-                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members"
+                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
                                             class="flex items-center space-x-1">
                                             <div *ngFor="let member of task.members; let i = index"
                                                 class="w-5 h-5 overflow-hidden border rounded-full border-neutral-light hover:border-neutral"
@@ -363,7 +363,7 @@
                                     </div>
 
                                     <!-- Members -->
-                                    <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members"
+                                    <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
                                         class="flex items-center space-x-1">
                                         <div *ngFor="let member of task.members"
                                             class="w-6 h-6 overflow-hidden transition-colors border-2 rounded-full border-neutral-light hover:border-neutral"
