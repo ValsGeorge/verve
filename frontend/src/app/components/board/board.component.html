@@ -112,3 +112,6 @@
         Share
     </div>
 </div>
+
+<app-edit-board *ngIf="showEditBoard" [visible]="true" [board]="boardToEdit!"
+    (modalClosed)="closeEditBoard()"></app-edit-board>

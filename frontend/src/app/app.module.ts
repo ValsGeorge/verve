@@ -69,6 +69,8 @@ import { MobileTouchDirective } from './directives/mobile-touch.directive';
 import { PlatformService } from './services/platform/platform.service';
 import { ModalPanelComponent } from './components/modal-panel/modal-panel.component';
 import { MobileNavbarComponent } from './components/mobile-navbar/mobile-navbar.component';
+import { EditBoardComponent } from './components/pop-ups/edit-board/edit-board.component';
+
 export function initializeAuthFactory(
   authService: AuthService
 ): () => Promise<void> {
@@ -128,6 +130,7 @@ export function initializeAuthFactory(
     MobileTouchDirective,
     ModalPanelComponent,
     MobileNavbarComponent,
+    EditBoardComponent,
   ],
   imports: [
     BrowserModule,

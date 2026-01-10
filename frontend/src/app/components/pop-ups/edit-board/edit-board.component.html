@@ -1,0 +1,48 @@
+<div class="flex cursor-auto card justify-content-center text-text" appClickStopPropagation
+  (mousedown)="handleDialogContentClick($event)">
+  <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="closeDialog()" (onClose)="closeDialog()"
+    [style]="'bg-primary w-[30vw] md:w-[30vw] min-w-[30vw] md:min-w-[30vw] h-[40vh] md:h-[60vh] min-h-[60vh] md:min-h-[60vh]'"
+    [header]="true" [footer]="false" [resizable]="false">
+    <!-- Header Section with Background Image -->
+    <div class="relative p-2 m-0 h-[10vh]"
+      [ngClass]="{'bg-secondary': !hasCustomBackground(board.id), 'hover:bg-neutral/50': !hasCustomBackground(board.id)}"
+      [ngStyle]="getBoardBackgroundStyle(board.id)">
+      <!-- X Button at Top Right -->
+      <div class="absolute z-10 cursor-pointer top-2 right-2" (click)="closeDialog()">
+        <span
+          class="bg-neutral hover:bg-red-500 transition-all duration-300 w-[32px] h-[32px] md:w-[30px] md:h-[30px] flex justify-center items-center rounded-md">
+          <app-svg iconName="close" [size]="18" otherClasses="text-text md:text-base"></app-svg>
+        </span>
+      </div>
+      <!-- Title at Bottom -->
+      <div class="absolute bottom-2 left-2 right-2">
+        <input type="text" [(ngModel)]="board.name"
+          class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-neutral/50 focus:bg-neutral md:text-lg">
+      </div>
+    </div>
+
+    <!-- Description Section -->
+    <div class="p-4">
+      <label for="board-description" class="block mb-2 text-sm font-medium text-text md:text-base">Description</label>
+      <textarea id="board-description" name="description" [(ngModel)]="board.description" rows="4"
+        class="w-full p-2 overflow-hidden text-sm transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-hover focus:bg-hover md:text-base"
+        placeholder="Add a description for this board...">
+      </textarea>
+    </div>
+
+    <!-- Members Section -->
+    <div class="p-4 pt-0">
+      <label class="block mb-2 text-sm font-medium text-text md:text-base">Members</label>
+      <div class="flex flex-wrap gap-2" *ngIf="board.members && board.members.length > 0">
+        <div *ngFor="let member of board.members" class="flex items-center p-2 rounded-md bg-neutral hover:bg-hover">
+          <img [src]="member.profilePicture" alt="Profile Picture" class="w-5 h-5 mr-2 rounded-full md:w-6 md:h-6">
+          <span class="text-xs text-text md:text-sm">{{member.username}}</span>
+        </div>
+      </div>
+      <div *ngIf="!board.members || board.members.length === 0" class="text-sm text-text/70">
+        No members added yet.
+      </div>
+    </div>
+
+  </app-dialog>
+</div>

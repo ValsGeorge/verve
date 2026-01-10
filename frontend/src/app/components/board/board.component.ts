@@ -31,6 +31,9 @@ export class BoardComponent implements OnInit, OnDestroy {
   isChatOpen: boolean = false;
   private subscriptions: Subscription[] = [];
 
+  showEditBoard: boolean = false;
+  boardToEdit: Board | null = null;
+
   constructor(
     private boardService: BoardService,
     private router: Router,
@@ -159,10 +162,6 @@ export class BoardComponent implements OnInit, OnDestroy {
 
   selectSubTab(subTab: any) {
     this.selectedSubTab = subTab;
-  }
-
-  editBoard(board: any) {
-    console.log('Edit board:', board);
   }
 
   deleteBoard(board: any) {
@@ -366,5 +365,17 @@ export class BoardComponent implements OnInit, OnDestroy {
   hasColorBackground(boardId: string): boolean {
     const backgroundSettings = this.displayService.getBackground(boardId);
     return backgroundSettings.type === 'color' && !!backgroundSettings.color;
+  }
+
+  closeEditBoard() {
+    this.showEditBoard = false;
+    this.boardToEdit = null;
+    this.cdr.markForCheck();
+  }
+
+  editBoard(board: Board) {
+    this.showEditBoard = true;
+    this.boardToEdit = board;
+    this.cdr.markForCheck();
   }
 }

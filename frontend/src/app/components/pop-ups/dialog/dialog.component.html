@@ -10,7 +10,7 @@
 
         <!-- Header with Close Button -->
         <div *ngIf="header" class="flex items-center justify-between">
-            <h3 class="mt-1 text-xl font-semibold text-text">{{ title }}</h3>
+            <h3 [ngClass]="{'mt-1 text-xl font-semibold text-text': header, 'hidden': !header}">{{ title }}</h3>
             <span *ngIf="closable" (click)="close()"
                 class="bg-neutral hover:bg-red-500 transition-all duration-300 w-[30px] h-[30px] flex justify-center items-center rounded-md">
                 <app-svg iconName="close" [size]="20" otherClasses="text-text"></app-svg>
