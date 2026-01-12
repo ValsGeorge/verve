@@ -260,9 +260,19 @@ class BoardService {
     if (isEmpty(boardData))
       throw new HttpException(400, 'Boards Data is empty');
 
+    const findBoard: Boards = await this.boards.findById(boardId);
+    if (!findBoard) throw new HttpException(404, 'Boards not found');
+
+    // Only update allowed fields (name and description)
+    // Explicitly exclude owner, members, code, order, etc. to prevent unwanted updates
+    const updateData: Partial<CreateBoardDto> = {
+      name: boardData.name,
+      description: boardData.description,
+    };
+
     const updateBoardById: Boards = await this.boards.findByIdAndUpdate(
       boardId,
-      boardData,
+      updateData,
       { new: true }
     );
 

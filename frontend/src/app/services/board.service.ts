@@ -94,6 +94,11 @@ export class BoardService {
 
   updateBoard(id: string, board: Board) {
     const url = `${this.url}/${id}`;
-    return this.http.put(url, board, { withCredentials: true });
+    // Only send name and description to match CreateBoardDto
+    const body = {
+      name: board.name,
+      description: board.description,
+    };
+    return this.http.put(url, body, { withCredentials: true });
   }
 }

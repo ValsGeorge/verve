@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { Board } from 'src/app/models/board.model';
 import { DisplayService } from 'src/app/services/display/display.service';
 import { BoardService } from 'src/app/services/board.service';
@@ -8,7 +16,7 @@ import { ToastService } from 'src/app/services/toast/toast.service';
   templateUrl: './edit-board.component.html',
   styleUrl: './edit-board.component.scss',
 })
-export class EditBoardComponent {
+export class EditBoardComponent implements OnInit, OnChanges {
   @Input() visible: boolean = false;
   @Input() board: Board = {
     id: '',
@@ -30,12 +38,44 @@ export class EditBoardComponent {
   };
 
   hasChanges: boolean = false;
+  private originalName: string = '';
+  private originalDescription: string = '';
 
   constructor(
     private displayService: DisplayService,
     private boardService: BoardService,
     private toastService: ToastService
   ) {}
+
+  ngOnInit() {
+    this.storeOriginalValues();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['board'] && changes['board'].currentValue) {
+      this.storeOriginalValues();
+      this.checkForChanges();
+    }
+  }
+
+  storeOriginalValues() {
+    this.originalName = this.board.name || '';
+    this.originalDescription = this.board.description || '';
+  }
+
+  checkForChanges() {
+    this.hasChanges =
+      (this.board.name || '') !== this.originalName ||
+      (this.board.description || '') !== this.originalDescription;
+  }
+
+  onNameChange() {
+    this.checkForChanges();
+  }
+
+  onDescriptionChange() {
+    this.checkForChanges();
+  }
 
   @Output() modalClosed = new EventEmitter<void>();
 
@@ -95,7 +135,10 @@ export class EditBoardComponent {
           'Success',
           'Board updated successfully'
         );
+        this.storeOriginalValues();
+        this.checkForChanges();
       },
     });
+    this.closeDialog();
   }
 }

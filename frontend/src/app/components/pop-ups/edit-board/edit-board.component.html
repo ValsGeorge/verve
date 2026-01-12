@@ -16,7 +16,7 @@
       </div>
       <!-- Title at Bottom -->
       <div class="absolute bottom-2 left-2 right-2">
-        <input type="text" [(ngModel)]="board.name"
+        <input type="text" [(ngModel)]="board.name" (ngModelChange)="onNameChange()"
           class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-neutral/50 focus:bg-neutral md:text-lg">
       </div>
     </div>
@@ -24,7 +24,8 @@
     <!-- Description Section -->
     <div class="p-4">
       <label for="board-description" class="block mb-2 text-sm font-medium text-text md:text-base">Description</label>
-      <textarea id="board-description" name="description" [(ngModel)]="board.description" rows="4"
+      <textarea id="board-description" name="description" [(ngModel)]="board.description"
+        (ngModelChange)="onDescriptionChange()" rows="4"
         class="w-full p-2 overflow-hidden text-sm transition-all duration-100 rounded-md shadow-sm resize-y bg-secondary hover:bg-hover focus:bg-hover md:text-base"
         placeholder="Add a description for this board...">
       </textarea>
