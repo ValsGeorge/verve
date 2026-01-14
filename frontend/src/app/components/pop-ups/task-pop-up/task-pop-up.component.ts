@@ -43,6 +43,7 @@ export class TaskPopUpComponent {
       isFiltering: false,
     },
     labels: [],
+    time_spent: 0,
   };
 
   @Input() category: Category = {
@@ -83,6 +84,7 @@ export class TaskPopUpComponent {
           category: this.category,
           completedAt: null,
           labels: [],
+          time_spent: 0,
         };
       });
     this.closeDialog();

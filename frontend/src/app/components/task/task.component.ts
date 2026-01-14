@@ -38,16 +38,10 @@ import {
   DisplayService,
   ViewType,
   BackgroundSettings,
+  TaskPropertiesVisibility,
 } from '../../services/display/display.service';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
-
-interface TaskPropertiesVisibility {
-  description: boolean;
-  dueDate: boolean;
-  labels: boolean;
-  members: boolean;
-}
 
 @Component({
   selector: 'app-task',
@@ -123,6 +117,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     dueDate: true,
     labels: true,
     members: true,
+    timeSpent: true,
   };
 
   taskPropertiesPopupTask: Task | null = null;
@@ -191,6 +186,7 @@ export class TaskComponent implements OnInit, OnDestroy {
                 ? new Date(data.task.completedAt)
                 : null,
               labels: data.task.labels || [],
+              time_spent: data.task.time_spent || 0,
             };
             if (!category.tasks) {
               category.tasks = [];
@@ -418,6 +414,7 @@ export class TaskComponent implements OnInit, OnDestroy {
             dueDate: true,
             labels: true,
             members: true,
+            timeSpent: true,
           },
           background: {
             type: 'default',
@@ -426,7 +423,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.currentView = boardSettings.viewType;
         this.showCompactView = boardSettings.compactView;
         this.taskPropertiesVisibility = boardSettings.taskProperties;
-        this.backgroundSettings = boardSettings.background || { type: 'default' };
+        this.backgroundSettings = boardSettings.background || {
+          type: 'default',
+        };
         this.cdr.detectChanges();
       })
     );
@@ -508,6 +507,7 @@ export class TaskComponent implements OnInit, OnDestroy {
           dueDate: true,
           labels: true,
           members: true,
+          timeSpent: true,
         },
         this.boardId
       );
@@ -1226,11 +1226,17 @@ export class TaskComponent implements OnInit, OnDestroy {
   }
 
   getBackgroundStyle(): { [key: string]: string } {
-    if (this.backgroundSettings.type === 'color' && this.backgroundSettings.color) {
+    if (
+      this.backgroundSettings.type === 'color' &&
+      this.backgroundSettings.color
+    ) {
       return {
         'background-color': this.backgroundSettings.color,
       };
-    } else if (this.backgroundSettings.type === 'image' && this.backgroundSettings.imageUrl) {
+    } else if (
+      this.backgroundSettings.type === 'image' &&
+      this.backgroundSettings.imageUrl
+    ) {
       return {
         'background-image': `url(${this.backgroundSettings.imageUrl})`,
         'background-size': 'cover',

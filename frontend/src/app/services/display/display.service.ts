@@ -8,6 +8,7 @@ export interface TaskPropertiesVisibility {
   dueDate: boolean;
   labels: boolean;
   members: boolean;
+  timeSpent: boolean;
 }
 
 export interface BackgroundSettings {
@@ -61,6 +62,7 @@ export class DisplayService {
         dueDate: true,
         labels: true,
         members: true,
+        timeSpent: true,
       },
       background: {
         type: 'default',

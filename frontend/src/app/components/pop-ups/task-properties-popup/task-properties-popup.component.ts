@@ -30,6 +30,7 @@ export class TaskPropertiesPopupComponent {
     dueDate: true,
     labels: true,
     members: true,
+    timeSpent: true,
   };
 
   private _task: Task = {
@@ -53,6 +54,7 @@ export class TaskPropertiesPopupComponent {
     },
     labels: [],
     members: [],
+    time_spent: 0,
   };
 
   @Input()
@@ -74,6 +76,8 @@ export class TaskPropertiesPopupComponent {
           description: true,
           dueDate: true,
           labels: true,
+          members: true,
+          timeSpent: true,
         },
       };
       this.taskPropertiesVisibility = boardSettings.taskProperties;

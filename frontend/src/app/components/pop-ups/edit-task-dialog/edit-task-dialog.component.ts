@@ -72,6 +72,7 @@ export class EditTaskDialogComponent implements OnChanges {
     },
     labels: [],
     members: [],
+    time_spent: 0,
   };
 
   @Input() boardId: string = '';

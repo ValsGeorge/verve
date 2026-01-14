@@ -60,6 +60,7 @@ export class MembersComponent implements OnInit {
     },
     labels: [],
     members: [],
+    time_spent: 0,
   };
   @Output() close = new EventEmitter<void>();
   @Output() memberAdded = new EventEmitter<User>();

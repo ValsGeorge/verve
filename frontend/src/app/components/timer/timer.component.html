@@ -27,27 +27,36 @@
                     seconds.toString().padStart(2, '0') }}
                 </p>
             </ng-template>
-            <div class="flex flex-row">
-                <button
-                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
-                    (click)="startTimer()" [class.hidden]="isIndividualTimerRunning">
-                    <app-svg iconName="play" [size]="20" otherClasses="text-green-500"></app-svg>
-                </button>
-                <button
-                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
-                    (click)="pauseTimer()" [class.hidden]="!isIndividualTimerRunning">
-                    <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
-                </button>
-                <button
-                    class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
-                    (click)="resetTimer()" [class.hidden]="!isIndividualTimerRunning">
-                    <app-svg iconName="stop" [size]="20" otherClasses="text-red-500"></app-svg>
-                </button>
-                <button
-                    class="px-3 py-2 m-1 mr-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
-                    (click)="openTimerSettings()">
-                    <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
-                </button>
+            <div class="flex flex-col items-center">
+                <div class="flex justify-center items-center mt-4 w-[240px]">
+                    <button
+                        class="flex items-center gap-2 px-4 py-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover">
+                        <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
+                        <span class="text-base text-text">Add Task</span>
+                    </button>
+                </div>
+                <div class="flex flex-row">
+                    <button
+                        class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                        (click)="startTimer()" [class.hidden]="isIndividualTimerRunning">
+                        <app-svg iconName="play" [size]="20" otherClasses="text-green-500"></app-svg>
+                    </button>
+                    <button
+                        class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                        (click)="pauseTimer()" [class.hidden]="!isIndividualTimerRunning">
+                        <app-svg iconName="pause" [size]="20" otherClasses="text-text"></app-svg>
+                    </button>
+                    <button
+                        class="px-3 py-2 m-1 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                        (click)="resetTimer()" [class.hidden]="!isIndividualTimerRunning">
+                        <app-svg iconName="stop" [size]="20" otherClasses="text-red-500"></app-svg>
+                    </button>
+                    <button
+                        class="px-3 py-2 m-1 mr-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                        (click)="openTimerSettings()">
+                        <app-svg iconName="gear" [size]="20" otherClasses="text-text"></app-svg>
+                    </button>
+                </div>
             </div>
         </div>
 

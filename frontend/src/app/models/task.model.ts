@@ -21,4 +21,5 @@ export interface Task {
     public_id: string;
     filename: string;
   }>;
+  time_spent: number;
 }

@@ -45,6 +45,7 @@ export class DisplayComponent implements OnInit {
     dueDate: true,
     labels: true,
     members: true,
+    timeSpent: true,
   };
   background: BackgroundSettings = {
     type: 'default',
@@ -127,6 +128,7 @@ export class DisplayComponent implements OnInit {
           dueDate: true,
           labels: true,
           members: true,
+          timeSpent: true,
         },
         background: {
           type: 'default',
