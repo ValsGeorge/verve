@@ -794,6 +794,44 @@ export class TaskComponent implements OnInit, OnDestroy {
     );
   }
 
+  filterTasksByTitle() {
+    const filterValue = this.filterTask?.trim().toLowerCase() || '';
+
+    this.categories.forEach((category) => {
+      if (!filterValue) {
+        // If no filter, show all tasks (but still apply other filters if they exist)
+        if (this.currentFilters && this.currentFilters.length > 0) {
+          category.tasks = this.originalTasks[category.id].filter((task) => {
+            return this.currentFilters!.every((filter) => {
+              return filter.apply(task);
+            });
+          });
+        } else {
+          category.tasks = [...this.originalTasks[category.id]];
+        }
+      } else {
+        // Filter by title (and apply other filters if they exist)
+        let filteredTasks = this.originalTasks[category.id].filter((task) =>
+          task.title?.toLowerCase().includes(filterValue)
+        );
+
+        // Apply additional filters if they exist
+        if (this.currentFilters && this.currentFilters.length > 0) {
+          filteredTasks = filteredTasks.filter((task) => {
+            return this.currentFilters!.every((filter) => {
+              return filter.apply(task);
+            });
+          });
+        }
+
+        category.tasks = filteredTasks;
+        category.tasks.sort((a, b) => a.order - b.order);
+      }
+    });
+
+    this.cdr.detectChanges();
+  }
+
   deleteCategory(category: Category) {
     this.categoryService.deleteCategory(category, this.boardId).subscribe(
       (res: any) => {

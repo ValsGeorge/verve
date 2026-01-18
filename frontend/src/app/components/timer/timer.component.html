@@ -30,7 +30,8 @@
             <div class="flex flex-col items-center">
                 <div class="flex justify-center items-center mt-4 w-[240px]">
                     <button
-                        class="flex items-center gap-2 px-4 py-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover">
+                        class="flex items-center gap-2 px-4 py-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
+                        (click)="addTask()">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
                         <span class="text-base text-text">Add Task</span>
                     </button>
@@ -139,3 +140,71 @@
     (modalClosed)="closeTimerSettings()"></app-timer-settings>
 
 <app-toast></app-toast>
+
+<app-dialog [visible]="showTaskPopUp" [modal]="true" [closable]="true" [header]="true" [footer]="false" title="Add Task"
+    [closeOnClickOutside]="false" (onClose)="closeTaskPopUp()" [style]="'bg-primary w-[40vw] h-[60vh]'">
+    <div class="flex flex-col h-[calc(60vh-80px)] max-h-[calc(60vh-80px)]">
+        <!-- Search Input -->
+        <div class="flex-shrink-0 mb-4">
+            <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()"
+                placeholder="Search tasks by title..."
+                class="w-full p-2 text-base border rounded-md bg-secondary text-text border-neutral focus:outline-none focus:border-neutral-focus placeholder:text-text/50">
+        </div>
+
+        <!-- Tasks List Grouped by Category -->
+        <div class="flex-1 overflow-y-auto custom-scroll" style="min-height: 0;">
+            <div *ngIf="tasksByCategory.length === 0" class="flex items-center justify-center h-full text-text/60">
+                <p *ngIf="searchTerm.trim()">No tasks found matching "{{ searchTerm }}"</p>
+                <p *ngIf="!searchTerm.trim()">No tasks available</p>
+            </div>
+
+            <div *ngFor="let group of tasksByCategory" class="mb-4">
+                <!-- Category Header -->
+                <div class="flex items-center mb-2">
+                    <h3 class="text-lg font-semibold text-text">{{ group.category.name }}</h3>
+                    <div class="flex-1 h-[1px] bg-neutral ml-3"></div>
+                    <span class="ml-2 text-sm text-text/60">{{ group.tasks.length }}</span>
+                </div>
+
+                <!-- Tasks in Category -->
+                <div class="space-y-2">
+                    <div *ngFor="let task of group.tasks"
+                        class="p-3 text-base transition-colors border-2 rounded-lg shadow-sm cursor-pointer hover:bg-neutral-light/70"
+                        [ngClass]="{
+                            'opacity-60': task.completed,
+                            'border-color-accent bg-color-accent/20': isTaskSelected(task),
+                            'border-neutral/30 bg-neutral-light/50': !isTaskSelected(task)
+                        }" (click)="toggleTaskSelection(task)">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="font-medium text-text" [ngClass]="{'line-through': task.completed}">
+                                    {{ task.title }}
+                                </div>
+                                <div *ngIf="task.description" class="mt-1 text-sm text-text/70 line-clamp-2">
+                                    {{ task.description }}
+                                </div>
+                            </div>
+                            <div *ngIf="isTaskSelected(task)" class="flex-shrink-0 ml-2">
+                                <app-svg iconName="check_box_marked" [size]="20"
+                                    otherClasses="text-color-accent"></app-svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end flex-shrink-0">
+            <button
+                class="flex items-center gap-2 px-4 py-2 m-2 text-base transition-all border rounded-md bg-secondary text-text border-neutral"
+                [ngClass]="{
+                    'hover:bg-hover cursor-pointer': selectedTaskIds.size > 0,
+                    'opacity-50 cursor-not-allowed': selectedTaskIds.size === 0
+                }" [disabled]="selectedTaskIds.size === 0" (click)="addTask();closeTaskPopUp()">
+                <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
+                <span class="text-base text-text">
+                    {{ selectedTaskIds.size > 0 ? 'Add Task (' + selectedTaskIds.size + ')' : 'Add Task' }}
+                </span>
+            </button>
+        </div>
+    </div>
+</app-dialog>
