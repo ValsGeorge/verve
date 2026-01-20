@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ModalPanelService } from '../../services/modal-panel/modal-panel.service';
 
@@ -14,7 +14,8 @@ export class CoreComponent implements OnInit {
 
   constructor(
     private modalPanelService: ModalPanelService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -33,7 +34,11 @@ export class CoreComponent implements OnInit {
 
   private setupResizeListener() {
     window.addEventListener('resize', () => {
+      const wasMobile = this.isMobile;
       this.checkScreenSize();
+      if (wasMobile !== this.isMobile) {
+        this.cdr.markForCheck();
+      }
     });
   }
 

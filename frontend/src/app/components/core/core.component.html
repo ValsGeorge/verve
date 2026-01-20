@@ -41,7 +41,7 @@
         </div>
 
         <!-- Mobile Main Content -->
-        <div class="flex-1 overflow-hidden">
+        <div class="flex-1 overflow-hidden" *ngIf="isMobile">
             <app-task class="w-full h-full"></app-task>
         </div>
     </div>
