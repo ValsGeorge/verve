@@ -70,9 +70,10 @@ import { PlatformService } from './services/platform/platform.service';
 import { ModalPanelComponent } from './components/modal-panel/modal-panel.component';
 import { MobileNavbarComponent } from './components/mobile-navbar/mobile-navbar.component';
 import { EditBoardComponent } from './components/pop-ups/edit-board/edit-board.component';
+import { TaskToTimerComponent } from './components/pop-ups/task-to-timer/task-to-timer.component';
 
 export function initializeAuthFactory(
-  authService: AuthService
+  authService: AuthService,
 ): () => Promise<void> {
   return () => authService.initializeAuth();
 }
@@ -131,6 +132,7 @@ export function initializeAuthFactory(
     ModalPanelComponent,
     MobileNavbarComponent,
     EditBoardComponent,
+    TaskToTimerComponent,
   ],
   imports: [
     BrowserModule,

@@ -18,11 +18,6 @@ import { ActivatedRoute } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.service';
-import { Task } from 'src/app/models/task.model';
-import { Category } from 'src/app/models/category.model';
-import { TaskService } from 'src/app/services/task/task.service';
-import { CategoryService } from 'src/app/services/category/category.service';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-timer',
@@ -132,11 +127,6 @@ export class TimerComponent implements OnInit, OnDestroy {
   private visibilityChangeListener: () => void;
 
   showTaskPopUp: boolean = false;
-  tasks: Task[] = [];
-  categories: Category[] = [];
-  tasksByCategory: { category: Category; tasks: Task[] }[] = [];
-  searchTerm: string = '';
-  selectedTaskIds: Set<string> = new Set();
 
   constructor(
     private timerService: TimerService,
@@ -149,8 +139,6 @@ export class TimerComponent implements OnInit, OnDestroy {
     private modalPanelService: ModalPanelService,
     private cdr: ChangeDetectorRef,
     private titleService: Title,
-    private taskService: TaskService,
-    private categoryService: CategoryService,
   ) {
     // Save original title
     this.originalTitle = this.titleService.getTitle();
@@ -556,90 +544,15 @@ export class TimerComponent implements OnInit, OnDestroy {
 
   addTask(): void {
     this.showTaskPopUp = true;
-    this.loadTasks();
   }
 
   closeTaskPopUp(): void {
     this.showTaskPopUp = false;
-    this.searchTerm = '';
-    this.selectedTaskIds.clear();
     this.cdr.markForCheck();
   }
 
-  toggleTaskSelection(task: Task): void {
-    if (this.selectedTaskIds.has(task.id)) {
-      this.selectedTaskIds.delete(task.id);
-    } else {
-      this.selectedTaskIds.add(task.id);
-    }
-    this.cdr.markForCheck();
-  }
-
-  isTaskSelected(task: Task): boolean {
-    return this.selectedTaskIds.has(task.id);
-  }
-
-  loadTasks(): void {
-    const boardId = this.route.snapshot.params['boardId'] || this.board?.id;
-    if (!boardId) {
-      // Try to get boardId from modal panel data
-      this.modalPanelService
-        .getPanelState()
-        .pipe(take(1))
-        .subscribe((panelState) => {
-          if (panelState.data?.boardId) {
-            this.fetchTasksAndCategories(panelState.data.boardId);
-          }
-        });
-    } else {
-      this.fetchTasksAndCategories(boardId);
-    }
-  }
-
-  private fetchTasksAndCategories(boardId: string): void {
-    this.categoryService.getCategories(boardId).subscribe({
-      next: (categories: Category[]) => {
-        this.categories = categories.sort((a, b) => a.order - b.order);
-        // Use cache when available, otherwise fetch; then keep receiving cache updates
-        this.taskService.getTasksForBoard$(boardId).subscribe({
-          next: (tasks: Task[]) => {
-            this.tasks = Array.isArray(tasks) ? tasks : [];
-            this.filterAndGroupTasks();
-            this.cdr.markForCheck();
-          },
-          error: (err) => console.error('Error fetching tasks:', err),
-        });
-      },
-      error: (error) => {
-        console.error('Error fetching categories:', error);
-      },
-    });
-  }
-
-  filterAndGroupTasks(): void {
-    // Filter tasks by search term
-    let filteredTasks = this.tasks;
-    if (this.searchTerm.trim()) {
-      const searchLower = this.searchTerm.toLowerCase().trim();
-      filteredTasks = this.tasks.filter((task) =>
-        task.title.toLowerCase().includes(searchLower),
-      );
-    }
-
-    // Group tasks by category
-    this.tasksByCategory = this.categories
-      .map((category) => ({
-        category,
-        tasks: filteredTasks
-          .filter((task) => task.category.id === category.id)
-          .sort((a, b) => a.order - b.order),
-      }))
-      .filter((group) => group.tasks.length > 0); // Only show categories with tasks
-
-    this.cdr.markForCheck();
-  }
-
-  onSearchChange(): void {
-    this.filterAndGroupTasks();
+  onTasksSelected(_taskIds: string[]): void {
+    // Optional: link selected tasks to current timer session (e.g. save with session)
+    // Popup closes itself via (close) emission after confirmSelection().
   }
 }
