@@ -150,7 +150,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private titleService: Title,
     private taskService: TaskService,
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
   ) {
     // Save original title
     this.originalTitle = this.titleService.getTitle();
@@ -170,7 +170,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     // Add visibility change listener
     document.addEventListener(
       'visibilitychange',
-      this.visibilityChangeListener
+      this.visibilityChangeListener,
     );
 
     this.timerService.timerUpdated$.subscribe(() => {
@@ -460,7 +460,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     // Calculate remaining time
     const remainingSeconds = Math.max(
       0,
-      this.timerTargetSeconds - elapsedSeconds
+      this.timerTargetSeconds - elapsedSeconds,
     );
 
     // Update display time
@@ -542,7 +542,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     // Clean up visibility listener
     document.removeEventListener(
       'visibilitychange',
-      this.visibilityChangeListener
+      this.visibilityChangeListener,
     );
 
     // Clear timer interval
@@ -597,20 +597,17 @@ export class TimerComponent implements OnInit, OnDestroy {
   }
 
   private fetchTasksAndCategories(boardId: string): void {
-    // Fetch categories first
     this.categoryService.getCategories(boardId).subscribe({
       next: (categories: Category[]) => {
         this.categories = categories.sort((a, b) => a.order - b.order);
-        // Then fetch tasks
-        this.taskService.getTasks(boardId).subscribe({
+        // Use cache when available, otherwise fetch; then keep receiving cache updates
+        this.taskService.getTasksForBoard$(boardId).subscribe({
           next: (tasks: Task[]) => {
-            this.tasks = tasks;
+            this.tasks = Array.isArray(tasks) ? tasks : [];
             this.filterAndGroupTasks();
             this.cdr.markForCheck();
           },
-          error: (error) => {
-            console.error('Error fetching tasks:', error);
-          },
+          error: (err) => console.error('Error fetching tasks:', err),
         });
       },
       error: (error) => {
@@ -625,7 +622,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     if (this.searchTerm.trim()) {
       const searchLower = this.searchTerm.toLowerCase().trim();
       filteredTasks = this.tasks.filter((task) =>
-        task.title.toLowerCase().includes(searchLower)
+        task.title.toLowerCase().includes(searchLower),
       );
     }
 
