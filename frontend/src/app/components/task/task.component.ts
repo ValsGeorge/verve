@@ -344,7 +344,7 @@ export class TaskComponent implements OnInit, OnDestroy {
           sourceCategory.tasks.sort((a, b) => a.order - b.order);
           targetCategory.tasks.sort((a, b) => a.order - b.order);
 
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         }
       })
     );
@@ -364,8 +364,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
         // Sort categories by order
         this.categories.sort((a, b) => a.order - b.order);
-        // Trigger change detection to ensure UI updates
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       })
     );
 
@@ -426,7 +425,7 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.backgroundSettings = boardSettings.background || {
           type: 'default',
         };
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       })
     );
 
@@ -492,7 +491,7 @@ export class TaskComponent implements OnInit, OnDestroy {
             };
           }
         });
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     });
     this.subscriptions.push(taskUpdateSub);
