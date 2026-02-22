@@ -28,13 +28,29 @@
                 </p>
             </ng-template>
             <div class="flex flex-col items-center">
-                <div class="flex justify-center items-center mt-4 w-[240px]">
+                <div class="flex flex-col items-center mt-4 w-[240px]">
                     <button
                         class="flex items-center gap-2 px-4 py-2 text-lg transition-all duration-100 ease-linear border-2 rounded-lg bg-secondary text-text border-neutral hover:bg-hover"
                         (click)="addTask()">
                         <app-svg iconName="plus" [size]="16" otherClasses="text-text"></app-svg>
                         <span class="text-base text-text">Add Task</span>
+                        <span *ngIf="timerTasks.length > 0"
+                            class="flex items-center justify-center w-5 h-5 text-xs font-semibold rounded-full bg-color-accent text-white">
+                            {{ timerTasks.length }}
+                        </span>
                     </button>
+                    <!-- Timer task list -->
+                    <div *ngIf="timerTasks.length > 0"
+                        class="w-[220px] mt-2 overflow-y-auto custom-scroll max-h-[140px]">
+                        <div *ngFor="let task of timerTasks"
+                            class="flex items-center justify-between px-2 py-1 mb-1 rounded border border-neutral bg-secondary">
+                            <span class="text-sm text-text truncate flex-1 mr-1">{{ task.title }}</span>
+                            <button (click)="removeTimerTask(task.id)"
+                                class="flex-shrink-0 p-0.5 rounded hover:text-red-400 text-text/50 transition-colors">
+                                <app-svg iconName="close" [size]="12" otherClasses=""></app-svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex flex-row">
                     <button

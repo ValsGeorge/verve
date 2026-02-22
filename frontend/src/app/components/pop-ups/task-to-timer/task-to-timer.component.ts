@@ -15,6 +15,7 @@ import { Task } from 'src/app/models/task.model';
 import { CategoryService } from 'src/app/services/category/category.service';
 import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.service';
 import { TaskService } from 'src/app/services/task/task.service';
+import { TimerTasksService } from 'src/app/services/timer-tasks/timer-tasks.service';
 
 @Component({
   selector: 'app-task-to-timer',
@@ -27,7 +28,7 @@ export class TaskToTimerComponent implements OnChanges {
   @Input() boardId: string | undefined;
 
   @Output() close = new EventEmitter<void>();
-  @Output() tasksSelected = new EventEmitter<string[]>();
+  @Output() tasksSelected = new EventEmitter<Task[]>();
 
   tasks: Task[] = [];
   categories: Category[] = [];
@@ -40,6 +41,7 @@ export class TaskToTimerComponent implements OnChanges {
     private categoryService: CategoryService,
     private route: ActivatedRoute,
     private modalPanelService: ModalPanelService,
+    private timerTasksService: TimerTasksService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -47,6 +49,10 @@ export class TaskToTimerComponent implements OnChanges {
     if (changes['visible']?.currentValue === true) {
       this.searchTerm = '';
       this.selectedTaskIds.clear();
+      // Pre-select tasks already in the timer queue
+      for (const task of this.timerTasksService.tasks) {
+        this.selectedTaskIds.add(task.id);
+      }
       this.loadTasks();
     }
   }
@@ -59,8 +65,8 @@ export class TaskToTimerComponent implements OnChanges {
   }
 
   confirmSelection(): void {
-    const ids = Array.from(this.selectedTaskIds);
-    this.tasksSelected.emit(ids);
+    const selectedTasks = this.tasks.filter((t) => this.selectedTaskIds.has(t.id));
+    this.tasksSelected.emit(selectedTasks);
     this.closePopUp();
   }
 

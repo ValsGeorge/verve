@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
 import { Timer } from 'src/app/models/timer.model';
 import { TimerService } from 'src/app/services/timer/timer.service';
 import { Session } from 'src/app/models/session.model';
@@ -14,10 +15,12 @@ import { SocketService } from 'src/app/services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { User } from 'src/app/models/user.model';
+import { Task } from 'src/app/models/task.model';
 import { ActivatedRoute } from '@angular/router';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
 import { ModalPanelService } from 'src/app/services/modal-panel/modal-panel.service';
+import { TimerTasksService } from 'src/app/services/timer-tasks/timer-tasks.service';
 
 @Component({
   selector: 'app-timer',
@@ -127,6 +130,8 @@ export class TimerComponent implements OnInit, OnDestroy {
   private visibilityChangeListener: () => void;
 
   showTaskPopUp: boolean = false;
+  timerTasks: Task[] = [];
+  private timerTasksSub: Subscription | null = null;
 
   constructor(
     private timerService: TimerService,
@@ -137,6 +142,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private boardService: BoardService,
     private modalPanelService: ModalPanelService,
+    private timerTasksService: TimerTasksService,
     private cdr: ChangeDetectorRef,
     private titleService: Title,
   ) {
@@ -153,6 +159,11 @@ export class TimerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.timerTasksSub = this.timerTasksService.timerTasks$.subscribe((tasks) => {
+      this.timerTasks = tasks;
+      this.cdr.markForCheck();
+    });
+
     this.getTimers();
 
     // Add visibility change listener
@@ -527,6 +538,8 @@ export class TimerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.timerTasksSub?.unsubscribe();
+
     // Clean up visibility listener
     document.removeEventListener(
       'visibilitychange',
@@ -551,8 +564,11 @@ export class TimerComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  onTasksSelected(_taskIds: string[]): void {
-    // Optional: link selected tasks to current timer session (e.g. save with session)
-    // Popup closes itself via (close) emission after confirmSelection().
+  onTasksSelected(tasks: Task[]): void {
+    this.timerTasksService.addTasks(tasks);
+  }
+
+  removeTimerTask(taskId: string): void {
+    this.timerTasksService.removeTask(taskId);
   }
 }

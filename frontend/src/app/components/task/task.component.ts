@@ -42,6 +42,7 @@ import {
 } from '../../services/display/display.service';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
+import { TimerTasksService } from 'src/app/services/timer-tasks/timer-tasks.service';
 
 @Component({
   selector: 'app-task',
@@ -143,6 +144,7 @@ export class TaskComponent implements OnInit, OnDestroy {
     private filterService: FilterService,
     private displayService: DisplayService,
     private boardService: BoardService,
+    private timerTasksService: TimerTasksService,
     private cdr: ChangeDetectorRef
   ) {
     this.subscriptions.push(
@@ -1049,6 +1051,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     this.contextDialogY = event.clientY;
     this.contextMenuTask = task;
 
+    const inTimer = this.timerTasksService.hasTask(task.id);
+
     this.contextDialogOptions = [
       {
         label: 'Edit',
@@ -1073,6 +1077,19 @@ export class TaskComponent implements OnInit, OnDestroy {
           }, 0);
         },
         icon: 'label',
+      },
+      {
+        label: inTimer ? 'Remove from Timer' : 'Add to Timer',
+        action: () => {
+          if (this.timerTasksService.hasTask(task.id)) {
+            this.timerTasksService.removeTask(task.id);
+            this.toastService.showToast('info-toast', 'Timer', 'Task removed from timer');
+          } else {
+            this.timerTasksService.addTask(task);
+            this.toastService.showToast('success-toast', 'Timer', 'Task added to timer');
+          }
+        },
+        icon: 'clock',
       },
     ];
 
