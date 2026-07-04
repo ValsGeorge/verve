@@ -110,3 +110,6 @@ jspm_packages/
 
 # Github copilot instructions
 /.github
+
+claude/
+claude.md
