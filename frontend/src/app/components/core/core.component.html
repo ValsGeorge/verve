@@ -1,6 +1,6 @@
 <div class="flex flex-col w-screen h-screen text-base bg-primary body">
     <!-- Desktop Layout -->
-    <div class="hidden w-full h-full md:flex md:flex-col">
+    <div *ngIf="!isMobile" class="flex flex-col w-full h-full">
         <app-navbar class=""></app-navbar>
         <div class="flex flex-row z-[1] flex-1 overflow-hidden">
             <div class="w-[240px] side-panel">
@@ -14,7 +14,7 @@
     </div>
 
     <!-- Mobile Layout -->
-    <div class="flex flex-col w-full h-full md:hidden">
+    <div *ngIf="isMobile" class="flex flex-col w-full h-full">
         <!-- Mobile Header with Controls -->
         <div class="flex items-center justify-between p-4 border-b bg-primary border-neutral">
             <!-- Timer Button -->

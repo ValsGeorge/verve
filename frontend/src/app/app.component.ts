@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LightdarkService } from 'src/app/services/lightdark/lightdark.service';
-import { AuthService } from './services/auth/auth.service';
 import { SocketService } from './services/socket/socket.service';
 import { ModalPanelService } from './services/modal-panel/modal-panel.service';
 import { environment } from 'src/environments/environment';
@@ -22,19 +21,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     private lightdarkService: LightdarkService,
-    private authService: AuthService,
     private socketService: SocketService,
     private modalPanelService: ModalPanelService
   ) {}
 
   ngOnInit(): void {
-    this.authService.refreshToken().subscribe({
-      next: (res) => {},
-      error: (err) => {
-        console.log(err);
-      },
-    });
-
     // Check if the user has a theme preference
     const themes = ['light', 'dark', 'darker'];
     const themeColor = localStorage.getItem('themeColor') || 'dark';

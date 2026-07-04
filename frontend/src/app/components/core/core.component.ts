@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ModalPanelService } from '../../services/modal-panel/modal-panel.service';
 
@@ -8,13 +14,16 @@ import { ModalPanelService } from '../../services/modal-panel/modal-panel.servic
   styleUrls: ['./core.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CoreComponent implements OnInit {
+export class CoreComponent implements OnInit, OnDestroy {
   isMobile: boolean = false;
   boardId: string = '';
 
+  private resizeListener = () => this.checkScreenSize();
+
   constructor(
     private modalPanelService: ModalPanelService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -27,14 +36,20 @@ export class CoreComponent implements OnInit {
     });
   }
 
+  ngOnDestroy() {
+    window.removeEventListener('resize', this.resizeListener);
+  }
+
   private checkScreenSize() {
-    this.isMobile = window.innerWidth <= 768;
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile !== this.isMobile) {
+      this.isMobile = isMobile;
+      this.cdr.markForCheck();
+    }
   }
 
   private setupResizeListener() {
-    window.addEventListener('resize', () => {
-      this.checkScreenSize();
-    });
+    window.addEventListener('resize', this.resizeListener);
   }
 
   openNavbar() {

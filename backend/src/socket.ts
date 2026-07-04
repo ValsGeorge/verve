@@ -87,9 +87,10 @@ const joinUserBoards = async (userId: string, socket: ISocket) => {
   try {
     const boardService = new BoardService();
 
-    // Join boards where user is a member
-    const memberBoards = await boardService.findBoardsByUserId(userId);
-    for (const board of memberBoards) {
+    // Join every board the user is a member of or owns (owned boards are
+    // already included here since createBoard always adds the owner as a member)
+    const boards = await boardService.findBoardsByUserId(userId);
+    for (const board of boards) {
       const roomId = `board:${board.id}`;
       socket.join(roomId);
 
@@ -99,16 +100,13 @@ const joinUserBoards = async (userId: string, socket: ISocket) => {
       state.boardMembers[board.id].add(userId);
       state.userBoards[userId].push(board.id);
 
-      console.log(`User ${userId} joined board ${board.id} as member`);
-    }
-
-    // Join board where user is a host
-    const hostBoard = await boardService.findBoardByHostId(userId);
-    if (hostBoard) {
-      const roomId = `board:${hostBoard.id}`;
-      socket.join(roomId);
-      state.boardHosts[hostBoard.id] = userId;
-      console.log(`User ${userId} joined board ${hostBoard.id} as host`);
+      const isOwner = board.owner?.id === userId;
+      if (isOwner) {
+        state.boardHosts[board.id] = userId;
+        console.log(`User ${userId} joined board ${board.id} as host`);
+      } else {
+        console.log(`User ${userId} joined board ${board.id} as member`);
+      }
     }
   } catch (error) {
     console.error('Error joining boards:', error);
