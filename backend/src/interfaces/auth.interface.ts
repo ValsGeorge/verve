@@ -1,8 +1,8 @@
 export interface DataStoredInToken {
-    _id: string;
+  _id: string;
 }
 
 export interface TokenData {
-    token: string;
-    expiresIn: number;
+  token: string;
+  expiresIn: number;
 }

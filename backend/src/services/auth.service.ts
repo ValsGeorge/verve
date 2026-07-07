@@ -29,27 +29,18 @@ class AuthService {
         username: userData.username,
       });
       if (findUserByUsername) {
-        throw new HttpException(
-          409,
-          `This username ${userData.username} already exists`
-        );
+        throw new HttpException(409, `This username ${userData.username} already exists`);
       }
 
       const findUserByEmail = await this.users.findOne({
         email: userData.email,
       });
       if (findUserByEmail) {
-        throw new HttpException(
-          409,
-          `This email ${userData.email} already exists`
-        );
+        throw new HttpException(409, `This email ${userData.email} already exists`);
       }
 
       if (!userData.password || !userData.confirmPassword) {
-        throw new HttpException(
-          400,
-          'Password and confirm password are required'
-        );
+        throw new HttpException(400, 'Password and confirm password are required');
       }
 
       if (userData.password !== userData.confirmPassword) {
@@ -80,7 +71,7 @@ class AuthService {
           breakSeconds: 0,
           autoRestart: true,
         },
-        createUserData.id
+        createUserData.id,
       );
 
       return createUserData;
@@ -94,26 +85,16 @@ class AuthService {
     }
   }
 
-  public async login(
-    userData: LoginUserDto
-  ): Promise<{ accessToken: string; refreshCookie: string; findUser: User }> {
+  public async login(userData: LoginUserDto): Promise<{ accessToken: string; refreshCookie: string; findUser: User }> {
     if (isEmpty(userData)) throw new HttpException(400, 'userData is empty');
     const findUser: User = await this.users.findOne({
       username: userData.username,
     });
-    if (!findUser)
-      throw new HttpException(
-        409,
-        `This username ${userData.username} was not found`
-      );
+    if (!findUser) throw new HttpException(409, `This username ${userData.username} was not found`);
 
-    const isPasswordMatching: boolean = await compare(
-      userData.password,
-      findUser.password
-    );
+    const isPasswordMatching: boolean = await compare(userData.password, findUser.password);
 
-    if (!isPasswordMatching)
-      throw new HttpException(409, 'Password is not matching');
+    if (!isPasswordMatching) throw new HttpException(409, 'Password is not matching');
 
     const accessTokenData = this.createToken(findUser);
     const refreshTokenData = await this.createRefreshToken(findUser);
@@ -145,17 +126,10 @@ class AuthService {
       username: userData.username,
     });
 
-    if (!findUser)
-      throw new HttpException(
-        409,
-        `This username ${userData.username} was not found`
-      );
+    if (!findUser) throw new HttpException(409, `This username ${userData.username} was not found`);
 
     // Invalidate all refresh tokens for the user
-    await refreshTokenModel.updateMany(
-      { userId: findUser.id },
-      { isValid: false }
-    );
+    await refreshTokenModel.updateMany({ userId: findUser.id }, { isValid: false });
 
     // Optionally, you might want to delete the tokens from the database if you're not
     // planning to use them again, but be cautious with this approach if you may need
@@ -182,8 +156,7 @@ class AuthService {
     const isProduction = process.env.NODE_ENV === 'production';
     const secureCookie = isProduction ? 'Secure;' : '';
     const sameSite = isProduction ? 'SameSite=None;' : 'SameSite=Lax;';
-    const domain =
-      COOKIE_DOMAIN && isProduction ? `Domain=${COOKIE_DOMAIN};` : '';
+    const domain = COOKIE_DOMAIN && isProduction ? `Domain=${COOKIE_DOMAIN};` : '';
 
     return `Auth=${tokenData.token}; HttpOnly; Path=/; Max-Age=${tokenData.expiresIn}; ${domain} ${secureCookie} ${sameSite}`
       .replace(/\s+/g, ' ')
@@ -210,14 +183,9 @@ class AuthService {
     return { expiresIn, token };
   }
 
-  public async verifyRefreshToken(
-    refreshToken: string
-  ): Promise<DataStoredInToken> {
+  public async verifyRefreshToken(refreshToken: string): Promise<DataStoredInToken> {
     try {
-      const verificationResponse = verify(
-        refreshToken,
-        REFRESH_SECRET_KEY
-      ) as DataStoredInToken;
+      const verificationResponse = verify(refreshToken, REFRESH_SECRET_KEY) as DataStoredInToken;
       const storedToken = await refreshTokenModel.findOne({
         token: refreshToken,
         isValid: true,
@@ -233,15 +201,9 @@ class AuthService {
     }
   }
 
-  public async invalidateRefreshToken(
-    refreshToken: string,
-    userId: string
-  ): Promise<void> {
+  public async invalidateRefreshToken(refreshToken: string, userId: string): Promise<void> {
     console.log('Invalidating refresh token');
-    await refreshTokenModel.updateOne(
-      { token: refreshToken, userId },
-      { isValid: false }
-    );
+    await refreshTokenModel.updateOne({ token: refreshToken, userId }, { isValid: false });
   }
 
   public async createPasswordResetToken(email: string): Promise<string> {
@@ -266,11 +228,7 @@ class AuthService {
     return resetToken;
   }
 
-  public async resetPassword(
-    token: string,
-    password: string,
-    confirmPassword: string
-  ): Promise<void> {
+  public async resetPassword(token: string, password: string, confirmPassword: string): Promise<void> {
     if (password !== confirmPassword) {
       throw new HttpException(400, 'Passwords do not match');
     }

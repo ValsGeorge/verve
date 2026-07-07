@@ -43,9 +43,7 @@ const initSocketIO = (io: Server) => {
         console.error('Socket middleware error:', error);
         next(new Error('Internal server error'));
       }
-    }).on('connection', async (socket: ISocket) =>
-      handleConnection(socket, io)
-    );
+    }).on('connection', async (socket: ISocket) => handleConnection(socket, io));
 
     io.on('error', (error) => {
       console.error('IO Server error:', error);
@@ -174,11 +172,9 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
 
   socket.on('BoardTimerUpdated', async (data) => {
     const timerService = new TimerService();
-    const timer = await timerService
-      .findBoardTimerByBoardId(data.board)
-      .catch((error) => {
-        console.error('Error getting board timer:', error);
-      });
+    const timer = await timerService.findBoardTimerByBoardId(data.board).catch((error) => {
+      console.error('Error getting board timer:', error);
+    });
     if (timer) {
       await timerService.updateBoardTimer(timer.id, data).catch((error) => {
         console.error('Error updating board timer:', error);
@@ -206,10 +202,7 @@ const setupEventListeners = (socket: ISocket, io: Server, userId: string) => {
         return;
       }
 
-      const updatedMessage = await messageService.markMessageAsSeen(
-        data.messageId,
-        user
-      );
+      const updatedMessage = await messageService.markMessageAsSeen(data.messageId, user);
 
       io.to(`board:${message.board}`).emit('updateSeenMessage', {
         messageId: updatedMessage.id,

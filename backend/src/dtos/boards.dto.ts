@@ -1,11 +1,11 @@
-import { IsOptional, IsNotEmpty, IsString } from "class-validator";
+import { IsOptional, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateBoardDto {
-    @IsString()
-    @IsNotEmpty()
-    public name: string;
+  @IsString()
+  @IsNotEmpty()
+  public name: string;
 
-    @IsString()
-    @IsOptional()
-    public description: string;
+  @IsString()
+  @IsOptional()
+  public description: string;
 }

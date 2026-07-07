@@ -12,14 +12,7 @@ import morgan from 'morgan';
 import { connect, set } from 'mongoose';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import {
-  NODE_ENV,
-  PORT,
-  LOG_FORMAT,
-  ORIGIN,
-  CREDENTIALS,
-  corsOptions,
-} from './config';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, corsOptions } from './config';
 import { dbConnection } from '@databases';
 import { Routes } from '@interfaces/routes.interface';
 import errorMiddleware from '@middlewares/error.middleware';
@@ -123,7 +116,7 @@ class App {
       helmet({
         crossOriginEmbedderPolicy: false, // Disable COEP
         crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow cross-origin resources
-      })
+      }),
     );
 
     // Set CSP headers
@@ -136,7 +129,7 @@ class App {
           "img-src 'self' data: blob: https://res.cloudinary.com; " +
           "font-src 'self' https: data:; " +
           "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;" +
-          "worker-src 'self';"
+          "worker-src 'self';",
       );
 
       // Add Cross-Origin-Resource-Policy header

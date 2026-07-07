@@ -27,8 +27,7 @@ class AuthController {
   public logIn = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userData: CreateUserDto = req.body;
-      const { accessToken, refreshCookie, findUser } =
-        await this.authService.login(userData);
+      const { accessToken, refreshCookie, findUser } = await this.authService.login(userData);
 
       // Set only the refresh token as a cookie
       res.setHeader('Set-Cookie', [refreshCookie]);
@@ -39,11 +38,7 @@ class AuthController {
     }
   };
 
-  public logOut = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public logOut = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const userData: User = req.user;
       await this.authService.logout(userData);
@@ -53,9 +48,7 @@ class AuthController {
       const sameSite = isProduction ? 'SameSite=None;' : 'SameSite=Lax;';
 
       res.setHeader('Set-Cookie', [
-        `Auth=; Path=/; HttpOnly; ${secureCookie} ${sameSite} Max-Age=0`
-          .replace(/\s+/g, ' ')
-          .trim(),
+        `Auth=; Path=/; HttpOnly; ${secureCookie} ${sameSite} Max-Age=0`.replace(/\s+/g, ' ').trim(),
       ]);
       res.status(200).json({ message: 'Logged out' });
     } catch (error) {
@@ -63,11 +56,7 @@ class AuthController {
     }
   };
 
-  public refreshToken = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public refreshToken = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const refreshToken = req.cookies['Auth'];
       const authService = new AuthService();
@@ -96,11 +85,7 @@ class AuthController {
     }
   };
 
-  public forgotPassword = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email } = req.body;
       const resetToken = await this.authService.createPasswordResetToken(email);
@@ -120,11 +105,7 @@ class AuthController {
     }
   };
 
-  public resetPassword = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public resetPassword = async (req: Request, res: Response, next: NextFunction) => {
     try {
       console.log('resetPassword');
       const { token } = req.params;
@@ -138,11 +119,7 @@ class AuthController {
     }
   };
 
-  public forgotUsername = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public forgotUsername = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email } = req.body;
       const username = await this.authService.findUsernameByEmail(email);
@@ -161,11 +138,7 @@ class AuthController {
     }
   };
 
-  public validateResetToken = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public validateResetToken = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { token } = req.params;
       const hashedToken = createHash('sha256').update(token).digest('hex');

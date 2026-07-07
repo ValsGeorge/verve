@@ -1,21 +1,21 @@
-import { IsString, IsBoolean, IsOptional } from "class-validator";
+import { IsString, IsBoolean, IsOptional } from 'class-validator';
 
 export class CreateChecklistDto {
-    @IsString()
-    public name: string;
+  @IsString()
+  public name: string;
 
-    @IsBoolean()
-    public completed?: boolean;
+  @IsBoolean()
+  public completed?: boolean;
 
-    @IsString()
-    public task: string;
+  @IsString()
+  public task: string;
 }
 
 export class UpdateChecklistDto {
-    @IsString()
-    @IsOptional()
-    public name?: string;
+  @IsString()
+  @IsOptional()
+  public name?: string;
 
-    @IsBoolean()
-    public completed?: boolean;
+  @IsBoolean()
+  public completed?: boolean;
 }

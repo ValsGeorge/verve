@@ -26,26 +26,18 @@ class TasksController {
         folder: 'task-attachments',
         allowedFormats: ['jpg', 'png', 'jpeg', 'pdf', 'doc', 'docx'],
         transformation: [{ width: 1000, height: 1000, crop: 'limit' }],
-        public_id:
-          Date.now().toString() + '-' + file.originalname.replace(/\s+/g, '-'),
+        public_id: Date.now().toString() + '-' + file.originalname.replace(/\s+/g, '-'),
       }),
     });
 
     this.upload = multer({ storage: storage });
   }
 
-  public getTasks = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public getTasks = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const boardId: string = req.params.boardId;
       const userId: string = req.user.id;
-      const findAllTasksData: Task[] = await this.taskService.findAllTask(
-        boardId,
-        userId
-      );
+      const findAllTasksData: Task[] = await this.taskService.findAllTask(boardId, userId);
 
       res.status(200).json(findAllTasksData);
     } catch (error) {
@@ -53,11 +45,7 @@ class TasksController {
     }
   };
 
-  public getTaskById = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public getTaskById = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
       const findOneTaskData: Task = await this.taskService.findTaskById(taskId);
@@ -68,17 +56,10 @@ class TasksController {
     }
   };
 
-  public createTask = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public createTask = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskData: CreateTaskDto = req.body;
-      const createTaskData: Task = await this.taskService.createTask(
-        taskData,
-        req.user.id
-      );
+      const createTaskData: Task = await this.taskService.createTask(taskData, req.user.id);
 
       res.status(201).json(createTaskData);
     } catch (error) {
@@ -86,19 +67,11 @@ class TasksController {
     }
   };
 
-  public updateTask = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public updateTask = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
       const taskData: CreateTaskDto = req.body;
-      const updateTaskData: Task = await this.taskService.updateTask(
-        taskId,
-        taskData,
-        req.user.id
-      );
+      const updateTaskData: Task = await this.taskService.updateTask(taskId, taskData, req.user.id);
 
       res.status(200).json(updateTaskData);
     } catch (error) {
@@ -106,15 +79,10 @@ class TasksController {
     }
   };
 
-  public updateTaskOrder = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public updateTaskOrder = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const tasksData: Task = req.body;
-      const updateTaskOrderData: Task[] =
-        await this.taskService.updateTaskOrder(tasksData, req.user.id);
+      const updateTaskOrderData: Task[] = await this.taskService.updateTaskOrder(tasksData, req.user.id);
 
       res.status(200).json(updateTaskOrderData);
     } catch (error) {
@@ -122,11 +90,7 @@ class TasksController {
     }
   };
 
-  public deleteTask = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public deleteTask = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
       const deleteTaskData: Task = await this.taskService.deleteTask(taskId);
@@ -137,11 +101,7 @@ class TasksController {
     }
   };
 
-  public uploadTaskAttachment = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public uploadTaskAttachment = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
       const file = req.file;
@@ -156,10 +116,7 @@ class TasksController {
         filename: file.originalname,
       };
 
-      const updateTaskData = await this.taskService.addTaskAttachment(
-        taskId,
-        attachmentData
-      );
+      const updateTaskData = await this.taskService.addTaskAttachment(taskId, attachmentData);
 
       res.status(200).json({
         attachment: attachmentData,
@@ -170,19 +127,12 @@ class TasksController {
     }
   };
 
-  public deleteTaskAttachment = async (
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) => {
+  public deleteTaskAttachment = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
       const public_id: string = decodeURIComponent(req.params.publicId);
 
-      const updateTaskData = await this.taskService.removeTaskAttachment(
-        taskId,
-        public_id
-      );
+      const updateTaskData = await this.taskService.removeTaskAttachment(taskId, public_id);
 
       // Delete from Cloudinary
       await cloudinary.uploader.destroy(public_id);

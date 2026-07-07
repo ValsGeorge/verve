@@ -24,11 +24,7 @@ export const getCorsOrigins = () => {
   const env = process.env.NODE_ENV || 'development';
 
   // Base origins that are always allowed
-  const baseOrigins = [
-    'https://verve-iie4.onrender.com',
-    'https://localhost',
-    'http://localhost',
-  ];
+  const baseOrigins = ['https://verve-iie4.onrender.com', 'https://localhost', 'http://localhost'];
 
   // Development origins
   const devOrigins = [
@@ -46,10 +42,7 @@ export const getCorsOrigins = () => {
   ];
 
   // Production origins (add your production domains here)
-  const prodOrigins = [
-    'https://your-production-domain.com',
-    'https://your-mobile-app-domain.com',
-  ];
+  const prodOrigins = ['https://your-production-domain.com', 'https://your-mobile-app-domain.com'];
 
   // Mobile app origins (Capacitor/Android/iOS)
   const mobileOrigins = [
@@ -84,7 +77,7 @@ export const corsOptions = {
           origin === allowedOrigin ||
           origin.startsWith(allowedOrigin) ||
           allowedOrigin === '*' ||
-          (allowedOrigin.includes('localhost') && origin.includes('localhost'))
+          (allowedOrigin.includes('localhost') && origin.includes('localhost')),
       )
     ) {
       return callback(null, true);

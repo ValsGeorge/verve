@@ -30,10 +30,7 @@ class BoardService {
 
     const boards: Boards[] = await this.boards
       .find({
-        $or: [
-          { owner: new Types.ObjectId(userId) },
-          { members: new Types.ObjectId(userId) },
-        ],
+        $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }],
       })
       .populate('owner', '-password')
       .populate('members', '-password');
@@ -49,10 +46,7 @@ class BoardService {
 
     const board: Boards = await this.boards
       .findOne({
-        $or: [
-          { owner: new Types.ObjectId(userId) },
-          { members: new Types.ObjectId(userId) },
-        ],
+        $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }],
       })
       .populate('owner', '-password')
       .populate('members', '-password');
@@ -74,10 +68,7 @@ class BoardService {
     return findBoard;
   }
 
-  public async createBoard(
-    boardData: CreateBoardDto,
-    ownerId: string
-  ): Promise<Boards> {
+  public async createBoard(boardData: CreateBoardDto, ownerId: string): Promise<Boards> {
     try {
       if (isEmpty(boardData)) {
         throw new HttpException(400, 'Boards Data is empty');
@@ -102,9 +93,7 @@ class BoardService {
         order: boardOrder,
       };
 
-      const createBoardData: Boards = await this.boards.create(
-        boardWithOwnerId
-      );
+      const createBoardData: Boards = await this.boards.create(boardWithOwnerId);
 
       // Generate code after board creation
       const code = await this.generateBoardCode(createBoardData.id);
@@ -123,7 +112,7 @@ class BoardService {
           autoRestart: true,
           board: createBoardData.id,
         },
-        findUser.id
+        findUser.id,
       );
 
       // Create default labels for the board
@@ -188,9 +177,7 @@ class BoardService {
   }
 
   public async generateBoardCode(boardId: string): Promise<string> {
-    const code =
-      Math.random().toString(36).substring(2, 15) +
-      Math.random().toString(36).substring(2, 15);
+    const code = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     await this.boards.findByIdAndUpdate(boardId, { code });
     return code;
   }
@@ -205,9 +192,7 @@ class BoardService {
       }
 
       // Find board and populate members
-      const board: Boards = await this.boards
-        .findById(boardId)
-        .populate('members');
+      const board: Boards = await this.boards.findById(boardId).populate('members');
       if (!board) {
         throw new HttpException(404, 'Board not found');
       }
@@ -218,20 +203,14 @@ class BoardService {
       }
 
       // Check if user is already a member
-      const isMember = board.members.some(
-        (member) => member.id.toString() === userId.toString()
-      );
+      const isMember = board.members.some((member) => member.id.toString() === userId.toString());
       if (isMember) {
         throw new HttpException(400, 'User is already a member of this board');
       }
 
       // Add member
       const joinBoard: Boards = await this.boards
-        .findByIdAndUpdate(
-          boardId,
-          { $push: { members: userId } },
-          { new: true }
-        )
+        .findByIdAndUpdate(boardId, { $push: { members: userId } }, { new: true })
         .populate('members');
 
       return joinBoard;
@@ -243,12 +222,8 @@ class BoardService {
     }
   }
 
-  public async updateBoard(
-    boardId: string,
-    boardData: CreateBoardDto
-  ): Promise<Boards> {
-    if (isEmpty(boardData))
-      throw new HttpException(400, 'Boards Data is empty');
+  public async updateBoard(boardId: string, boardData: CreateBoardDto): Promise<Boards> {
+    if (isEmpty(boardData)) throw new HttpException(400, 'Boards Data is empty');
 
     const findBoard: Boards = await this.boards.findById(boardId);
     if (!findBoard) throw new HttpException(404, 'Boards not found');
@@ -260,11 +235,7 @@ class BoardService {
       description: boardData.description,
     };
 
-    const updateBoardById: Boards = await this.boards.findByIdAndUpdate(
-      boardId,
-      updateData,
-      { new: true }
-    );
+    const updateBoardById: Boards = await this.boards.findByIdAndUpdate(boardId, updateData, { new: true });
 
     if (!updateBoardById) throw new HttpException(404, 'Boards not found');
 
@@ -273,9 +244,7 @@ class BoardService {
 
   public async updateBoardOrders(board: Boards): Promise<Boards[]> {
     try {
-      const findUser: User = await new userService().findUserById(
-        board.owner.id
-      );
+      const findUser: User = await new userService().findUserById(board.owner.id);
 
       if (!findUser) {
         throw new HttpException(404, 'User not found');
@@ -322,10 +291,7 @@ class BoardService {
       if (error instanceof HttpException) {
         throw error;
       }
-      throw new HttpException(
-        500,
-        'An error occurred while updating board orders'
-      );
+      throw new HttpException(500, 'An error occurred while updating board orders');
     }
   }
 
@@ -347,9 +313,7 @@ class BoardService {
 
       // If user is the owner, delete the entire board
       if (findBoard.owner.toString() === findUser.id.toString()) {
-        const deleteBoardById: Boards = await this.boards.findByIdAndDelete(
-          boardId
-        );
+        const deleteBoardById: Boards = await this.boards.findByIdAndDelete(boardId);
 
         if (!deleteBoardById) {
           throw new HttpException(404, 'Board not found');
@@ -360,11 +324,7 @@ class BoardService {
 
       // If user is not the owner, just remove them as a member
       const updatedBoard: Boards = await this.boards
-        .findByIdAndUpdate(
-          boardId,
-          { $pull: { members: findUser.id } },
-          { new: true }
-        )
+        .findByIdAndUpdate(boardId, { $pull: { members: findUser.id } }, { new: true })
         .populate('owner', '-password')
         .populate('members', '-password');
 

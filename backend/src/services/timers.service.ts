@@ -37,10 +37,7 @@ class TimerService {
     return findTimer;
   }
 
-  public async findTimerByUserIdAndBoardId(
-    userId: string,
-    boardId: string
-  ): Promise<Timer> {
+  public async findTimerByUserIdAndBoardId(userId: string, boardId: string): Promise<Timer> {
     if (isEmpty(userId)) throw new HttpException(400, 'UserId is empty');
 
     if (isEmpty(boardId)) throw new HttpException(400, 'BoardId is empty');
@@ -88,10 +85,7 @@ class TimerService {
     return findTimer;
   }
 
-  public async createTimer(
-    timerData: CreatePersonalTimerDto | CreateBoardTimerDto,
-    userID: string
-  ): Promise<Timer> {
+  public async createTimer(timerData: CreatePersonalTimerDto | CreateBoardTimerDto, userID: string): Promise<Timer> {
     try {
       if (isEmpty(timerData)) {
         throw new HttpException(400, 'Timer data is empty');
@@ -120,10 +114,7 @@ class TimerService {
     }
   }
 
-  public async updatePersonalTimer(
-    timerId: string,
-    timerData: UpdatePersonalTimerDto
-  ): Promise<Timer> {
+  public async updatePersonalTimer(timerId: string, timerData: UpdatePersonalTimerDto): Promise<Timer> {
     if (isEmpty(timerData)) throw new HttpException(400, 'Timer data is empty');
 
     const findTimer: Timer = await this.timers.findOne({ _id: timerId });
@@ -134,10 +125,7 @@ class TimerService {
     return findTimer;
   }
 
-  public async updateBoardTimer(
-    timerId: string,
-    timerData: UpdateBoardTimerDto
-  ): Promise<Timer> {
+  public async updateBoardTimer(timerId: string, timerData: UpdateBoardTimerDto): Promise<Timer> {
     if (isEmpty(timerData)) throw new HttpException(400, 'Timer data is empty');
 
     const findTimer: Timer = await this.timers.findOne({ _id: timerId });

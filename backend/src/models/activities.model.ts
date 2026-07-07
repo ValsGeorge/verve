@@ -55,7 +55,7 @@ const activitySchema: Schema = new Schema(
         delete ret._id;
       },
     },
-  }
+  },
 );
 
 activitySchema.virtual('id').get(function (this: Document) {

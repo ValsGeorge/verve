@@ -2,23 +2,15 @@ import { NextFunction, Response } from 'express';
 import { RequestWithUser } from '../types/express';
 import { HttpException } from '@exceptions/HttpException';
 import ActivityService from '@services/activities.service';
-import {
-  Activities,
-  PaginatedActivities,
-} from '@interfaces/activities.interface';
+import { Activities, PaginatedActivities } from '@interfaces/activities.interface';
 import { CreateActivityDto } from '@dtos/activities.dto';
 import UserService from '@services/users.service';
 
 class ActivitiesController {
-  public async getActivities(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async getActivities(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const userId: string = req.user.id;
-      const findAllActivitiesData: Activities[] =
-        await new ActivityService().findAllActivitiesByUserId(userId);
+      const findAllActivitiesData: Activities[] = await new ActivityService().findAllActivitiesByUserId(userId);
 
       res.status(200).json(findAllActivitiesData);
     } catch (error) {
@@ -26,16 +18,11 @@ class ActivitiesController {
     }
   }
 
-  public async getActivityById(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async getActivityById(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const activityId: string = req.params.id;
       const userId: string = req.user.id;
-      const findActivityData: Activities =
-        await new ActivityService().findActivityById(activityId);
+      const findActivityData: Activities = await new ActivityService().findActivityById(activityId);
 
       res.status(200).json(findActivityData);
     } catch (error) {
@@ -43,23 +30,20 @@ class ActivitiesController {
     }
   }
 
-  public async findAllActivitiesByTaskId(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async findAllActivitiesByTaskId(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const taskId: string = req.params.id;
       const userId: string = req.user.id;
-      const limit = req.query.limit
-        ? parseInt(req.query.limit as string, 10)
-        : undefined;
+      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : undefined;
       const cursor = req.query.cursor as string | undefined;
-      const findActivityData: PaginatedActivities =
-        await new ActivityService().findAllActivitiesByTaskId(taskId, userId, {
+      const findActivityData: PaginatedActivities = await new ActivityService().findAllActivitiesByTaskId(
+        taskId,
+        userId,
+        {
           limit,
           cursor,
-        });
+        },
+      );
 
       res.status(200).json(findActivityData);
     } catch (error) {
@@ -67,16 +51,11 @@ class ActivitiesController {
     }
   }
 
-  public async createActivity(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async createActivity(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const activityData: CreateActivityDto = req.body;
       const userId: string = req.user.id;
-      const createActivityData: Activities =
-        await new ActivityService().createActivity(activityData, userId);
+      const createActivityData: Activities = await new ActivityService().createActivity(activityData, userId);
 
       res.status(201).json(createActivityData);
     } catch (error) {
@@ -84,21 +63,16 @@ class ActivitiesController {
     }
   }
 
-  public async updateActivity(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async updateActivity(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const activityId: string = req.params.id;
       const activityData: CreateActivityDto = req.body;
       const userId: string = req.user.id;
-      const updateActivityData: Activities =
-        await new ActivityService().updateActivity(
-          activityId,
-          activityData,
-          userId
-        );
+      const updateActivityData: Activities = await new ActivityService().updateActivity(
+        activityId,
+        activityData,
+        userId,
+      );
 
       res.status(200).json(updateActivityData);
     } catch (error) {
@@ -106,16 +80,11 @@ class ActivitiesController {
     }
   }
 
-  public async deleteActivity(
-    req: RequestWithUser,
-    res: Response,
-    next: NextFunction
-  ) {
+  public async deleteActivity(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const activityId: string = req.params.id;
       const userId: string = req.user.id;
-      const deleteActivityData: Activities =
-        await new ActivityService().deleteActivity(activityId);
+      const deleteActivityData: Activities = await new ActivityService().deleteActivity(activityId);
 
       res.status(200).json(deleteActivityData);
     } catch (error) {

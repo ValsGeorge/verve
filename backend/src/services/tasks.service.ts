@@ -30,8 +30,7 @@ class TaskService {
 
     if (!board) throw new HttpException(404, 'Board not found');
 
-    const categories: Categories[] =
-      await new categoryService().findAllCategoryByBoardId(boardId, userId);
+    const categories: Categories[] = await new categoryService().findAllCategoryByBoardId(boardId, userId);
     const categoryIds = categories.map((cat) => cat.id);
 
     const tasks: Task[] = await this.tasks
@@ -47,26 +46,19 @@ class TaskService {
   public async findTaskById(taskId: string): Promise<Task> {
     if (isEmpty(taskId)) throw new HttpException(400, 'TaskId is empty');
 
-    const findTask: Task = await this.tasks
-      .findOne({ _id: taskId })
-      .populate('members');
+    const findTask: Task = await this.tasks.findOne({ _id: taskId }).populate('members');
     if (!findTask) throw new HttpException(409, 'Task not found');
 
     return findTask;
   }
 
-  public async createTask(
-    taskData: CreateTaskDto,
-    userID: string
-  ): Promise<Task> {
+  public async createTask(taskData: CreateTaskDto, userID: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
     const user = await new userService().findUserById(userID);
     if (!user) throw new HttpException(409, 'User not found');
 
-    const category: Categories = await new categoryService().findCategoryById(
-      taskData.categoryID
-    );
+    const category: Categories = await new categoryService().findCategoryById(taskData.categoryID);
     if (!category) throw new HttpException(409, 'Category not found');
 
     let order;
@@ -107,16 +99,10 @@ class TaskService {
     return createTaskData;
   }
 
-  public async updateTask(
-    taskId: string,
-    taskData: CreateTaskDto,
-    userId: string
-  ): Promise<Task> {
+  public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
-    const updateTaskById: Task = await this.tasks
-      .findById(taskId)
-      .populate('labels members');
+    const updateTaskById: Task = await this.tasks.findById(taskId).populate('labels members');
     if (!updateTaskById) throw new HttpException(409, 'Task not found');
 
     // Store old values for activity logging
@@ -131,13 +117,13 @@ class TaskService {
       updatedTask = await this.tasks.findByIdAndUpdate(
         { _id: updateTaskById.id },
         { ...taskData, completedAt, updatedAt: new Date() },
-        { new: true }
+        { new: true },
       );
     } else {
       updatedTask = await this.tasks.findByIdAndUpdate(
         { _id: updateTaskById.id },
         { ...taskData, updatedAt: new Date() },
-        { new: true }
+        { new: true },
       );
     }
 
@@ -207,12 +193,8 @@ class TaskService {
     }
 
     // Log member changes
-    const addedMembers = newMemberIds.filter(
-      (id) => !oldMemberIds.includes(id)
-    );
-    const removedMembers = oldMemberIds.filter(
-      (id) => !newMemberIds.includes(id)
-    );
+    const addedMembers = newMemberIds.filter((id) => !oldMemberIds.includes(id));
+    const removedMembers = oldMemberIds.filter((id) => !newMemberIds.includes(id));
 
     for (const memberId of addedMembers) {
       await this.activities.create({
@@ -236,9 +218,7 @@ class TaskService {
     if (taskData.completed !== wasCompleted) {
       await this.activities.create({
         task: new Types.ObjectId(taskId),
-        type: taskData.completed
-          ? ActivityType.TASK_COMPLETED
-          : ActivityType.TASK_UNCOMPLETED,
+        type: taskData.completed ? ActivityType.TASK_COMPLETED : ActivityType.TASK_UNCOMPLETED,
         performedBy: new Types.ObjectId(userId),
       });
     }
@@ -303,18 +283,8 @@ class TaskService {
 
         // Return minimal task data
         const [sourceTasksRaw, targetTasksRaw] = await Promise.all([
-          this.tasks
-            .find({ category: sourceCategory })
-            .select('_id order')
-            .sort({ order: 1 })
-            .lean()
-            .exec(),
-          this.tasks
-            .find({ category: targetCategory })
-            .select('_id order')
-            .sort({ order: 1 })
-            .lean()
-            .exec(),
+          this.tasks.find({ category: sourceCategory }).select('_id order').sort({ order: 1 }).lean().exec(),
+          this.tasks.find({ category: targetCategory }).select('_id order').sort({ order: 1 }).lean().exec(),
         ]);
         const sourceTasks = sourceTasksRaw.map((t: any) => ({
           id: t._id.toString(),
@@ -351,11 +321,7 @@ class TaskService {
     }
   }
 
-  private async handleSameCategoryReorder(
-    task: Task,
-    newOrder: number,
-    categoryId: string
-  ) {
+  private async handleSameCategoryReorder(task: Task, newOrder: number, categoryId: string) {
     const oldOrder = task.order;
 
     if (oldOrder < newOrder) {
@@ -365,7 +331,7 @@ class TaskService {
           category: categoryId,
           order: { $gt: oldOrder, $lte: newOrder },
         },
-        { $inc: { order: -1 } }
+        { $inc: { order: -1 } },
       );
     } else {
       // Moving up - increase order of tasks in between
@@ -374,7 +340,7 @@ class TaskService {
           category: categoryId,
           order: { $gte: newOrder, $lt: oldOrder },
         },
-        { $inc: { order: 1 } }
+        { $inc: { order: 1 } },
       );
     }
 
@@ -382,18 +348,14 @@ class TaskService {
     await this.tasks.findByIdAndUpdate(task.id, { order: newOrder });
   }
 
-  private async handleCategoryChange(
-    task: Task,
-    newOrder: number,
-    targetCategory: string
-  ) {
+  private async handleCategoryChange(task: Task, newOrder: number, targetCategory: string) {
     // Decrease orders in source category
     await this.tasks.updateMany(
       {
         category: task.category,
         order: { $gt: task.order },
       },
-      { $inc: { order: -1 } }
+      { $inc: { order: -1 } },
     );
 
     // Increase orders in target category
@@ -402,7 +364,7 @@ class TaskService {
         category: targetCategory,
         order: { $gte: newOrder },
       },
-      { $inc: { order: 1 } }
+      { $inc: { order: 1 } },
     );
 
     // Update task's category and order
@@ -422,16 +384,13 @@ class TaskService {
         category: deleteTaskById.category,
         order: { $gt: deleteTaskById.order },
       },
-      { $inc: { order: -1 } }
+      { $inc: { order: -1 } },
     );
 
     return deleteTaskById;
   }
 
-  public async addTaskAttachment(
-    taskId: string,
-    attachmentData: any
-  ): Promise<Task> {
+  public async addTaskAttachment(taskId: string, attachmentData: any): Promise<Task> {
     if (isEmpty(taskId)) throw new HttpException(400, 'TaskId is empty');
 
     const updateTaskById: Task = await this.tasks.findById(taskId);
@@ -447,16 +406,13 @@ class TaskService {
     const updatedTask = await this.tasks.findByIdAndUpdate(
       { _id: updateTaskById.id },
       { attachments: updateTaskById.attachments, updatedAt: new Date() },
-      { new: true }
+      { new: true },
     );
 
     return updatedTask;
   }
 
-  public async removeTaskAttachment(
-    taskId: string,
-    publicId: string
-  ): Promise<Task> {
+  public async removeTaskAttachment(taskId: string, publicId: string): Promise<Task> {
     if (isEmpty(taskId)) throw new HttpException(400, 'TaskId is empty');
 
     const task: Task = await this.tasks.findById(taskId);
@@ -467,9 +423,7 @@ class TaskService {
       throw new HttpException(404, 'Attachment not found');
     }
 
-    const filteredAttachments = task.attachments.filter(
-      (attachment) => attachment.public_id !== publicId
-    );
+    const filteredAttachments = task.attachments.filter((attachment) => attachment.public_id !== publicId);
 
     if (filteredAttachments.length === task.attachments.length) {
       throw new HttpException(404, 'Attachment not found');
@@ -478,7 +432,7 @@ class TaskService {
     const updatedTask = await this.tasks.findByIdAndUpdate(
       { _id: task.id },
       { attachments: filteredAttachments, updatedAt: new Date() },
-      { new: true }
+      { new: true },
     );
 
     return updatedTask;

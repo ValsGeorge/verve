@@ -1,58 +1,57 @@
-import { model, Schema, Document } from "mongoose";
-import { User } from "@interfaces/users.interface";
-import categoryModel from "./categories.model";
+import { model, Schema, Document } from 'mongoose';
+import { User } from '@interfaces/users.interface';
+import categoryModel from './categories.model';
 
 const userSchema: Schema = new Schema({
-    username: {
-        type: String,
-        unique: true,
-        required: true,
-    },
-    email: {
-        type: String,
-        unique: true,
-        required: true,
-    },
-    password: {
-        type: String,
-        required: true,
-    },
-    profilePicture: {
-        type: String,
-        default:
-            "https://res.cloudinary.com/db8wjrkpd/image/upload/v1/profile-pictures/default-profile-picture.jpg",
-    },
+  username: {
+    type: String,
+    unique: true,
+    required: true,
+  },
+  email: {
+    type: String,
+    unique: true,
+    required: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+  profilePicture: {
+    type: String,
+    default: 'https://res.cloudinary.com/db8wjrkpd/image/upload/v1/profile-pictures/default-profile-picture.jpg',
+  },
 });
 
-userSchema.virtual("id").get(function (this: Document) {
-    return this._id.toHexString();
+userSchema.virtual('id').get(function (this: Document) {
+  return this._id.toHexString();
 });
 
 // Ensure virtual fields are serialised.
-userSchema.set("toJSON", {
-    virtuals: true,
-    versionKey: false,
-    transform: function (doc: any, ret: any) {
-        delete ret._id;
-    },
+userSchema.set('toJSON', {
+  virtuals: true,
+  versionKey: false,
+  transform: function (doc: any, ret: any) {
+    delete ret._id;
+  },
 });
 
-userSchema.pre<User & Document>("remove", async function (next) {
-    try {
-        // Delete the entries in categoryModel, taskModel
+userSchema.pre<User & Document>('remove', async function (next) {
+  try {
+    // Delete the entries in categoryModel, taskModel
 
-        const categories = await categoryModel.find({ user: this._id });
+    const categories = await categoryModel.find({ user: this._id });
 
-        categories.forEach(async (category) => {
-            await category.remove();
-        });
+    categories.forEach(async (category) => {
+      await category.remove();
+    });
 
-        next();
-    } catch (error) {
-        next(error);
-    }
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
-const userModel = model<User & Document>("User", userSchema);
+const userModel = model<User & Document>('User', userSchema);
 
 export default userModel;
