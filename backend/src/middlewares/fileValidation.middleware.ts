@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { Multer } from 'multer';
+import 'multer';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_MIME_TYPES = [
@@ -11,21 +11,7 @@ const ALLOWED_MIME_TYPES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 
-interface MulterRequest extends Request {
-  file: {
-    fieldname: string;
-    originalname: string;
-    encoding: string;
-    mimetype: string;
-    size: number;
-    destination: string;
-    filename: string;
-    path: string;
-    buffer: Buffer;
-  };
-}
-
-export const validateFile = async (req: MulterRequest, res: Response, next: NextFunction) => {
+export const validateFile = async (req: Request, res: Response, next: NextFunction) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded.' });
   }

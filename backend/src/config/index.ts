@@ -62,7 +62,7 @@ export const getCorsOrigins = () => {
 
 // CORS Options
 export const corsOptions = {
-  origin: (origin: string, callback: Function) => {
+  origin: (origin: string, callback: (err: Error | null, allow?: boolean) => void) => {
     const allowedOrigins = getCorsOrigins();
 
     // Allow requests with no origin (like mobile apps or Postman)

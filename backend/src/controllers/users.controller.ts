@@ -121,9 +121,13 @@ class UsersController {
     }
   };
 
-  getFriendRequests = async (req: RequestWithUser, res: Response, next: NextFunction) => {};
+  getFriendRequests = async (_req: RequestWithUser, res: Response) => {
+    res.status(501).json({ message: 'Not implemented' });
+  };
 
-  getFriends = async (req: RequestWithUser, res: Response, next: NextFunction) => {};
+  getFriends = async (_req: RequestWithUser, res: Response) => {
+    res.status(501).json({ message: 'Not implemented' });
+  };
 
   public updateUser = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
