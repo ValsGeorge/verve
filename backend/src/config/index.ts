@@ -7,6 +7,7 @@ export const CREDENTIALS = true;
 export const {
   NODE_ENV,
   PORT,
+  MONGODB_URI,
   DB_HOST,
   DB_NAME,
   DB_USERNAME,
