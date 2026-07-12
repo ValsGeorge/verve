@@ -18,14 +18,23 @@ export const {
   LOG_DIR,
   ORIGIN,
   COOKIE_DOMAIN,
+  CLIENT_URL,
+  BASE_URL,
+  WS_URL,
 } = process.env;
+
+// ORIGIN doubles as a comma-separated allowlist of extra origins, e.g. "https://foo.com,https://bar.com"
+const additionalOrigins = (ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 // CORS Configuration
 export const getCorsOrigins = () => {
   const env = process.env.NODE_ENV || 'development';
 
-  // Base origins that are always allowed
-  const baseOrigins = ['https://verve-iie4.onrender.com', 'https://localhost', 'http://localhost'];
+  // Origins driven by deploy env vars (CLIENT_URL/BASE_URL/ORIGIN) instead of hardcoded domains
+  const configuredOrigins = [CLIENT_URL, BASE_URL, ...additionalOrigins].filter(Boolean) as string[];
 
   // Development origins
   const devOrigins = [
@@ -36,14 +45,7 @@ export const getCorsOrigins = () => {
     'http://localhost:5000',
     'http://192.168.1.2:8080',
     'http://192.168.1.2:4200',
-    'capacitor://localhost',
-    'ionic://localhost',
-    'http://localhost',
-    'https://localhost',
   ];
-
-  // Production origins (add your production domains here)
-  const prodOrigins = ['https://your-production-domain.com', 'https://your-mobile-app-domain.com'];
 
   // Mobile app origins (Capacitor/Android/iOS)
   const mobileOrigins = [
@@ -55,10 +57,16 @@ export const getCorsOrigins = () => {
   ];
 
   if (env === 'development') {
-    return [...baseOrigins, ...devOrigins, ...mobileOrigins];
+    return [...configuredOrigins, ...devOrigins, ...mobileOrigins];
   } else {
-    return [...baseOrigins, ...prodOrigins, ...mobileOrigins];
+    return [...configuredOrigins, ...mobileOrigins];
   }
+};
+
+// Extra hosts allowed to be fetched/connected to from the served frontend (CSP connect-src)
+export const getCspConnectSrc = (): string => {
+  const hosts = [BASE_URL, WS_URL, CLIENT_URL, ...additionalOrigins].filter(Boolean) as string[];
+  return hosts.join(' ');
 };
 
 // CORS Options
@@ -71,16 +79,8 @@ export const corsOptions = {
       return callback(null, true);
     }
 
-    // Check if origin is allowed
-    if (
-      allowedOrigins.some(
-        (allowedOrigin) =>
-          origin === allowedOrigin ||
-          origin.startsWith(allowedOrigin) ||
-          allowedOrigin === '*' ||
-          (allowedOrigin.includes('localhost') && origin.includes('localhost')),
-      )
-    ) {
+    // Check if origin is allowed (exact match only — no startsWith/substring matching)
+    if (allowedOrigins.some((allowedOrigin) => allowedOrigin === '*' || origin === allowedOrigin)) {
       return callback(null, true);
     }
 

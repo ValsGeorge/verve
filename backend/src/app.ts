@@ -12,7 +12,7 @@ import morgan from 'morgan';
 import { connect, set } from 'mongoose';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, corsOptions } from './config';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, corsOptions, getCspConnectSrc } from './config';
 import { dbConnection } from '@databases';
 import { Routes } from '@interfaces/routes.interface';
 import errorMiddleware from '@middlewares/error.middleware';
@@ -121,14 +121,16 @@ class App {
 
     // Set CSP headers
     this.app.use((req, res, next) => {
+      const connectSrc = ["'self'", getCspConnectSrc(), 'https://res.cloudinary.com'].filter(Boolean).join(' ');
+
       res.setHeader(
         'Content-Security-Policy',
         "default-src 'self'; " +
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+          "script-src 'self'; " +
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
           "img-src 'self' data: blob: https://res.cloudinary.com; " +
           "font-src 'self' https: data:; " +
-          "connect-src 'self' https://verve-iie4.onrender.com wss://verve-iie4.onrender.com ws://verve-iie4.onrender.com http://verve-iie4.onrender.com https://res.cloudinary.com;" +
+          `connect-src ${connectSrc};` +
           "worker-src 'self';",
       );
 
