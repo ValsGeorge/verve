@@ -18,5 +18,8 @@
     "node_modules",
     "backend/node_modules",
     "frontend/node_modules"
-  ]
+  ],
+  "devDependencies": {
+    "mongodb-memory-server": "^11.2.0"
+  }
 }
