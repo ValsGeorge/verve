@@ -95,9 +95,8 @@ class BoardService {
 
       const createBoardData: Boards = await this.boards.create(boardWithOwnerId);
 
-      // Generate code after board creation
-      const code = await this.generateBoardCode(createBoardData.id);
-      await this.boards.findByIdAndUpdate(createBoardData.id, { code });
+      // Generate code after board creation (generateBoardCode persists it)
+      createBoardData.code = await this.generateBoardCode(createBoardData.id);
 
       // Create default timer for the board
       await new timerService().createTimer(

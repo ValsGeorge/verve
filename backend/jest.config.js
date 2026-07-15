@@ -9,4 +9,6 @@ module.exports = {
     '^.+\\.tsx?$': 'ts-jest',
   },
   moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: '<rootDir>/src' }),
+  setupFiles: ['<rootDir>/src/tests/env.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/tests/setup.ts'],
 };
