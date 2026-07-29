@@ -1,21 +1,10 @@
 <div class="flex cursor-auto card justify-content-center text-text" appClickStopPropagation
     (mousedown)="handleDialogContentClick($event)">
-    <app-dialog [visible]="visible" [modal]="true" [closable]="false" (onHide)="closeDialog()" (onClose)="closeDialog()"
+    <app-dialog [visible]="visible" [modal]="true" (onHide)="closeDialog()" (onClose)="closeDialog()"
         [style]="'bg-primary w-[95vw] md:w-[80vw] min-w-[95vw] md:min-w-[80vw] h-[95vh] md:h-[80vh] min-h-[95vh] md:min-h-[80vh]'"
-        [header]="false" [footer]="false" [resizable]="false">
+        [header]="true" [footer]="false" [resizable]="false" [title]="editableTask.title">
         <!-- Header Section -->
-        <div class="flex items-center justify-between p-2 md:p-4">
-            <div class="flex-grow mr-2 text-lg font-semibold md:mr-4 md:text-xl">
-                <input type="text" [(ngModel)]="editableTask.title" (ngModelChange)="onTaskFieldChange()"
-                    class="w-full p-1 pl-2 text-sm transition-all duration-100 bg-transparent rounded-md shadow-sm hover:bg-neutral focus:bg-neutral md:text-lg">
-            </div>
-            <div class="cursor-pointer" (click)="closeDialog()">
-                <span
-                    class="bg-neutral hover:bg-red-500 transition-all duration-300 w-[32px] h-[32px] md:w-[30px] md:h-[30px] flex justify-center items-center rounded-md">
-                    <app-svg iconName="close" [size]="18" otherClasses="text-text md:text-base"></app-svg>
-                </span>
-            </div>
-        </div>
+        
 
         <!-- Mobile: Stacked Layout, Desktop: Side-by-side -->
         <div class="flex flex-col flex-1 overflow-hidden md:flex-row">
