@@ -69,8 +69,8 @@ module.exports = {
 
       dark: {
         // Core Background Colors - Pure Black & Gray Scale
-        primary: '#0f0f0f', // Pure black
-        secondary: '#141414', // Dark charcoal
+        primary: '#121012', // Pure black
+        secondary: '#161516', // Dark charcoal
         hover: '#262626', // Medium charcoal for hover states
 
         // Accent Colors - Gray Scale Only
@@ -79,9 +79,9 @@ module.exports = {
         'accent-light': '#6b6b6b', // Light gray for highlights
 
         // Neutral Colors - Gray Scale
-        neutral: '#202020', // Dark gray
-        'neutral-light': '#4d4d4d', // Medium gray for borders
-        'neutral-dark': '#1f1f1f', // Very dark gray for subtle backgrounds
+        neutral: '#232123', // Dark gray
+        'neutral-light': '#2C2B2C', // Medium gray for borders
+        'neutral-dark': '#1A181A', // Very dark gray for subtle backgrounds
 
         // Text Colors - Gray Scale
         text: '#ffffff', // Pure white

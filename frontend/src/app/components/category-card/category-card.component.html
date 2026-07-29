@@ -35,7 +35,7 @@
         [cdkDropListSortPredicate]="sortTaskPredicate">
         <!-- Loop through tasks within the category -->
         <app-task-card
-            class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
+            class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral-light bg-neutral-light"
             *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
             (cdkDragStarted)="taskDragStateChanged.emit(true)" (cdkDragEnded)="taskDragStateChanged.emit(false)"
             (contextmenu)="taskContextMenuRequested.emit({ event: $event, task: task })"

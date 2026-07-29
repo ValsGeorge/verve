@@ -10,7 +10,7 @@ import { Input, Output, EventEmitter } from '@angular/core';
 export class ThemeComponent {
   @Input() themeVisible = false;
   @Output() themeVisibilityChange = new EventEmitter<boolean>();
-  accentColor: string = localStorage.getItem('accentColor') || '#007bff'; // Default blue
+  accentColor: string = localStorage.getItem('accentColor') || '#5e6ad2'; // Default indigo
 
   constructor(private themeService: LightdarkService) {}
 
