@@ -40,13 +40,13 @@ module.exports = {
   plugins: [
     createThemes({
       light: {
-        primary: '#f8f9fa', // light gray
-        secondary: '#ffffff', // pure white
-        hover: '#f0f0f0', // slightly darker gray for hover states
+        primary: '#f8f9fa',
+        secondary: '#ffffff',
+        hover: '#f0f0f0',
 
         accent: '#5555ff',
-        'accent-hover': '#cccccc',
-        'accent-light': '#e8e8e8',
+        'accent-hover': '#4444dd',   // darker shade of accent, not gray
+        'accent-light': '#e6e6ff',   // pale purple wash
 
         neutral: '#d0d0d0',
         'neutral-light': '#e8e8e8',
@@ -56,51 +56,44 @@ module.exports = {
         'text-faded': '#626262',
         'text-muted': '#8c8c8c',
 
-        success: '#31a24c', // Green
-        warning: '#f2a600', // Orange
-        error: '#ee5a24', // Red
-        info: '#0066cc', // Blue
+        success: '#31a24c',
+        warning: '#f2a600',
+        error: '#ee5a24',
+        info: '#0066cc',
 
         border: '#d0d0d0',
         surface: '#ffffff',
         'surface-hover': '#f8f9fa',
         shadow: 'rgba(0, 0, 0, 0.05)',
       },
-
       dark: {
-        // Core Background Colors - Pure Black & Gray Scale
-        primary: '#121012', // Pure black
-        secondary: '#161516', // Dark charcoal
-        hover: '#262626', // Medium charcoal for hover states
+        primary: '#121012',      // page bg — darkest
+        secondary: '#161516',
+        hover: '#2c2b2e',        // now distinct from border
 
-        // Accent Colors - Gray Scale Only
-        accent: '#5555ff', // Medium gray (instead of blue)
-        'accent-hover': '#525252', // Lighter gray for hover
-        'accent-light': '#6b6b6b', // Light gray for highlights
+        accent: '#5555ff',
+        'accent-hover': '#7070ff',   // lighter tint of accent, not gray
+        'accent-light': '#23234a',   // dark purple wash, for accent backgrounds
 
-        // Neutral Colors - Gray Scale
-        neutral: '#232123', // Dark gray
-        'neutral-light': '#2C2B2C', // Medium gray for borders
-        'neutral-dark': '#1A181A', // Very dark gray for subtle backgrounds
+        neutral: '#232123',
+        'neutral-light': '#2c2b2c',
+        'neutral-dark': '#1a181a',
 
-        // Text Colors - Gray Scale
-        text: '#ffffff', // Pure white
-        'text-faded': '#a0a0a0', // Light gray (faded text)
-        'text-muted': '#808080', // Medium gray (secondary text)
+        text: '#ffffff',
+        'text-faded': '#a0a0a0',
+        'text-muted': '#808080',
 
-        // Status Colors - Gray Scale Only
-        success: '#4a4a4a', // Gray for success states
-        warning: '#5a5a5a', // Slightly lighter gray for warnings
-        error: '#3a3a3a', // Darker gray for errors
-        info: '#4f4f4f', // Medium gray for info
+        success: '#4fbf7b',   // real green
+        warning: '#e2a53f',   // real orange
+        error:   '#e2685f',   // real red
+        info:    '#4f9bd6',   // real blue
 
-        reverse: '#f2f2f2', // Very light gray for reverse colors
+        reverse: '#f2f2f2',
 
-        // Additional UI Colors - Gray Scale
-        surface: '#0a0a0a', // Very dark gray for cards
-        'surface-hover': '#1a1a1a', // Dark gray for hover state
-        border: '#262626', // Medium gray for borders
-        shadow: '#000000', // Pure black for shadows
+        surface: '#1c1b1e',        // now lighter than primary — floats above bg
+        'surface-hover': '#232227',
+        border: '#262626',
+        shadow: '#000000',
       },
     }),
     require('tailwind-scrollbar'),
