@@ -55,194 +55,22 @@
 
             <!-- Loop through each category -->
             <ng-container *ngIf="!isLoadingCategories">
-                <div class="flex flex-col self-start p-1 m-1 text-base border-2 rounded-lg shadow bg-secondary w-72 shrink-0 text-text border-neutral shadow-neutral"
-                    *ngFor="let category of categories; trackBy: trackByCategory" cdkDrag [cdkDragData]="category">
-                    <!-- Display the category name -->
-                    <div class="name-wrapper">
-                        <ng-container *ngIf="!category.isEditing && !category.isFiltering">
-                            <h3 cdkDragHandle (click)="startEditingCategory(category)">{{ category.name }}</h3>
-                            <button
-                                class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-neutral hover:bg-hover"
-                                (click)="openCategoryContextMenu($event, category)">
-                                <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
-                            </button>
-                        </ng-container>
-                        <ng-container *ngIf="category.isEditing">
-                            <form class="w-full">
-                                <input type="text" [(ngModel)]="categoryName" name="categoryName"
-                                    (keydown.enter)="editCategory(category, categoryName)"
-                                    (focusout)="editCategory(category, categoryName)"
-                                    class="w-full p-1 m-1 rounded-md bg-secondary" autofocus="true" />
-                            </form>
-                        </ng-container>
-                        <ng-container *ngIf="category.isFiltering">
-                            <div class="flex items-center w-full">
-                                <input type="text" [(ngModel)]="categoryFilters[category.id]" name="filterTask"
-                                    (input)="filterTasks(category)" placeholder="Filter by label"
-                                    class="flex-grow w-full p-1 m-1 rounded-md bg-secondary" autofocus="true" />
-                                <button class="p-1 m-1 rounded-md bg-neutral hover:bg-hover">
-                                    <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
-                                </button>
-                            </div>
-                        </ng-container>
-                    </div>
-                    <!-- Tasks container -->
-                    <div class="flex-1 rounded-lg">
-                        <div cdkDropList [cdkDropListData]="category.tasks"
-                            class="min-h-[60px] max-h-[70vh] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-light scrollbar-track-transparent custom-scroll bg-neutral-dark p-1 rounded-md"
-                            (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
-                            [cdkDropListSortPredicate]="sortTaskPredicate">
-                            <!-- Loop through tasks within the category -->
-                            <div class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
-                                *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
-                                (cdkDragStarted)="dragTask(true)" (cdkDragEnded)="dragTask(false)"
-                                (contextmenu)="openTaskContextMenu($event, task)" (mousedown)="closeContextMenu()"
-                                (click)="openEditDialog(task); closeContextMenu()"
-                                [ngClass]="{'my-1': !showCompactView, 'my-0.5': showCompactView, 'opacity-60': task.completed}"
-                                [cdkDragData]="task">
-
-                                <!-- Label bars - show multiple -->
-                                <div class="flex flex-row h-1"
-                                    *ngIf="taskPropertiesVisibility.labels && task.labels.length > 0">
-                                    <div *ngFor="let label of task.labels" class="flex-1 h-full rounded-sm"
-                                        [style.backgroundColor]="label.color">
-                                    </div>
-                                </div>
-
-                                <!-- Task content -->
-                                <div class="flex-1 p-3"
-                                    [ngClass]="{'pt-2': task.labels.length > 0 && taskPropertiesVisibility.labels}">
-
-                                    <!-- Main task info -->
-                                    <div class="flex items-start justify-between mb-2">
-                                        <div class="flex-1 min-w-0">
-                                            <div class="font-medium leading-tight text-text"
-                                                [ngClass]="{'line-through': task.completed}">
-                                                {{ task.title }}
-                                            </div>
-                                            <div *ngIf="task.description && taskPropertiesVisibility.description && !showCompactView"
-                                                class="mt-1 text-sm text-text-faded line-clamp-2">
-                                                {{ task.description }}
-                                            </div>
-                                        </div>
-
-                                        <!-- Compact view expand button -->
-                                        <div class="flex items-center ml-2"
-                                            *ngIf="showCompactView && ((task.description && taskPropertiesVisibility.description) || (task.dueDate && taskPropertiesVisibility.dueDate) || (task.members.length > 0 && taskPropertiesVisibility.members))">
-                                            <div class="relative group/expand">
-                                                <app-svg iconName="expand" [size]="16"
-                                                    otherClasses="text-text-faded hover:text-text cursor-pointer transition-colors"
-                                                    (click)="openTaskPropertiesPopup($event, task)"></app-svg>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Task metadata -->
-                                    <div class="flex items-center justify-between" *ngIf="!showCompactView">
-                                        <div class="flex items-center space-x-2">
-                                            <!-- Description indicator -->
-                                            <div *ngIf="task.description && taskPropertiesVisibility.description"
-                                                class="relative group/desc">
-                                                <app-svg iconName="note_edit" [size]="16"
-                                                    otherClasses="text-text/60"></app-svg>
-                                                <span
-                                                    class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
-                                                    Description: {{ task.description }}
-                                                </span>
-                                            </div>
-
-                                            <!-- Due date -->
-                                            <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate"
-                                                class="relative group/date">
-                                                <div class="flex items-center px-2 py-1 text-xs font-medium transition-all duration-200 rounded-md"
-                                                    [ngClass]="{
-                                                    'bg-green-500/20 text-green-700 dark:text-green-400': getTaskColor(task) === 'green',
-                                                    'bg-orange-500/20 text-orange-700 dark:text-orange-400': getTaskColor(task) === 'orange',
-                                                    'bg-red-500/20 text-red-700 dark:text-red-400': getTaskColor(task) === 'red'
-                                                }">
-                                                    <app-svg iconName="clock" [size]="14" otherClasses="mr-1"></app-svg>
-                                                    {{ task.dueDate | customDate:'onlyDate' }}
-                                                </div>
-
-                                                <!-- Hover state for completion toggle -->
-                                                <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-neutral"
-                                                    (click)="$event.stopPropagation()">
-                                                    <label class="flex items-center text-xs cursor-pointer">
-                                                        <input type="checkbox" [checked]="task.completed"
-                                                            (change)="toggleTaskCompletion(task, $event)"
-                                                            class="hidden">
-                                                        <div
-                                                            class="relative w-4 h-4 mr-1 border rounded border-neutral">
-                                                            <div
-                                                                class="absolute inset-0 flex items-center justify-center">
-                                                                <app-svg iconName="check_box_marked" [size]="14"
-                                                                    otherClasses="text-text"
-                                                                    *ngIf="task.completed"></app-svg>
-                                                                <app-svg iconName="check_box_unmarked" [size]="14"
-                                                                    otherClasses="text-text"
-                                                                    *ngIf="!task.completed"></app-svg>
-                                                            </div>
-                                                        </div>
-                                                        Complete
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Members -->
-                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members"
-                                            class="flex items-center space-x-1">
-                                            <div *ngFor="let member of task.members"
-                                                class="w-6 h-6 overflow-hidden transition-colors border-2 rounded-full border-neutral-light hover:border-neutral"
-                                                [title]="member.username">
-                                                <img [src]="member.profilePicture" alt="Member"
-                                                    class="object-cover w-full h-full">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Compact view metadata -->
-                                    <div class="flex items-center justify-between" *ngIf="showCompactView">
-                                        <div class="flex items-center space-x-2">
-                                            <div *ngIf="task.description && taskPropertiesVisibility.description"
-                                                class="relative group/desc">
-                                                <app-svg iconName="note_edit" [size]="14"
-                                                    otherClasses="text-text/60"></app-svg>
-                                            </div>
-                                            <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate"
-                                                class="flex items-center px-1.5 py-0.5 rounded text-xs" [ngClass]="{
-                                                'bg-green-500/20 text-green-700 dark:text-green-400': getTaskColor(task) === 'green',
-                                                'bg-orange-500/20 text-orange-700 dark:text-orange-400': getTaskColor(task) === 'orange',
-                                                'bg-red-500/20 text-red-700 dark:text-red-400': getTaskColor(task) === 'red'
-                                            }">
-                                                <app-svg iconName="clock" [size]="12" otherClasses="mr-1"></app-svg>
-                                                {{ task.dueDate | customDate:'onlyDate' }}
-                                            </div>
-                                        </div>
-
-                                        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
-                                            class="flex items-center space-x-1">
-                                            <div *ngFor="let member of task.members; let i = index"
-                                                class="w-5 h-5 overflow-hidden border rounded-full border-neutral-light hover:border-neutral"
-                                                [title]="member.username"
-                                                [ngStyle]="{'margin-left': i > 0 ? '-8px' : '0'}">
-                                                <img [src]="member.profilePicture" alt="Member"
-                                                    class="object-cover w-full h-full">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <button class="flex flex-row justify-center add-btn hover:bg-hover"
-                            (click)="createTask(category)">
-                            <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
-                            Add Task
-                        </button>
-                    </div>
-                    <app-task-pop-up [visible]="showTaskPopUp === category.id" [category]="category" [boardId]="boardId"
-                        (modalClosed)="closeModal()"></app-task-pop-up>
-                </div>
+                <app-category-card
+                    class="flex flex-col self-start p-1 m-1 text-base border-2 rounded-lg shadow bg-secondary w-72 shrink-0 text-text border-neutral shadow-neutral"
+                    *ngFor="let category of categories; trackBy: trackByCategory" cdkDrag [cdkDragData]="category"
+                    [category]="category" [unfilteredTasks]="originalTasks[category.id]"
+                    [connectedListIds]="connectedListIds" [taskDragged]="taskDragged"
+                    [showCompactView]="showCompactView" [taskPropertiesVisibility]="taskPropertiesVisibility"
+                    [today]="today" (addTask)="createTask($event)"
+                    (editCategoryName)="editCategory($event.category, $event.newName)"
+                    (deleteCategoryRequested)="deleteCategory($event)"
+                    (categoryContextMenuRequested)="openCategoryContextMenu($event.event, $event.category)"
+                    (taskContextMenuRequested)="openTaskContextMenu($event.event, $event.task)"
+                    (taskOpened)="openEditDialog($event)" (closeContextMenuRequested)="closeContextMenu()"
+                    (taskDragStateChanged)="dragTask($event)" (taskDropped)="drop($event)"
+                    (taskCompletionToggled)="toggleTaskCompletion($event.task, $event.event)"
+                    (taskPropertiesOpened)="openTaskPropertiesPopup($event.event, $event.task)">
+                </app-category-card>
             </ng-container>
 
             <div
@@ -264,120 +92,21 @@
         <div class="max-w-5xl px-4 mx-auto">
             <div class="" cdkDropList cdkDropListOrientation="vertical" cdkDropListGroup [cdkDropListData]="categories"
                 (cdkDropListDropped)="dropCategory($event)" [cdkDropListSortPredicate]="sortPredicate">
-                <div *ngFor="let category of categories; trackBy: trackByCategory"
-                    class="p-2 text-base rounded-lg bg-primary text-text" cdkDrag [cdkDragData]="category">
-                    <div class="flex items-center justify-between py-2" cdkDragHandle>
-                        <div class="flex items-center flex-1 gap-4">
-                            <h3 class="my-auto text-lg font-semibold">{{ category.name }}</h3>
-                            <div class="flex-1 h-[1px] bg-neutral my-auto mr-2"></div>
-                        </div>
-                        <button class="p-1 rounded-md bg-neutral hover:bg-hover"
-                            (click)="openCategoryContextMenu($event, category)">
-                            <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
-                        </button>
-                    </div>
-                    <div cdkDropList [cdkDropListData]="category.tasks"
-                        class="min-h-[60px] max-h-[70vh] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent custom-scroll"
-                        (cdkDropListDropped)="drop($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
-                        [cdkDropListSortPredicate]="sortTaskPredicate">
-                        <!-- Loop through tasks within the category -->
-                        <div class="relative flex flex-col h-auto my-2 overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
-                            *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
-                            (cdkDragStarted)="dragTask(true)" (cdkDragEnded)="dragTask(false)"
-                            (contextmenu)="openTaskContextMenu($event, task)" (mousedown)="closeContextMenu()"
-                            (click)="openEditDialog(task); closeContextMenu()"
-                            [ngClass]="{'opacity-60': task.completed}" [cdkDragData]="task">
-
-                            <!-- Label bars - show multiple -->
-                            <div class="flex flex-row h-1"
-                                *ngIf="taskPropertiesVisibility.labels && task.labels.length > 0">
-                                <div *ngFor="let label of task.labels" class="flex-1 h-full rounded-sm"
-                                    [style.backgroundColor]="label.color">
-                                </div>
-                            </div>
-
-                            <!-- Task content -->
-                            <div class="flex-1 p-3"
-                                [ngClass]="{'pt-2': task.labels.length > 0 && taskPropertiesVisibility.labels}">
-
-                                <!-- Main task info -->
-                                <div class="flex items-start justify-between mb-2">
-                                    <div class="flex-1 min-w-0">
-                                        <div class="font-medium leading-tight text-text"
-                                            [ngClass]="{'line-through': task.completed}">
-                                            {{ task.title }}
-                                        </div>
-                                        <div *ngIf="task.description && taskPropertiesVisibility.description && !showCompactView"
-                                            class="mt-1 text-sm text-text/70 line-clamp-2">
-                                            {{ task.description }}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Task metadata -->
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-3">
-                                        <!-- Description indicator -->
-                                        <div *ngIf="task.description && taskPropertiesVisibility.description"
-                                            class="relative group/desc">
-                                            <app-svg iconName="note_edit" [size]="16"
-                                                otherClasses="text-text/60"></app-svg>
-                                            <span
-                                                class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
-                                                Description: {{ task.description }}
-                                            </span>
-                                        </div>
-
-                                        <!-- Due date -->
-                                        <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate"
-                                            class="relative group/date">
-                                            <div class="flex items-center px-2 py-1 text-xs font-medium transition-all duration-200 rounded-md"
-                                                [ngClass]="{
-                                                    'bg-green-500/20 text-green-700 dark:text-green-400': getTaskColor(task) === 'green',
-                                                    'bg-orange-500/20 text-orange-700 dark:text-orange-400': getTaskColor(task) === 'orange',
-                                                    'bg-red-500/20 text-red-700 dark:text-red-400': getTaskColor(task) === 'red'
-                                                }">
-                                                <app-svg iconName="clock" [size]="14" otherClasses="mr-1"></app-svg>
-                                                {{ task.dueDate | customDate:'onlyDate' }}
-                                            </div>
-
-                                            <!-- Hover state for completion toggle -->
-                                            <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-neutral/80"
-                                                (click)="$event.stopPropagation()">
-                                                <label class="flex items-center text-xs cursor-pointer">
-                                                    <input type="checkbox" [checked]="task.completed"
-                                                        (change)="toggleTaskCompletion(task, $event)" class="hidden">
-                                                    <div class="relative w-4 h-4 mr-1 border rounded border-neutral">
-                                                        <div class="absolute inset-0 flex items-center justify-center">
-                                                            <app-svg iconName="check_box_marked" [size]="14"
-                                                                otherClasses="text-text"
-                                                                *ngIf="task.completed"></app-svg>
-                                                            <app-svg iconName="check_box_unmarked" [size]="14"
-                                                                otherClasses="text-text"
-                                                                *ngIf="!task.completed"></app-svg>
-                                                        </div>
-                                                    </div>
-                                                    Complete
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Members -->
-                                    <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
-                                        class="flex items-center space-x-1">
-                                        <div *ngFor="let member of task.members"
-                                            class="w-6 h-6 overflow-hidden transition-colors border-2 rounded-full border-neutral-light hover:border-neutral"
-                                            [title]="member.username">
-                                            <img [src]="member.profilePicture" alt="Member"
-                                                class="object-cover w-full h-full">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <app-category-card class="p-2 text-base rounded-lg bg-primary text-text"
+                    *ngFor="let category of categories; trackBy: trackByCategory" cdkDrag [cdkDragData]="category"
+                    [category]="category" [unfilteredTasks]="originalTasks[category.id]"
+                    [connectedListIds]="connectedListIds" [taskDragged]="taskDragged"
+                    [showCompactView]="showCompactView" [taskPropertiesVisibility]="taskPropertiesVisibility"
+                    [today]="today" (addTask)="createTask($event)"
+                    (editCategoryName)="editCategory($event.category, $event.newName)"
+                    (deleteCategoryRequested)="deleteCategory($event)"
+                    (categoryContextMenuRequested)="openCategoryContextMenu($event.event, $event.category)"
+                    (taskContextMenuRequested)="openTaskContextMenu($event.event, $event.task)"
+                    (taskOpened)="openEditDialog($event)" (closeContextMenuRequested)="closeContextMenu()"
+                    (taskDragStateChanged)="dragTask($event)" (taskDropped)="drop($event)"
+                    (taskCompletionToggled)="toggleTaskCompletion($event.task, $event.event)"
+                    (taskPropertiesOpened)="openTaskPropertiesPopup($event.event, $event.task)">
+                </app-category-card>
             </div>
             <div class="flex flex-row justify-center">
                 <button class="flex flex-row items-center p-1 rounded-md bg-neutral hover:bg-hover">

@@ -13,7 +13,6 @@ import {
   CdkDragDrop,
   moveItemInArray,
   transferArrayItem,
-  CdkDrag,
 } from '@angular/cdk/drag-drop';
 import { Subscription } from 'rxjs';
 import { TaskService } from 'src/app/services/task/task.service';
@@ -24,13 +23,10 @@ import { SocketService } from '../../services/socket/socket.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { Label } from 'src/app/models/label.model';
 import { LabelService } from 'src/app/services/label/label.service';
-import { FilterOptions } from 'src/app/components/pop-ups/filter/filter.component';
 import {
   FilterOption,
   FilterGroup,
-  FILTER_GROUPS,
   FilterType,
-  FilterOperator,
 } from 'src/app/models/filter.model';
 import { FilterComponent } from 'src/app/components/pop-ups/filter/filter.component';
 import { FilterService } from 'src/app/services/filter/filter.service';
@@ -38,16 +34,12 @@ import {
   DisplayService,
   ViewType,
   BackgroundSettings,
+  TaskPropertiesVisibility,
 } from '../../services/display/display.service';
 import { Board } from 'src/app/models/board.model';
 import { BoardService } from 'src/app/services/board.service';
-
-interface TaskPropertiesVisibility {
-  description: boolean;
-  dueDate: boolean;
-  labels: boolean;
-  members: boolean;
-}
+import { ContextMenuService } from 'src/app/services/context-menu/context-menu.service';
+import { ContextOption } from 'src/app/components/pop-ups/context-dialog/context-dialog.component';
 
 @Component({
   selector: 'app-task',
@@ -62,17 +54,13 @@ export class TaskComponent implements OnInit, OnDestroy {
   taskBeingEdited: Task | null = null;
 
   newCategoryName: string = '';
-  categoryName: string = '';
 
-  tasks: Task[] = [];
   categories: Category[] = [];
   isLoadingCategories: boolean = true;
   skeletonCategories: any[] = [1, 2, 3]; // Dummy categories for skeleton
   skeletonTasks: any[] = [1, 2, 3]; // Dummy tasks for skeleton
 
   contextMenuTask: Task | null = null;
-  contextMenuX = 0;
-  contextMenuY = 0;
 
   boardId: string = '';
   board: Board | null = null;
@@ -94,10 +82,9 @@ export class TaskComponent implements OnInit, OnDestroy {
   contextDialogX = 0;
   contextDialogY = 0;
   showContextDialog = false;
-  contextDialogOptions: any[] = [];
+  contextDialogOptions: ContextOption[] = [];
 
   originalTasks: { [categoryId: string]: Task[] } = {};
-  categoryFilters: { [categoryId: string]: string } = {};
 
   showFilterPopup = false;
   filterPopupX = 0;
@@ -105,8 +92,6 @@ export class TaskComponent implements OnInit, OnDestroy {
   currentFilters: FilterOption[] | null = null;
   currentFilterGroups: FilterGroup[] | null = null;
   currentFilterView: FilterType | 'main' | 'labels' | 'dueDate' = 'main';
-
-  filterGroups = FILTER_GROUPS;
 
   editingGroupId: string | null = null;
 
@@ -134,8 +119,11 @@ export class TaskComponent implements OnInit, OnDestroy {
   // Optimized predicate for category sorting
   sortPredicate = () => true;
 
-  // Optimized predicate for task sorting
-  sortTaskPredicate = () => true;
+  // Defensive cdkDropListConnectedTo ids for each category's task list -
+  // belt-and-suspenders alongside cdkDropListGroup, see drag-drop notes.
+  get connectedListIds(): string[] {
+    return this.categories.map((c) => 'tasklist-' + c.id);
+  }
 
   constructor(
     private taskService: TaskService,
@@ -148,8 +136,19 @@ export class TaskComponent implements OnInit, OnDestroy {
     private filterService: FilterService,
     private displayService: DisplayService,
     private boardService: BoardService,
+    private contextMenuService: ContextMenuService,
     private cdr: ChangeDetectorRef
   ) {
+    this.initRouteAndBoardLoad();
+    this.initTaskSocketSync();
+    this.initCategorySocketSync();
+    this.initTaskReorderSync();
+    this.initFilterSync();
+    this.initDisplaySync();
+    this.initAttachmentSync();
+  }
+
+  private initRouteAndBoardLoad(): void {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
         const boardId = params['boardId'];
@@ -164,7 +163,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
       })
     );
+  }
 
+  private initTaskSocketSync(): void {
     // Subscribe to task updates
     this.subscriptions.push(
       this.socketService.taskUpdate$.subscribe((data) => {
@@ -253,7 +254,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       })
     );
+  }
 
+  private initCategorySocketSync(): void {
     // Subscribe to category updates
     this.subscriptions.push(
       this.socketService.categoryUpdate$.subscribe((data) => {
@@ -275,6 +278,28 @@ export class TaskComponent implements OnInit, OnDestroy {
       })
     );
 
+    // Subscribe to category reorder updates
+    // Data received should be categoryId and order | use this to update the order of the categories
+    this.subscriptions.push(
+      this.socketService.categoryReorder$.subscribe((data) => {
+        // Update category orders from socket data
+        data.categories.forEach((updatedCategory: any) => {
+          const category = this.categories.find(
+            (c) => c.id === updatedCategory.id
+          );
+          if (category) {
+            category.order = updatedCategory.order;
+          }
+        });
+        // Sort categories by order
+        this.categories.sort((a, b) => a.order - b.order);
+        // Trigger change detection to ensure UI updates
+        this.cdr.detectChanges();
+      })
+    );
+  }
+
+  private initTaskReorderSync(): void {
     // Subscribe to task reorder updates
     this.subscriptions.push(
       this.socketService.taskReorder$.subscribe((data) => {
@@ -352,27 +377,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       })
     );
+  }
 
-    // Subscribe to category reorder updates
-    // Data received should be categoryId and order | use this to update the order of the categories
-    this.subscriptions.push(
-      this.socketService.categoryReorder$.subscribe((data) => {
-        // Update category orders from socket data
-        data.categories.forEach((updatedCategory: any) => {
-          const category = this.categories.find(
-            (c) => c.id === updatedCategory.id
-          );
-          if (category) {
-            category.order = updatedCategory.order;
-          }
-        });
-        // Sort categories by order
-        this.categories.sort((a, b) => a.order - b.order);
-        // Trigger change detection to ensure UI updates
-        this.cdr.detectChanges();
-      })
-    );
-
+  private initFilterSync(): void {
     //? Subscribe to filter updates
     this.subscriptions.push(
       this.filterService.filter$.subscribe((filters) => {
@@ -406,7 +413,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       })
     );
+  }
 
+  private initDisplaySync(): void {
     // Subscribe to view type changes
     this.subscriptions.push(
       this.displayService.displaySettings$.subscribe((settings) => {
@@ -430,7 +439,9 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       })
     );
+  }
 
+  private initAttachmentSync(): void {
     // Subscribe to attachment updates
     this.subscriptions.push(
       this.socketService.taskAttachment$.subscribe((data) => {
@@ -626,22 +637,12 @@ export class TaskComponent implements OnInit, OnDestroy {
         });
 
         // Apply filters immediately if they exist, otherwise show all tasks
-        if (this.currentFilters && this.currentFilters.length > 0) {
-          this.categories.forEach((category) => {
-            category.tasks = this.originalTasks[category.id].filter((task) => {
-              return this.currentFilters!.every((filter) => {
-                const result = filter.apply(task);
-                return result;
-              });
-            });
-            category.tasks.sort((a, b) => a.order - b.order);
-          });
-        } else {
-          // Only assign all tasks if no filters exist
-          this.categories.forEach((category) => {
-            category.tasks = [...this.originalTasks[category.id]];
-          });
-        }
+        this.categories.forEach((category) => {
+          category.tasks = this.filterService.applyFilters(
+            this.originalTasks[category.id],
+            this.currentFilterGroups
+          );
+        });
 
         // Loading complete
         this.isLoadingCategories = false;
@@ -676,7 +677,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     if (event.previousContainer === event.container) {
       // If a category was reordered within the same list
       moveItemInArray(this.categories, event.previousIndex, event.currentIndex);
-      this.updateCategoryOrders();
     } else {
       // If a category was moved from one list to another
       transferArrayItem(
@@ -685,8 +685,15 @@ export class TaskComponent implements OnInit, OnDestroy {
         event.previousIndex,
         event.currentIndex
       );
-      this.updateCategoryOrders();
     }
+    this.categoryService
+      .reorderAndSave(this.categories, this.boardId)
+      .subscribe(
+        (res) => {},
+        (err) => {
+          console.error('Error updating category orders:', err);
+        }
+      );
   }
 
   getCategories(boardId: string) {
@@ -731,32 +738,18 @@ export class TaskComponent implements OnInit, OnDestroy {
     }
   }
 
-  private updateCategoryOrders(): void {
-    // Update the order of categories
-    this.categories.forEach((category, index) => (category.order = index));
-    // Save the updated orders to the backend
-    this.saveCategoryOrders(this.categories);
-  }
-
-  private saveCategoryOrders(categories: Category[]): void {
-    this.categoryService
-      .updateCategoryOrders(categories, this.boardId)
-      .subscribe(
-        (res) => {},
-        (err) => {
-          console.error('Error updating category orders:', err);
-        }
-      );
-  }
-
   startEditingCategory(category: Category) {
-    this.categoryName = category.name;
     category.isEditing = true;
+    // Triggered from the shared root-level context menu, a sibling of the
+    // CategoryCardComponent instance that needs to redisplay - OnPush won't
+    // pick this up on its own.
+    this.cdr.detectChanges();
   }
 
   startFilteringCategory(category: Category) {
     category.isFiltering = true;
-    this.categoryFilters[category.id] = '';
+    // Same cross-instance OnPush caveat as startEditingCategory above.
+    this.cdr.detectChanges();
   }
 
   editCategory(category: Category, newName: string) {
@@ -778,22 +771,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     );
   }
 
-  filterTasks(category: Category) {
-    if (!this.categoryFilters[category.id]) {
-      // Just reset the tasks without closing the filter
-      category.tasks = [...this.originalTasks[category.id]];
-      return;
-    }
-
-    category.tasks = this.originalTasks[category.id].filter((task) =>
-      task.labels.some((label) =>
-        label.name
-          ?.toLowerCase()
-          .includes(this.categoryFilters[category.id].toLowerCase())
-      )
-    );
-  }
-
   deleteCategory(category: Category) {
     this.categoryService.deleteCategory(category, this.boardId).subscribe(
       (res: any) => {
@@ -803,16 +780,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         console.error('err: ', err);
       }
     );
-  }
-
-  setContextMenuPosition(event: MouseEvent): void {
-    this.contextMenuX = event.clientX;
-    this.contextMenuY = event.clientY + window.scrollY;
-  }
-  openContextMenu(event: MouseEvent, task: Task): void {
-    event.preventDefault();
-    this.contextMenuTask = task;
-    this.setContextMenuPosition(event);
   }
 
   closeContextMenu(): void {
@@ -867,46 +834,8 @@ export class TaskComponent implements OnInit, OnDestroy {
     );
   }
 
-  isSameDay(date1: Date, date2: Date): boolean {
-    return (
-      date1.getFullYear() === date2.getFullYear() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getDate() === date2.getDate()
-    );
-  }
-
-  getTaskColor(task: Task): string {
-    if (task.completed) return 'green';
-    if (!task.dueDate) return 'green';
-
-    // Create a new Date object instead of modifying the original
-    const dueDate = new Date(task.dueDate);
-
-    if (this.isSameDay(dueDate, this.today)) {
-      const dueTime =
-        dueDate.getHours() * 3600 +
-        dueDate.getMinutes() * 60 +
-        dueDate.getSeconds();
-      const currentTime =
-        this.today.getHours() * 3600 +
-        this.today.getMinutes() * 60 +
-        this.today.getSeconds();
-      return dueTime <= currentTime ? 'red' : 'orange';
-    }
-    return dueDate > this.today ? 'green' : 'red';
-  }
-
   toggleLabel(task: Task, label: Label) {
-    if (!task.labels) {
-      task.labels = [];
-    }
-
-    const labelIndex = task.labels.findIndex((l) => l.id === label.id);
-    if (labelIndex === -1) {
-      task.labels.push(label);
-    } else {
-      task.labels.splice(labelIndex, 1);
-    }
+    task.labels = this.labelService.toggleLabelInList(task.labels || [], label);
 
     // Update task in backend
     this.taskService.updateTask(task, this.boardId).subscribe(
@@ -953,17 +882,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     }
   }
 
-  isLabelSelected(label: Label, task: Task): boolean {
-    return !!label.id && task.labels.some((l) => l.id === label.id);
-  }
-
-  handleLabelClick(label: Label, task: Task, event: Event): void {
-    if (label.id) {
-      this.toggleLabel(task, label);
-      event.stopPropagation();
-    }
-  }
-
   //? Category context menu
   /**
    * Open the category context menu
@@ -971,73 +889,40 @@ export class TaskComponent implements OnInit, OnDestroy {
    * @param category - The category
    */
   openCategoryContextMenu(event: MouseEvent, category: Category) {
-    event.preventDefault();
-    event.stopPropagation();
+    const position = this.contextMenuService.positionFromEvent(event);
+    this.contextDialogX = position.x;
+    this.contextDialogY = position.y;
 
-    this.contextDialogX = event.clientX;
-    this.contextDialogY = event.clientY;
-
-    this.contextDialogOptions = [
-      {
-        label: 'Add Task',
-        action: () => this.createTask(category),
-        icon: 'plus',
-      },
-      {
-        label: 'Edit Category',
-        action: () => this.startEditingCategory(category),
-        icon: 'pencil_edit_01',
-      },
-      {
-        label: 'Filter Tasks',
-        action: () => this.startFilteringCategory(category),
-        icon: 'filter',
-      },
-      {
-        label: 'Delete Category',
-        action: () => this.deleteCategory(category),
-        icon: 'trash',
-      },
-      // Add more options as needed
-    ];
+    this.contextDialogOptions = this.contextMenuService.buildCategoryMenu({
+      onAddTask: () => this.createTask(category),
+      onEdit: () => this.startEditingCategory(category),
+      onFilter: () => this.startFilteringCategory(category),
+      onDelete: () => this.deleteCategory(category),
+    });
 
     this.showContextDialog = true;
   }
 
   openTaskContextMenu(event: MouseEvent, task: Task) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    this.contextDialogX = event.clientX;
-    this.contextDialogY = event.clientY;
+    const position = this.contextMenuService.positionFromEvent(event);
+    this.contextDialogX = position.x;
+    this.contextDialogY = position.y;
     this.contextMenuTask = task;
 
-    this.contextDialogOptions = [
-      {
-        label: 'Edit',
-        action: () => this.openEditDialog(task),
-        icon: 'pencil_edit_01',
+    this.contextDialogOptions = this.contextMenuService.buildTaskMenu({
+      onEdit: () => this.openEditDialog(task),
+      onDelete: () => this.deleteTask(task),
+      onLabels: () => {
+        const fakeEvent = new MouseEvent('click', {
+          clientX: this.contextDialogX,
+          clientY: this.contextDialogY,
+        });
+        this.showContextDialog = false;
+        setTimeout(() => {
+          this.openLabelsPopup(fakeEvent);
+        }, 0);
       },
-      {
-        label: 'Delete',
-        action: () => this.deleteTask(task),
-        icon: 'trash',
-      },
-      {
-        label: 'Labels',
-        action: () => {
-          const fakeEvent = new MouseEvent('click', {
-            clientX: this.contextDialogX,
-            clientY: this.contextDialogY,
-          });
-          this.showContextDialog = false;
-          setTimeout(() => {
-            this.openLabelsPopup(fakeEvent);
-          }, 0);
-        },
-        icon: 'label',
-      },
-    ];
+    });
 
     this.showContextDialog = true;
   }
@@ -1053,11 +938,6 @@ export class TaskComponent implements OnInit, OnDestroy {
         }
       );
     }
-  }
-
-  getLabelName(labelId: string): string {
-    const label = this.labels.find((l) => l.id === labelId);
-    return label?.name || '';
   }
 
   openFilterPopup(event: MouseEvent) {
@@ -1092,16 +972,10 @@ export class TaskComponent implements OnInit, OnDestroy {
     // Only update if we have filters
     if (filters && filters.length > 0) {
       // Merge new filter groups with existing ones
-      if (this.currentFilterGroups) {
-        // Remove any existing groups with the same id
-        const existingGroups = this.currentFilterGroups.filter(
-          (existingGroup) =>
-            !filters.some((newGroup) => newGroup.id === existingGroup.id)
-        );
-        this.currentFilterGroups = [...existingGroups, ...filters];
-      } else {
-        this.currentFilterGroups = filters;
-      }
+      this.currentFilterGroups = this.filterService.mergeFilterGroups(
+        this.currentFilterGroups,
+        filters
+      );
 
       // Update currentFilters for backward compatibility
       this.currentFilters = this.currentFilterGroups.flatMap(
@@ -1113,12 +987,10 @@ export class TaskComponent implements OnInit, OnDestroy {
         this.currentFilterGroups
       );
       this.categories.forEach((category) => {
-        category.tasks = this.originalTasks[category.id].filter((task) => {
-          return this.currentFilterGroups!.every((group) =>
-            this.evaluateFilterGroup(group, task)
-          );
-        });
-        category.tasks.sort((a, b) => a.order - b.order);
+        category.tasks = this.filterService.applyFilters(
+          this.originalTasks[category.id],
+          this.currentFilterGroups
+        );
       });
     }
   }
@@ -1144,12 +1016,10 @@ export class TaskComponent implements OnInit, OnDestroy {
       } else {
         // Update tasks with remaining filters
         this.categories.forEach((category) => {
-          category.tasks = this.originalTasks[category.id].filter((task) => {
-            return this.currentFilterGroups!.every((group) =>
-              this.evaluateFilterGroup(group, task)
-            );
-          });
-          category.tasks.sort((a, b) => a.order - b.order);
+          category.tasks = this.filterService.applyFilters(
+            this.originalTasks[category.id],
+            this.currentFilterGroups
+          );
         });
 
         // Save updated filters
@@ -1221,10 +1091,6 @@ export class TaskComponent implements OnInit, OnDestroy {
     return category.id;
   }
 
-  trackByTask(index: number, task: Task): string {
-    return task.id;
-  }
-
   getBackgroundStyle(): { [key: string]: string } {
     if (this.backgroundSettings.type === 'color' && this.backgroundSettings.color) {
       return {
@@ -1240,111 +1106,5 @@ export class TaskComponent implements OnInit, OnDestroy {
       };
     }
     return {};
-  }
-
-  /**
-   * Evaluates a filter group against a task.
-   * This method is extensible - add new filter types by extending the evaluation logic.
-   * @param group - The filter group to evaluate
-   * @param task - The task to evaluate against
-   * @returns true if the task matches the filter group, false otherwise
-   */
-  private evaluateFilterGroup(group: FilterGroup, task: Task): boolean {
-    if (!group.activeOptions?.length) return true;
-
-    const activeOptions = group.activeOptions;
-    const operator = activeOptions[0].operator || 'is';
-
-    // Multi-select filter types that need special handling
-    // Add new multi-select filter types here by extending this object
-    const multiSelectEvaluators: {
-      [key in FilterType]?: (
-        task: Task,
-        activeOptions: FilterOption[],
-        operator: FilterOperator
-      ) => boolean;
-    } = {
-      labels: (task, options, op) => {
-        const taskItems = task.labels || [];
-        return this.evaluateMultiSelectFilter(
-          taskItems,
-          options,
-          op,
-          (item) => item.id
-        );
-      },
-      members: (task, options, op) => {
-        const taskItems = task.members || [];
-        return this.evaluateMultiSelectFilter(
-          taskItems,
-          options,
-          op,
-          (item) => item.id
-        );
-      },
-    };
-
-    // Check if this filter type has a custom evaluator
-    const customEvaluator = multiSelectEvaluators[group.type];
-    if (customEvaluator) {
-      return customEvaluator(task, activeOptions, operator);
-    }
-
-    // For other filter types, use the apply function
-    // Note: The apply function should work correctly for single filters
-    // For multi-select filters, ensure the apply function uses the group's activeOptions
-    return activeOptions.some((option) => option.apply(task));
-  }
-
-  /**
-   * Generic helper to evaluate multi-select filters (labels, members, etc.)
-   * @param taskItems - The items from the task (e.g., task.labels, task.members)
-   * @param filterOptions - The active filter options
-   * @param operator - The filter operator
-   * @param getId - Function to extract the ID from a task item
-   * @returns true if the task matches the filter criteria
-   */
-  private evaluateMultiSelectFilter<T>(
-    taskItems: T[],
-    filterOptions: FilterOption[],
-    operator: FilterOperator,
-    getId: (item: T) => string | undefined
-  ): boolean {
-    if (filterOptions.length === 0) return true;
-
-    if (filterOptions.length === 1) {
-      // Single filter
-      const option = filterOptions[0];
-      const hasItem = taskItems.some((item) => getId(item) === option.id);
-
-      if (operator === 'is') {
-        return hasItem;
-      }
-      if (operator === 'is not') {
-        return !hasItem;
-      }
-      return false;
-    }
-
-    // Multiple filters
-    if (operator === 'is any of') {
-      return taskItems.some((item) =>
-        filterOptions.some((filter) => getId(item) === filter.id)
-      );
-    }
-
-    if (operator === 'all') {
-      return filterOptions.every((filter) =>
-        taskItems.some((item) => getId(item) === filter.id)
-      );
-    }
-
-    if (operator === 'is not') {
-      return !taskItems.some((item) =>
-        filterOptions.some((filter) => getId(item) === filter.id)
-      );
-    }
-
-    return false;
   }
 }

@@ -54,12 +54,10 @@ export class LabelsComponent implements OnInit {
   constructor(private labelService: LabelService) {}
 
   toggleLabel(label: Label): void {
-    const index = this.selectedLabels.findIndex((l) => l.id === label.id);
-    if (index === -1) {
-      this.selectedLabels.push(label);
-    } else {
-      this.selectedLabels.splice(index, 1);
-    }
+    this.selectedLabels = this.labelService.toggleLabelInList(
+      this.selectedLabels,
+      label
+    );
     this.labelsChange.emit(this.selectedLabels);
   }
 

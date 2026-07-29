@@ -1,0 +1,55 @@
+<!-- Display the category name -->
+<div class="name-wrapper">
+    <ng-container *ngIf="!category.isEditing && !category.isFiltering">
+        <h3 cdkDragHandle (click)="startEditingCategory()">{{ category.name }}</h3>
+        <button class="flex items-center justify-center p-1 m-1 transition-transform transform rounded bg-neutral hover:bg-hover"
+            (click)="categoryContextMenuRequested.emit({ event: $event, category: category })">
+            <app-svg iconName="dashed_3_lines" [size]="20" otherClasses="text-text"></app-svg>
+        </button>
+    </ng-container>
+    <ng-container *ngIf="category.isEditing">
+        <form class="w-full">
+            <input type="text" [ngModel]="categoryNameDraft || category.name"
+                (ngModelChange)="categoryNameDraft = $event" name="categoryName"
+                (keydown.enter)="confirmEditCategory()" (focusout)="confirmEditCategory()"
+                class="w-full p-1 m-1 rounded-md bg-secondary" autofocus="true" />
+        </form>
+    </ng-container>
+    <ng-container *ngIf="category.isFiltering">
+        <div class="flex items-center w-full">
+            <input type="text" [(ngModel)]="filterText" name="filterTask" (input)="applyLocalFilter()"
+                placeholder="Filter by label" class="flex-grow w-full p-1 m-1 rounded-md bg-secondary"
+                autofocus="true" />
+            <button class="p-1 m-1 rounded-md bg-neutral hover:bg-hover">
+                <app-svg iconName="close" [size]="16" otherClasses="text-text"></app-svg>
+            </button>
+        </div>
+    </ng-container>
+</div>
+<!-- Tasks container -->
+<div class="flex-1 rounded-lg">
+    <div cdkDropList [id]="'tasklist-' + category.id" [cdkDropListConnectedTo]="connectedListIds"
+        [cdkDropListData]="category.tasks"
+        class="min-h-[60px] max-h-[70vh] text-text py-1 transition-all duration-500 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-light scrollbar-track-transparent custom-scroll bg-neutral-dark p-1 rounded-md"
+        (cdkDropListDropped)="onTaskDropped($event)" [ngClass]="{ 'rounded bg-secondary': taskDragged }"
+        [cdkDropListSortPredicate]="sortTaskPredicate">
+        <!-- Loop through tasks within the category -->
+        <app-task-card
+            class="relative flex flex-col h-auto overflow-hidden text-base border rounded-lg shadow-sm cursor-move task-card border-neutral/30 bg-neutral-light/50"
+            *ngFor="let task of category.tasks; let i = index; trackBy: trackByTask" cdkDrag
+            (cdkDragStarted)="taskDragStateChanged.emit(true)" (cdkDragEnded)="taskDragStateChanged.emit(false)"
+            (contextmenu)="taskContextMenuRequested.emit({ event: $event, task: task })"
+            (mousedown)="closeContextMenuRequested.emit()"
+            (click)="taskOpened.emit(task); closeContextMenuRequested.emit()"
+            [ngClass]="{'my-1': !showCompactView, 'my-0.5': showCompactView, 'opacity-60': task.completed}"
+            [cdkDragData]="task" [task]="task" [showCompactView]="showCompactView"
+            [taskPropertiesVisibility]="taskPropertiesVisibility" [today]="today"
+            (completionToggled)="taskCompletionToggled.emit($event)"
+            (propertiesPopupRequested)="taskPropertiesOpened.emit({ event: $event, task: task })">
+        </app-task-card>
+    </div>
+    <button class="flex flex-row justify-center add-btn hover:bg-hover" (click)="addTask.emit(category)">
+        <app-svg iconName="plus" [size]="16" otherClasses="text-text mr-1"></app-svg>
+        Add Task
+    </button>
+</div>

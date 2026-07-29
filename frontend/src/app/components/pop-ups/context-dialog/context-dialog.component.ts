@@ -6,7 +6,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 
-interface ContextOption {
+export interface ContextOption {
   label: string;
   action: () => void;
   icon?: string;
