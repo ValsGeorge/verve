@@ -8,7 +8,6 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { error } from 'console';
 import { Timer } from 'src/app/models/timer.model';
 import { SocketService } from 'src/app/services/socket/socket.service';
 import { TimerService } from 'src/app/services/timer/timer.service';

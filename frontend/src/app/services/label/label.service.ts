@@ -40,6 +40,18 @@ export class LabelService {
     });
   }
 
+  /**
+   * Returns a new array with `label` added if absent, or removed if present.
+   * Does not mutate `labels`.
+   */
+  toggleLabelInList(labels: Label[], label: Label): Label[] {
+    const index = labels.findIndex((l) => l.id === label.id);
+    if (index === -1) {
+      return [...labels, label];
+    }
+    return labels.filter((l) => l.id !== label.id);
+  }
+
   deleteLabel(labelId: string): Observable<void> {
     return this.http
       .delete<void>(`${this.baseUrl}/${labelId}`, {

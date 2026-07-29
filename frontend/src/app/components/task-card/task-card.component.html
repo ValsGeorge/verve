@@ -1,0 +1,113 @@
+<!-- Label bars - show multiple -->
+<div class="flex flex-row h-1" *ngIf="taskPropertiesVisibility.labels && task.labels.length > 0">
+    <div *ngFor="let label of task.labels" class="flex-1 h-full rounded-sm" [style.backgroundColor]="label.color">
+    </div>
+</div>
+
+<!-- Task content -->
+<div class="flex-1 p-3" [ngClass]="{'pt-2': task.labels.length > 0 && taskPropertiesVisibility.labels}">
+
+    <!-- Main task info -->
+    <div class="flex items-start justify-between mb-2">
+        <div class="flex-1 min-w-0">
+            <div class="font-medium leading-tight text-text" [ngClass]="{'line-through': task.completed}">
+                {{ task.title }}
+            </div>
+            <div *ngIf="task.description && taskPropertiesVisibility.description && !showCompactView"
+                class="mt-1 text-sm text-text-faded line-clamp-2">
+                {{ task.description }}
+            </div>
+        </div>
+
+        <!-- Compact view expand button -->
+        <div class="flex items-center ml-2"
+            *ngIf="showCompactView && ((task.description && taskPropertiesVisibility.description) || (task.dueDate && taskPropertiesVisibility.dueDate) || (task.members.length > 0 && taskPropertiesVisibility.members))">
+            <div class="relative group/expand">
+                <app-svg iconName="expand" [size]="16"
+                    otherClasses="text-text-faded hover:text-text cursor-pointer transition-colors"
+                    (click)="propertiesPopupRequested.emit($event)"></app-svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task metadata -->
+    <div class="flex items-center justify-between" *ngIf="!showCompactView">
+        <div class="flex items-center space-x-2">
+            <!-- Description indicator -->
+            <div *ngIf="task.description && taskPropertiesVisibility.description" class="relative group/desc">
+                <app-svg iconName="note_edit" [size]="16" otherClasses="text-text/60"></app-svg>
+                <span
+                    class="absolute hidden group-hover/desc:flex -translate-x-1/2 -translate-y-12 px-2 py-1 text-xs text-text bg-neutral rounded shadow-md whitespace-nowrap z-[100]">
+                    Description: {{ task.description }}
+                </span>
+            </div>
+
+            <!-- Due date -->
+            <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate" class="relative group/date">
+                <div class="flex items-center px-2 py-1 text-xs font-medium transition-all duration-200 rounded-md"
+                    [ngClass]="{
+                    'bg-green-500/20 text-green-700 dark:text-green-400': getTaskColor() === 'green',
+                    'bg-orange-500/20 text-orange-700 dark:text-orange-400': getTaskColor() === 'orange',
+                    'bg-red-500/20 text-red-700 dark:text-red-400': getTaskColor() === 'red'
+                }">
+                    <app-svg iconName="clock" [size]="14" otherClasses="mr-1"></app-svg>
+                    {{ task.dueDate | customDate:'onlyDate' }}
+                </div>
+
+                <!-- Hover state for completion toggle -->
+                <div class="absolute inset-0 items-center justify-center hidden rounded-md group-hover/date:flex bg-neutral"
+                    (click)="$event.stopPropagation()">
+                    <label class="flex items-center text-xs cursor-pointer">
+                        <input type="checkbox" [checked]="task.completed"
+                            (change)="completionToggled.emit({ task: task, event: $event })" class="hidden">
+                        <div class="relative w-4 h-4 mr-1 border rounded border-neutral">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <app-svg iconName="check_box_marked" [size]="14" otherClasses="text-text"
+                                    *ngIf="task.completed"></app-svg>
+                                <app-svg iconName="check_box_unmarked" [size]="14" otherClasses="text-text"
+                                    *ngIf="!task.completed"></app-svg>
+                            </div>
+                        </div>
+                        Complete
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members -->
+        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members" class="flex items-center space-x-1">
+            <div *ngFor="let member of task.members"
+                class="w-6 h-6 overflow-hidden transition-colors border-2 rounded-full border-neutral-light hover:border-neutral"
+                [title]="member.username">
+                <img [src]="member.profilePicture" alt="Member" class="object-cover w-full h-full">
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact view metadata -->
+    <div class="flex items-center justify-between" *ngIf="showCompactView">
+        <div class="flex items-center space-x-2">
+            <div *ngIf="task.description && taskPropertiesVisibility.description" class="relative group/desc">
+                <app-svg iconName="note_edit" [size]="14" otherClasses="text-text/60"></app-svg>
+            </div>
+            <div *ngIf="task.dueDate && taskPropertiesVisibility.dueDate"
+                class="flex items-center px-1.5 py-0.5 rounded text-xs" [ngClass]="{
+                'bg-green-500/20 text-green-700 dark:text-green-400': getTaskColor() === 'green',
+                'bg-orange-500/20 text-orange-700 dark:text-orange-400': getTaskColor() === 'orange',
+                'bg-red-500/20 text-red-700 dark:text-red-400': getTaskColor() === 'red'
+            }">
+                <app-svg iconName="clock" [size]="12" otherClasses="mr-1"></app-svg>
+                {{ task.dueDate | customDate:'onlyDate' }}
+            </div>
+        </div>
+
+        <div *ngIf="task.members.length > 0 && taskPropertiesVisibility.members && !showCompactView"
+            class="flex items-center space-x-1">
+            <div *ngFor="let member of task.members; let i = index"
+                class="w-5 h-5 overflow-hidden border rounded-full border-neutral-light hover:border-neutral"
+                [title]="member.username" [ngStyle]="{'margin-left': i > 0 ? '-8px' : '0'}">
+                <img [src]="member.profilePicture" alt="Member" class="object-cover w-full h-full">
+            </div>
+        </div>
+    </div>
+</div>

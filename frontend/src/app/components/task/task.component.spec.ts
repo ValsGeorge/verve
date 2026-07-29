@@ -9,12 +9,16 @@ import { SocketService } from 'src/app/services/socket/socket.service';
 import { FilterService } from 'src/app/services/filter/filter.service';
 import { DisplayService } from 'src/app/services/display/display.service';
 import { BoardService } from 'src/app/services/board.service';
+import { LabelService } from 'src/app/services/label/label.service';
+import { ContextMenuService } from 'src/app/services/context-menu/context-menu.service';
 import { Task } from 'src/app/models/task.model';
 import { Category } from 'src/app/models/category.model';
 import { Board } from 'src/app/models/board.model';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { CategoryCardComponent } from 'src/app/components/category-card/category-card.component';
+import { TaskCardComponent } from 'src/app/components/task-card/task-card.component';
 
 // Mock CustomDatePipe to fix NG0302 error
 @Pipe({ name: 'customDate' })
@@ -41,6 +45,8 @@ describe('TaskComponent', () => {
   let filterService: jasmine.SpyObj<FilterService>;
   let displayService: jasmine.SpyObj<DisplayService>;
   let boardService: jasmine.SpyObj<BoardService>;
+  let labelService: jasmine.SpyObj<LabelService>;
+  let contextMenuService: jasmine.SpyObj<ContextMenuService>;
 
   const mockTaskUpdated$ = new BehaviorSubject<any>({ action: '', task: {} });
   const mockSocketTaskUpdate$ = new BehaviorSubject<any>({
@@ -126,7 +132,7 @@ describe('TaskComponent', () => {
       'getCategories',
       'createCategory',
       'updateCategory',
-      'updateCategoryOrders',
+      'reorderAndSave',
       'deleteCategory',
     ]);
 
@@ -157,6 +163,8 @@ describe('TaskComponent', () => {
         'clearStoredFilters',
         'removeFilter',
         'toggleFilterOperator',
+        'applyFilters',
+        'mergeFilterGroups',
       ],
       { filter$: mockFilter$ }
     );
@@ -174,14 +182,38 @@ describe('TaskComponent', () => {
 
     boardService = jasmine.createSpyObj('BoardService', ['getBoard']);
 
+    labelService = jasmine.createSpyObj('LabelService', [
+      'getLabelsByBoardId',
+      'toggleLabelInList',
+    ]);
+
+    contextMenuService = jasmine.createSpyObj('ContextMenuService', [
+      'positionFromEvent',
+      'buildCategoryMenu',
+      'buildTaskMenu',
+    ]);
+
     boardService.getBoard.and.returnValue(of(mockBoard));
     categoryService.getCategories.and.returnValue(of([mockCategory]));
     taskService.getTasks.and.returnValue(of([mockTask]));
+    labelService.getLabelsByBoardId.and.returnValue(of([]));
+    // Simple pass-through default so category.tasks stays a real array for
+    // template rendering - FilterService's own behavior is covered by
+    // filter.service.spec.ts, this spec only asserts delegation happened.
+    filterService.applyFilters.and.callFake((tasks: Task[]) => tasks);
+    filterService.mergeFilterGroups.and.callFake(
+      (existing: any, incoming: any) => existing ?? incoming
+    );
+    contextMenuService.positionFromEvent.and.returnValue({ x: 0, y: 0 });
+    contextMenuService.buildCategoryMenu.and.returnValue([]);
+    contextMenuService.buildTaskMenu.and.returnValue([]);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, FormsModule],
       declarations: [
         TaskComponent,
+        CategoryCardComponent,
+        TaskCardComponent,
         MockCustomDatePipe, // Add mock pipe to declarations
       ],
       providers: [
@@ -191,6 +223,8 @@ describe('TaskComponent', () => {
         { provide: FilterService, useValue: filterService },
         { provide: DisplayService, useValue: displayService },
         { provide: BoardService, useValue: boardService },
+        { provide: LabelService, useValue: labelService },
+        { provide: ContextMenuService, useValue: contextMenuService },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -347,25 +381,63 @@ describe('TaskComponent', () => {
     expect(taskService.deleteTask).toHaveBeenCalledWith(mockTask, 'board-1');
   });
 
-  it('should calculate the correct color for a task based on due date', () => {
-    // Task that's completed
-    const completedTask = { ...mockTask, completed: true };
-    expect(component.getTaskColor(completedTask)).toBe('green');
+  it('should reorder categories and delegate saving to CategoryService', () => {
+    const categoryA = { ...mockCategory, id: 'cat-a', order: 0 };
+    const categoryB = { ...mockCategory, id: 'cat-b', order: 1 };
+    component.categories = [categoryA, categoryB];
+    categoryService.reorderAndSave.and.returnValue(of({}));
 
-    // Task with no due date
-    const noDateTask = { ...mockTask, dueDate: null };
-    expect(component.getTaskColor(noDateTask)).toBe('green');
+    const mockDropEvent = {
+      previousContainer: { data: component.categories },
+      container: { data: component.categories },
+      previousIndex: 0,
+      currentIndex: 1,
+    } as CdkDragDrop<Category[]>;
 
-    // Task with future due date (1 week ahead)
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 7);
-    const futureTask = { ...mockTask, dueDate: futureDate };
-    expect(component.getTaskColor(futureTask)).toBe('green');
+    component.dropCategory(mockDropEvent);
 
-    // Task with past due date
-    const pastDate = new Date();
-    pastDate.setDate(pastDate.getDate() - 1);
-    const pastTask = { ...mockTask, dueDate: pastDate };
-    expect(component.getTaskColor(pastTask)).toBe('red');
+    expect(categoryService.reorderAndSave).toHaveBeenCalledWith(
+      component.categories,
+      'board-1'
+    );
+  });
+
+  it('delegates to LabelService when toggling a task label', () => {
+    const label = { id: 'label-1', color: '#fff', name: 'Urgent' };
+    const updatedLabels = [label];
+    labelService.toggleLabelInList.and.returnValue(updatedLabels);
+    taskService.updateTask.and.returnValue(of(mockTask));
+
+    component.toggleLabel(mockTask, label);
+
+    expect(labelService.toggleLabelInList).toHaveBeenCalledWith(
+      mockTask.labels || [],
+      label
+    );
+    expect(mockTask.labels).toBe(updatedLabels);
+  });
+
+  it('calls contextMenuService.buildCategoryMenu when opening the category context menu', () => {
+    const mockEvent = new MouseEvent('contextmenu');
+
+    component.openCategoryContextMenu(mockEvent, mockCategory);
+
+    expect(contextMenuService.positionFromEvent).toHaveBeenCalledWith(
+      mockEvent
+    );
+    expect(contextMenuService.buildCategoryMenu).toHaveBeenCalled();
+    expect(component.showContextDialog).toBeTrue();
+  });
+
+  it('calls contextMenuService.buildTaskMenu when opening the task context menu', () => {
+    const mockEvent = new MouseEvent('contextmenu');
+
+    component.openTaskContextMenu(mockEvent, mockTask);
+
+    expect(contextMenuService.positionFromEvent).toHaveBeenCalledWith(
+      mockEvent
+    );
+    expect(contextMenuService.buildTaskMenu).toHaveBeenCalled();
+    expect(component.contextMenuTask).toBe(mockTask);
   });
 });

@@ -65,12 +65,15 @@ export class CategoryService {
     );
   }
 
-  updateCategoryOrders(categories: Category[], boardId: string) {
+  /**
+   * Re-indexes category order locally, then persists and broadcasts it.
+   */
+  reorderAndSave(categories: Category[], boardId: string) {
+    categories.forEach((category, index) => (category.order = index));
+
     const url = `${this.backUrl}/update-order`;
 
-    const body = categories;
-
-    return this.http.post(url, body, { withCredentials: true }).pipe(
+    return this.http.post(url, categories, { withCredentials: true }).pipe(
       map((res: any) => {
         // data should contain the boardId and the categories, which contains the id and the order
         const data = {

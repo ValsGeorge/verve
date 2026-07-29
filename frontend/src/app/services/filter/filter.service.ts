@@ -7,6 +7,7 @@ import {
   FilterOption,
   FilterType,
 } from 'src/app/models/filter.model';
+import { Task } from 'src/app/models/task.model';
 
 export interface FilterEditingState {
   isEditing: boolean;
@@ -426,5 +427,138 @@ export class FilterService {
    */
   getEditingState(): FilterEditingState {
     return this.editingStateSubject.value;
+  }
+
+  /**
+   * Filters and sorts tasks against a set of filter groups. With no active
+   * groups, returns all tasks sorted by order (a clone, not the original array).
+   */
+  applyFilters(tasks: Task[], groups: FilterGroup[] | null): Task[] {
+    if (!groups?.length) return [...tasks].sort((a, b) => a.order - b.order);
+    return tasks
+      .filter((t) => groups.every((g) => this.taskMatchesGroup(g, t)))
+      .sort((a, b) => a.order - b.order);
+  }
+
+  /**
+   * Evaluates a filter group against a task.
+   * This method is extensible - add new filter types by extending the evaluation logic.
+   * @param group - The filter group to evaluate
+   * @param task - The task to evaluate against
+   * @returns true if the task matches the filter group, false otherwise
+   */
+  taskMatchesGroup(group: FilterGroup, task: Task): boolean {
+    if (!group.activeOptions?.length) return true;
+
+    const activeOptions = group.activeOptions;
+    const operator = activeOptions[0].operator || 'is';
+
+    // Multi-select filter types that need special handling
+    // Add new multi-select filter types here by extending this object
+    const multiSelectEvaluators: {
+      [key in FilterType]?: (
+        task: Task,
+        activeOptions: FilterOption[],
+        operator: FilterOperator
+      ) => boolean;
+    } = {
+      labels: (task, options, op) => {
+        const taskItems = task.labels || [];
+        return this.evaluateMultiSelectFilter(
+          taskItems,
+          options,
+          op,
+          (item) => item.id
+        );
+      },
+      members: (task, options, op) => {
+        const taskItems = task.members || [];
+        return this.evaluateMultiSelectFilter(
+          taskItems,
+          options,
+          op,
+          (item) => item.id
+        );
+      },
+    };
+
+    // Check if this filter type has a custom evaluator
+    const customEvaluator = multiSelectEvaluators[group.type];
+    if (customEvaluator) {
+      return customEvaluator(task, activeOptions, operator);
+    }
+
+    // For other filter types, use the apply function
+    // Note: The apply function should work correctly for single filters
+    // For multi-select filters, ensure the apply function uses the group's activeOptions
+    return activeOptions.some((option) => option.apply(task));
+  }
+
+  /**
+   * Generic helper to evaluate multi-select filters (labels, members, etc.)
+   * @param taskItems - The items from the task (e.g., task.labels, task.members)
+   * @param filterOptions - The active filter options
+   * @param operator - The filter operator
+   * @param getId - Function to extract the ID from a task item
+   * @returns true if the task matches the filter criteria
+   */
+  private evaluateMultiSelectFilter<T>(
+    taskItems: T[],
+    filterOptions: FilterOption[],
+    operator: FilterOperator,
+    getId: (item: T) => string | undefined
+  ): boolean {
+    if (filterOptions.length === 0) return true;
+
+    if (filterOptions.length === 1) {
+      // Single filter
+      const option = filterOptions[0];
+      const hasItem = taskItems.some((item) => getId(item) === option.id);
+
+      if (operator === 'is') {
+        return hasItem;
+      }
+      if (operator === 'is not') {
+        return !hasItem;
+      }
+      return false;
+    }
+
+    // Multiple filters
+    if (operator === 'is any of') {
+      return taskItems.some((item) =>
+        filterOptions.some((filter) => getId(item) === filter.id)
+      );
+    }
+
+    if (operator === 'all') {
+      return filterOptions.every((filter) =>
+        taskItems.some((item) => getId(item) === filter.id)
+      );
+    }
+
+    if (operator === 'is not') {
+      return !taskItems.some((item) =>
+        filterOptions.some((filter) => getId(item) === filter.id)
+      );
+    }
+
+    return false;
+  }
+
+  /**
+   * Merges new filter groups into an existing set, replacing any existing
+   * group that shares an id with an incoming one.
+   */
+  mergeFilterGroups(
+    existing: FilterGroup[] | null,
+    incoming: FilterGroup[]
+  ): FilterGroup[] {
+    if (!existing) return incoming;
+    const remaining = existing.filter(
+      (existingGroup) =>
+        !incoming.some((newGroup) => newGroup.id === existingGroup.id)
+    );
+    return [...remaining, ...incoming];
   }
 }

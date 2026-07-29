@@ -70,6 +70,8 @@ import { PlatformService } from './services/platform/platform.service';
 import { ModalPanelComponent } from './components/modal-panel/modal-panel.component';
 import { MobileNavbarComponent } from './components/mobile-navbar/mobile-navbar.component';
 import { EditBoardComponent } from './components/pop-ups/edit-board/edit-board.component';
+import { TaskCardComponent } from './components/task-card/task-card.component';
+import { CategoryCardComponent } from './components/category-card/category-card.component';
 
 export function initializeAuthFactory(
   authService: AuthService
@@ -131,6 +133,8 @@ export function initializeAuthFactory(
     ModalPanelComponent,
     MobileNavbarComponent,
     EditBoardComponent,
+    TaskCardComponent,
+    CategoryCardComponent,
   ],
   imports: [
     BrowserModule,
