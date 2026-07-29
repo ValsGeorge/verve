@@ -1,11 +1,8 @@
 <div class="flex cursor-auto card justify-content-center text-text" appClickStopPropagation
     (mousedown)="handleDialogContentClick($event)">
     <app-dialog [visible]="visible" [modal]="true" (onHide)="closeDialog()" (onClose)="closeDialog()"
-        [style]="'bg-primary w-[95vw] md:w-[80vw] min-w-[95vw] md:min-w-[80vw] h-[95vh] md:h-[80vh] min-h-[95vh] md:min-h-[80vh]'"
+        [style]="'bg-primary w-[50vw] md:w-[45vw] min-w-[50vw] md:min-w-[45vw] h-[95vh] md:h-[80vh] min-h-[95vh] md:min-h-[80vh]'"
         [header]="true" [footer]="false" [resizable]="false" [title]="editableTask.title">
-        <!-- Header Section -->
-        
-
         <!-- Mobile: Stacked Layout, Desktop: Side-by-side -->
         <div class="flex flex-col flex-1 overflow-hidden md:flex-row">
             <!-- Main Content Area -->
@@ -15,73 +12,89 @@
                 <div
                     class="relative flex flex-col w-full h-full p-4 pb-32 mx-auto overflow-y-auto md:p-8 scrollbar-thin scrollbar-thumb-neutral scrollbar-track-transparent md:pb-0">
                     <div class="space-y-3 md:space-y-4">
-                        <!-- Task Properties Section -->
-                        <div class="flex flex-col">
-                            <div class="flex flex-col justify-start space-y-2 md:flex-row md:space-y-0 md:space-x-4">
-                                <!-- Due Date Section -->
-                                <div class="flex flex-col m-1" *ngIf="editableTask.dueDate">
-                                    <label for="dueDate" class="mb-1 text-sm text-text md:text-base">Due Date</label>
-                                    <div class="flex flex-row items-center gap-2">
-                                        <!-- Checkbox section with timer icon -->
-                                        <div class="flex items-center rounded cursor-pointer group"
-                                            [ngStyle]="{ 'background-color': getTaskColor(editableTask) }"
-                                            (click)="toggleTaskCompletion($event)">
-                                            <!-- Show when completed -->
-                                            <div class="relative w-5 h-5 m-1 border rounded border-neutral"
-                                                *ngIf="editableTask.completed">
-                                                <div class="absolute inset-0 flex items-center justify-center">
-                                                    <app-svg iconName="check_box_marked" [size]="18"
-                                                        otherClasses="text-text"></app-svg>
-                                                </div>
-                                            </div>
-                                            <!-- Show when uncompleted -->
-                                            <div class="relative w-5 h-5 m-1 border rounded border-neutral"
-                                                *ngIf="!editableTask.completed">
-                                                <!-- Timer icon by default -->
-                                                <div
-                                                    class="absolute inset-0 flex items-center justify-center group-hover:hidden">
-                                                    <app-svg iconName="clock" [size]="18"
-                                                        otherClasses="text-text"></app-svg>
-                                                </div>
-                                                <!-- Checkbox on hover -->
-                                                <div
-                                                    class="absolute inset-0 items-center justify-center hidden group-hover:flex">
-                                                    <app-svg iconName="check_box_unmarked" [size]="18"
-                                                        otherClasses="text-text"></app-svg>
-                                                </div>
+                        <div class="w-full">
+                            <div class="flex flex-row items-center gap-4">
+                                <label for="created_at" class="min-w-[110px] text-sm md:text-base">Created At</label>
+                                <span id="created_at" class="text-sm">{{ editableTask.createdAt | customDate }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Due Date Section -->
+                        <div class="w-full" *ngIf="editableTask.dueDate">
+                            <div class="flex flex-row items-center gap-4">
+                                <label class="min-w-[110px] text-sm md:text-base">Due Date</label>
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- Checkbox section with timer icon -->
+                                    <div class="flex items-center rounded cursor-pointer group"
+                                        [ngStyle]="{ 'background-color': getTaskColor(editableTask) }"
+                                        (click)="toggleTaskCompletion($event)">
+                                        <!-- Show when completed -->
+                                        <div class="relative w-5 h-5 m-1 border rounded border-neutral"
+                                            *ngIf="editableTask.completed">
+                                            <div class="absolute inset-0 flex items-center justify-center">
+                                                <app-svg iconName="check_box_marked" [size]="18"
+                                                    otherClasses="text-text"></app-svg>
                                             </div>
                                         </div>
-                                        <!-- Calendar component -->
-                                        <app-calendar [(selectedDate)]="editableTask.dueDate"
-                                            (dateChange)="hasChanges = true"
-                                            [backgroundStyle]="getTaskColor(editableTask)">
-                                        </app-calendar>
-                                    </div>
-                                </div>
-
-                                <!-- Labels Section -->
-                                <div class="flex flex-col m-1" *ngIf="editableTask.labels.length > 0">
-                                    <label for="label" class="text-sm text-text md:text-base">Labels</label>
-                                    <div class="flex flex-wrap cursor-pointer labels-trigger"
-                                        (click)="openLabelsPopup($event)">
-                                        <div class="flex items-center justify-center w-auto px-2 m-1 text-xs text-center border-2 rounded h-7 min-w-14 md:text-sm"
-                                            [ngStyle]="{'border-color': label.color}"
-                                            *ngFor="let label of editableTask.labels">
-                                            {{ label.name }}
+                                        <!-- Show when uncompleted -->
+                                        <div class="relative w-5 h-5 m-1 border rounded border-neutral"
+                                            *ngIf="!editableTask.completed">
+                                            <!-- Timer icon by default -->
+                                            <div
+                                                class="absolute inset-0 flex items-center justify-center group-hover:hidden">
+                                                <app-svg iconName="clock" [size]="18"
+                                                    otherClasses="text-text"></app-svg>
+                                            </div>
+                                            <!-- Checkbox on hover -->
+                                            <div
+                                                class="absolute inset-0 items-center justify-center hidden group-hover:flex">
+                                                <app-svg iconName="check_box_unmarked" [size]="18"
+                                                    otherClasses="text-text"></app-svg>
+                                            </div>
                                         </div>
                                     </div>
+                                    <!-- Calendar component -->
+                                    <app-calendar [(selectedDate)]="editableTask.dueDate"
+                                        (dateChange)="onDueDateChange($event)"
+                                        [backgroundStyle]="getTaskColor(editableTask)">
+                                    </app-calendar>
                                 </div>
+                            </div>
+                        </div>
 
-                                <!-- Members Section -->
-                                <div class="flex flex-col m-1" *ngIf="editableTask.members.length > 0">
-                                    <label for="members" class="text-sm text-text md:text-base">Members</label>
-                                    <div class="flex flex-wrap cursor-pointer members-trigger">
-                                        <div *ngFor="let member of editableTask.members"
-                                            class="flex items-center p-2 m-1 rounded-md bg-neutral hover:bg-hover">
-                                            <img [src]="member.profilePicture" alt="Profile Picture"
-                                                class="w-5 h-5 mr-2 rounded-full md:w-6 md:h-6">
-                                            <span class="text-xs text-text md:text-sm">{{member.username}}</span>
-                                        </div>
+                        <!-- Labels Section -->
+                        <div class="w-full" *ngIf="editableTask.labels.length > 0">
+                            <div class="flex flex-row items-center gap-4">
+                                <label class="min-w-[110px] text-sm md:text-base">Labels</label>
+                                <div class="flex flex-wrap gap-2 cursor-pointer labels-trigger"
+                                    (click)="openLabelsPopup($event)">
+                                    <div class="flex items-center justify-center h-7 min-w-14 px-2 text-xs text-center border-2 rounded md:text-sm"
+                                        [ngStyle]="{'border-color': label.color}"
+                                        *ngFor="let label of editableTask.labels">
+                                        {{ label.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checklist Summary Section -->
+                        <div class="w-full" *ngIf="checklists.length > 0">
+                            <div class="flex flex-row items-center gap-4">
+                                <label class="min-w-[110px] text-sm md:text-base">Checklist</label>
+                                <span class="text-sm">{{ getCompletedCount() }} completed</span>
+                            </div>
+                        </div>
+
+                        <!-- Members Section -->
+                        <div class="w-full" *ngIf="editableTask.members.length > 0">
+                            <div class="flex flex-row items-center gap-4">
+                                <label class="min-w-[110px] text-sm md:text-base">Members</label>
+                                <div class="flex flex-wrap gap-2 cursor-pointer members-trigger">
+                                    <div *ngFor="let member of editableTask.members"
+                                        class="flex items-center p-2 rounded-md bg-neutral hover:bg-hover">
+                                        <img [src]="member.profilePicture" alt="Profile Picture"
+                                            class="w-5 h-5 mr-2 rounded-full md:w-6 md:h-6">
+                                        <span class="text-xs text-text md:text-sm">{{ member.username }}</span>
                                     </div>
                                 </div>
                             </div>
