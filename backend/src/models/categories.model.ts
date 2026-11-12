@@ -19,6 +19,14 @@ const categorySchema: Schema = new Schema({
     type: Number,
     required: true,
   },
+  // Bumped inside every transaction that changes task orders in this column.
+  // Two such transactions then write the same document, so MongoDB makes one
+  // of them retry instead of letting both save from the same stale numbers.
+  // See lockCategory() in tasks.service.ts.
+  orderVersion: {
+    type: Number,
+    default: 0,
+  },
   user: {
     type: Schema.Types.ObjectId,
     ref: 'User',

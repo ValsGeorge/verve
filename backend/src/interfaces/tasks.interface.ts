@@ -22,3 +22,9 @@ export interface Task {
     filename: string;
   }>;
 }
+
+// One task's place in a column, as returned after a reorder.
+export interface TaskPosition {
+  id: string;
+  order: number;
+}

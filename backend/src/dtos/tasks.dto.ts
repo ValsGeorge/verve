@@ -1,5 +1,31 @@
-import { IsDate, IsOptional, IsString, IsBoolean, IsArray } from 'class-validator';
+import { IsDate, IsOptional, IsString, IsBoolean, IsArray, IsInt, IsMongoId, Min } from 'class-validator';
 import { Labels } from '../interfaces/labels.interface';
+
+// Body of PUT /tasks/update-order.
+export class UpdateTaskOrderDto {
+  @IsMongoId()
+  public taskId: string;
+
+  // New position in the target column. Too large is clamped to the end.
+  @IsInt()
+  @Min(0)
+  public order: number;
+
+  @IsMongoId()
+  public targetCategory: string;
+
+  // The frontend sends these two, so they must be allowed (the validation
+  // middleware rejects unknown fields). The server does not use them: the
+  // task's current column is read from the database, because the client's
+  // copy can be stale.
+  @IsOptional()
+  @IsMongoId()
+  public sourceCategory?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  public boardId?: string;
+}
 
 export class CreateTaskDto {
   @IsString()

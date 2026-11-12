@@ -8,6 +8,7 @@ export interface Categories {
   user: User;
   board: Boards;
   order: number;
+  orderVersion?: number;
   createdAt: Date;
   updatedAt: Date;
 }
