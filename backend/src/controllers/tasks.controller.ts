@@ -1,6 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { RequestWithUser } from '../types/express';
-import { CreateTaskDto } from '@dtos/tasks.dto';
+import { CreateTaskDto, UpdateTaskOrderDto } from '@dtos/tasks.dto';
 import { Task } from '@interfaces/tasks.interface';
 import taskService from '@services/tasks.service';
 import { v2 as cloudinary } from 'cloudinary';
@@ -81,8 +81,8 @@ class TasksController {
 
   public updateTaskOrder = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const tasksData: Task = req.body;
-      const updateTaskOrderData: Task[] = await this.taskService.updateTaskOrder(tasksData, req.user.id);
+      const orderData: UpdateTaskOrderDto = req.body;
+      const updateTaskOrderData = await this.taskService.updateTaskOrder(orderData, req.user.id);
 
       res.status(200).json(updateTaskOrderData);
     } catch (error) {

@@ -21,7 +21,8 @@ export class BoardService {
     this.loadBoards();
   }
 
-  private async loadBoards() {
+  // Fetches the user's boards (already in the user's own order) from the server.
+  async loadBoards() {
     try {
       const response = await this.getBoards().toPromise();
       const boards = response as Board[];
@@ -66,10 +67,11 @@ export class BoardService {
     return this.http.post(url, body, { withCredentials: true });
   }
 
-  updateBoardOrders(board: Board) {
+  // Saves the current user's own board order: all their board ids, top to bottom.
+  updateBoardOrder(boardIds: string[]) {
     const url = `${this.url}/update-order`;
 
-    return this.http.put(url, board, { withCredentials: true });
+    return this.http.put(url, { boardIds }, { withCredentials: true });
   }
 
   deleteBoard(id: string) {

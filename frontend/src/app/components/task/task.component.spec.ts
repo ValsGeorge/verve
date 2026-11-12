@@ -76,7 +76,6 @@ describe('TaskComponent', () => {
       profilePicture: '',
     },
     code: 'test-code',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

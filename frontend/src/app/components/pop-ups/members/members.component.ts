@@ -25,7 +25,6 @@ export class MembersComponent implements OnInit {
     name: '',
     description: '',
     code: '',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

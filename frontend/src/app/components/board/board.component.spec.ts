@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BoardComponent } from './board.component';
 import { Router } from '@angular/router';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { of, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject, throwError } from 'rxjs';
 import { BoardService } from 'src/app/services/board.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import { SocketService } from 'src/app/services/socket/socket.service';
@@ -39,7 +39,6 @@ describe('BoardComponent', () => {
       profilePicture: '',
     },
     code: 'test-code',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -49,7 +48,7 @@ describe('BoardComponent', () => {
     routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     boardService = jasmine.createSpyObj(
       'BoardService',
-      ['deleteBoard', 'updateBoardOrders'],
+      ['deleteBoard', 'updateBoardOrder', 'loadBoards'],
       { boards$: mockBoards$ }
     );
     toastService = jasmine.createSpyObj('ToastService', ['showToast']);
@@ -116,9 +115,9 @@ describe('BoardComponent', () => {
     );
   });
 
-  it('should handle drop event for boards', () => {
-    const board1 = { ...mockBoard, id: 'board-1', order: 0 };
-    const board2 = { ...mockBoard, id: 'board-2', order: 1 };
+  it('should save the new board order after a drop', () => {
+    const board1 = { ...mockBoard, id: 'board-1' };
+    const board2 = { ...mockBoard, id: 'board-2' };
     component.boards = [board1, board2];
 
     const mockDropEvent = {
@@ -126,13 +125,33 @@ describe('BoardComponent', () => {
       currentIndex: 1,
     } as CdkDragDrop<any[]>;
 
-    boardService.updateBoardOrders.and.returnValue(of({}));
+    boardService.updateBoardOrder.and.returnValue(of({}));
 
     component.dropBoard(mockDropEvent);
 
-    expect(boardService.updateBoardOrders).toHaveBeenCalled();
-    expect(component.boards[0].order).toBe(0);
-    expect(component.boards[1].order).toBe(1);
+    expect(component.boards.map((b) => b.id)).toEqual(['board-2', 'board-1']);
+    expect(boardService.updateBoardOrder).toHaveBeenCalledWith([
+      'board-2',
+      'board-1',
+    ]);
+    expect(boardService.loadBoards).not.toHaveBeenCalled();
+  });
+
+  it('should reload the boards when saving the order fails', () => {
+    component.boards = [
+      { ...mockBoard, id: 'board-1' },
+      { ...mockBoard, id: 'board-2' },
+    ];
+    boardService.updateBoardOrder.and.returnValue(
+      throwError(() => ({ status: 409 }))
+    );
+
+    component.dropBoard({
+      previousIndex: 0,
+      currentIndex: 1,
+    } as CdkDragDrop<any[]>);
+
+    expect(boardService.loadBoards).toHaveBeenCalled();
   });
 
   it('should handle mouse events for spotlight effect', () => {

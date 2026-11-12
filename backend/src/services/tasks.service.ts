@@ -1,9 +1,11 @@
-import { CreateTaskDto } from '@/dtos/tasks.dto';
+import { CreateTaskDto, UpdateTaskOrderDto } from '@/dtos/tasks.dto';
 import { HttpException } from '@/exceptions/HttpException';
-import { Task } from '@/interfaces/tasks.interface';
+import { Task, TaskPosition } from '@/interfaces/tasks.interface';
 import taskModel from '@/models/tasks.model';
+import categoryModel from '@/models/categories.model';
 import { isEmpty } from '@/utils/util';
-import { Types } from 'mongoose';
+import { runInTransaction } from '@/utils/transaction';
+import { ClientSession, Types } from 'mongoose';
 import categoryService from '@/services/categories.service';
 import userService from '@services/users.service';
 import { Categories } from '@/interfaces/categories.interface';
@@ -58,45 +60,50 @@ class TaskService {
     const user = await new userService().findUserById(userID);
     if (!user) throw new HttpException(409, 'User not found');
 
-    const category: Categories = await new categoryService().findCategoryById(taskData.categoryID);
-    if (!category) throw new HttpException(409, 'Category not found');
+    // Lock the column, count its tasks, insert at the end, log it: all in one
+    // transaction. Without the lock, two creates at the same time both count
+    // n and both get order n.
+    return runInTransaction(async (session) => {
+      const category = await this.lockCategory(taskData.categoryID, session);
+      const order = await this.tasks.countDocuments({ category: category._id }).session(session);
 
-    let order;
-    try {
-      order = await this.tasks.find({ category: category }).count();
-    } catch (error) {
-      order = 0;
-    }
+      const [createTaskData] = await this.tasks.create(
+        [
+          {
+            title: taskData.title,
+            description: taskData.description,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
+            category: category,
+            order: order,
+            user: user,
+          },
+        ],
+        { session },
+      );
 
-    const creationValues = {
-      title: taskData.title,
-      description: taskData.description,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
-      category: category,
-      order: order,
-      user: user,
-    };
-    const createTaskData: Task = await this.tasks.create({
-      ...creationValues,
+      // Create activity for task creation with category information
+      await this.activities.create(
+        [
+          {
+            task: createTaskData.id,
+            type: ActivityType.TASK_CREATED,
+            performedBy: new Types.ObjectId(userID),
+            changes: [
+              {
+                field: 'category',
+                oldValue: null,
+                newValue: category.id,
+              },
+            ],
+          },
+        ],
+        { session },
+      );
+
+      return createTaskData;
     });
-
-    // Create activity for task creation with category information
-    await this.activities.create({
-      task: createTaskData.id,
-      type: ActivityType.TASK_CREATED,
-      performedBy: new Types.ObjectId(userID),
-      changes: [
-        {
-          field: 'category',
-          oldValue: null,
-          newValue: category.id,
-        },
-      ],
-    });
-
-    return createTaskData;
   }
 
   public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
@@ -227,167 +234,166 @@ class TaskService {
   }
 
   /**
-   * Here I should verify the new order and category, with the old one.
-   * If the category is the same, I have to update the order of this task, and if the new order is greater than the old one, this means that the task is going down, so I have to update the order of all the tasks that are between the old order and the new one to -1.
-   * If the new order is less than the old one, this means that the task is going up, so I have to update the order of all the tasks that are between the new order and the old one to +1.
-   * If the category is different, I have to update the order of all the tasks from the old category to -1 and update the order of all the tasks from the new category to +1.
+   * Moves a task to position `order` in `targetCategory` (its own column or
+   * another one on the same board), shifting the other tasks so that every
+   * column keeps the orders 0..n-1.
+   *
+   * All writes (shifts, the move, the activity log) happen in one transaction:
+   * they are saved together or not at all. Both columns are locked first, so
+   * two moves at the same time cannot both work from the same old orders.
    */
+  public async updateTaskOrder(
+    taskData: UpdateTaskOrderDto,
+    userId: string,
+  ): Promise<{ sourceTasks: TaskPosition[]; targetTasks: TaskPosition[] }> {
+    const { sourceId, targetId } = await runInTransaction(async (session) => {
+      const task = await this.findTaskOr404(taskData.taskId, session);
 
-  public async updateTaskOrder(taskData: any, userId: string): Promise<any> {
-    const { taskId, order, sourceCategory, targetCategory } = taskData;
+      // The task's real column comes from the database. The client also sends
+      // a sourceCategory, but its copy of the board can be out of date.
+      const source = await this.lockCategory(task.category, session);
+      const sameColumn = source.id === taskData.targetCategory;
+      const target = sameColumn ? source : await this.lockCategory(taskData.targetCategory, session);
 
-    const task = await this.tasks.findById(taskId);
-    if (!task) throw new HttpException(409, 'Task not found');
-
-    try {
-      if (sourceCategory === targetCategory) {
-        // Same category reorder
-        await this.handleSameCategoryReorder(task, order, sourceCategory);
-
-        // Return minimal task data
-        // Use _id with lean and normalize to { id, order }
-        const updatedTasksRaw = await this.tasks
-          .find({ category: targetCategory })
-          .select('_id order')
-          .sort({ order: 1 })
-          .lean()
-          .exec();
-        const updatedTasks = updatedTasksRaw.map((t: any) => ({
-          id: t._id.toString(),
-          order: t.order,
-        }));
-
-        // Create activity for task reorder
-        await this.activities.create({
-          task: new Types.ObjectId(taskId),
-          type: ActivityType.TASK_MOVED,
-          performedBy: new Types.ObjectId(userId),
-          changes: [
-            {
-              field: 'order',
-              oldValue: task.order,
-              newValue: order,
-            },
-            {
-              field: 'category',
-              oldValue: task.category,
-              newValue: targetCategory,
-            },
-          ],
-        });
-
-        return { sourceTasks: updatedTasks, targetTasks: updatedTasks };
-      } else {
-        // Different category reorder
-        await this.handleCategoryChange(task, order, targetCategory);
-
-        // Return minimal task data
-        const [sourceTasksRaw, targetTasksRaw] = await Promise.all([
-          this.tasks.find({ category: sourceCategory }).select('_id order').sort({ order: 1 }).lean().exec(),
-          this.tasks.find({ category: targetCategory }).select('_id order').sort({ order: 1 }).lean().exec(),
-        ]);
-        const sourceTasks = sourceTasksRaw.map((t: any) => ({
-          id: t._id.toString(),
-          order: t.order,
-        }));
-        const targetTasks = targetTasksRaw.map((t: any) => ({
-          id: t._id.toString(),
-          order: t.order,
-        }));
-
-        // Create activity for task reorder
-        await this.activities.create({
-          task: new Types.ObjectId(taskId),
-          type: ActivityType.TASK_MOVED,
-          performedBy: new Types.ObjectId(userId),
-          changes: [
-            {
-              field: 'order',
-              oldValue: task.order,
-              newValue: order,
-            },
-            {
-              field: 'category',
-              oldValue: task.category,
-              newValue: targetCategory,
-            },
-          ],
-        });
-
-        return { sourceTasks, targetTasks };
+      if (source.board.toString() !== target.board.toString()) {
+        throw new HttpException(400, 'Cannot move a task to a column on another board');
       }
-    } catch (error) {
-      throw new HttpException(500, 'Error updating task order');
-    }
+
+      // Clamp to a real position. In its own column a task can go to 0..n-1;
+      // in another column it can also go after the last task, so 0..n.
+      const tasksInTarget = await this.tasks.countDocuments({ category: target._id }).session(session);
+      const lastPosition = sameColumn ? tasksInTarget - 1 : tasksInTarget;
+      const newOrder = Math.max(0, Math.min(taskData.order, lastPosition));
+
+      if (sameColumn && newOrder === task.order) {
+        return { sourceId: source.id, targetId: target.id }; // nothing moves, nothing to log
+      }
+
+      if (sameColumn) {
+        await this.handleSameCategoryReorder(task, newOrder, session);
+      } else {
+        await this.handleCategoryChange(task, target._id, newOrder, session);
+      }
+
+      await this.activities.create(
+        [
+          {
+            task: task._id,
+            type: ActivityType.TASK_MOVED,
+            performedBy: new Types.ObjectId(userId),
+            changes: [
+              { field: 'order', oldValue: task.order, newValue: newOrder },
+              { field: 'category', oldValue: source._id, newValue: target._id },
+            ],
+          },
+        ],
+        { session },
+      );
+
+      return { sourceId: source.id, targetId: target.id };
+    });
+
+    // Read after the commit. Same shape as before: the frontend sends these
+    // lists to the other users on the board.
+    const [sourceTasks, targetTasks] = await Promise.all([this.positionsIn(sourceId), this.positionsIn(targetId)]);
+    return { sourceTasks, targetTasks };
   }
 
-  private async handleSameCategoryReorder(task: Task, newOrder: number, categoryId: string) {
+  // Moving down: the tasks between the old and new position move up by one.
+  // Moving up: they move down by one. Then the task takes its new position.
+  private async handleSameCategoryReorder(task: Task, newOrder: number, session: ClientSession) {
     const oldOrder = task.order;
 
     if (oldOrder < newOrder) {
-      // Moving down - decrease order of tasks in between
       await this.tasks.updateMany(
-        {
-          category: categoryId,
-          order: { $gt: oldOrder, $lte: newOrder },
-        },
+        { category: task.category, order: { $gt: oldOrder, $lte: newOrder } },
         { $inc: { order: -1 } },
+        { session },
       );
     } else {
-      // Moving up - increase order of tasks in between
       await this.tasks.updateMany(
-        {
-          category: categoryId,
-          order: { $gte: newOrder, $lt: oldOrder },
-        },
+        { category: task.category, order: { $gte: newOrder, $lt: oldOrder } },
         { $inc: { order: 1 } },
+        { session },
       );
     }
 
-    // Update the task's order
-    await this.tasks.findByIdAndUpdate(task.id, { order: newOrder });
+    await this.tasks.updateOne({ _id: task.id }, { order: newOrder }, { session });
   }
 
-  private async handleCategoryChange(task: Task, newOrder: number, targetCategory: string) {
-    // Decrease orders in source category
+  // Close the gap in the old column, open a gap in the new one, move the task into it.
+  private async handleCategoryChange(
+    task: Task,
+    targetCategory: Types.ObjectId,
+    newOrder: number,
+    session: ClientSession,
+  ) {
     await this.tasks.updateMany(
-      {
-        category: task.category,
-        order: { $gt: task.order },
-      },
+      { category: task.category, order: { $gt: task.order } },
       { $inc: { order: -1 } },
+      { session },
     );
 
-    // Increase orders in target category
     await this.tasks.updateMany(
-      {
-        category: targetCategory,
-        order: { $gte: newOrder },
-      },
+      { category: targetCategory, order: { $gte: newOrder } },
       { $inc: { order: 1 } },
+      { session },
     );
 
-    // Update task's category and order
-    await this.tasks.findByIdAndUpdate(task.id, {
-      category: targetCategory,
-      order: newOrder,
-    });
+    await this.tasks.updateOne({ _id: task.id }, { category: targetCategory, order: newOrder }, { session });
   }
 
   public async deleteTask(taskId: string): Promise<Task> {
-    const deleteTaskById: Task = await this.tasks.findByIdAndDelete(taskId);
-    if (!deleteTaskById) throw new HttpException(409, 'Task not found');
+    // Delete and close the gap in one transaction, with the column locked,
+    // so a failure or a second delete at the same time can't leave a gap.
+    return runInTransaction(async (session) => {
+      const task = await this.findTaskOr404(taskId, session);
+      await this.lockCategory(task.category, session);
 
-    // before deleting the task, I have to update the order of the tasks in the same category
-    await this.tasks.updateMany(
-      {
-        category: deleteTaskById.category,
-        order: { $gt: deleteTaskById.order },
-      },
-      { $inc: { order: -1 } },
+      await this.tasks.deleteOne({ _id: task.id }, { session });
+      await this.tasks.updateMany(
+        { category: task.category, order: { $gt: task.order } },
+        { $inc: { order: -1 } },
+        { session },
+      );
+
+      return task;
+    });
+  }
+
+  /**
+   * Loads a column and bumps its `orderVersion`, inside the transaction.
+   *
+   * MongoDB transactions only conflict when they write the same document. Two
+   * creates in one column insert different documents, so without this both
+   * would count n and both take order n. Because every change to a column's
+   * task orders first writes the column itself, two such changes always
+   * conflict: MongoDB aborts one and runInTransaction retries it on fresh
+   * data. Same idea as SELECT ... FOR UPDATE on the parent row in SQL.
+   */
+  private async lockCategory(categoryId: unknown, session: ClientSession) {
+    const id = String(categoryId);
+    if (!Types.ObjectId.isValid(id)) throw new HttpException(404, 'Category not found');
+
+    const category = await categoryModel.findOneAndUpdate(
+      { _id: id },
+      { $inc: { orderVersion: 1 } },
+      { new: true, session },
     );
+    if (!category) throw new HttpException(404, 'Category not found');
 
-    return deleteTaskById;
+    return category;
+  }
+
+  private async findTaskOr404(taskId: string, session: ClientSession) {
+    const task = Types.ObjectId.isValid(taskId) ? await this.tasks.findById(taskId).session(session) : null;
+    if (!task) throw new HttpException(404, 'Task not found');
+    return task;
+  }
+
+  private async positionsIn(categoryId: string): Promise<TaskPosition[]> {
+    const tasks = await this.tasks.find({ category: categoryId }).select('_id order').sort({ order: 1 }).lean();
+    return tasks.map((t: any) => ({ id: t._id.toString(), order: t.order }));
   }
 
   public async addTaskAttachment(taskId: string, attachmentData: any): Promise<Task> {

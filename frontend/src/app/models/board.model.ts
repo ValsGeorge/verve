@@ -6,7 +6,6 @@ export interface Board {
   description: string;
   owner: User;
   code: string;
-  order: number;
   members: User[];
   createdAt: Date;
   updatedAt: Date;

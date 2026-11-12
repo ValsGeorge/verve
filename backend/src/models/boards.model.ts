@@ -29,10 +29,6 @@ const boardSchema: Schema = new Schema(
       type: String,
       required: false,
     },
-    order: {
-      type: Number,
-      required: true,
-    },
   },
   { timestamps: true },
 );

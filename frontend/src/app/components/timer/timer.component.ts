@@ -87,7 +87,6 @@ export class TimerComponent implements OnInit, OnDestroy {
       profilePicture: '',
     },
     description: '',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

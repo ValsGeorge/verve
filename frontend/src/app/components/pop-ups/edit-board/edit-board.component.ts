@@ -23,7 +23,6 @@ export class EditBoardComponent implements OnInit, OnChanges {
     name: '',
     description: '',
     code: '',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

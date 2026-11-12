@@ -32,22 +32,12 @@ describe('BoardService', () => {
 
       expect(board.name).toBe('Sprint board');
       expect(board.code).toEqual(expect.any(String));
-      expect(board.order).toBe(0);
 
       const labels = await labelModel.find({ board: board.id });
       expect(labels).toHaveLength(6);
 
       const timer = await timerModel.findOne({ board: board.id });
       expect(timer).not.toBeNull();
-    });
-
-    it('assigns sequential order per owner', async () => {
-      const owner = await createUser();
-      const first = await createBoardFor(owner, 'A');
-      const second = await createBoardFor(owner, 'B');
-
-      expect(first.order).toBe(0);
-      expect(second.order).toBe(1);
     });
 
     it('rejects an unknown owner', async () => {
@@ -82,26 +72,6 @@ describe('BoardService', () => {
       await expect(boardService.joinBoard(new Types.ObjectId().toString(), joiner.id)).rejects.toMatchObject({
         status: 404,
       });
-    });
-  });
-
-  describe('updateBoardOrders', () => {
-    it('reorders boards for the same owner', async () => {
-      const owner = await createUser();
-      const first = await createBoardFor(owner, 'First');
-      const second = await createBoardFor(owner, 'Second');
-      const third = await createBoardFor(owner, 'Third');
-
-      // Move "Third" (order 2) to the front (order 0).
-      await boardService.updateBoardOrders({ id: third.id, order: 0, owner } as any);
-
-      const reFirst = await boardModel.findById(first.id);
-      const reSecond = await boardModel.findById(second.id);
-      const reThird = await boardModel.findById(third.id);
-
-      expect(reThird.order).toBe(0);
-      expect(reFirst.order).toBe(1);
-      expect(reSecond.order).toBe(2);
     });
   });
 
