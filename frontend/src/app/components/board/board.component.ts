@@ -49,7 +49,8 @@ export class BoardComponent implements OnInit, OnDestroy {
     // Subscribe to boards
     this.subscriptions.push(
       this.boardService.boards$.subscribe((boards) => {
-        this.boards = boards.sort((a, b) => a.order - b.order);
+        // The server sends the boards already in this user's order.
+        this.boards = boards;
         this.cdr.markForCheck();
       })
     );
@@ -219,9 +220,13 @@ export class BoardComponent implements OnInit, OnDestroy {
   // * Drag and drop section
   dropBoard(event: CdkDragDrop<any[]>): void {
     moveItemInArray(this.boards, event.previousIndex, event.currentIndex);
-    // update the backend with the new order of boards
 
-    this.updateBoardOrders(this.boards[event.currentIndex]);
+    // Save this user's own order: the full list of board ids, top to bottom.
+    // If the server rejects it (e.g. the board list changed meanwhile),
+    // reload the list so the screen matches what is saved.
+    this.boardService.updateBoardOrder(this.boards.map((board) => board.id)).subscribe({
+      error: () => this.boardService.loadBoards(),
+    });
   }
 
   dragStarted() {
@@ -230,13 +235,6 @@ export class BoardComponent implements OnInit, OnDestroy {
 
   dragEnded() {
     this.isDragging = false;
-  }
-
-  updateBoardOrders(board: Board) {
-    this.boards.forEach((board, index) => {
-      board.order = index;
-    });
-    this.boardService.updateBoardOrders(board).subscribe((response) => {});
   }
 
   //* Spotlight effect section

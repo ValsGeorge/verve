@@ -3,7 +3,7 @@ import { RequestWithUser } from '../types/express';
 import { HttpException } from '@exceptions/HttpException';
 import BoardService from '@services/boards.service';
 import { Boards } from '@interfaces/boards.interface';
-import { CreateBoardDto } from '@dtos/boards.dto';
+import { CreateBoardDto, UpdateBoardOrderDto } from '@dtos/boards.dto';
 import UserService from '@/services/users.service';
 
 class BoardsController {
@@ -78,12 +78,14 @@ class BoardsController {
     }
   };
 
-  public updateBoardOrders = async (req: RequestWithUser, res: Response, next: NextFunction) => {
+  public updateBoardOrder = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const boardData: Boards = req.body;
-      const updateBoardOrdersData: Boards[] = await this.boardService.updateBoardOrders(boardData);
+      // The user comes from the access token, never from the body: a user can
+      // only change their own board order.
+      const { boardIds }: UpdateBoardOrderDto = req.body;
+      const savedOrder: string[] = await this.boardService.updateBoardOrder(req.user.id, boardIds);
 
-      res.status(200).json(updateBoardOrdersData);
+      res.status(200).json({ boardIds: savedOrder });
     } catch (error) {
       next(error);
     }

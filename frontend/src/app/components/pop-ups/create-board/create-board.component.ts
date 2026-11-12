@@ -39,7 +39,6 @@ export class CreateBoardComponent {
       profilePicture: '',
     },
     code: '',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

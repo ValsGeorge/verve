@@ -2,6 +2,7 @@ import { CreateBoardDto } from '@/dtos/boards.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { Boards } from '@/interfaces/boards.interface';
 import boardModel from '@/models/boards.model';
+import userModel from '@/models/users.model';
 import { isEmpty } from '@/utils/util';
 import { Types } from 'mongoose';
 import { User } from '@/interfaces/users.interface';
@@ -28,14 +29,16 @@ class BoardService {
     const findUser: User = await new userService().findUserById(userId);
     if (!findUser) throw new HttpException(404, 'User not found');
 
-    const boards: Boards[] = await this.boards
-      .find({
-        $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }],
-      })
-      .populate('owner', '-password')
-      .populate('members', '-password');
+    const [boards, savedOrder] = await Promise.all([
+      this.boards
+        .find(this.boardsOfUser(userId))
+        .sort({ createdAt: 1 })
+        .populate('owner', '-password')
+        .populate('members', '-password'),
+      this.getBoardOrder(userId),
+    ]);
 
-    return boards;
+    return this.sortByUserOrder(boards, savedOrder);
   }
 
   public async findBoardByUserId(userId: string): Promise<Boards> {
@@ -45,13 +48,60 @@ class BoardService {
     if (!findUser) throw new HttpException(404, 'User not found');
 
     const board: Boards = await this.boards
-      .findOne({
-        $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }],
-      })
+      .findOne(this.boardsOfUser(userId))
       .populate('owner', '-password')
       .populate('members', '-password');
 
     return board;
+  }
+
+  /**
+   * Saves this user's own board order: the full list of their board ids, top
+   * to bottom. Only this user's list changes; boards and other users are not
+   * touched. It is one write to one document, so it is atomic on its own.
+   */
+  public async updateBoardOrder(userId: string, boardIds: string[]): Promise<string[]> {
+    const userBoards = await this.boards.find(this.boardsOfUser(userId)).select('_id').lean();
+    const allowed = new Set(userBoards.map((board) => board._id.toString()));
+
+    // The list must be exactly this user's boards, each once. If it isn't, the
+    // client's copy is out of date (a board was created, joined, left or
+    // deleted) or it holds a board this user can't see. Either way, reject it
+    // and let the client reload.
+    const exactlyMine =
+      boardIds.length === allowed.size &&
+      new Set(boardIds).size === boardIds.length &&
+      boardIds.every((id) => allowed.has(id));
+    if (!exactlyMine) {
+      throw new HttpException(409, 'Your board list has changed. Reload and try again.');
+    }
+
+    await userModel.updateOne({ _id: userId }, { $set: { boardOrder: boardIds } });
+
+    return boardIds;
+  }
+
+  // Boards the user owns or is a member of.
+  private boardsOfUser(userId: string) {
+    return { $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }] };
+  }
+
+  private async getBoardOrder(userId: string): Promise<string[]> {
+    const user = await userModel.findById(userId).select('+boardOrder').lean();
+    return (user?.boardOrder ?? []).map(String);
+  }
+
+  // Boards the user has placed come first, in their saved order. Boards not in
+  // the list yet (just created or joined) follow, oldest first. Saved ids of
+  // boards the user no longer has simply match nothing.
+  private sortByUserOrder(boards: Boards[], savedOrder: string[]): Boards[] {
+    const position = new Map(savedOrder.map((id, index) => [id, index]));
+    const placed = boards.filter((board) => position.has(board.id));
+    const unplaced = boards.filter((board) => !position.has(board.id));
+
+    placed.sort((a, b) => position.get(a.id) - position.get(b.id));
+
+    return [...placed, ...unplaced];
   }
 
   public async findBoardById(boardId: string): Promise<Boards> {
@@ -79,18 +129,10 @@ class BoardService {
         throw new HttpException(404, 'User not found');
       }
 
-      // check how many boards the user has
-      const userBoards: Boards[] = await this.boards.find({
-        owner: findUser,
-      });
-
-      const boardOrder = userBoards.length;
-
       const boardWithOwnerId = {
         ...boardData,
         owner: findUser,
         members: [findUser],
-        order: boardOrder,
       };
 
       const createBoardData: Boards = await this.boards.create(boardWithOwnerId);
@@ -228,7 +270,7 @@ class BoardService {
     if (!findBoard) throw new HttpException(404, 'Boards not found');
 
     // Only update allowed fields (name and description)
-    // Explicitly exclude owner, members, code, order, etc. to prevent unwanted updates
+    // Explicitly exclude owner, members, code, etc. to prevent unwanted updates
     const updateData: Partial<CreateBoardDto> = {
       name: boardData.name,
       description: boardData.description,
@@ -239,59 +281,6 @@ class BoardService {
     if (!updateBoardById) throw new HttpException(404, 'Boards not found');
 
     return updateBoardById;
-  }
-
-  public async updateBoardOrders(board: Boards): Promise<Boards[]> {
-    try {
-      const findUser: User = await new userService().findUserById(board.owner.id);
-
-      if (!findUser) {
-        throw new HttpException(404, 'User not found');
-      }
-
-      const boards: Boards[] = await this.boards.find({
-        owner: board.owner.id,
-      });
-      const findBoard: Boards = await this.boards.findById(board.id);
-
-      if (!findBoard) {
-        throw new HttpException(404, 'Board not found');
-      }
-
-      // update the order of the boards
-      if (findBoard.order < board.order) {
-        const boardsToUpdateOrder = await this.boards.find({
-          owner: board.owner.id,
-          order: { $gt: findBoard.order, $lte: board.order },
-        });
-        boardsToUpdateOrder.forEach(async (b) => {
-          await this.boards.findByIdAndUpdate(b.id, {
-            order: b.order - 1,
-          });
-        });
-      } else if (findBoard.order > board.order) {
-        const boardsToUpdateOrder = await this.boards.find({
-          order: { $gte: board.order, $lt: findBoard.order },
-        });
-        boardsToUpdateOrder.forEach(async (b) => {
-          await this.boards.findByIdAndUpdate(b.id, {
-            order: b.order + 1,
-          });
-        });
-      }
-
-      // update the order of the board
-      await this.boards.findByIdAndUpdate(board.id, {
-        order: board.order,
-      });
-
-      return boards;
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException(500, 'An error occurred while updating board orders');
-    }
   }
 
   public async deleteBoard(boardId: string, userId: string): Promise<Boards> {

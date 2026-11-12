@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import BoardsController from '@/controllers/boards.controller';
-import { CreateBoardDto } from '@/dtos/boards.dto';
+import { CreateBoardDto, UpdateBoardOrderDto } from '@/dtos/boards.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
@@ -24,7 +24,12 @@ class BoardsRoute implements Routes {
       this.boardsController.createBoard,
     );
     this.router.post(`${this.path}/join`, authMiddleware, this.boardsController.joinBoard);
-    this.router.put(`${this.path}/update-order`, authMiddleware, this.boardsController.updateBoardOrders);
+    this.router.put(
+      `${this.path}/update-order`,
+      authMiddleware,
+      validationMiddleware(UpdateBoardOrderDto, 'body'),
+      this.boardsController.updateBoardOrder,
+    );
     this.router.put(`${this.path}/:id`, authMiddleware, this.boardsController.updateBoard);
 
     this.router.delete(`${this.path}/:id`, authMiddleware, this.boardsController.deleteBoard);

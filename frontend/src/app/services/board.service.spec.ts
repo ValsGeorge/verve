@@ -25,7 +25,6 @@ describe('BoardService', () => {
       name: 'Test Board 1',
       description: 'Test Description 1',
       code: 'test-code-1',
-      order: 0,
       owner: {
         id: mockUserId,
         username: 'testuser',
@@ -43,7 +42,6 @@ describe('BoardService', () => {
       name: 'Test Board 2',
       description: 'Test Description 2',
       code: 'test-code-2',
-      order: 1,
       owner: {
         id: mockUserId,
         username: 'testuser',
@@ -197,7 +195,6 @@ describe('BoardService', () => {
       id: 'new-board-id',
       ...newBoard,
       code: 'new-code',
-      order: 2,
       owner: mockBoards[0].owner,
       members: [],
       createdAt: new Date(),
@@ -223,27 +220,23 @@ describe('BoardService', () => {
     expect(result).toEqual(responseBoard);
   });
 
-  it('should update board orders', () => {
-    const updatedBoard = {
-      ...mockBoards[0],
-      order: 3,
-    };
-
-    const responseData = { success: true };
+  it('should save the board order as a list of ids', () => {
+    const boardIds = ['board-2', 'board-1'];
+    const responseData = { boardIds };
 
     service = createService();
     httpClient.put.and.returnValue(of(responseData));
 
     // Call the method
     let result: any;
-    service.updateBoardOrders(updatedBoard).subscribe((response) => {
+    service.updateBoardOrder(boardIds).subscribe((response) => {
       result = response;
     });
 
     // Verify the request was made correctly
     expect(httpClient.put).toHaveBeenCalledWith(
       `${environment.baseUrl}/boards/update-order`,
-      updatedBoard,
+      { boardIds },
       jasmine.objectContaining({ withCredentials: true })
     );
 

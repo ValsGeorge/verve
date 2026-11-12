@@ -45,7 +45,6 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
       profilePicture: '',
     },
     code: '',
-    order: 0,
     members: [],
     createdAt: new Date(),
     updatedAt: new Date(),

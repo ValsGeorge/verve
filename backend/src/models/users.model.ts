@@ -21,6 +21,13 @@ const userSchema: Schema = new Schema({
     type: String,
     default: 'https://res.cloudinary.com/db8wjrkpd/image/upload/v1/profile-pictures/default-profile-picture.jpg',
   },
+  // This user's own order of their boards (owned and shared), top to bottom.
+  // Hidden by default (select: false) so it isn't sent out whenever a user is
+  // loaded, e.g. as a board member. Read it with .select('+boardOrder').
+  boardOrder: {
+    type: [Schema.Types.ObjectId],
+    select: false,
+  },
 });
 
 userSchema.virtual('id').get(function (this: Document) {
