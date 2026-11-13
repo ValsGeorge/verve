@@ -16,8 +16,6 @@ class UsersRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}`, authMiddleware, this.usersController.getUsers);
-    this.router.get(`${this.path}/uploads/:id`, this.usersController.getUserProfilePicture);
     this.router.get(`${this.path}/friend-requests`, authMiddleware, this.usersController.getFriendRequests);
 
     this.router.get(`${this.path}/friends`, authMiddleware, this.usersController.getFriends);
