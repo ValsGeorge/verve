@@ -1,6 +1,6 @@
 import { NextFunction, Response } from 'express';
 import { RequestWithUser } from '../types/express';
-import { CreateUserDto, UpdateUserDto } from '@dtos/users.dto';
+import { UpdateUserDto } from '@dtos/users.dto';
 import { User } from '@interfaces/users.interface';
 import userService from '@services/users.service';
 import { v2 as cloudinary } from 'cloudinary';
@@ -22,7 +22,7 @@ class UsersController {
     // Configure storage
     const storage = new CloudinaryStorage({
       cloudinary: cloudinary,
-      params: async (req, file) => ({
+      params: async () => ({
         folder: 'profile-pictures',
         allowedFormats: ['jpg', 'png', 'jpeg'],
         transformation: [{ width: 500, height: 500, crop: 'limit' }],
@@ -147,7 +147,7 @@ class UsersController {
       const userId: string = req.user.id;
       const profilePicture = req.file.path; // Cloudinary URL
 
-      const updateUserData = await this.userService.updateUserProfilePicture(userId, profilePicture);
+      await this.userService.updateUserProfilePicture(userId, profilePicture);
       res.status(200).json({ fileName: profilePicture });
     } catch (error) {
       next(error);
