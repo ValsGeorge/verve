@@ -225,15 +225,26 @@ export class AuthService {
       );
   }
 
-  uploadProfilePicture(file: File): Observable<any> {
+  uploadProfilePicture(file: File): Observable<{ fileName: string }> {
     const formData = new FormData();
     formData.append('profilePicture', file);
 
-    return this.httpClient.post(
-      `${this.userUrl}/me/profile-picture`,
-      formData,
-      { withCredentials: true }
-    );
+    return this.httpClient
+      .post<{ fileName: string }>(
+        `${this.userUrl}/me/profile-picture`,
+        formData,
+        { withCredentials: true }
+      )
+      .pipe(
+        // The server sends back the new picture's URL. Put it in the shared
+        // user so every component that shows this avatar updates.
+        tap((response) => {
+          this.userSubject.next({
+            ...this.userSubject.value,
+            profilePicture: response.fileName,
+          });
+        })
+      );
   }
 
   forgotPassword(email: string): Observable<any> {

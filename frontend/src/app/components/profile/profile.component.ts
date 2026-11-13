@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   OnInit,
@@ -27,7 +28,7 @@ import { Session } from 'src/app/models/session.model';
 import { callback } from 'chart.js/dist/helpers/helpers.core';
 import { Tab } from 'src/app/models/tabs.model';
 import { TabService } from 'src/app/services/tab/tab.service';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, of, switchMap, take } from 'rxjs';
 
 @Component({
   selector: 'app-profile',
@@ -111,6 +112,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private taskService: TaskService,
     private sessionService: SessionService,
     private tabService: TabService,
+    private cdr: ChangeDetectorRef,
   ) {
     this.accountForm = this.fb.group({
       username: '',
@@ -212,33 +214,49 @@ export class ProfileComponent implements OnInit, OnDestroy {
       body.confirmPassword = form.confirmPassword;
     }
 
-    if (this.selectedFile) {
-      this.saveProfilePicture();
-    }
+    const hasFieldChanges = Object.keys(body).length > 0;
+    if (!this.selectedFile && !hasFieldChanges) return;
 
-    if (Object.keys(body).length > 0) {
-      this.authService.updateUser(body).subscribe(
-        (response) => {
+    // Upload the picture first, then save the other fields. In this order the
+    // user that the PUT sends back already has the new picture, so it can't
+    // put the old one back.
+    const upload$: Observable<unknown> = this.selectedFile
+      ? this.authService.uploadProfilePicture(this.selectedFile)
+      : of(null);
+
+    upload$
+      .pipe(
+        switchMap(() =>
+          hasFieldChanges ? this.authService.updateUser(body) : of(null),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.authService.user$.pipe(take(1)).subscribe((user) => {
+            this.user = user;
+            this.originalUser = { ...user };
+          });
+          this.selectedFile = null;
+          this.previewImage = null;
+          this.isFormEdited = false;
           this.toastService.showToast(
             'success-toast',
             'Success',
             'Account updated successfully',
           );
-          this.authService.getUser().subscribe((user) => {
-            this.user = user;
-          });
-          this.originalUser = { ...this.user };
-          this.isFormEdited = false;
+          // OnPush: this runs after an HTTP response, not a template event,
+          // so tell Angular the view needs checking.
+          this.cdr.markForCheck();
         },
-        (error) => {
+        error: (error) => {
           this.toastService.showToast(
             'error-toast',
             'Error',
-            error.error.message,
+            error.error?.message ?? 'Could not update your account',
           );
+          this.cdr.markForCheck();
         },
-      );
-    }
+      });
 
     this.accountForm.reset();
     this.showSavePopup = false;
@@ -257,18 +275,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
     }
   }
 
-  saveProfilePicture() {
-    if (this.selectedFile) {
-      this.authService
-        .uploadProfilePicture(this.selectedFile)
-        .subscribe((response) => {
-          this.getProfilePicture();
-          this.selectedFile = null;
-          this.previewImage = null;
-        });
-    }
-  }
-
   uploadImage() {
     this.fileInput.nativeElement.click();
   }
@@ -280,6 +286,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
     const reader = new FileReader();
     reader.onload = () => {
       this.previewImage = reader.result;
+      // OnPush: onload fires later, outside a template event, so Angular
+      // won't re-render on its own. Without this the preview only shows on
+      // the next click.
+      this.cdr.markForCheck();
     };
     reader.readAsDataURL(croppedImage);
     this.isFormEdited = true;
