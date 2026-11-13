@@ -1,11 +1,9 @@
 import { Router } from 'express';
 import UsersController from '@controllers/users.controller';
-import { CreateUserDto, UpdateUserDto } from '@dtos/users.dto';
+import { UpdateUserDto } from '@dtos/users.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
-import multer from 'multer';
-import path from 'path';
 class UsersRoute implements Routes {
   public path = '/user';
   public router = Router();
@@ -33,8 +31,6 @@ class UsersRoute implements Routes {
       this.usersController.upload.single('profilePicture'),
       this.usersController.uploadProfilePicture,
     );
-
-    this.router.get(`${this.path}/:id`, authMiddleware, this.usersController.getUserById);
   }
 }
 
