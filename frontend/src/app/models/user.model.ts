@@ -6,3 +6,11 @@ export interface User {
   confirmPassword: string;
   profilePicture: string;
 }
+
+export interface UpdateUserBody {
+  username?: string;
+  email?: string;
+  currentPassword?: string;
+  password?: string;
+  confirmPassword?: string;
+}

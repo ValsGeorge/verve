@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { User } from 'src/app/models/user.model';
+import { UpdateUserBody, User } from 'src/app/models/user.model';
 import {
   BehaviorSubject,
   Observable,
@@ -165,7 +165,7 @@ export class AuthService {
   }
 
   getUser(): Observable<any> {
-    const url = `${this.userUrl}/details`;
+    const url = `${this.userUrl}/me`;
     // check if user is already stored in the service
     if (this.userSubject.value.id) {
       return this.userSubject;
@@ -174,7 +174,7 @@ export class AuthService {
     return this.httpClient.get(url, { withCredentials: true }).pipe(
       tap((response: any) => {
         this.user$ = response;
-        response.profilePicture = this.getProfilePictureUrl(response.id);
+        response.profilePicture = this.getProfilePictureUrl();
         return response;
       }),
       catchError((error) => {
@@ -202,7 +202,7 @@ export class AuthService {
       })
     );
   }
-  getProfilePictureUrl(userId: string): string {
+  getProfilePictureUrl(): string {
     return this.userSubject.value.profilePicture;
   }
   getUserId(): string {
@@ -210,10 +210,10 @@ export class AuthService {
     return user.id ? user.id : '';
   }
 
-  updateUser(updatedUser: User): Observable<any> {
-    const url = `${this.userUrl}/${updatedUser.id}`;
+  updateUser(body: UpdateUserBody): Observable<any> {
+    const url = `${this.userUrl}/me`;
     return this.httpClient
-      .put(url, updatedUser, { withCredentials: true })
+      .put(url, body, { withCredentials: true })
       .pipe(
         tap((response: any) => {
           this.userSubject.next(response);
@@ -225,12 +225,12 @@ export class AuthService {
       );
   }
 
-  uploadProfilePicture(userId: string, file: File): Observable<any> {
+  uploadProfilePicture(file: File): Observable<any> {
     const formData = new FormData();
     formData.append('profilePicture', file);
 
     return this.httpClient.post(
-      `${this.userUrl}/${userId}/profile-picture`,
+      `${this.userUrl}/me/profile-picture`,
       formData,
       { withCredentials: true }
     );

@@ -7,7 +7,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { User } from 'src/app/models/user.model';
+import { UpdateUserBody, User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { ToastService } from 'src/app/services/toast/toast.service';
 import {
@@ -40,14 +40,14 @@ import { Subscription } from 'rxjs';
         style({
           transform: 'translateY(0)',
           opacity: 1,
-        })
+        }),
       ),
       state(
         'out',
         style({
           transform: 'translateY(100%)',
           opacity: 0,
-        })
+        }),
       ),
       transition('in => out', [animate('0.5s ease-in')]),
       transition('out => in', [animate('0.5s ease-out')]),
@@ -110,27 +110,23 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private categoryService: CategoryService,
     private taskService: TaskService,
     private sessionService: SessionService,
-    private tabService: TabService
+    private tabService: TabService,
   ) {
     this.accountForm = this.fb.group({
-      id: '',
       username: '',
       email: '',
       currentPassword: '',
       password: '',
       confirmPassword: '',
-      profilePicture: '',
     });
 
     this.getUser();
 
     this.accountForm.patchValue({
-      id: this.user.id,
       username: this.user.username,
       email: this.user.email,
       password: this.user.password,
       confirmPassword: this.user.confirmPassword,
-      profilePicture: this.user.profilePicture,
     });
   }
 
@@ -145,12 +141,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.originalUser = { ...this.user };
 
       this.accountForm.patchValue({
-        id: this.user.id,
         username: this.user.username,
         email: this.user.email,
         password: this.user.password,
         confirmPassword: this.user.confirmPassword,
-        profilePicture: this.user.profilePicture,
       });
     }
 
@@ -173,7 +167,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         if (tab) {
           this.selectedTab = tab;
         }
-      })
+      }),
     );
   }
 
@@ -206,51 +200,52 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   updateAccount() {
-    const updatedUser: any = {};
-    const formValue = this.accountForm.value;
+    const form = this.accountForm.value;
+    const body: UpdateUserBody = {};
 
-    for (const key in formValue) {
-      if (formValue[key] && formValue[key] !== this.user[key as keyof User]) {
-        updatedUser[key] = formValue[key];
-      }
-      updatedUser['id'] = this.user.id;
+    if (form.username && form.username !== this.user.username)
+      body.username = form.username;
+    if (form.email && form.email !== this.user.email) body.email = form.email;
+    if (form.password) {
+      body.currentPassword = form.currentPassword;
+      body.password = form.password;
+      body.confirmPassword = form.confirmPassword;
     }
 
-    // if the user selected a new profile picture, update it
     if (this.selectedFile) {
       this.saveProfilePicture();
     }
 
-    this.authService.updateUser(updatedUser).subscribe(
-      (response) => {
-        this.toastService.showToast(
-          'success-toast',
-          'Success',
-          'Account updated successfully'
-        );
-        this.authService.getUser().subscribe((user) => {
-          this.user = user;
-        });
-        this.originalUser = { ...this.user };
-        this.isFormEdited = false;
-      },
-      (error) => {
-        this.toastService.showToast(
-          'error-toast',
-          'Error',
-          error.error.message
-        );
-      }
-    );
+    if (Object.keys(body).length > 0) {
+      this.authService.updateUser(body).subscribe(
+        (response) => {
+          this.toastService.showToast(
+            'success-toast',
+            'Success',
+            'Account updated successfully',
+          );
+          this.authService.getUser().subscribe((user) => {
+            this.user = user;
+          });
+          this.originalUser = { ...this.user };
+          this.isFormEdited = false;
+        },
+        (error) => {
+          this.toastService.showToast(
+            'error-toast',
+            'Error',
+            error.error.message,
+          );
+        },
+      );
+    }
 
     this.accountForm.reset();
     this.showSavePopup = false;
   }
 
   getProfilePicture() {
-    this.user.profilePicture = this.authService.getProfilePictureUrl(
-      this.user.id
-    );
+    this.user.profilePicture = this.authService.getProfilePictureUrl();
   }
 
   onFileSelected(event: any) {
@@ -264,11 +259,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   saveProfilePicture() {
     if (this.selectedFile) {
-      const formData = new FormData();
-      formData.append('profilePicture', this.selectedFile);
-
       this.authService
-        .uploadProfilePicture(this.user.id, this.selectedFile)
+        .uploadProfilePicture(this.selectedFile)
         .subscribe((response) => {
           this.getProfilePicture();
           this.selectedFile = null;

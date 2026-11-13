@@ -30,19 +30,12 @@ export class LoginUserDto {
 
 export class UpdateUserDto {
   @IsString()
-  public id: string;
-
-  @IsString()
   @IsOptional()
   public username: string;
 
   @IsEmail()
   @IsOptional()
   public email: string;
-
-  @IsString()
-  @IsOptional()
-  public profilePicture: string;
 
   @IsString()
   @IsOptional()

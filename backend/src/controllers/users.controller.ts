@@ -131,7 +131,7 @@ class UsersController {
 
   public updateUser = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const userId: string = req.params.id;
+      const userId: string = req.user.id;
       const userData: UpdateUserDto = req.body;
 
       const updateUserData: User = await this.userService.updateUser(userId, userData);
@@ -144,7 +144,7 @@ class UsersController {
 
   public uploadProfilePicture = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const userId: string = req.params.id;
+      const userId: string = req.user.id;
       const profilePicture = req.file.path; // Cloudinary URL
 
       const updateUserData = await this.userService.updateUserProfilePicture(userId, profilePicture);

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import UsersController from '@controllers/users.controller';
-import { CreateUserDto } from '@dtos/users.dto';
+import { CreateUserDto, UpdateUserDto } from '@dtos/users.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
@@ -16,26 +16,27 @@ class UsersRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}`, this.usersController.getUsers);
-    this.router.get(`${this.path}/details`, authMiddleware, this.usersController.getMe);
+    this.router.get(`${this.path}`, authMiddleware, this.usersController.getUsers);
     this.router.get(`${this.path}/uploads/:id`, this.usersController.getUserProfilePicture);
-    this.router.get(`${this.path}/friend-requests`, this.usersController.getFriendRequests);
+    this.router.get(`${this.path}/friend-requests`, authMiddleware, this.usersController.getFriendRequests);
 
-    this.router.get(`${this.path}/friends`, this.usersController.getFriends);
+    this.router.get(`${this.path}/friends`, authMiddleware, this.usersController.getFriends);
 
-    this.router.get(`${this.path}/:id`, this.usersController.getUserById);
-
+    this.router.get(`${this.path}/me`, authMiddleware, this.usersController.getMe);
     this.router.put(
-      `${this.path}/:id`,
-      // validationMiddleware(CreateUserDto, "body", true),
+      `${this.path}/me`,
+      authMiddleware,
+      validationMiddleware(UpdateUserDto, 'body', true),
       this.usersController.updateUser,
     );
-
     this.router.post(
-      `${this.path}/:id/profile-picture`,
+      `${this.path}/me/profile-picture`,
+      authMiddleware,
       this.usersController.upload.single('profilePicture'),
       this.usersController.uploadProfilePicture,
     );
+
+    this.router.get(`${this.path}/:id`, authMiddleware, this.usersController.getUserById);
   }
 }
 

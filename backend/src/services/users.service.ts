@@ -49,33 +49,47 @@ class UserService {
         }
       }
 
-      if (userData.currentPassword && userData.password && userData.confirmPassword) {
-        const existingUser: User = await this.users.findOne({
-          _id: userId,
-        });
-        const isMatch = await compare(userData.currentPassword, existingUser.password);
+      // Only these fields can change here. The picture has its own upload route.
+      const changes: Partial<Pick<User, 'username' | 'email' | 'password'>> = {};
+      if (userData.username) changes.username = userData.username;
+      if (userData.email) changes.email = userData.email;
+
+      // A password change needs all three fields. If only some are sent,
+      // reject it: silently skipping it would tell the user it worked.
+      const { currentPassword, password, confirmPassword } = userData;
+      if (currentPassword || password || confirmPassword) {
+        if (!currentPassword || !password || !confirmPassword) {
+          throw new HttpException(
+            400,
+            'To change your password, send your current password, the new password and the confirmation',
+          );
+        }
+
+        const existingUser: User = await this.users.findOne({ _id: userId }).select('+password');
+        if (!existingUser) {
+          throw new HttpException(409, "User doesn't exist");
+        }
+
+        const isMatch = await compare(currentPassword, existingUser.password);
         if (!isMatch) {
           throw new HttpException(400, 'Old password is incorrect');
         }
 
-        if (userData.password !== userData.confirmPassword) {
+        if (password !== confirmPassword) {
           throw new HttpException(400, 'New password and confirm new password do not match');
         }
 
-        const hashedPassword = await hash(userData.password, 10);
-        userData.password = hashedPassword;
-      } else {
-        delete userData.password;
+        changes.password = await hash(password, 10);
       }
 
-      const updateUserById: User = await this.users.findOne({
-        _id: userId,
-      });
-      if (!updateUserById) {
+      if (isEmpty(changes)) {
+        throw new HttpException(400, 'Nothing to update');
+      }
+
+      const result = await this.users.updateOne({ _id: userId }, { $set: changes });
+      if (result.matchedCount === 0) {
         throw new HttpException(409, "User doesn't exist");
       }
-
-      await this.users.updateOne({ _id: userId }, { $set: userData });
 
       const updatedUser: User = await this.users
         .findOne({
