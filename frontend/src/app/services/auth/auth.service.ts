@@ -37,7 +37,10 @@ export class AuthService {
   private accessTokenSubject = new BehaviorSubject<string | null>(null);
   accessToken$ = this.accessTokenSubject.asObservable();
 
-  constructor(private httpClient: HttpClient, private router: Router) {}
+  constructor(
+    private httpClient: HttpClient,
+    private router: Router,
+  ) {}
 
   initializeAuth(): Promise<void> {
     return firstValueFrom(
@@ -45,12 +48,12 @@ export class AuthService {
         catchError((error) => {
           console.warn(
             'AuthService: Refresh token failed during initialization',
-            error
+            error,
           );
           // Allow the initializer to complete even if refresh fails
           return of(null);
-        })
-      )
+        }),
+      ),
     )
       .then(() => {})
       .catch((error) => {
@@ -71,7 +74,7 @@ export class AuthService {
       },
       (error: any) => {
         return error;
-      }
+      },
     );
   }
 
@@ -96,7 +99,7 @@ export class AuthService {
       }),
       catchError((error) => {
         return throwError(() => error);
-      })
+      }),
     );
   }
 
@@ -130,7 +133,7 @@ export class AuthService {
           this.authStatusListener.next(false);
           // Return null to allow the initializer to complete
           return of(null);
-        })
+        }),
       );
   }
 
@@ -160,7 +163,7 @@ export class AuthService {
         catchError((error) => {
           console.error('AuthService: Error during logout', error);
           return throwError(() => error);
-        })
+        }),
       );
   }
 
@@ -173,13 +176,11 @@ export class AuthService {
 
     return this.httpClient.get(url, { withCredentials: true }).pipe(
       tap((response: any) => {
-        this.user$ = response;
-        response.profilePicture = this.getProfilePictureUrl();
-        return response;
+        this.userSubject.next(response);
       }),
       catchError((error) => {
         return throwError(() => error);
-      })
+      }),
     );
     // return this.user$;
   }
@@ -199,7 +200,7 @@ export class AuthService {
       }),
       catchError((error) => {
         return throwError(() => error);
-      })
+      }),
     );
   }
   getProfilePictureUrl(): string {
@@ -212,17 +213,15 @@ export class AuthService {
 
   updateUser(body: UpdateUserBody): Observable<any> {
     const url = `${this.userUrl}/me`;
-    return this.httpClient
-      .put(url, body, { withCredentials: true })
-      .pipe(
-        tap((response: any) => {
-          this.userSubject.next(response);
-          return response;
-        }),
-        catchError((error: any) => {
-          return throwError(() => error);
-        })
-      );
+    return this.httpClient.put(url, body, { withCredentials: true }).pipe(
+      tap((response: any) => {
+        this.userSubject.next(response);
+        return response;
+      }),
+      catchError((error: any) => {
+        return throwError(() => error);
+      }),
+    );
   }
 
   uploadProfilePicture(file: File): Observable<{ fileName: string }> {
@@ -230,11 +229,9 @@ export class AuthService {
     formData.append('profilePicture', file);
 
     return this.httpClient
-      .post<{ fileName: string }>(
-        `${this.userUrl}/me/profile-picture`,
-        formData,
-        { withCredentials: true }
-      )
+      .post<{
+        fileName: string;
+      }>(`${this.userUrl}/me/profile-picture`, formData, { withCredentials: true })
       .pipe(
         // The server sends back the new picture's URL. Put it in the shared
         // user so every component that shows this avatar updates.
@@ -243,7 +240,7 @@ export class AuthService {
             ...this.userSubject.value,
             profilePicture: response.fileName,
           });
-        })
+        }),
       );
   }
 
@@ -256,7 +253,7 @@ export class AuthService {
   resetPassword(
     token: string,
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
   ): Observable<any> {
     return this.httpClient
       .post(`${this.authUrl}/reset-password/${token}`, {
