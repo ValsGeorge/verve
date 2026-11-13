@@ -4,6 +4,7 @@ import { Activities, PaginatedActivities } from '@/interfaces/activities.interfa
 import { Task } from '@/interfaces/tasks.interface';
 import { User } from '@/interfaces/users.interface';
 import activityModel from '@/models/activities.model';
+import { PUBLIC_USER_FIELDS } from '@/models/users.model';
 import labelModel from '@/models/labels.model';
 import categoryModel from '@/models/categories.model';
 import userService from '@/services/users.service';
@@ -86,12 +87,10 @@ class ActivityService {
       .find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit + 1)
-      .populate('performedBy')
+      .populate('performedBy', PUBLIC_USER_FIELDS)
       .populate({
         path: 'task',
-        populate: {
-          path: 'category labels members checklist',
-        },
+        populate: [{ path: 'category labels checklist' }, { path: 'members', select: PUBLIC_USER_FIELDS }],
       })
       .lean();
 

@@ -60,6 +60,8 @@ userSchema.pre<User & Document>('remove', async function (next) {
   }
 });
 
+export const PUBLIC_USER_FIELDS = 'username profilePicture';
+
 const userModel = model<User & Document>('User', userSchema);
 
 export default userModel;

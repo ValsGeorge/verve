@@ -1,6 +1,7 @@
 import { CreateMessageDto } from '../dtos/messages.dto';
 import { Messages } from '../interfaces/messages.interface';
 import messageModel from '../models/messages.model';
+import { PUBLIC_USER_FIELDS } from '@/models/users.model';
 import { HttpException } from '../exceptions/HttpException';
 import { isEmpty } from '../utils/util';
 import { Types } from 'mongoose';
@@ -20,8 +21,8 @@ class MessageService {
       .findOne({
         _id: messageId,
       })
-      .populate('user', '-password')
-      .populate('seenBy', '-password');
+      .populate('user', PUBLIC_USER_FIELDS)
+      .populate('seenBy', PUBLIC_USER_FIELDS);
     if (!findMessage) throw new HttpException(404, 'Message not found');
 
     return findMessage;
@@ -36,8 +37,8 @@ class MessageService {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(50)
-      .populate('user', '-password')
-      .populate('seenBy', '-password');
+      .populate('user', PUBLIC_USER_FIELDS)
+      .populate('seenBy', PUBLIC_USER_FIELDS);
 
     console.log('messages', messages);
 
@@ -54,7 +55,7 @@ class MessageService {
         createdAt: new Date(),
         updatedAt: new Date(),
       })
-    ).populate('user', '-password');
+    ).populate('user', PUBLIC_USER_FIELDS);
 
     return createMessageData;
   }
@@ -73,7 +74,7 @@ class MessageService {
         { content: messageData.content, updatedAt: new Date() },
         { new: true },
       )
-      .populate('user', '-password');
+      .populate('user', PUBLIC_USER_FIELDS);
 
     if (!updateMessageById) throw new HttpException(404, 'Message not found');
 
@@ -103,8 +104,8 @@ class MessageService {
     } else {
       const markMessageAsSeen: Messages = await this.messages
         .findByIdAndUpdate({ _id: id }, { $push: { seenBy: user } }, { new: true })
-        .populate('user')
-        .populate('seenBy');
+        .populate('user', PUBLIC_USER_FIELDS)
+        .populate('seenBy', PUBLIC_USER_FIELDS);
       return markMessageAsSeen;
     }
   }

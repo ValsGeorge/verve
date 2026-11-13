@@ -2,7 +2,7 @@ import { CreateBoardDto } from '@/dtos/boards.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { Boards } from '@/interfaces/boards.interface';
 import boardModel from '@/models/boards.model';
-import userModel from '@/models/users.model';
+import userModel, { PUBLIC_USER_FIELDS } from '@/models/users.model';
 import { isEmpty } from '@/utils/util';
 import { Types } from 'mongoose';
 import { User } from '@/interfaces/users.interface';
@@ -33,8 +33,8 @@ class BoardService {
       this.boards
         .find(this.boardsOfUser(userId))
         .sort({ createdAt: 1 })
-        .populate('owner', '-password')
-        .populate('members', '-password'),
+        .populate('owner', PUBLIC_USER_FIELDS)
+        .populate('members', PUBLIC_USER_FIELDS),
       this.getBoardOrder(userId),
     ]);
 
@@ -49,8 +49,8 @@ class BoardService {
 
     const board: Boards = await this.boards
       .findOne(this.boardsOfUser(userId))
-      .populate('owner', '-password')
-      .populate('members', '-password');
+      .populate('owner', PUBLIC_USER_FIELDS)
+      .populate('members', PUBLIC_USER_FIELDS);
 
     return board;
   }
@@ -111,8 +111,8 @@ class BoardService {
       .findOne({
         _id: boardId,
       })
-      .populate('owner', '-password')
-      .populate('members', '-password');
+      .populate('owner', PUBLIC_USER_FIELDS)
+      .populate('members', PUBLIC_USER_FIELDS);
     if (!findBoard) throw new HttpException(404, 'Boards not found');
 
     return findBoard;
@@ -211,8 +211,8 @@ class BoardService {
   public async findBoardByCode(code: string): Promise<Boards> {
     const board: Boards = await this.boards
       .findOne({ code })
-      .populate('owner', '-password')
-      .populate('members', '-password');
+      .populate('owner', PUBLIC_USER_FIELDS)
+      .populate('members', PUBLIC_USER_FIELDS);
     if (!board) throw new HttpException(404, 'Board not found');
     return board;
   }
@@ -233,7 +233,7 @@ class BoardService {
       }
 
       // Find board and populate members
-      const board: Boards = await this.boards.findById(boardId).populate('members');
+      const board: Boards = await this.boards.findById(boardId).populate('members', PUBLIC_USER_FIELDS);
       if (!board) {
         throw new HttpException(404, 'Board not found');
       }
@@ -252,7 +252,7 @@ class BoardService {
       // Add member
       const joinBoard: Boards = await this.boards
         .findByIdAndUpdate(boardId, { $push: { members: userId } }, { new: true })
-        .populate('members');
+        .populate('members', PUBLIC_USER_FIELDS);
 
       return joinBoard;
     } catch (error) {
@@ -313,8 +313,8 @@ class BoardService {
       // If user is not the owner, just remove them as a member
       const updatedBoard: Boards = await this.boards
         .findByIdAndUpdate(boardId, { $pull: { members: findUser.id } }, { new: true })
-        .populate('owner', '-password')
-        .populate('members', '-password');
+        .populate('owner', PUBLIC_USER_FIELDS)
+        .populate('members', PUBLIC_USER_FIELDS);
 
       return updatedBoard;
     } catch (error) {

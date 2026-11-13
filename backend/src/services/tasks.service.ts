@@ -2,6 +2,7 @@ import { CreateTaskDto, UpdateTaskOrderDto } from '@/dtos/tasks.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { Task, TaskPosition } from '@/interfaces/tasks.interface';
 import taskModel from '@/models/tasks.model';
+import { PUBLIC_USER_FIELDS } from '@/models/users.model';
 import categoryModel from '@/models/categories.model';
 import { isEmpty } from '@/utils/util';
 import { runInTransaction } from '@/utils/transaction';
@@ -48,7 +49,7 @@ class TaskService {
   public async findTaskById(taskId: string): Promise<Task> {
     if (isEmpty(taskId)) throw new HttpException(400, 'TaskId is empty');
 
-    const findTask: Task = await this.tasks.findOne({ _id: taskId }).populate('members');
+    const findTask: Task = await this.tasks.findOne({ _id: taskId }).populate('members', PUBLIC_USER_FIELDS);
     if (!findTask) throw new HttpException(409, 'Task not found');
 
     return findTask;
@@ -109,7 +110,10 @@ class TaskService {
   public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
-    const updateTaskById: Task = await this.tasks.findById(taskId).populate('labels members');
+    const updateTaskById: Task = await this.tasks
+      .findById(taskId)
+      .populate('labels')
+      .populate('members', PUBLIC_USER_FIELDS);
     if (!updateTaskById) throw new HttpException(409, 'Task not found');
 
     // Store old values for activity logging
