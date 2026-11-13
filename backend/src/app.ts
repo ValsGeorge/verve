@@ -158,7 +158,7 @@ class App {
         const apiPrefixes = [
           '/auth/',
           '/boards/',
-          '/users/',
+          '/user/',
           '/socket.io/',
           '/messages/',
           '/categories/',
