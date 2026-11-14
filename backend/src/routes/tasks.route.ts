@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import TasksController from '@controllers/tasks.controller';
+import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
 import { CreateTaskDto, UpdateTaskOrderDto } from '@dtos/tasks.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
@@ -17,7 +18,7 @@ class TasksRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}/:boardId`, authMiddleware, this.tasksController.getTasks);
+    this.router.get(`${this.path}/:boardId`, authMiddleware, boardAccessMiddleware, this.tasksController.getTasks);
     this.router.post(
       `${this.path}`,
       authMiddleware,

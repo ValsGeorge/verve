@@ -9,6 +9,7 @@ import {
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
+import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
 
 class TimersRoute implements Routes {
   public path = '/timers';
@@ -27,7 +28,12 @@ class TimersRoute implements Routes {
       this.timersController.createTimer,
     );
     this.router.get(`${this.path}/personal`, authMiddleware, this.timersController.getPersonalTimer);
-    this.router.get(`${this.path}/board/:boardId`, authMiddleware, this.timersController.getBoardTimer);
+    this.router.get(
+      `${this.path}/board/:boardId`,
+      authMiddleware,
+      boardAccessMiddleware,
+      this.timersController.getBoardTimer,
+    );
 
     this.router.put(
       `${this.path}/personal/:id`,

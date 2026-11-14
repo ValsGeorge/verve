@@ -4,6 +4,7 @@ import { CreateCategoryDto } from '@/dtos/categories.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
+import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
 
 class CategoriesRoute implements Routes {
   public path = '/categories';
@@ -15,7 +16,12 @@ class CategoriesRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}/:boardId`, authMiddleware, this.categoriesController.getCategories);
+    this.router.get(
+      `${this.path}/:boardId`,
+      authMiddleware,
+      boardAccessMiddleware,
+      this.categoriesController.getCategories,
+    );
     this.router.post(
       `${this.path}`,
       authMiddleware,

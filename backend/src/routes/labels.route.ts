@@ -2,6 +2,7 @@ import { Router } from 'express';
 import LabelsController from '@/controllers/labels.controller';
 import { Routes } from '@interfaces/routes.interface';
 import authMiddleware from '@/middlewares/auth.middleware';
+import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
 import { CreateLabelDto, UpdateLabelDto } from '@/dtos/labels.dto';
 import validationMiddleware from '@/middlewares/validation.middleware';
 
@@ -15,7 +16,12 @@ class LabelsRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}/board/:boardId`, authMiddleware, this.labelsController.getLabelsByBoardId);
+    this.router.get(
+      `${this.path}/board/:boardId`,
+      authMiddleware,
+      boardAccessMiddleware,
+      this.labelsController.getLabelsByBoardId,
+    );
     this.router.get(`${this.path}/user/:userId`, authMiddleware, this.labelsController.getLabelsByUserId);
     this.router.get(`${this.path}/single/:labelId`, authMiddleware, this.labelsController.getLabelById);
     this.router.post(
