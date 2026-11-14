@@ -13,6 +13,11 @@ const validateEnv = () => {
 
     SECRET_KEY: str(),
     REFRESH_SECRET_KEY: str(),
+
+    // Without these, uploads only fail later, when someone uploads a file.
+    CLOUDINARY_CLOUD_NAME: str(),
+    CLOUDINARY_API_KEY: str(),
+    CLOUDINARY_API_SECRET: str(),
   });
 
   const hasSplitDbVars = env.DB_USERNAME && env.DB_PASS && env.DB_HOST && env.DB_NAME;
