@@ -3,8 +3,16 @@ import { HttpException } from '@/exceptions/HttpException';
 import { Boards } from '@/interfaces/boards.interface';
 import boardModel from '@/models/boards.model';
 import userModel, { PUBLIC_USER_FIELDS } from '@/models/users.model';
+import categoryModel from '@/models/categories.model';
+import taskModel from '@/models/tasks.model';
+import checklistModel from '@/models/checklist.model';
+import activityModel from '@/models/activities.model';
+import labelModel from '@/models/labels.model';
+import messageModel from '@/models/messages.model';
+import timerModel from '@/models/timers.model';
 import { isEmpty } from '@/utils/util';
-import { Types } from 'mongoose';
+import { runInTransaction } from '@/utils/transaction';
+import { ClientSession, Types } from 'mongoose';
 import { User } from '@/interfaces/users.interface';
 import userService from '@/services/users.service';
 import timerService from '@/services/timers.service';
@@ -290,46 +298,53 @@ class BoardService {
     return updateBoardById;
   }
 
+  /**
+   * Only the owner can delete a board, together with everything on it.
+   * A member gets 403. Anyone else gets 404, so they can't tell that the
+   * board exists.
+   */
   public async deleteBoard(boardId: string, userId: string): Promise<Boards> {
-    try {
-      if (isEmpty(boardId)) {
-        throw new HttpException(400, 'Board ID is empty');
-      }
+    if (!Types.ObjectId.isValid(boardId)) throw new HttpException(404, 'Board not found');
 
-      const findBoard: Boards = await this.boards.findById(boardId);
-      if (!findBoard) {
-        throw new HttpException(404, 'Board not found');
-      }
+    const findBoard: Boards = await this.boards.findById(boardId);
+    if (!findBoard) throw new HttpException(404, 'Board not found');
 
-      const findUser: User = await new userService().findUserById(userId);
-      if (!findUser) {
-        throw new HttpException(404, 'User not found');
-      }
-
-      // If user is the owner, delete the entire board
-      if (findBoard.owner.toString() === findUser.id.toString()) {
-        const deleteBoardById: Boards = await this.boards.findByIdAndDelete(boardId);
-
-        if (!deleteBoardById) {
-          throw new HttpException(404, 'Board not found');
-        }
-
-        return deleteBoardById;
-      }
-
-      // If user is not the owner, just remove them as a member
-      const updatedBoard: Boards = await this.boards
-        .findByIdAndUpdate(boardId, { $pull: { members: findUser.id } }, { new: true })
-        .populate('owner', PUBLIC_USER_FIELDS)
-        .populate('members', PUBLIC_USER_FIELDS);
-
-      return updatedBoard;
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException(500, 'An error occurred while deleting board');
+    if (findBoard.owner.toString() !== userId) {
+      const isMember = findBoard.members.some((member) => member.toString() === userId);
+      if (!isMember) throw new HttpException(404, 'Board not found');
+      throw new HttpException(403, 'Only the board owner can delete it');
     }
+
+    return runInTransaction((session) => this.deleteBoardAndContents(boardId, session));
+  }
+
+  /**
+   * Deletes the board and everything that belongs to it, in one transaction:
+   * either all of it is gone, or none of it is.
+   *
+   * board -> categories, labels, messages, timers
+   *          categories -> tasks -> checklists, activities
+   */
+  private async deleteBoardAndContents(boardId: string, session: ClientSession): Promise<Boards> {
+    const board = new Types.ObjectId(boardId);
+
+    // distinct() returns only the ids. It also skips the task model's find
+    // hooks, which would populate labels and members for nothing.
+    const categoryIds = await categoryModel.distinct('_id', { board }).session(session);
+    const taskIds = await taskModel.distinct('_id', { category: { $in: categoryIds } }).session(session);
+
+    await checklistModel.deleteMany({ task: { $in: taskIds } }, { session });
+    await activityModel.deleteMany({ task: { $in: taskIds } }, { session });
+    await taskModel.deleteMany({ _id: { $in: taskIds } }, { session });
+    await categoryModel.deleteMany({ board }, { session });
+    await labelModel.deleteMany({ board }, { session });
+    await messageModel.deleteMany({ board }, { session });
+    await timerModel.deleteMany({ board }, { session });
+
+    const deletedBoard: Boards = await this.boards.findByIdAndDelete(boardId, { session });
+    if (!deletedBoard) throw new HttpException(404, 'Board not found');
+
+    return deletedBoard;
   }
 }
 

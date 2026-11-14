@@ -86,16 +86,13 @@ describe('BoardService', () => {
       expect(found).toBeNull();
     });
 
-    it('only removes a non-owner member, leaving the board intact', async () => {
+    it('rejects a member who is not the owner, leaving the board intact', async () => {
       const owner = await createUser();
       const board = await createBoardFor(owner, 'Shared');
       const member = await createUser();
       await boardService.joinBoard(board.id, member.id);
 
-      const updated = await boardService.deleteBoard(board.id, member.id);
-      const memberIds = updated.members.map((m: any) => m.id);
-
-      expect(memberIds).not.toContain(member.id);
+      await expect(boardService.deleteBoard(board.id, member.id)).rejects.toMatchObject({ status: 403 });
 
       const stillExists = await boardModel.findById(board.id);
       expect(stillExists).not.toBeNull();
