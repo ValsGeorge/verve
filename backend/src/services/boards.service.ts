@@ -263,12 +263,19 @@ class BoardService {
     }
   }
 
-  public async updateBoard(boardId: string, boardData: CreateBoardDto): Promise<Boards> {
+  public async updateBoard(boardId: string, userId: string, boardData: CreateBoardDto): Promise<Boards> {
     if (isEmpty(boardData)) throw new HttpException(400, 'Boards Data is empty');
+    if (!Types.ObjectId.isValid(boardId)) throw new HttpException(404, 'Board not found');
 
     const findBoard: Boards = await this.boards.findById(boardId);
     if (!findBoard) throw new HttpException(404, 'Boards not found');
 
+    if (findBoard.owner.toString() !== userId) {
+      const isMember = findBoard.members.some((member) => member.toString() === userId);
+      // Strangers get 404 so they can't tell the board exists. Members know it does.
+      if (!isMember) throw new HttpException(404, 'Board not found');
+      throw new HttpException(403, 'Only the board owner can edit it');
+    }
     // Only update allowed fields (name and description)
     // Explicitly exclude owner, members, code, etc. to prevent unwanted updates
     const updateData: Partial<CreateBoardDto> = {

@@ -68,10 +68,8 @@ class BoardsController {
 
   public updateBoard = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const boardId: string = req.params.id;
       const boardData: CreateBoardDto = req.body;
-      const updateBoardData: Boards = await this.boardService.updateBoard(boardId, boardData);
-
+      const updateBoardData: Boards = await this.boardService.updateBoard(req.params.id, req.user.id, boardData);
       res.status(200).json(updateBoardData);
     } catch (error) {
       next(error);
