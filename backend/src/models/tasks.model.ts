@@ -63,25 +63,14 @@ const taskSchema: Schema = new Schema({
       default: [],
     },
   ],
-  checklist: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: 'Checklist',
-      required: false,
-      default: [],
-    },
-  ],
+  // No checklist field here: each checklist points to its task (checklist.task),
+  // and the task dialog loads them with GET /checklists/task/:taskId.
 });
 
 // Add populate to labels
 taskSchema.pre(/^find/, function () {
   this.populate('labels');
 });
-
-// Add populate to checklists
-// taskSchema.pre(/^find/, function () {
-//     this.populate("checklists");
-// });
 
 taskSchema.virtual('id').get(function (this: Document) {
   return this._id.toHexString();

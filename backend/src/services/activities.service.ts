@@ -90,7 +90,7 @@ class ActivityService {
       .populate('performedBy', PUBLIC_USER_FIELDS)
       .populate({
         path: 'task',
-        populate: [{ path: 'category labels checklist' }, { path: 'members', select: PUBLIC_USER_FIELDS }],
+        populate: [{ path: 'category labels' }, { path: 'members', select: PUBLIC_USER_FIELDS }],
       })
       .lean();
 
