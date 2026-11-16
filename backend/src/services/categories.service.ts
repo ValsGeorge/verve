@@ -41,15 +41,14 @@ class CategoryService {
     const user: User = await new userService().findUserById(userID);
 
     if (!user) throw new HttpException(404, 'User not found');
-    // search in the board members if the user is a member of the board
+    // Only board members can see the categories. Strangers get 404, so they
+    // can't tell the board exists.
     const board: Boards = await new boardsService().findBoardById(boardId);
-    if (board.members.some((member) => member.id.toString() === userID)) {
-      const categories: Categories[] = await this.categories.find({
-        board: new Types.ObjectId(boardId),
-        members: { $in: [new Types.ObjectId(userID)] },
-      });
-      return categories;
-    }
+    const isMember = board.members.some((member) => member.id.toString() === userID);
+    if (!isMember) throw new HttpException(404, 'Board not found');
+
+    const categories: Categories[] = await this.categories.find({ board: new Types.ObjectId(boardId) });
+    return categories;
   }
 
   public async createCategory(categoryData: CreateCategoryDto, userID: string): Promise<Categories> {

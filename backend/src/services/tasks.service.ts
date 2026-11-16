@@ -25,10 +25,9 @@ class TaskService {
   public userService = userService;
 
   public async findAllTask(boardId: string, userId: string): Promise<Task[]> {
-    // find all tasks based on the board id
-    // check if the user is a member of the board
-    // if the user is a member of the board, find all the tasks of the board
-    // if the user is not a member of the board, find all the tasks of the board that the user is a member of
+    // All tasks on the board. Tasks don't store their board, only their
+    // category, so first get the board's categories (this also checks that
+    // the user is a member), then the tasks in those categories.
     const board: Boards = await new boardsService().findBoardById(boardId);
 
     if (!board) throw new HttpException(404, 'Board not found');
@@ -36,12 +35,7 @@ class TaskService {
     const categories: Categories[] = await new categoryService().findAllCategoryByBoardId(boardId, userId);
     const categoryIds = categories.map((cat) => cat.id);
 
-    const tasks: Task[] = await this.tasks
-      .find({
-        board: new Types.ObjectId(boardId),
-        category: { $in: categoryIds },
-      })
-      .populate('category');
+    const tasks: Task[] = await this.tasks.find({ category: { $in: categoryIds } }).populate('category');
 
     return tasks;
   }
