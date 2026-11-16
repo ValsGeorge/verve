@@ -12,8 +12,10 @@ import {
 import { Activities, ActivityType } from '../../models/activities.model';
 import { ActivityService } from '../../services/activity/activity.service';
 import { SocketService } from '../../services/socket/socket.service';
+import { TaskService } from '../../services/task/task.service';
 import { CustomDatePipe } from '../../models/customDate.datepipe';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Subscription, filter, merge } from 'rxjs';
 
 interface ProcessedActivity extends Activities {
   displayTitle: string;
@@ -43,10 +45,12 @@ export class ActivityComponent implements OnInit, AfterViewInit, OnDestroy {
   loadMoreSentinel?: ElementRef<HTMLElement>;
 
   private intersectionObserver: IntersectionObserver | null = null;
+  private taskChanges?: Subscription;
 
   constructor(
     private activityService: ActivityService,
     private socketService: SocketService,
+    private taskService: TaskService,
     private customDatePipe: CustomDatePipe,
     private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
@@ -54,7 +58,7 @@ export class ActivityComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() {
     this.fetchActivities();
-    this.setupSocketListener();
+    this.reloadWhenTaskChanges();
   }
 
   ngAfterViewInit(): void {
@@ -63,6 +67,7 @@ export class ActivityComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.intersectionObserver?.disconnect();
+    this.taskChanges?.unsubscribe();
   }
 
   loadMore() {
@@ -147,20 +152,18 @@ export class ActivityComponent implements OnInit, AfterViewInit, OnDestroy {
     }));
   }
 
-  private setupSocketListener() {
-    this.socketService.taskUpdate$.subscribe((data) => {
-      if (data.activity && data.task.id === this.taskId) {
-        const processedActivity = {
-          ...data.activity,
-          displayTitle: this.getActivityTitle(data.activity),
-          displayText: this.sanitizer.bypassSecurityTrustHtml(
-            this.getActivityText(data.activity)
-          ),
-        };
-        this.displayedActivities.unshift(processedActivity);
-        this.cdr.markForCheck();
-      }
-    });
+  private reloadWhenTaskChanges() {
+    this.taskChanges = merge(
+      this.taskService.taskUpdated$,
+      this.socketService.taskUpdate$
+    )
+      .pipe(
+        filter(
+          (change) =>
+            change?.task?.id === this.taskId && change.action !== 'delete'
+        )
+      )
+      .subscribe(() => this.fetchActivities());
   }
 
   getActivityTitle(activity: Activities): string {
