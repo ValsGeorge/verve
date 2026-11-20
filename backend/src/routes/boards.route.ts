@@ -4,6 +4,7 @@ import { CreateBoardDto, UpdateBoardOrderDto } from '@/dtos/boards.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
+import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
 
 class BoardsRoute implements Routes {
   public path = '/boards';
@@ -16,7 +17,7 @@ class BoardsRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get(`${this.path}`, authMiddleware, this.boardsController.getBoards);
-    this.router.get(`${this.path}/:id`, authMiddleware, this.boardsController.getBoardById);
+    this.router.get(`${this.path}/:id`, authMiddleware, boardAccessMiddleware, this.boardsController.getBoardById);
     this.router.post(
       `${this.path}`,
       authMiddleware,
