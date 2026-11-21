@@ -22,7 +22,7 @@ class BoardsController {
 
   public getBoardById = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
-      const boardId: string = req.params.id;
+      const boardId: string = req.params.boardId;
       const findOneBoardData: Boards = await this.boardService.findBoardById(boardId);
       res.status(200).json(findOneBoardData);
     } catch (error) {

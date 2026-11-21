@@ -17,7 +17,7 @@ class BoardsRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get(`${this.path}`, authMiddleware, this.boardsController.getBoards);
-    this.router.get(`${this.path}/:id`, authMiddleware, boardAccessMiddleware, this.boardsController.getBoardById);
+    this.router.get(`${this.path}/:boardId`, authMiddleware, boardAccessMiddleware, this.boardsController.getBoardById);
     this.router.post(
       `${this.path}`,
       authMiddleware,
