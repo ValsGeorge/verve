@@ -62,6 +62,9 @@ class CategoryService {
 
     if (!findBoard) throw new HttpException(404, 'Board not found');
 
+    const isMember = findBoard.members.some((member) => member.id.toString() === userID);
+    if (!isMember) throw new HttpException(404, 'Board not found');
+
     const maxOrderCategory: Categories = await this.categories.findOne().sort({
       order: -1,
     });
