@@ -8,6 +8,9 @@ export const boardsOfUser = (userId: string) => ({
     {
       owner: new Types.ObjectId(userId),
     },
+    {
+      members: new Types.ObjectId(userId),
+    },
   ],
 });
 class AccessService {
