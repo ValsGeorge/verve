@@ -17,6 +17,7 @@ import { User } from '@/interfaces/users.interface';
 import userService from '@/services/users.service';
 import timerService from '@/services/timers.service';
 import labelService from '@/services/labels.service';
+import { boardsOfUser } from '@/services/access.service';
 class BoardService {
   public boards = boardModel;
 
@@ -39,7 +40,7 @@ class BoardService {
 
     const [boards, savedOrder] = await Promise.all([
       this.boards
-        .find(this.boardsOfUser(userId))
+        .find(boardsOfUser(userId))
         .sort({ createdAt: 1 })
         .populate('owner', PUBLIC_USER_FIELDS)
         .populate('members', PUBLIC_USER_FIELDS),
@@ -56,7 +57,7 @@ class BoardService {
     if (!findUser) throw new HttpException(404, 'User not found');
 
     const board: Boards = await this.boards
-      .findOne(this.boardsOfUser(userId))
+      .findOne(boardsOfUser(userId))
       .populate('owner', PUBLIC_USER_FIELDS)
       .populate('members', PUBLIC_USER_FIELDS);
 
@@ -69,7 +70,7 @@ class BoardService {
    * touched. It is one write to one document, so it is atomic on its own.
    */
   public async updateBoardOrder(userId: string, boardIds: string[]): Promise<string[]> {
-    const userBoards = await this.boards.find(this.boardsOfUser(userId)).select('_id').lean();
+    const userBoards = await this.boards.find(boardsOfUser(userId)).select('_id').lean();
     const allowed = new Set(userBoards.map((board) => board._id.toString()));
 
     // The list must be exactly this user's boards, each once. If it isn't, the
@@ -87,11 +88,6 @@ class BoardService {
     await userModel.updateOne({ _id: userId }, { $set: { boardOrder: boardIds } });
 
     return boardIds;
-  }
-
-  // Boards the user owns or is a member of.
-  private boardsOfUser(userId: string) {
-    return { $or: [{ owner: new Types.ObjectId(userId) }, { members: new Types.ObjectId(userId) }] };
   }
 
   private async getBoardOrder(userId: string): Promise<string[]> {
