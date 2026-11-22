@@ -1,10 +1,7 @@
 import { NextFunction, Response } from 'express';
 import { RequestWithUser } from '../types/express';
-import { HttpException } from '@exceptions/HttpException';
 import ActivityService from '@services/activities.service';
-import { Activities, PaginatedActivities } from '@interfaces/activities.interface';
-import { CreateActivityDto } from '@dtos/activities.dto';
-import UserService from '@services/users.service';
+import { PaginatedActivities } from '@interfaces/activities.interface';
 
 class ActivitiesController {
   //* Not routed (see activities.route.ts). Before exposing again, add an access check:
