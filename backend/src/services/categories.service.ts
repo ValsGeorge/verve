@@ -7,15 +7,15 @@ import { HttpException } from '@exceptions/HttpException';
 import userService from '@services/users.service';
 import { User } from '@/interfaces/users.interface';
 import { Boards } from '@/interfaces/boards.interface';
-import BoardService from './boards.service';
-import boardsService from './boards.service';
+import boardService from '@services/boards.service';
+import AccessService from './access.service';
 
 class CategoryService {
   public categories = categoryModel;
 
   public userService = userService;
 
-  public boardService = BoardService;
+  public boardService = boardService;
 
   public async findAllCategory(): Promise<Categories[]> {
     const categories: Categories[] = await this.categories.find();
@@ -23,9 +23,6 @@ class CategoryService {
   }
 
   public async findCategoryById(categoryId: string): Promise<Categories> {
-    console.log('categoryId:', categoryId);
-    console.log('typeof categoryId:', typeof categoryId);
-    console.log('isEmpty(categoryId):', isEmpty(categoryId));
     if (isEmpty(categoryId)) throw new HttpException(400, 'Categories Id is empty');
 
     const findCategory: Categories = await this.categories.findOne({
@@ -41,11 +38,6 @@ class CategoryService {
     const user: User = await new userService().findUserById(userID);
 
     if (!user) throw new HttpException(404, 'User not found');
-    // Only board members can see the categories. Strangers get 404, so they
-    // can't tell the board exists.
-    const board: Boards = await new boardsService().findBoardById(boardId);
-    const isMember = board.members.some((member) => member.id.toString() === userID);
-    if (!isMember) throw new HttpException(404, 'Board not found');
 
     const categories: Categories[] = await this.categories.find({ board: new Types.ObjectId(boardId) });
     return categories;
@@ -58,12 +50,7 @@ class CategoryService {
 
     if (!user) throw new HttpException(404, 'User not found');
 
-    const findBoard: Boards = await new this.boardService().findBoardById(categoryData.board);
-
-    if (!findBoard) throw new HttpException(404, 'Board not found');
-
-    const isMember = findBoard.members.some((member) => member.id.toString() === userID);
-    if (!isMember) throw new HttpException(404, 'Board not found');
+    const findBoard = await new AccessService().findBoardForMember(categoryData.board, userID);
 
     const maxOrderCategory: Categories = await this.categories.findOne().sort({
       order: -1,
