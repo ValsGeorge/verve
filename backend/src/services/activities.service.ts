@@ -14,6 +14,7 @@ import { Types } from 'mongoose';
 import checklistService from './checklist.service';
 import checklistModel from '@/models/checklist.model';
 import categoryService from './categories.service';
+import AccessService from '@/services/access.service';
 class ActivityService {
   public activities = activityModel;
   public labels = labelModel;
@@ -53,8 +54,7 @@ class ActivityService {
     const user: User = await new userService().findUserById(userId);
     if (!user) throw new HttpException(404, 'User not found');
 
-    const findTask: Task = await new taskService().findTaskById(taskId);
-    if (!findTask) throw new HttpException(404, 'Task not found');
+    await new AccessService().findTaskForMember(taskId, userId);
 
     const limit = Math.min(Math.max(options?.limit ?? 25, 1), 100);
     const cursorId = options?.cursor;
