@@ -81,16 +81,12 @@ class CategoryService {
   ): Promise<Categories> {
     await new AccessService().findCategoryForMember(categoryId, userId);
 
-    if (isEmpty(categoryData)) throw new HttpException(400, 'Categories data is empty');
-
-    if (isEmpty(categoryId)) throw new HttpException(400, 'Categories Id is empty');
-
     if (isEmpty(categoryData.name)) throw new HttpException(400, 'Categories name is empty');
 
     const updateCategoryById: Categories = await this.categories.findByIdAndUpdate(
       categoryId,
       {
-        ...categoryData,
+        name: categoryData.name,
         updatedAt: new Date(),
       },
       { new: true },
@@ -119,12 +115,7 @@ class CategoryService {
   }
 
   public async deleteCategory(categoryId: string, userId: string): Promise<Categories> {
-    await new AccessService().findCategoryForMember(categoryId, userId);
-    const findCategory: Categories = await this.categories.findOne({
-      _id: categoryId,
-    });
-
-    if (!findCategory) throw new HttpException(404, 'Categories not found');
+    const findCategory: Categories = await new AccessService().findCategoryForMember(categoryId, userId);
 
     // before deleting the category, I have to update the order of the categories in the same board
     await this.categories.updateMany(

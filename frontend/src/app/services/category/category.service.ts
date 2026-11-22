@@ -75,16 +75,13 @@ export class CategoryService {
     categories.forEach((category, index) => (category.order = index));
 
     const url = `${this.backUrl}/update-order`;
+    const orders = categories.map(({ id, order }) => ({ id, order }));
 
-    return this.http.post(url, categories, { withCredentials: true }).pipe(
+    return this.http.post(url, orders, { withCredentials: true }).pipe(
       map((res: any) => {
-        // data should contain the boardId and the categories, which contains the id and the order
         const data = {
           boardId: boardId,
-          categories: categories.map((category) => ({
-            id: category.id,
-            order: category.order,
-          })),
+          categories: orders,
         };
         this.socketService.emitCategoryReorder(data);
         return res;
