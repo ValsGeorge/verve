@@ -9,7 +9,10 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root',
 })
 export class CategoryService {
-  constructor(private http: HttpClient, private socketService: SocketService) {}
+  constructor(
+    private http: HttpClient,
+    private socketService: SocketService,
+  ) {}
 
   backUrl = `${environment.baseUrl}/categories`;
 
@@ -39,7 +42,7 @@ export class CategoryService {
           board: boardId,
         });
         return res;
-      })
+      }),
     );
   }
 
@@ -61,7 +64,7 @@ export class CategoryService {
           board: boardId,
         });
         return res;
-      })
+      }),
     );
   }
 
@@ -85,7 +88,7 @@ export class CategoryService {
         };
         this.socketService.emitCategoryReorder(data);
         return res;
-      })
+      }),
     );
   }
 
@@ -100,7 +103,7 @@ export class CategoryService {
           board: boardId,
         });
         return res;
-      })
+      }),
     );
   }
 }

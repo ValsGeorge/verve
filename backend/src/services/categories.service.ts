@@ -74,7 +74,13 @@ class CategoryService {
     return createCategoryData;
   }
 
-  public async updateCategory(categoryId: string, categoryData: CreateCategoryDto): Promise<Categories> {
+  public async updateCategory(
+    categoryId: string,
+    categoryData: CreateCategoryDto,
+    userId: string,
+  ): Promise<Categories> {
+    await new AccessService().findCategoryForMember(categoryId, userId);
+
     if (isEmpty(categoryData)) throw new HttpException(400, 'Categories data is empty');
 
     if (isEmpty(categoryId)) throw new HttpException(400, 'Categories Id is empty');
@@ -94,17 +100,26 @@ class CategoryService {
     return updateCategoryById;
   }
 
-  public async updateCategoriesOrders(categories: Categories[]): Promise<Categories[]> {
-    categories.forEach(async (category: Categories) => {
-      await this.categories.findByIdAndUpdate(category.id, {
-        order: category.order,
-      });
-    });
+  public async updateCategoriesOrders(categories: Categories[], userId: string): Promise<Categories[]> {
+    if (!Array.isArray(categories)) throw new HttpException(400, 'Categories must be an array');
+    if (!categories.every((category) => Number.isInteger(category?.order))) {
+      throw new HttpException(400, 'Each category needs a whole-number order');
+    }
+
+    const access = new AccessService();
+    await Promise.all(categories.map((category) => access.findCategoryForMember(category.id, userId)));
+
+    await this.categories.bulkWrite(
+      categories.map((category) => ({
+        updateOne: { filter: { _id: category.id }, update: { $set: { order: category.order } } },
+      })),
+    );
 
     return categories;
   }
 
-  public async deleteCategory(categoryId: string): Promise<Categories> {
+  public async deleteCategory(categoryId: string, userId: string): Promise<Categories> {
+    await new AccessService().findCategoryForMember(categoryId, userId);
     const findCategory: Categories = await this.categories.findOne({
       _id: categoryId,
     });

@@ -5,6 +5,7 @@ import { HttpException } from '@exceptions/HttpException';
 import CategoryService from '@/services/categories.service';
 import { CreateCategoryDto } from '@/dtos/categories.dto';
 import UserService from '@/services/users.service';
+import AccessService from '@/services/access.service';
 
 class CategoriesController {
   public categoryService = new CategoryService();
@@ -52,7 +53,11 @@ class CategoriesController {
     try {
       const categoryId: string = req.params.id;
       const categoryData: CreateCategoryDto = req.body;
-      const updateCategoryData: Categories = await this.categoryService.updateCategory(categoryId, categoryData);
+      const updateCategoryData: Categories = await this.categoryService.updateCategory(
+        categoryId,
+        categoryData,
+        req.user.id,
+      );
 
       res.status(200).json(updateCategoryData);
     } catch (error) {
@@ -65,6 +70,7 @@ class CategoriesController {
       const categoriesData: Categories[] = req.body;
       const updateCategoriesOrdersData: Categories[] = await this.categoryService.updateCategoriesOrders(
         categoriesData,
+        req.user.id,
       );
 
       res.status(200).json(updateCategoriesOrdersData);
@@ -76,7 +82,7 @@ class CategoriesController {
   public deleteCategory = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const categoryId: string = req.params.id;
-      const deleteCategoryData: Categories = await this.categoryService.deleteCategory(categoryId);
+      const deleteCategoryData: Categories = await this.categoryService.deleteCategory(categoryId, req.user.id);
 
       res.status(200).json(deleteCategoryData);
     } catch (error) {
