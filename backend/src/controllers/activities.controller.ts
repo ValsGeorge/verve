@@ -7,10 +7,14 @@ import { CreateActivityDto } from '@dtos/activities.dto';
 import UserService from '@services/users.service';
 
 class ActivitiesController {
+  //* Not routed (see activities.route.ts). Before exposing again, add an access check:
+  //! the user must be a member of the task's board.
+  /*
   public async getActivities(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const userId: string = req.user.id;
-      const findAllActivitiesData: Activities[] = await new ActivityService().findAllActivitiesByUserId(userId);
+      const taskId: string = req.params.taskId;
+      const findAllActivitiesData: Activities[] = await new ActivityService().findAllActivitiesByUserId(userId, taskId);
 
       res.status(200).json(findAllActivitiesData);
     } catch (error) {
@@ -29,6 +33,7 @@ class ActivitiesController {
       next(error);
     }
   }
+  */
 
   public async findAllActivitiesByTaskId(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
@@ -51,6 +56,8 @@ class ActivitiesController {
     }
   }
 
+  //* Not routed (see activities.route.ts)
+  /*
   public async createActivity(req: RequestWithUser, res: Response, next: NextFunction) {
     try {
       const activityData: CreateActivityDto = req.body;
@@ -91,6 +98,7 @@ class ActivitiesController {
       next(error);
     }
   }
+  */
 }
 
 export default ActivitiesController;

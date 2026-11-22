@@ -15,7 +15,6 @@ class SessionsRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get(`${this.path}`, authMiddleware, this.sessionsController.getSessions);
     this.router.post(
       `${this.path}`,
       authMiddleware,
@@ -23,7 +22,6 @@ class SessionsRoute implements Routes {
       this.sessionsController.createSession,
     );
     this.router.get(`${this.path}/user`, authMiddleware, this.sessionsController.getSessionsByUserId);
-    this.router.get(`${this.path}/:id`, authMiddleware, this.sessionsController.getSessionById);
   }
 }
 

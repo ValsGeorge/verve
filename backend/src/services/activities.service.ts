@@ -27,8 +27,11 @@ class ActivityService {
 
   public categoryService = categoryService;
 
-  public async findAllActivitiesByUserId(userId: string): Promise<Activities[]> {
-    const activities: Activities[] = await this.activities.find();
+  // Not used (routes removed). No access checks: the caller must be a member
+  // of the task's board before any of these are used again.
+  /*
+  public async findAllActivitiesByUserId(userId: string, taskId: string): Promise<Activities[]> {
+    const activities: Activities[] = await this.activities.find({ task: new Types.ObjectId(taskId) });
     return activities;
   }
 
@@ -39,6 +42,7 @@ class ActivityService {
     if (!findActivity) throw new HttpException(404, 'Activity not found');
     return findActivity;
   }
+  */
 
   public async findAllActivitiesByTaskId(
     taskId: string,
@@ -194,6 +198,10 @@ class ActivityService {
     }
   }
 
+  // Not used (routes removed). The other services create activities through
+  // the model directly. If edit/delete comes back, limit it to specific roles.
+  // Note: deleteActivity and updateActivity need findActivityById (above).
+  /*
   public async createActivity(activityData: CreateActivityDto, userId: string): Promise<Activities> {
     console.log('activityData:', activityData);
     if (isEmpty(activityData)) throw new HttpException(400, 'Activity data is empty');
@@ -230,6 +238,7 @@ class ActivityService {
     const deleteActivity: Activities = await this.activities.findByIdAndDelete(activityId);
     return deleteActivity;
   }
+  */
 }
 
 export default ActivityService;

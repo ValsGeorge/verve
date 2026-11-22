@@ -7,22 +7,6 @@ import { HttpException } from '../exceptions/HttpException';
 class SessionService {
   public sessions = SessionModel;
 
-  public async findAllSession(): Promise<Session[]> {
-    const sessions: Session[] = await this.sessions.find();
-    return sessions;
-  }
-
-  public async findSessionById(sessionId: string): Promise<Session> {
-    if (isEmpty(sessionId)) throw new HttpException(400, 'SessionId is empty');
-
-    const findSession: Session = await this.sessions.findOne({
-      _id: sessionId,
-    });
-    if (!findSession) throw new HttpException(409, 'Session not found');
-
-    return findSession;
-  }
-
   public async findSessionsByUserId(userId: string): Promise<Session[]> {
     if (isEmpty(userId)) throw new HttpException(400, 'UserId is empty');
 
