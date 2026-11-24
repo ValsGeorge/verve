@@ -103,6 +103,8 @@ class TaskService {
   public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
+    await new AccessService().findCategoryForMember(taskData.categoryID, userId);
+
     const updateTaskById: Task = await this.tasks
       .findById(taskId)
       .populate('labels')
@@ -246,6 +248,8 @@ class TaskService {
     const { sourceId, targetId } = await runInTransaction(async (session) => {
       const task = await this.findTaskOr404(taskData.taskId, session);
 
+      await new AccessService().findTaskForMember(taskData.taskId, userId);
+
       // The task's real column comes from the database. The client also sends
       // a sourceCategory, but its copy of the board can be out of date.
       const source = await this.lockCategory(task.category, session);
@@ -340,9 +344,11 @@ class TaskService {
     await this.tasks.updateOne({ _id: task.id }, { category: targetCategory, order: newOrder }, { session });
   }
 
-  public async deleteTask(taskId: string): Promise<Task> {
+  public async deleteTask(taskId: string, userId: string): Promise<Task> {
     // Delete and close the gap in one transaction, with the column locked,
     // so a failure or a second delete at the same time can't leave a gap.
+    await new AccessService().findTaskForMember(taskId, userId);
+
     return runInTransaction(async (session) => {
       const task = await this.findTaskOr404(taskId, session);
       await this.lockCategory(task.category, session);

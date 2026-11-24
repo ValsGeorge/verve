@@ -93,7 +93,7 @@ class TasksController {
   public deleteTask = async (req: RequestWithUser, res: Response, next: NextFunction) => {
     try {
       const taskId: string = req.params.id;
-      const deleteTaskData: Task = await this.taskService.deleteTask(taskId);
+      const deleteTaskData: Task = await this.taskService.deleteTask(taskId, req.user.id);
 
       res.status(200).json(deleteTaskData);
     } catch (error) {
