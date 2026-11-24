@@ -16,6 +16,7 @@ import activityModel from '@/models/activities.model';
 import { ActivityType } from '@/interfaces/activities.interface';
 import { Labels } from '@/interfaces/labels.interface';
 import labelModel from '@/models/labels.model';
+import AccessService from './access.service';
 class TaskService {
   public tasks = taskModel;
   public activities = activityModel;
@@ -52,9 +53,7 @@ class TaskService {
   public async createTask(taskData: CreateTaskDto, userID: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
-    const user = await new userService().findUserById(userID);
-    if (!user) throw new HttpException(409, 'User not found');
-
+    await new AccessService().findCategoryForMember(taskData.categoryID, userID);
     // Lock the column, count its tasks, insert at the end, log it: all in one
     // transaction. Without the lock, two creates at the same time both count
     // n and both get order n.
@@ -72,7 +71,7 @@ class TaskService {
             dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
             category: category,
             order: order,
-            user: user,
+            user: userID,
           },
         ],
         { session },
