@@ -103,7 +103,7 @@ class TaskService {
   public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
-    await new AccessService().findCategoryForMember(taskData.categoryID, userId);
+    await new AccessService().findTaskForMember(taskId, userId);
 
     const updateTaskById: Task = await this.tasks
       .findById(taskId)
@@ -245,10 +245,10 @@ class TaskService {
     taskData: UpdateTaskOrderDto,
     userId: string,
   ): Promise<{ sourceTasks: TaskPosition[]; targetTasks: TaskPosition[] }> {
+    await new AccessService().findTaskForMember(taskData.taskId, userId);
+
     const { sourceId, targetId } = await runInTransaction(async (session) => {
       const task = await this.findTaskOr404(taskData.taskId, session);
-
-      await new AccessService().findTaskForMember(taskData.taskId, userId);
 
       // The task's real column comes from the database. The client also sends
       // a sourceCategory, but its copy of the board can be out of date.
