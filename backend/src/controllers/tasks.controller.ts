@@ -6,6 +6,9 @@ import taskService from '@services/tasks.service';
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
+import { HttpException } from '@exceptions/HttpException';
+import AccessService from '@services/access.service';
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from '@/middlewares/fileValidation.middleware';
 
 class TasksController {
   public taskService = new taskService();
@@ -30,7 +33,24 @@ class TasksController {
       }),
     });
 
-    this.upload = multer({ storage: storage });
+    // CloudinaryStorage uploads while upload.single() runs, before the
+    // controller. So the checks go here: limits and fileFilter run before
+    // anything is stored.
+    this.upload = multer({
+      storage,
+      limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+      fileFilter: (req, file, cb) => {
+        if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+          return cb(new HttpException(400, 'Invalid file type'));
+        }
+
+        const userId = (req as RequestWithUser).user.id; // set by authMiddleware
+        new AccessService()
+          .findTaskForMember(req.params.id, userId)
+          .then(() => cb(null, true)) // member: upload the file
+          .catch((err) => cb(err)); // stranger: 404, nothing stored
+      },
+    });
   }
 
   public getTasks = async (req: RequestWithUser, res: Response, next: NextFunction) => {
@@ -123,6 +143,9 @@ class TasksController {
         message: 'File uploaded successfully',
       });
     } catch (error) {
+      // The file is already in Cloudinary. Remove it so it isn't left with no
+      // task pointing to it. A failed cleanup must not hide the real error.
+      if (req.file) await cloudinary.uploader.destroy(req.file.filename).catch(() => undefined);
       next(error);
     }
   };
@@ -132,7 +155,7 @@ class TasksController {
       const taskId: string = req.params.id;
       const public_id: string = decodeURIComponent(req.params.publicId);
 
-      const updateTaskData = await this.taskService.removeTaskAttachment(taskId, public_id);
+      const updateTaskData = await this.taskService.removeTaskAttachment(taskId, public_id, req.user.id);
 
       // Delete from Cloudinary
       await cloudinary.uploader.destroy(public_id);

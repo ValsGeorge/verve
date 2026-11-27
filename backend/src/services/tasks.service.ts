@@ -421,13 +421,11 @@ class TaskService {
     return updatedTask;
   }
 
-  public async removeTaskAttachment(taskId: string, publicId: string): Promise<Task> {
-    if (isEmpty(taskId)) throw new HttpException(400, 'TaskId is empty');
+  public async removeTaskAttachment(taskId: string, publicId: string, userId: string): Promise<Task> {
+    const task: Task = await new AccessService().findTaskForMember(taskId, userId);
 
-    const task: Task = await this.tasks.findById(taskId);
-    if (!task) throw new HttpException(409, 'Task not found');
-
-    // Remove the attachment with the given public_id
+    // The file must belong to this task. Without this, a member could delete
+    // another board's Cloudinary file by sending its public_id.
     if (!task.attachments) {
       throw new HttpException(404, 'Attachment not found');
     }

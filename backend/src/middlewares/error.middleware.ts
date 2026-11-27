@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { MulterError } from 'multer';
 import { HttpException } from '@exceptions/HttpException';
 import { logger } from '@utils/logger';
 
@@ -24,6 +25,10 @@ const errorMiddleware = (error: unknown, req: Request, res: Response, next: Next
 
 function statusOf(error: unknown): number {
   if (error instanceof HttpException && error.status) return error.status;
+
+  // Upload limits from multer ("File too large", "Too many files") are the
+  // client's fault, but MulterError has no status of its own.
+  if (error instanceof MulterError) return 400;
 
   // Errors from express.json() (bad JSON, body too large) carry a 4xx status
   // and expose: true. Other libraries' status codes are not trusted: a
