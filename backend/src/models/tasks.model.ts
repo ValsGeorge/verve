@@ -1,5 +1,6 @@
 import { model, Schema, Document } from 'mongoose';
 import { Task } from '@interfaces/tasks.interface';
+import { PUBLIC_USER_FIELDS } from '@models/users.model';
 
 const taskSchema: Schema = new Schema({
   title: {
@@ -77,7 +78,7 @@ taskSchema.virtual('id').get(function (this: Document) {
 });
 
 taskSchema.pre(/^find/, function () {
-  this.populate('members');
+  this.populate('members', PUBLIC_USER_FIELDS);
 });
 
 // Ensure virtual fields are serialised.

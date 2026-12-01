@@ -4,7 +4,7 @@ import { Activities, PaginatedActivities } from '@/interfaces/activities.interfa
 import { Task } from '@/interfaces/tasks.interface';
 import { User } from '@/interfaces/users.interface';
 import activityModel from '@/models/activities.model';
-import { PUBLIC_USER_FIELDS } from '@/models/users.model';
+import userModel, { PUBLIC_USER_FIELDS } from '@/models/users.model';
 import labelModel from '@/models/labels.model';
 import categoryModel from '@/models/categories.model';
 import userService from '@/services/users.service';
@@ -141,14 +141,17 @@ class ActivityService {
           }
         }
       } else if (change.field === 'member') {
+        // Only public fields: the activity feed is shown to the whole board,
+        // so it must not carry members' emails. findById returns null for a
+        // deleted user (findUserById threw and broke the whole feed).
         if (change.newValue) {
-          const member = await new userService().findUserById(change.newValue);
+          const member = await userModel.findById(change.newValue).select(PUBLIC_USER_FIELDS);
           if (member) {
             change.newValue = member;
           }
         }
         if (change.oldValue) {
-          const member = await new userService().findUserById(change.oldValue);
+          const member = await userModel.findById(change.oldValue).select(PUBLIC_USER_FIELDS);
           if (member) {
             change.oldValue = member;
           }
