@@ -7,33 +7,29 @@ import categoryModel from '@/models/categories.model';
 import { isEmpty } from '@/utils/util';
 import { runInTransaction } from '@/utils/transaction';
 import { ClientSession, Types } from 'mongoose';
-import categoryService from '@/services/categories.service';
-import userService from '@services/users.service';
+import UserService from '@services/users.service';
 import { Categories } from '@/interfaces/categories.interface';
 import { Boards } from '@/interfaces/boards.interface';
-import boardsService from './boards.service';
+import BoardsService from './boards.service';
 import activityModel from '@/models/activities.model';
 import { ActivityType } from '@/interfaces/activities.interface';
-import { Labels } from '@/interfaces/labels.interface';
 import labelModel from '@/models/labels.model';
 import AccessService from './access.service';
+import CategoryService from '@/services/categories.service';
 class TaskService {
   public tasks = taskModel;
   public activities = activityModel;
   public labels = labelModel;
 
-  public categoryService = categoryService;
-  public userService = userService;
-
   public async findAllTask(boardId: string, userId: string): Promise<Task[]> {
     // All tasks on the board. Tasks don't store their board, only their
     // category, so first get the board's categories (this also checks that
     // the user is a member), then the tasks in those categories.
-    const board: Boards = await new boardsService().findBoardById(boardId);
+    const board: Boards = await new BoardsService().findBoardById(boardId);
 
     if (!board) throw new HttpException(404, 'Board not found');
 
-    const categories: Categories[] = await new categoryService().findAllCategoryByBoardId(boardId, userId);
+    const categories: Categories[] = await new CategoryService().findAllCategoryByBoardId(boardId, userId);
     const categoryIds = categories.map((cat) => cat.id);
 
     const tasks: Task[] = await this.tasks.find({ category: { $in: categoryIds } }).populate('category');
@@ -103,7 +99,7 @@ class TaskService {
   public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
-    await new AccessService().findTaskForMember(taskId, userId);
+    const { board } = await new AccessService().findTaskWithBoardForMember(taskId, userId);
 
     const updateTaskById: Task = await this.tasks
       .findById(taskId)
