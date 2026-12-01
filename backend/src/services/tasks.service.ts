@@ -1,4 +1,4 @@
-import { CreateTaskDto, UpdateTaskOrderDto } from '@/dtos/tasks.dto';
+import { CreateTaskDto, UpdateTaskDto, UpdateTaskOrderDto } from '@/dtos/tasks.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { Task, TaskPosition } from '@/interfaces/tasks.interface';
 import taskModel from '@/models/tasks.model';
@@ -96,21 +96,33 @@ class TaskService {
     });
   }
 
-  public async updateTask(taskId: string, taskData: CreateTaskDto, userId: string): Promise<Task> {
+  public async updateTask(taskId: string, taskData: UpdateTaskDto, userId: string): Promise<Task> {
     if (isEmpty(taskData)) throw new HttpException(400, 'Task data is empty');
 
     const { board } = await new AccessService().findTaskWithBoardForMember(taskId, userId);
+    await this.checkLabelsAndMembers(board, taskData.labels, taskData.members);
 
     const updateTaskById: Task = await this.tasks
       .findById(taskId)
       .populate('labels')
       .populate('members', PUBLIC_USER_FIELDS);
-    if (!updateTaskById) throw new HttpException(409, 'Task not found');
 
     // Store old values for activity logging
     const oldLabelIds = updateTaskById.labels.map((label: any) => label.id);
     const oldMemberIds = updateTaskById.members.map((member) => member.id);
     const wasCompleted = updateTaskById.completed;
+
+    // Only these fields can be changed here. Not `category` or `order` (those
+    // go through update-order), not `user`. A field the client didn't send is
+    // undefined, and Mongoose leaves undefined fields out of the update.
+    const fields = {
+      title: taskData.title,
+      description: taskData.description,
+      dueDate: taskData.dueDate,
+      completed: taskData.completed,
+      labels: taskData.labels,
+      members: taskData.members,
+    };
 
     // Update the task first
     let updatedTask;
@@ -118,20 +130,21 @@ class TaskService {
       const completedAt = new Date();
       updatedTask = await this.tasks.findByIdAndUpdate(
         { _id: updateTaskById.id },
-        { ...taskData, completedAt, updatedAt: new Date() },
+        { ...fields, completedAt, updatedAt: new Date() },
         { new: true },
       );
     } else {
       updatedTask = await this.tasks.findByIdAndUpdate(
         { _id: updateTaskById.id },
-        { ...taskData, updatedAt: new Date() },
+        { ...fields, updatedAt: new Date() },
         { new: true },
       );
     }
 
-    // Log activities after successful update
-    const newLabelIds = taskData.labels || [];
-    const newMemberIds = taskData.members || [];
+    // Log activities after successful update. Labels or members that weren't
+    // sent (e.g. "mark complete") didn't change, so compare with the old ones.
+    const newLabelIds = taskData.labels ?? oldLabelIds;
+    const newMemberIds = taskData.members ?? oldMemberIds;
 
     // Track basic changes
     const changes = [];
@@ -226,6 +239,25 @@ class TaskService {
     }
 
     return updatedTask;
+  }
+
+  // The access check proves the user may edit the task. This checks the ids
+  // they put into it: every label must be on the task's board, and every
+  // member must be the board's owner or a member. Skipped when not sent.
+  private async checkLabelsAndMembers(board: Boards, labelIds?: string[], memberIds?: string[]) {
+    if (labelIds) {
+      const unique = [...new Set(labelIds)]; // the same id twice is counted once
+      const found = await this.labels.countDocuments({ _id: { $in: unique }, board: board.id });
+      if (found !== unique.length) throw new HttpException(400, 'Some labels are not on this board');
+    }
+
+    if (memberIds) {
+      // Not populated (findBoardForMember), so these are plain ObjectIds.
+      const allowed = new Set([String(board.owner), ...board.members.map(String)]);
+      if (!memberIds.every((id) => allowed.has(id))) {
+        throw new HttpException(400, 'Some members are not on this board');
+      }
+    }
   }
 
   /**

@@ -1,5 +1,4 @@
-import { IsDate, IsOptional, IsString, IsBoolean, IsArray, IsInt, IsMongoId, Min } from 'class-validator';
-import { Labels } from '../interfaces/labels.interface';
+import { IsOptional, IsString, IsBoolean, IsArray, IsInt, IsMongoId, Min } from 'class-validator';
 
 // Body of PUT /tasks/update-order.
 export class UpdateTaskOrderDto {
@@ -47,54 +46,44 @@ export class CreateTaskDto {
   public completed: boolean;
 
   @IsOptional()
-  @IsString()
-  public label?: string;
+  @IsArray()
+  @IsMongoId({ each: true })
+  public labels?: string[];
 
   @IsOptional()
   @IsArray()
-  public labels?: Labels[];
-
-  @IsOptional()
-  @IsArray()
+  @IsMongoId({ each: true })
   public members?: string[];
 }
 
+// Body of PUT /tasks/:id: the only fields an edit can change. Moving a task
+// goes through PUT /tasks/update-order. Every field is optional because the
+// frontend doesn't always send all of them ("mark complete" sends no labels
+// or members). Anything else in the body is rejected with 400.
 export class UpdateTaskDto {
+  @IsOptional()
   @IsString()
-  public id: string;
+  public title?: string;
 
+  @IsOptional()
   @IsString()
-  public title: string;
+  public description?: string;
 
+  @IsOptional()
   @IsString()
-  public description: string;
+  public dueDate?: string;
 
-  @IsDate()
-  public createdAt: Date;
-
-  @IsDate()
-  public updatedAt: Date;
-
-  @IsDate()
-  public dueDate: Date;
-
-  @IsString()
-  public category: string;
-
-  @IsString()
-  public order: string;
-
-  @IsString()
-  public user: string;
-
+  @IsOptional()
   @IsBoolean()
-  public completed: boolean;
+  public completed?: boolean;
 
   @IsOptional()
   @IsArray()
-  public labels?: Labels[];
+  @IsMongoId({ each: true })
+  public labels?: string[];
 
   @IsOptional()
   @IsArray()
+  @IsMongoId({ each: true })
   public members?: string[];
 }

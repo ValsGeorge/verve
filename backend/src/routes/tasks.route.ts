@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import TasksController from '@controllers/tasks.controller';
 import boardAccessMiddleware from '@/middlewares/boardAccess.middleware';
-import { CreateTaskDto, UpdateTaskOrderDto } from '@dtos/tasks.dto';
+import { CreateTaskDto, UpdateTaskDto, UpdateTaskOrderDto } from '@dtos/tasks.dto';
 import { Routes } from '@interfaces/routes.interface';
 import validationMiddleware from '@middlewares/validation.middleware';
 import authMiddleware from '@/middlewares/auth.middleware';
@@ -35,7 +35,7 @@ class TasksRoute implements Routes {
     this.router.put(
       `${this.path}/:id`,
       authMiddleware,
-      validationMiddleware(CreateTaskDto, 'body', true),
+      validationMiddleware(UpdateTaskDto, 'body'),
       this.tasksController.updateTask,
     );
     this.router.delete(`${this.path}/:id`, authMiddleware, this.tasksController.deleteTask);
