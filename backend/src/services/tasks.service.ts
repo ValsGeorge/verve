@@ -110,8 +110,6 @@ class TaskService {
     // Store old values for activity logging
     const oldLabelIds = updateTaskById.labels.map((label: any) => label.id);
     const oldMemberIds = updateTaskById.members.map((member) => member.id);
-    const wasCompleted = updateTaskById.completed;
-
     // Only these fields can be changed here. Not `category` or `order` (those
     // go through update-order), not `user`. A field the client didn't send is
     // undefined, and Mongoose leaves undefined fields out of the update.
@@ -125,21 +123,18 @@ class TaskService {
     };
 
     // Update the task first
-    let updatedTask;
-    if (taskData.completed) {
-      const completedAt = new Date();
-      updatedTask = await this.tasks.findByIdAndUpdate(
-        { _id: updateTaskById.id },
-        { ...fields, completedAt, updatedAt: new Date() },
-        { new: true },
-      );
-    } else {
-      updatedTask = await this.tasks.findByIdAndUpdate(
-        { _id: updateTaskById.id },
-        { ...fields, updatedAt: new Date() },
-        { new: true },
-      );
-    }
+    // undefined = leave completedAt as it is
+    const wasCompleted = updateTaskById.completed;
+
+    let completedAt: Date | null | undefined;
+    if (taskData.completed === true && !wasCompleted) completedAt = new Date();
+    if (taskData.completed === false && wasCompleted) completedAt = null;
+
+    const updatedTask = await this.tasks.findByIdAndUpdate(
+      updateTaskById.id,
+      { ...fields, completedAt, updatedAt: new Date() },
+      { new: true },
+    );
 
     // Log activities after successful update. Labels or members that weren't
     // sent (e.g. "mark complete") didn't change, so compare with the old ones.
